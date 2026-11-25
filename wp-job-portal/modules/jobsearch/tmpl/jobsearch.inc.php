@@ -54,7 +54,7 @@ foreach(wpjobportal::$_data[2] AS $wpjobportal_key => $wpjobportal_value){
             $wpjobportal_multicities = "var multicities = '';";
             if(isset(wpjobportal::$_data[0]->multicity)) 
                 if(!(wpjobportal::$_data[0]->multicity == "[]")) 
-                    $wpjobportal_multicities = "var multicities = ". wpjobportal::$_data[0]->multicity.";";
+                    $wpjobportal_multicities = "var multicities = ". wp_json_encode(json_decode(wpjobportal::$_data[0]->multicity)).";";
             
             $wpjobportal_inline_js_script .= $wpjobportal_multicities;
             $wpjobportal_inline_js_script .= "

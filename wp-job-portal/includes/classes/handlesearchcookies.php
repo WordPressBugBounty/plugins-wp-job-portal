@@ -32,9 +32,7 @@ class WPJOBPORTALhandlesearchcookies {
     }
 
     function init(){
-        // set/remove any transients in cookies (existing behavior)
-        $this->setCookiesFromTransientData();
-        $this->removeCookiesFromTransientData();
+        // Security (2.9.2): Social Login is removed, so its wpjobportal-social* cookies are no longer set or cleared here.
 
         $wpjobportal_isadmin = wpjobportal::$_common->wpjp_isadmin();
         $wpjobportal_jstlay = '';
@@ -382,106 +380,6 @@ class WPJOBPORTALhandlesearchcookies {
             $this->_jsjp_search_array = WPJOBPORTALincluder::getJSModel('common')->getCookiesSavedAdmin();
         }
         WPJOBPORTALincluder::getJSModel('common')->setSearchVariableAdmin($this->_jsjp_search_array);
-    }
-
-    private function setCookiesFromTransientData(){
-        // Security: the discontinued Social Login add-on left the signed-in
-        // person's social id in ONE site-wide transient, and this handed it to
-        // whichever visitor loaded the next page, as a cookie that Core then
-        // trusted as a login. Social Login is discontinued and the cookie is no
-        // longer an identity (WPJOBPORTALuser::trustedSocialId()), so never turn
-        // that transient into cookies; just clear any leftover value.
-        if (get_transient('wpjobportal-social-login-data') !== false) {
-            delete_transient('wpjobportal-social-login-data');
-        }
-        return;
-        $wpjobportal_user_data  =  get_transient( 'wpjobportal-social-login-data');
-        if( $wpjobportal_user_data !== FALSE){ // it will be false if transient does not exsist
-            if($wpjobportal_user_data != '' && is_array($wpjobportal_user_data) && !empty($wpjobportal_user_data)){
-                if (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialid')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialid' , $wpjobportal_user_data['socialid'] , time() + 1209600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                        wpjobportalphplib::wpJP_setcookie('wpjobportal-socialid' , $wpjobportal_user_data['socialid'] , time() + 1209600 , SITECOOKIEPATH);
-                    }
-                }
-                if (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialfirstname')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialfirstname' , $wpjobportal_user_data['socialfirstname'] , time() + 1209600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                       wpjobportalphplib::wpJP_setcookie('wpjobportal-socialfirstname' , $wpjobportal_user_data['socialfirstname'] , time() + 1209600 , SITECOOKIEPATH);
-                    }
-                }
-                if (!WPJOBPORTALrequest::hasCookie('wpjobportal-sociallastname')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-sociallastname' , $wpjobportal_user_data['sociallastname'], time() + 1209600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                       wpjobportalphplib::wpJP_setcookie('wpjobportal-sociallastname' , $wpjobportal_user_data['sociallastname'], time() + 1209600 , SITECOOKIEPATH);
-                    }
-                }
-                if (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialemail')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialemail' , $wpjobportal_user_data['socialemail'], time() + 1209600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialemail' , $wpjobportal_user_data['socialemail'], time() + 1209600 , SITECOOKIEPATH);
-                    }
-                }
-                if (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialmedia' , $wpjobportal_user_data['socialmedia'], time() + 1209600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialmedia' , $wpjobportal_user_data['socialmedia'], time() + 1209600 , SITECOOKIEPATH);
-                    }
-                }
-                delete_transient('wpjobportal-social-login-data');// removing transient to avoid re creating cookie on every call
-            }
-        }
-    }
-
-    private function removeCookiesFromTransientData(){
-        $remove_coookies  =  get_transient( 'wpjobportal-social-login-logout-cookies');
-        if( $remove_coookies !== FALSE){ // it will be false if transient does not exsist
-            if($remove_coookies != '' && !empty($remove_coookies) && $remove_coookies == 'remove-cookies' ){
-
-                if(WPJOBPORTALrequest::hasCookie('wpjobportal-socialid')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialid' , '' , time() - 3600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                        wpjobportalphplib::wpJP_setcookie('wpjobportal-socialid' , '' , time() - 3600 , SITECOOKIEPATH);
-                    }
-                    unset($_COOKIE['wpjobportal-socialid']);
-                }
-
-                if(WPJOBPORTALrequest::hasCookie('wpjobportal-socialfirstname')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialfirstname' , '' , time() - 3600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                       wpjobportalphplib::wpJP_setcookie('wpjobportal-socialfirstname' , '' , time() - 3600 , SITECOOKIEPATH);
-                    }
-                    unset($_COOKIE['wpjobportal-socialfirstname']);
-                }
-
-                if(WPJOBPORTALrequest::hasCookie('wpjobportal-sociallastname')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-sociallastname' , '', time() - 3600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                       wpjobportalphplib::wpJP_setcookie('wpjobportal-sociallastname' , '', time() - 3600 , SITECOOKIEPATH);
-                    }
-                    unset($_COOKIE['wpjobportal-sociallastname']);
-                }
-
-                if(WPJOBPORTALrequest::hasCookie('wpjobportal-socialemail')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialemail' , '', time() - 3600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                        wpjobportalphplib::wpJP_setcookie('wpjobportal-socialemail' , '', time() - 3600 , SITECOOKIEPATH);
-                    }
-                    unset($_COOKIE['wpjobportal-socialemail']);
-                }
-
-                if(WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia')){
-                    wpjobportalphplib::wpJP_setcookie('wpjobportal-socialmedia' , '', time() - 3600 , COOKIEPATH);
-                    if ( SITECOOKIEPATH != COOKIEPATH ){
-                        wpjobportalphplib::wpJP_setcookie('wpjobportal-socialmedia' , '', time() - 3600 , SITECOOKIEPATH);
-
-                    }
-                    unset($_COOKIE['wpjobportal-socialmedia']);
-                }
-
-                delete_transient('wpjobportal-social-login-logout-cookies');// removing transient to avoid re creating cookie on every call
-            }
-        }
     }
 
     public function getLayoutValueFromPageNum($wpjobportal_pagenum){

@@ -17,50 +17,52 @@ class WPJOBPORTALshortlistModel {
         }
     }
 
-    private function getShortlistCookieArray() {
-        if (!WPJOBPORTALrequest::hasCookie('wp_wpjobportal_cookie')) {
-            return array();
+    /*
+     * Security (2.9.2, Patchstack 40802). A saved job belongs to the job seeker
+     * who saved it, and to nobody else.
+     *
+     * Before, the rows were also looked up through the wp_wpjobportal_cookie
+     * cookie (row id => job id), and the save took the row id (slid) from the
+     * request. Both came from the client: a visitor could put any row id in
+     * the cookie and read another job seeker's private note and rating, and
+     * any logged-in user could overwrite any row. The cookie is no longer read
+     * or written, and every read, save and delete is bound to the portal
+     * account of the job seeker who is signed in.
+     */
+
+    /**
+     * The portal user id of the signed-in job seeker, or 0.
+     *
+     * @return int
+     */
+    private function ownerUid() {
+        $user = WPJOBPORTALincluder::getObjectClass('user');
+        if (!is_object($user) || !$user->isjobseeker()) {
+            return 0;
         }
-        $value = WPJOBPORTALrequest::rawCookie('wp_wpjobportal_cookie');
-        $array = json_decode($value, true);
-        if (!is_array($array)) {
-            $array = @unserialize($value, array('allowed_classes' => false));
-        }
-        if (!is_array($array)) {
-            return array();
-        }
-        $safe_array = array();
-        foreach ($array as $slid => $jobid) {
-            $safe_slid = absint($slid);
-            $safe_jobid = absint($jobid);
-            if ($safe_slid > 0 && $safe_jobid > 0) {
-                $safe_array[$safe_slid] = $safe_jobid;
-            }
-        }
-        return $safe_array;
+        return absint($user->uid());
+    }
+
+    /**
+     * Whether the site has job saving on (Settings > Job Seekers > Enable Job
+     * Shortlisting). When it is off, the AJAX tasks do nothing.
+     *
+     * @return bool
+     */
+    private function savingEnabled() {
+        return wpjobportal::$_config->getConfigurationByConfigName('allow_jobshortlist') == 1;
     }
 
     function getShortlistedJobs($uid,$cpcall=null) {
         WPJOBPORTALincluder::getJSModel('job')->getOrdering();
-        $subquery = '';
-        if (is_numeric($uid) && $uid != 0) {
-            $subquery .= " AND ( sl.uid = " . (int) ($uid);
-        }
-        $shortlistedid_cookie = array_filter(array_map('absint', (array) $this->getShortListedIDArray()));
-        if (!empty($shortlistedid_cookie)) {
-            if (!is_numeric($uid)) {
-                $subquery .= ' AND ';
-            } else {
-                $subquery .= ' OR ';
-            }
-            $subquery .= ' sl.id IN(' . implode(', ', $shortlistedid_cookie) . ')';
-        }
-        if (is_numeric($uid) && $uid != 0) {
-            $subquery .= ' ) ';
-        }
-        if (empty($shortlistedid_cookie) && !is_numeric($uid)) { // Visitor is not eligble to view shortlisted jobs
+        // Security (2.9.2, Patchstack 40802): the signed-in job seeker's own rows
+        // only. Row ids from the cookie used to be added here (sl.id IN (...)),
+        // so a forged cookie listed other users' saved jobs with their notes.
+        $owner = $this->ownerUid();
+        if ($owner < 1) { // a visitor, or an account that is not a job seeker, has no saved jobs
             return false;
         }
+        $subquery = " AND sl.uid = " . (int) $owner;
         $query = "SELECT count(sl.id) AS total
                  FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobshortlist` AS sl
                  JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ON job.id = sl.jobid
@@ -126,24 +128,40 @@ class WPJOBPORTALshortlistModel {
         if (! wp_verify_nonce( $nonce, 'wp-job-portal-nonce') ) {
             die( 'Security check Failed' );
         }
-        $data = array();
-        $data['id'] = WPJOBPORTALrequest::getVar('slid');
-        $data['jobid'] = WPJOBPORTALrequest::getVar('jobid');
-        $data['comments'] = WPJOBPORTALrequest::getVar('comments');
-        $data['rate'] = WPJOBPORTALrequest::getVar('rate');
-        $data['created'] = date_i18n('Y-m-d H:i:s');
-        $data['status'] = 1;
-        $data['uid'] = WPJOBPORTALincluder::getObjectClass('user')->uid();
-        $row = WPJOBPORTALincluder::getJSTable('jobshortlist');
-        $result = array();
+        // Security (2.9.2, Patchstack 40802): the row is the signed-in job
+        // seeker's own row for this job. The row id (slid) the request sends is
+        // ignored: it used to be bound as the primary key, so any logged-in user
+        // could overwrite anyone's saved job.
+        $owner = $this->ownerUid();
+        $jobid = absint(WPJOBPORTALrequest::getVar('jobid'));
         $return = WPJOBPORTAL_SAVED;
-        if (!$row->bind($data)) {
+        if (!$this->savingEnabled() || $owner < 1 || $jobid < 1
+            || !wpjobportal::$_db->get_var(wpjobportal::$_db->prepare('SELECT id FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobs` WHERE id = %d', $jobid))) {
             $return = WPJOBPORTAL_SAVE_ERROR;
         }
-        if (!$row->store()) {
+        $data = array();
+        if ($return != WPJOBPORTAL_SAVE_ERROR) {
+            $existing = wpjobportal::$_db->get_var(wpjobportal::$_db->prepare(
+                'SELECT id FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobshortlist` WHERE uid = %d AND jobid = %d ORDER BY id LIMIT 1',
+                $owner,
+                $jobid
+            ));
+            $data['id'] = $existing ? (int) $existing : '';
+            $data['jobid'] = $jobid;
+            $data['comments'] = WPJOBPORTALrequest::getVar('comments');
+            $data['rate'] = max(0, min(5, (int) round((float) WPJOBPORTALrequest::getVar('rate'))));
+            $data['created'] = date_i18n('Y-m-d H:i:s');
+            $data['status'] = 1;
+            $data['uid'] = $owner;
+        }
+        $row = WPJOBPORTALincluder::getJSTable('jobshortlist');
+        if ($return == WPJOBPORTAL_SAVE_ERROR) {
+            // refused above; nothing is stored
+        } elseif (!$row->bind($data)) {
+            $return = WPJOBPORTAL_SAVE_ERROR;
+        } elseif (!$row->store()) {
             $return = WPJOBPORTAL_SAVE_ERROR;
         } else { // Job has been successfully shortlisted
-            WPJOBPORTALincluder::getJSmodel('job')->custom_wpjobportal_cookie($data['jobid'], $row->id);
 
             // --- NEW HOOK INTEGRATION START ---
             // Blueprint: Core System Transitions
@@ -167,19 +185,16 @@ class WPJOBPORTALshortlistModel {
     function deleteShortlistedJobById($id) {
         if (!is_numeric($id))
             return false;
-        //Remove from cookie if exists
-        if (isset($_COOKIE)) {
-            if (WPJOBPORTALrequest::hasCookie('wp_wpjobportal_cookie')) {
-                $array = $this->getShortlistCookieArray();
-                $newarray = array();
-                if (!empty($array)) {
-                    foreach ($array AS $slid => $jobid) {
-                        if ((int) $id !== (int) $slid) {
-                            $newarray[$slid] = $jobid;
-                        }
-                    }
-                }
-                wpjobportalphplib::wpJP_setcookie('wp_wpjobportal_cookie', wp_json_encode($newarray), time() + 1209600, SITECOOKIEPATH, null, false, true);
+        // Security (2.9.2, Patchstack 40802): only the job seeker's own row (or an
+        // administrator). The route checks this too; this keeps it true for any caller.
+        if (!current_user_can('manage_options')) {
+            $owner = $this->ownerUid();
+            $row_uid = wpjobportal::$_db->get_var(wpjobportal::$_db->prepare(
+                'SELECT uid FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobshortlist` WHERE id = %d',
+                absint($id)
+            ));
+            if ($owner < 1 || $row_uid === null || absint($row_uid) !== $owner) {
+                return WPJOBPORTAL_DELETE_ERROR;
             }
         }
         //Remove from shortlisted table
@@ -197,24 +212,23 @@ class WPJOBPORTALshortlistModel {
         }
     }
 
+    /**
+     * Deprecated in 2.9.2 (Patchstack 40802): the row ids used to come from the
+     * wp_wpjobportal_cookie cookie, which is no longer trusted. Kept, returning
+     * nothing, so a theme that still calls it keeps working.
+     *
+     * @return array
+     */
     function getShortListedIDArray() {
-        $returnarray = array();
-        if (isset($_COOKIE)) {
-            if (WPJOBPORTALrequest::hasCookie('wp_wpjobportal_cookie')) {
-                $array = $this->getShortlistCookieArray();
-                if (!empty($array)) {
-                    foreach ($array AS $id => $jobid) {
-                        $returnarray[] = absint($id);
-                    }
-                }
-            }
-        }
-        return $returnarray;
+        return array();
     }
 
     function getShortListViewByJobId() {
         $jobid = WPJOBPORTALrequest::getVar('jobid');
-        if (wpjobportal::$wpjobportal_theme_chk == 1) {
+        if (!$this->savingEnabled()) { // Security (2.9.2, Patchstack 40802): nothing while job saving is off
+            $jobid = null;
+        }
+        if ($jobid != null && wpjobportal::$wpjobportal_theme_chk == 1) {
             $result = $this->getJobByid($jobid);
             $job = $result[0];
         }
@@ -318,7 +332,8 @@ class WPJOBPORTALshortlistModel {
                 $content .= '<label for="wpjobportalcomment">' . __('Comments', 'wp-job-portal') . '</label>';
             }
             $comment = (isset($result->comments)) ? $result->comments : '';
-            $content .= '<textarea id="wpjobportalcomment" name="wpjobportalcomment" rows="5">' . $comment . '</textarea>';
+            // Security (2.9.2, Patchstack 40802): escaped; a saved note with </textarea><script> ran script here.
+            $content .= '<textarea id="wpjobportalcomment" name="wpjobportalcomment" rows="5">' . esc_textarea($comment) . '</textarea>';
             $content .= '</div>';
             if(in_array('rating', wpjobportal::$_active_addons)){
                 $content .= '<label class="rate" for="wpjobportalrating">' . __('Rate', 'wp-job-portal') . '</label>';
@@ -342,9 +357,9 @@ class WPJOBPORTALshortlistModel {
                             </ul></span>
                         </div>
                         ";
-            $id = (isset($result->id)) ? $result->id : "";
-            $content .= '<input type="hidden" name="wpjobportalid" id="wpjobportalid" value="' . $id . '">';
-            $content .= '<input type="hidden" name="jobid" id="jobid" value="' . $jobid . '">';
+            $id = (isset($result->id)) ? (int) $result->id : "";
+            $content .= '<input type="hidden" name="wpjobportalid" id="wpjobportalid" value="' . esc_attr($id) . '">';
+            $content .= '<input type="hidden" name="jobid" id="jobid" value="' . esc_attr((int) $jobid) . '">';
             $btnclass1 = '';
             if (wpjobportal::$wpjobportal_theme_chk == 1) {
                 $btnclass1 = "wpj-jp-visitor-msg-primary-btn";
@@ -424,38 +439,27 @@ class WPJOBPORTALshortlistModel {
     function getDataForShortlist($jobid) {
         if (!is_numeric($jobid))
             return false;
-        $uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
-        $query = null;
-        if ($uid == null) {
-            if (!WPJOBPORTALrequest::hasCookie('wp_wpjobportal_cookie'))
-                return false;
-            $value = $this->getShortlistCookieArray();
-            if (empty($value)) {
-                return false;
-            }
-            foreach ($value AS $slid => $sljobid) {
-                if ((int) $sljobid === (int) $jobid) {
-                    $query = "SELECT id,comments,rate FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobshortlist` WHERE id = " . (int) ($slid);
-                    break; // Donot iterate all element if one is got from the cookie
-                }
-            }
-        } elseif (is_numeric($uid)) {
-            $query = "SELECT id,comments,rate FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobshortlist` WHERE jobid = " . (int) ($jobid) . " AND uid = " . (int) ($uid);
+        // Security (2.9.2, Patchstack 40802): the signed-in job seeker's own row
+        // for this job, and nothing for anyone else. The visitor branch that read
+        // the row id from the cookie (WHERE id = <cookie>) is gone.
+        $owner = $this->ownerUid();
+        $result = null;
+        if ($owner > 0) {
+            $result = wpjobportal::$_db->get_row(wpjobportal::$_db->prepare(
+                'SELECT id,comments,rate FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobshortlist` WHERE jobid = %d AND uid = %d',
+                (int) $jobid,
+                $owner
+            ));
         }
-        if ($query != null) {
-            $result = wpjobportal::$_db->get_row($query);
-            if (wpjobportal::$wpjobportal_theme_chk == 1) {
-                // to handle fatal error in case of new job shortlist
-                if(is_null($result)){
-                    $result = new stdClass();
-                }
-
-                $result->jobData = WPJOBPORTALincluder::getJSModel('job')->getJobForApply($jobid);
+        if (wpjobportal::$wpjobportal_theme_chk == 1) {
+            // to handle fatal error in case of new job shortlist
+            if (!is_object($result)) {
+                $result = new stdClass();
             }
+            $result->jobData = WPJOBPORTALincluder::getJSModel('job')->getJobForApply($jobid);
             return $result;
-        } else {
-            return false;
         }
+        return $result ? $result : false;
     }
 
     function getShortListViewByJobIdJobPortal(){
@@ -464,6 +468,9 @@ class WPJOBPORTALshortlistModel {
             die( 'Security check Failed' );
         }
         $jobid = WPJOBPORTALrequest::getVar('jobid');
+        if (!$this->savingEnabled()) { // Security (2.9.2, Patchstack 40802): nothing while job saving is off
+            $jobid = null;
+        }
         if ($jobid != null && is_numeric($jobid)) {
             $result = $this->getDataForShortlist($jobid);
             $comment = (isset($result->comments)) ? $result->comments : '';

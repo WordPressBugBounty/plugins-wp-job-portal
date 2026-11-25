@@ -263,7 +263,10 @@ class WPJOBPORTALJobController {
                                 if($wpjobportal_visitor_add_job == 1) {
                                     $wpjobportal_layout = 'visitoraddjob';
                                     $wpjobportal_module = "visitorcanaddjob";
-                                    $wpjobportal_id = WPJOBPORTALrequest::getVar('wpjobportalid');
+                                    // Security (2.9.2): always an empty form, as Marketplace's own visitor
+                                    // route does. The id from the address loaded any company (with its contact
+                                    // e-mail and address) and any job, published or not, into a visitor's form.
+                                    $wpjobportal_id = '';
                                     WPJOBPORTALincluder::getJSModel('company')->getCompanybyId($wpjobportal_id);
                                     if (isset(wpjobportal::$_data[0])) {
                                         wpjobportal::$_data[4] = wpjobportal::$_data[0]; //company data
@@ -423,6 +426,11 @@ class WPJOBPORTALJobController {
     // }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')

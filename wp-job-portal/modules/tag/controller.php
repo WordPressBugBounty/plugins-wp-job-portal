@@ -34,6 +34,11 @@ class WPJOBPORTALTagController {
     }
 
     function canaddfile($layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         if (WPJOBPORTALrequest::getVar('form_request', 'post', '') == 'wpjobportal')
             return false;
         elseif (WPJOBPORTALrequest::getVar('action', 'get', '') == 'wpjobportaltask')
@@ -80,7 +85,7 @@ class WPJOBPORTALTagController {
         $pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $result = WPJOBPORTALincluder::getJSModel('tag')->publishUnpublish($ids, 1); //  for publish
-        $msg = WPJOBPORTALMessages::getMessage($result, 'record');
+        $msg = WPJOBPORTALMessages::getMessage($result, 'tag');
         WPJOBPORTALMessages::setLayoutMessage($msg['message'], $msg['status'],$this->_msgkey);
         $url = admin_url("admin.php?page=wpjobportal_tag&wpjobportallt=tags");
         if ($pagenum)
@@ -99,7 +104,7 @@ class WPJOBPORTALTagController {
         $pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $result = WPJOBPORTALincluder::getJSModel('tag')->publishUnpublish($ids, 0); //  for unpublish
-        $msg = WPJOBPORTALMessages::getMessage($result, 'record');
+        $msg = WPJOBPORTALMessages::getMessage($result, 'tag');
         WPJOBPORTALMessages::setLayoutMessage($msg['message'], $msg['status'],$this->_msgkey);
         $url = admin_url("admin.php?page=wpjobportal_tag&wpjobportallt=tags");
         if ($pagenum)

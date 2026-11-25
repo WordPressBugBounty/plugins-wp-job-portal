@@ -7407,8 +7407,10 @@ label.wjportal-input-box-switch {
     color: #999;
 }
 
+/* 2026-11-24: a placeholder is a hint, not a value. It was the body text colour, so an empty field
+   looked filled. Pro's Elegant design keeps its own faint colour; #6b7280 keeps 4.8:1 on white. */
 div.wjportal-form-row div.wjportal-form-value input[type="text"]::placeholder {
-    color: var(--wpjp-body-font-color) !important;
+    color: var(--wpjp-ed-faint, #6b7280) !important;
     font-size: var(--wpjp-body-font-size) !important;
 
 }

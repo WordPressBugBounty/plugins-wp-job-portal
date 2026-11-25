@@ -28,8 +28,8 @@ $wpjobportal_countryid = get_option("wpjobportal_countryid_for_stateid");
                 $wpjobportal_state_id = (int) get_option('wpjobportal_countryid_for_stateid');
                 ?>
                 <div class="wpjobportal-admin--backlink-wrap">
-                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_state&wpjobportal_restore_results='.$wpjobportal_token.'&countryid='.esc_attr($wpjobportal_state_id))); ?>" title="<?php echo esc_attr(__('Back To Listing', 'wp-job-portal')); ?>">
-                        <?php echo esc_html(__('Back To Listing', 'wp-job-portal')); ?>
+                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_state&wpjobportal_restore_results='.$wpjobportal_token.'&countryid='.esc_attr($wpjobportal_state_id))); ?>" title="<?php echo esc_attr(__('Back to Listing', 'wp-job-portal')); ?>">
+                        <?php echo esc_html(__('Back to Listing', 'wp-job-portal')); ?>
                     </a>
                 </div>
             <?php }?>

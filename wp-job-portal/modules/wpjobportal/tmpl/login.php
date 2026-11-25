@@ -59,7 +59,6 @@ if (wpjobportal::$_error_flag == null) {
                         }       
                  ?>
 
-            <?php do_action('wpjobportal_addons_social_login') ?>
         </div>
     </div>
 <?php 

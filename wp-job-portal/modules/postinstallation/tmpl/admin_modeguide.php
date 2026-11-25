@@ -47,7 +47,7 @@ $wpjobportal_settings_url = admin_url('admin.php?page=wpjobportal_configuration&
 
             <div class="wjp-mode-guide-cards">
                 <div class="wjp-mode-guide-card<?php echo $wpjobportal_is_careers ? ' is-current' : ''; ?>">
-                    <h2><?php echo esc_html__('Careers &amp; ATS', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('Careers & ATS', 'wp-job-portal'); ?></h2>
                     <?php if ($wpjobportal_is_careers) : ?>
                         <span class="wjp-mode-guide-chip"><?php echo esc_html__('In use', 'wp-job-portal'); ?></span>
                     <?php endif; ?>
@@ -64,7 +64,7 @@ $wpjobportal_settings_url = admin_url('admin.php?page=wpjobportal_configuration&
                 </div>
             </div>
 
-            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('What each mode includes', 'wp-job-portal'); ?></h2>
+            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('What Each Mode Includes', 'wp-job-portal'); ?></h2>
             <p class="wjp-mode-guide-section-intro">
                 <?php echo esc_html__('Everything not listed here works the same in both modes. Only these features change.', 'wp-job-portal'); ?>
             </p>
@@ -74,7 +74,7 @@ $wpjobportal_settings_url = admin_url('admin.php?page=wpjobportal_configuration&
                     <thead>
                         <tr>
                             <th scope="col"><?php echo esc_html__('Feature', 'wp-job-portal'); ?></th>
-                            <th scope="col"><?php echo esc_html__('Careers &amp; ATS', 'wp-job-portal'); ?></th>
+                            <th scope="col"><?php echo esc_html__('Careers & ATS', 'wp-job-portal'); ?></th>
                             <th scope="col"><?php echo esc_html__('Job Marketplace', 'wp-job-portal'); ?></th>
                         </tr>
                     </thead>
@@ -128,7 +128,7 @@ $wpjobportal_settings_url = admin_url('admin.php?page=wpjobportal_configuration&
                 </table>
             </div>
 
-            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('Why a menu item is missing', 'wp-job-portal'); ?></h2>
+            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('Why a Menu Item Is Missing', 'wp-job-portal'); ?></h2>
             <div class="wjp-mode-guide-reasons">
                 <p>
                     <?php echo esc_html__('A hidden menu item is never a licensing limit. It means the current mode has no use for that screen, so it is kept out of the way. Two things happen together:', 'wp-job-portal'); ?>
@@ -141,12 +141,12 @@ $wpjobportal_settings_url = admin_url('admin.php?page=wpjobportal_configuration&
                     <?php echo esc_html__('Switching modes brings the menu entry back and unlocks its settings again. Your jobs, companies, candidates and applications are never deleted or reset by a mode change.', 'wp-job-portal'); ?>
                 </p>
                 <p class="wjp-mode-guide-links">
-                    <a class="wjp-mode-guide-btn" href="<?php echo esc_url($wpjobportal_setup_url); ?>"><?php echo esc_html__('Change your mode', 'wp-job-portal'); ?></a>
-                    <a class="wjp-mode-guide-btn is-secondary" href="<?php echo esc_url($wpjobportal_settings_url); ?>"><?php echo esc_html__('Open settings', 'wp-job-portal'); ?></a>
+                    <a class="wjp-mode-guide-btn" href="<?php echo esc_url($wpjobportal_setup_url); ?>"><?php echo esc_html__('Change Your Mode', 'wp-job-portal'); ?></a>
+                    <a class="wjp-mode-guide-btn is-secondary" href="<?php echo esc_url($wpjobportal_settings_url); ?>"><?php echo esc_html__('Open Settings', 'wp-job-portal'); ?></a>
                 </p>
             </div>
 
-            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('Differences that are not locked', 'wp-job-portal'); ?></h2>
+            <h2 class="wjp-mode-guide-section-title"><?php echo esc_html__('Differences That Are Not Locked', 'wp-job-portal'); ?></h2>
             <p class="wjp-mode-guide-section-intro">
                 <?php echo esc_html__('Choosing a mode also sets a few sensible starting values, such as whether the employer area is enabled and whether a company is required on a job. Those are only defaults: you can change them at any time, and they are not marked "Set by mode".', 'wp-job-portal'); ?>
             </p>

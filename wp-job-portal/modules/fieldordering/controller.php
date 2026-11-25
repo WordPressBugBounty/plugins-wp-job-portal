@@ -49,6 +49,11 @@ class WPJOBPORTALfieldorderingController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')
@@ -75,7 +80,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldsRequiredOrNot($wpjobportal_ids, 1); // required
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'fieldordering');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -95,7 +100,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldsRequiredOrNot($wpjobportal_ids, 0); // notrequired
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'fieldordering');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -115,7 +120,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldsPublishedOrNot($wpjobportal_ids, 1);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -135,7 +140,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldsPublishedOrNot($wpjobportal_ids, 0);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -155,7 +160,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->visitorFieldsPublishedOrNot($wpjobportal_ids, 1);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -175,7 +180,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->visitorFieldsPublishedOrNot($wpjobportal_ids, 0);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -189,7 +194,7 @@ class WPJOBPORTALfieldorderingController {
     //     $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
     //     $wpjobportal_id = WPJOBPORTALrequest::getVar('fieldid');
     //     $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldOrderingUp($wpjobportal_id);
-    //     $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'fieldordering');
+    //     $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
     //     WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
     //     $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
     //     if ($wpjobportal_pagenum)
@@ -203,7 +208,7 @@ class WPJOBPORTALfieldorderingController {
     //     $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
     //     $wpjobportal_id = WPJOBPORTALrequest::getVar('fieldid');
     //     $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->fieldOrderingDown($wpjobportal_id);
-    //     $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'fieldordering');
+    //     $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
     //     WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
     //     $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_fieldordering&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
     //     if ($wpjobportal_pagenum)
@@ -287,7 +292,7 @@ class WPJOBPORTALfieldorderingController {
         $wpjobportal_is_section_headline = WPJOBPORTALrequest::getVar('is_section_headline','',0);
         $wpjobportal_ff = WPJOBPORTALrequest::getVar('ff','',1);// 1 is to make sure the page does not show warnings in case of parameter drop
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('fieldordering')->deleteUserField($wpjobportal_id,$wpjobportal_is_section_headline);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'fieldordering');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, WPJOBPORTAL_FIELDORDERING);
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_fieldordering&ff=".esc_attr($wpjobportal_ff)));
         if ($wpjobportal_pagenum)

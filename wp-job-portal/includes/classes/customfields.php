@@ -26,8 +26,14 @@ class WPJOBPORTALcustomfields {
         //    }
         //}
         $wpjobportal_visibleclass = "";
+        $wpjobportal_starts_hidden = false;
         if (isset($wpjobportal_field->visibleparams) && $wpjobportal_field->visibleparams != ''){
-            $wpjobportal_visibleclass = " visible js-form-custm-flds-wrp";
+            // 2026-11-20 (tester): start shown when the resume's saved parent value already meets
+            // the condition, as job and company forms do (Finding 45). Only this resume's own
+            // params are used ('' for a new resume = hidden); js-form-custm-flds-wrp always stays.
+            $wpjobportal_starts_shown = $this->visibleFieldStartsShown($wpjobportal_field, is_string($obj_params) ? $obj_params : '');
+            $wpjobportal_visibleclass = $wpjobportal_starts_shown ? " js-form-custm-flds-wrp" : " visible js-form-custm-flds-wrp";
+            $wpjobportal_starts_hidden = !$wpjobportal_starts_shown;
         }
         $wpjobportal_themebfclass = " ".$this->class_prefix."-bigfont ";
         if(null != $wpjobportal_themecall){
@@ -66,6 +72,12 @@ class WPJOBPORTALcustomfields {
                 $cssclass = "";
             // }
         }
+        // 2026-11-24: a required field that starts hidden by its condition is not required until it
+        // is shown (common.js isFieldRequired() adds it then), as formCustomFields() does for job and
+        // company forms. A hidden required field can never be filled, so Save Resume did nothing.
+        if ($wpjobportal_starts_hidden) {
+            $cssclass = "";
+        }
         $wpjobportal_html .= ' </div><div class="' . $wpjobportal_div3 . '">';
 
         $wpjobportal_resumeTitle = wpjobportal::wpjobportal_getVariableValue($wpjobportal_field->fieldtitle);
@@ -103,7 +115,10 @@ class WPJOBPORTALcustomfields {
         }
 
         $specialClass='';
-        if($wpjobportal_value != ''){
+        // 2026-11-20 (tester): common.js shows every .specialClass field on load. A conditional field
+        // gets it only when its condition is met (a field whose parent is empty starts hidden; its
+        // saved value is still posted, so nothing is lost).
+        if($wpjobportal_value != '' && $this->conditionalFieldStartsShown($wpjobportal_field, is_string($obj_params) ? $obj_params : '')){
             $specialClass = ' specialClass ';
         }
 
@@ -770,6 +785,22 @@ class WPJOBPORTALcustomfields {
      * @param string|null $wpjobportal_params Saved params JSON; default: the record being edited.
      * @return bool
      */
+    /**
+     * 2026-11-20: may this field carry the specialClass marker (common.js shows every
+     * .specialClass field on load)? A field without a condition: yes. A conditional
+     * field: only when visibleFieldStartsShown() says its condition is met.
+     *
+     * @param object      $wpjobportal_field  Field row.
+     * @param string|null $wpjobportal_params Saved params JSON; null: the record being edited.
+     * @return bool
+     */
+    function conditionalFieldStartsShown($wpjobportal_field, $wpjobportal_params = null) {
+        if (!is_object($wpjobportal_field) || empty($wpjobportal_field->visibleparams)) {
+            return true;
+        }
+        return $this->visibleFieldStartsShown($wpjobportal_field, $wpjobportal_params);
+    }
+
     function visibleFieldStartsShown($wpjobportal_field, $wpjobportal_params = null) {
         if (!is_object($wpjobportal_field) || empty($wpjobportal_field->visibleparams)) {
             return false;
@@ -849,6 +880,7 @@ class WPJOBPORTALcustomfields {
         $fvalue = "";
         $wpjobportal_value = "";
         $wpjobportal_userdataid = "";
+        $wpjobportal_sc_params = null; // params the value is read from (null = the record being edited)
         if ($wpjobportal_resumeform == 1) {
             if($wpjobportal_section == 1 || $wpjobportal_section == 5 || $wpjobportal_section == 6){ // personal section
                 if(isset(wpjobportal::$_data[0]['personal_section'])){
@@ -875,6 +907,7 @@ class WPJOBPORTALcustomfields {
                     $wpjobportal_value = wpjobportal::$_data[0]['language_section']->params;
                 }
             }
+            $wpjobportal_sc_params = is_string($wpjobportal_value) ? $wpjobportal_value : '';
             if($wpjobportal_value){ // data has been stored
                 $wpjobportal_userfielddataarray = json_decode($wpjobportal_value);
                 $wpjobportal_valuearray = json_decode($wpjobportal_value,true);
@@ -923,7 +956,8 @@ class WPJOBPORTALcustomfields {
         $wpjobportal_theme_string = '';
         $wpjobportal_html = '';
         $specialClass = '';
-        if($wpjobportal_value != ''){
+        // 2026-11-20: see formCustomFieldsResume() - a conditional field only when its condition is met.
+        if($wpjobportal_value != '' && $this->conditionalFieldStartsShown($wpjobportal_field, $wpjobportal_sc_params)){
             $specialClass = ' specialClass ';
         }
         switch ($wpjobportal_field->userfieldtype) {

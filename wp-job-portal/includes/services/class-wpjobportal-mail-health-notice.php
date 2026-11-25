@@ -117,24 +117,26 @@ class WPJOBPORTAL_Mail_Health_Notice {
         $stats = WPJOBPORTAL_Notification_Service::get_stats();
         $error = isset($stats['last_error']) ? (string) $stats['last_error'] : '';
         $dismiss = wp_nonce_url(admin_url('admin-post.php?action=' . self::DISMISS_ACTION . '&until=' . rawurlencode($failures['last'])), self::DISMISS_ACTION);
+        /* translators: 1: number of emails, 2: date and time */
+        $detail = sprintf(_n('%1$s email failed since %2$s.', '%1$s emails failed since %2$s.', $failures['count'], 'wp-job-portal'), number_format_i18n($failures['count']), self::local_date($failures['first']))
+            . ' ' . __('Applicants, employers and you may be missing messages.', 'wp-job-portal');
+        if ($error !== '') {
+            /* translators: %s: error from WordPress mail */
+            $detail .= ' ' . sprintf(__('Last error: %s', 'wp-job-portal'), $error);
+        }
+        // Frame A: one slim red line at the top of the page (the menu script moves it there).
         ?>
-        <div class="notice notice-error wpjobportal-mail-notice">
-            <p>
+        <div class="notice notice-error wpjobportal-mail-notice wpjp-alertline" role="alert">
+            <svg class="wpjp-alertline-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2zM12 10v4M12 17.5h.01"/></svg>
+            <p class="wpjp-alertline-t" title="<?php echo esc_attr($detail); ?>">
                 <strong><?php echo esc_html__('Emails from your job board are not being sent.', 'wp-job-portal'); ?></strong>
-                <?php
-                /* translators: 1: number of emails, 2: date and time */
-                echo esc_html(sprintf(_n('%1$s email failed since %2$s.', '%1$s emails failed since %2$s.', $failures['count'], 'wp-job-portal'), number_format_i18n($failures['count']), self::local_date($failures['first'])));
-                echo ' ' . esc_html__('Applicants, employers and you may be missing messages.', 'wp-job-portal');
-                if ($error !== '') {
-                    echo ' ' . esc_html(sprintf(/* translators: %s: error from WordPress mail */ __('Last error: %s', 'wp-job-portal'), $error));
-                }
-                ?>
+                <span><?php echo esc_html($detail); ?></span>
             </p>
-            <p>
-                <a class="button button-primary" href="<?php echo esc_url(self::test_url()); ?>"><?php echo esc_html__('Send a test email', 'wp-job-portal'); ?></a>
-                <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_systemstatus')); ?>"><?php echo esc_html__('System status', 'wp-job-portal'); ?></a>
-                <a class="button-link" href="<?php echo esc_url($dismiss); ?>"><?php echo esc_html__('Dismiss until the next failure', 'wp-job-portal'); ?></a>
-            </p>
+            <span class="wpjp-alertline-acts">
+                <a class="wpjp-alertline-btn" href="<?php echo esc_url(self::test_url()); ?>"><?php echo esc_html__('Send a Test Email', 'wp-job-portal'); ?></a>
+                <a class="wpjp-alertline-link" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_systemstatus')); ?>"><?php echo esc_html__('System status', 'wp-job-portal'); ?></a>
+                <a class="wpjp-alertline-x" href="<?php echo esc_url($dismiss); ?>" title="<?php echo esc_attr__('Dismiss until the next failure', 'wp-job-portal'); ?>"><span class="screen-reader-text"><?php echo esc_html__('Dismiss until the next failure', 'wp-job-portal'); ?></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+            </span>
         </div>
         <?php
     }

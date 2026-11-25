@@ -89,9 +89,14 @@ class WPJOBPORTAL_Google_Maps {
         }
         // Constructors and helpers the plugin's map code touches; each one does nothing.
         echo '<script id="wpjobportal-no-maps-js">(function(w){if(w.google&&w.google.maps){return;}'
-            . 'var N=function(){};N.prototype={setCenter:N,setZoom:N,setMap:N,setPosition:N,getPosition:function(){return null;},open:N,close:N,setContent:N,fitBounds:N,extend:N,panTo:N,addListener:N};'
+            . 'var N=function(){};N.prototype={setCenter:N,setZoom:N,setMap:N,setPosition:N,getPosition:function(){return null;},open:N,close:N,setContent:N,fitBounds:N,extend:N,panTo:N,addListener:N,geocode:N};'
             . 'var F=function(){var f=function(){};f.prototype=N.prototype;return f;};'
-            . 'w.google=w.google||{};w.google.maps={Map:F(),Marker:F(),InfoWindow:F(),LatLng:F(),LatLngBounds:F(),Geocoder:F(),Circle:F(),'
+            // A point keeps its numbers and a pin keeps its point: the forms read marker.position.lat()
+            // for jobs and resumes that already have coordinates (they threw without it), and copy the
+            // same numbers back, so saved coordinates stay as they are.
+            . 'var L=function(a,b){this.a=Number(a);this.b=Number(b);};L.prototype={lat:function(){return this.a;},lng:function(){return this.b;},toString:function(){return "("+this.a+", "+this.b+")";}};'
+            . 'var M=function(o){this.position=(o&&o.position)||null;};M.prototype=new N();M.prototype.getPosition=function(){return this.position;};M.prototype.setPosition=function(p){this.position=p;};'
+            . 'w.google=w.google||{};w.google.maps={Map:F(),Marker:M,InfoWindow:F(),LatLng:L,LatLngBounds:F(),Geocoder:F(),Circle:F(),'
             . 'places:{Autocomplete:F(),SearchBox:F()},MapTypeId:{ROADMAP:"roadmap",SATELLITE:"satellite",HYBRID:"hybrid",TERRAIN:"terrain"},'
             . 'Animation:{},ControlPosition:{},event:{addListener:N,addDomListener:N,trigger:N,clearListeners:N},importLibrary:function(){return Promise.reject(new Error("no Google Maps key"));}};'
             . 'w.wpjobportalMapsDisabled=true;})(window);</script>' . "\n";

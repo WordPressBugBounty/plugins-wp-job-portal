@@ -182,6 +182,10 @@ class WPJOBPORTALUserModel {
      * Leaves its result in wpjobportal::$_data['userlist'].
      */
     function getAdminUserList() {
+        // Security (2.9.2, Patchstack 40801): admin data, only for a user allowed to open the WP Job Portal admin.
+        if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return;
+        }
         $db = wpjobportal::$_db;
         $p = $db->prefix . 'wj_portal_';
         $get = function ($key) {
@@ -740,7 +744,8 @@ class WPJOBPORTALUserModel {
         $wpjobportal_inquery = "";
 
         if ($wpjobportal_name != null) {
-            $wpjobportal_inquery .= " AND ( user.first_name LIKE '%" . esc_sql($wpjobportal_name) . "%' OR user.last_name LIKE '%" . esc_sql($wpjobportal_name) . "%' ) ";
+            // Also the full name, so "employer 02" finds a user stored as first "employer" + last "02".
+            $wpjobportal_inquery .= " AND ( user.first_name LIKE '%" . esc_sql($wpjobportal_name) . "%' OR user.last_name LIKE '%" . esc_sql($wpjobportal_name) . "%' OR CONCAT_WS(' ', user.first_name, user.last_name) LIKE '%" . esc_sql($wpjobportal_name) . "%' ) ";
         }
         if ($uname != null) {
             $wpjobportal_inquery .= " AND  u.user_login LIKE  '%" . esc_sql($uname) . "%' ";
@@ -937,11 +942,6 @@ class WPJOBPORTALUserModel {
         return $wpjobportal_html;
     }
 
-    function checkUserBySocialID($wpjobportal_socialid) {
-        $query = "SELECT id FROM `" . wpjobportal::$_db->prefix . "wj_portal_users` WHERE socialid = '" . esc_sql($wpjobportal_socialid) . "'";
-        $wpjobportal_result = wpjobportal::$_db->get_var($query);
-        return $wpjobportal_result;
-    }
 
     function getUserData($wpjobportal_id){
         if (!is_numeric($wpjobportal_id))
@@ -967,7 +967,7 @@ class WPJOBPORTALUserModel {
             }elseif(wpjobportal::$_data[0]->roleid == 2){
                 //jobseeker
                 $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid=" . (int) ($wpjobportal_id);
-                wpjobportal::$wpjobportal_data['resume'] = wpjobportal::$_db->get_var($query);
+                wpjobportal::$_data['resume'] = wpjobportal::$_db->get_var($query); // 2026-11-20: was $wpjobportal_data (undeclared), so the count never showed
 
                 $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply`  WHERE uid=" . (int) ($wpjobportal_id);
                 wpjobportal::$_data['jobapply'] = wpjobportal::$_db->get_var($query);
@@ -1050,6 +1050,10 @@ class WPJOBPORTALUserModel {
         // (an update only writes the keys it is given).
         if (!wpjobportal::$_common->wpjp_isadmin()) {
             unset($wpjobportal_data['roleid'], $wpjobportal_data['status'], $wpjobportal_data['uid'], $wpjobportal_data['socialid'], $wpjobportal_data['socialmedia'], $wpjobportal_data['created'], $wpjobportal_data['photo']);
+            // Security (2.9.2): nor the portal e-mail address. The profile form does not
+            // post it (its field is wpjobportal_user_email); a crafted `emailaddress` sent
+            // the account's portal mail, and privacy-export matches, to another address.
+            unset($wpjobportal_data['emailaddress']);
         }
         $wpjobportal_row = WPJOBPORTALincluder::getJSTable('users');
         if(!$wpjobportal_row->bind($wpjobportal_data)) {

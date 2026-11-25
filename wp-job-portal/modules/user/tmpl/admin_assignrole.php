@@ -20,24 +20,24 @@
                 <form id="userpopupsearch">
                     <div class="popup-form-fields-wrp">
                         <div class="popup-form-field search-value">
-                            <input type="text" name="uname" id="uname" placeholder="<?php echo esc_attr(__('Username', 'wp-job-portal'));?>" />
+                            <input type="text" name="uname" id="wjp-pop-uname" placeholder="<?php echo esc_attr(__('Username', 'wp-job-portal'));?>" />
                         </div>
                         <div class="popup-form-field search-value">
-                            <input type="text" name="name" id="name" placeholder="<?php echo esc_attr(__('Name', 'wp-job-portal'));?>" />
+                            <input type="text" name="name" id="wjp-pop-name" placeholder="<?php echo esc_attr(__('Name', 'wp-job-portal'));?>" />
                         </div>
                         <div class="popup-form-field search-value">
-                            <input type="text" name="email" id="email" placeholder="<?php echo esc_attr(__('Email Address', 'wp-job-portal'));?>"/>
+                            <input type="text" name="email" id="wjp-pop-email" placeholder="<?php echo esc_attr(__('Email Address', 'wp-job-portal'));?>"/>
                         </div>
                         <div class="popup-form-btn-wrp">
                             <input type="submit" class="popup-search-btn" value="<?php echo esc_attr(__('Search', 'wp-job-portal'));?>" />
-                            <input type="submit" class="popup-reset-btn" onclick="document.getElementById('name').value = '';document.getElementById('uname').value = ''; document.getElementById('email').value = '';" value="<?php echo esc_attr(__('Reset', 'wp-job-portal'));?>" />
+                            <input type="submit" class="popup-reset-btn" onclick="document.getElementById('wjp-pop-name').value = '';document.getElementById('wjp-pop-uname').value = ''; document.getElementById('wjp-pop-email').value = '';" value="<?php echo esc_attr(__('Reset', 'wp-job-portal'));?>" />
                         </div>
                     </div>
                 </form>
             </div>
             <div id="popup-record-data"></div>
         </div>
-        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Assign role', 'wp-job-portal'), __('Give a user who has no role yet the employer or job seeker role.', 'wp-job-portal'), __('Role details', 'wp-job-portal'), 'wpjobportal-form'); ?>
+        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Assign Role', 'wp-job-portal'), __('Give a user who has no role yet the employer or job seeker role.', 'wp-job-portal'), __('Role Details', 'wp-job-portal'), 'wpjobportal-form'); ?>
         <!-- page content -->
         <div id="wpjobportal-admin-wrapper">
             <form id="wpjobportal-form" class="wpjobportal-form wjpl-form wjpl-form-simple" method="post" action="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_user&task=assignuserrole")); ?>"><?php WPJOBPORTAL_Admin_Form_UI::simple_open(); ?>
@@ -125,9 +125,9 @@
         jQuery(document).on('submit', 'form#userpopupsearch', function (e) {
             e.preventDefault();
             e.preventDefault();
-            var username = jQuery('input#uname').val();
-            var name = jQuery('input#name').val();
-            var emailaddress = jQuery('input#email').val();
+            var username = jQuery('input#wjp-pop-uname').val();
+            var name = jQuery('input#wjp-pop-name').val();
+            var emailaddress = jQuery('input#wjp-pop-email').val();
             var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'user', task: 'getAllRoleLessUsersAjax', name: name, uname: username, email: emailaddress, listfor: 1, '_wpnonce':'". esc_attr(wp_create_nonce("get-all-role-less-users-ajax"))."'}, function (data) {
                 if (data) {

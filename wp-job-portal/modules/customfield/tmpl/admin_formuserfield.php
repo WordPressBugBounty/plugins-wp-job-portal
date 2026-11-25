@@ -103,7 +103,7 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                 </div>
                 <?php if(!isset(wpjobportal::$_data[0]['userfield']->id) || ((wpjobportal::$_data[0]['userfield']->isuserfield == 1 || wpjobportal::$_data[0]['userfield']->cannotshowonlisting == 0) && !((wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->section != 1 )))){ ?>
                 <div class="wpjobportal-form-wrapper">
-                    <div class="wpjobportal-form-title"><?php echo esc_html(__('Show On Listing', 'wp-job-portal')); ?></div>
+                    <div class="wpjobportal-form-title"><?php echo esc_html(__('Show on Listing', 'wp-job-portal')); ?></div>
                     <div class="wpjobportal-form-value"><?php echo wp_kses(WPJOBPORTALformfield::select('showonlisting', $wpjobportal_yesno, isset(wpjobportal::$_data[0]['userfield']->showonlisting) ? esc_html(wpjobportal::$_data[0]['userfield']->showonlisting) : 0, '', array('class' => 'inputbox one wpjobportal-form-select-field')),WPJOBPORTAL_ALLOWED_TAGS); ?></div>
                 </div>
                 <?php } ?>
@@ -118,7 +118,7 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                                     $wpjobportal_farray = array('class' => 'inputbox one wpjobportal-form-select-field', 'data-validation' => 'required', 'onChange' => 'disableListingField(); comboOfFieldsBySection(this.value);');
                                 }
                                 echo wp_kses(WPJOBPORTALformfield::select('section', $wpjobportal_sectionarray, isset(wpjobportal::$_data[0]['userfield']->section) ? wpjobportal::$_data[0]['userfield']->section : '', '', $wpjobportal_farray),WPJOBPORTAL_ALLOWED_TAGS);
-                                echo '<span class="wpjobportal-fieldordering-warning">[ '.esc_html(__('Section cannot be changeable in edit case','wp-job-portal')).' ]</span>';
+                                echo '<span class="wpjobportal-fieldordering-warning">'.esc_html(__('The section cannot be changed after the field is saved.','wp-job-portal')).'</span>';
                             ?>
                         </div>
                     </div>
@@ -140,7 +140,7 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                 </div>
                 <?php } ?>
                 <div class="wpjobportal-form-wrapper">
-                    <div class="wpjobportal-form-title"><?php echo esc_html(__('Place Holder', 'wp-job-portal')); ?></div>
+                    <div class="wpjobportal-form-title"><?php echo esc_html(__('Placeholder', 'wp-job-portal')); ?></div>
                     <div class="wpjobportal-form-value"><?php echo wp_kses(WPJOBPORTALformfield::text('placeholder', isset(wpjobportal::$_data[0]['userfield']->placeholder) ? wpjobportal::$_data[0]['userfield']->placeholder : '', array('class' => 'inputbox one wpjobportal-form-input-field','maxlength'=>225)),WPJOBPORTAL_ALLOWED_TAGS); ?></div>
                 </div>
                 <div class="wpjobportal-form-wrapper">
@@ -173,9 +173,7 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                                 <?php echo wp_kses(WPJOBPORTALformfield::select('visibleValue', isset(wpjobportal::$_data[0]['visibleValue']) ? wpjobportal::$_data[0]['visibleValue'] : '', isset(wpjobportal::$_data[0]['visibleparams']['visibleValue']) ? wpjobportal::$_data[0]['visibleparams']['visibleValue'] : '', esc_html(__('Select Child', 'wp-job-portal')), array('class' => 'inputbox one wpjobportal-form-select-field wpjobportal-form-input-field-visible')), WPJOBPORTAL_ALLOWED_TAGS); ?>
                             </span>
                             <?php echo wp_kses(WPJOBPORTALformfield::select('visibleCondition', $wpjobportal_equalnotequal, isset(wpjobportal::$_data[0]['visibleparams']['visibleCondition']) ? wpjobportal::$_data[0]['visibleparams']['visibleCondition'] : '2', esc_html(__('Select Condition', 'wp-job-portal')), array('class' => 'inputbox one wpjobportal-form-select-field wpjobportal-form-input-field-visible')), WPJOBPORTAL_ALLOWED_TAGS); ?>
-                        </div>
-                        <div class="wpjobportal-form-desc">
-                            <?php echo esc_html(__('To use this feature please fill the above three fields.', 'wp-job-portal')); ?>
+                            <div class="wpjobportal-form-desc"><?php echo esc_html(__('Shows this field only when another field has a chosen value: pick the field, its value and the condition.', 'wp-job-portal')); ?></div>
                         </div>
                     </div>
                 <?php //} ?>

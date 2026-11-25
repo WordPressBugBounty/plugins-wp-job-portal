@@ -14,15 +14,10 @@ class WPJOBPORTALCommonController {
 
     function handleRequest() {
         $wpjobportal_layout = WPJOBPORTALrequest::getLayout('wpjobportallt', null, 'newinwpjobportal');
-        // Security: the social-id cookie is not an identity (see
-        // WPJOBPORTALuser::trustedSocialId()), so it no longer lets a visitor
-        // past the "please log in" check on the role-selection page.
-        WPJOBPORTALincluder::getClassesInclude('user'); // not loaded yet on some requests (admin tasks such as Make default): calling it unloaded was a fatal error
-        $wpjobportal_socialUser = WPJOBPORTALuser::trustedSocialId();
         if (self::canaddfile($wpjobportal_layout)) {
             switch ($wpjobportal_layout) {
                 case 'newinwpjobportal':
-                    if(WPJOBPORTALincluder::getObjectClass('user')->isguest() && !$wpjobportal_socialUser){
+                    if(WPJOBPORTALincluder::getObjectClass('user')->isguest()){ // 2.9.2: no social-login identity any more
                         $wpjobportal_link = get_permalink();
                         $wpjobportal_linktext = esc_html(__('Login','wp-job-portal'));
                         wpjobportal::$_error_flag_message = WPJOBPORTALLayout::setMessageFor(1 , $wpjobportal_link , $wpjobportal_linktext,1);
@@ -62,6 +57,11 @@ class WPJOBPORTALCommonController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (WPJOBPORTALrequest::getVar('form_request', 'post', '') == 'wpjobportal')

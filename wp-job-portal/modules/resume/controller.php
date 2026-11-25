@@ -156,14 +156,9 @@ class WPJOBPORTALResumeController {
                             // A string even when the address names no resume, so a missing id
                             // reaches "not found" below instead of raising warnings on the way.
                             $wpjobportal_resumeid = (string) WPJOBPORTALrequest::getVar('wpjobportalid');
-                            $wpjobportal_socialid = WPJOBPORTALrequest::getVar('jsscid');
-                            //check for the social id
-                            if ((!is_numeric($wpjobportal_resumeid) && wpjobportalphplib::wpJP_substr($wpjobportal_resumeid, 0, 3) == 'sc-') || $wpjobportal_socialid != null) { // social
-                                $wpjobportal_idarray = wpjobportalphplib::wpJP_explode('-', $wpjobportal_resumeid);
-                                $wpjobportal_profileid = $wpjobportal_idarray[1];
-                                wpjobportal::$_data['socialprofileid'] = $wpjobportal_profileid;
-                                wpjobportal::$_data['socialprofile'] = true;
-                            } else {
+                            // 2.9.2: Social Login is removed. Its "sc-<id>" / jsscid profile ids skipped the checks below and
+                            // then called a class that is not there (a fatal error); every id is now a resume id.
+                            {
                                 $wpjobportal_resumeowner = true;
                                 $wpjobportal_idarray = wpjobportalphplib::wpJP_explode('-', $wpjobportal_resumeid);
                                 $wpjobportal_resumeid = !empty($wpjobportal_idarray) ? end($wpjobportal_idarray) : '';
@@ -467,6 +462,18 @@ class WPJOBPORTALResumeController {
                                         wpjobportal::$wpjobportal_data['resumeid'] = sanitize_key($_SESSION['wp-wpjobportal']['resumeid']);
                                     }
                                 }
+                                // Security (2.9.2): an existing resume opens in this form only for an
+                                // administrator, its owner, or the visitor whose session made it (as Pro's
+                                // Multi Resume form does). A signed-in user with no portal role counted as a
+                                // "guest" above, so any resume id could be loaded with its contact details.
+                                if (isset(wpjobportal::$wpjobportal_data['resumeid']) && is_numeric(wpjobportal::$wpjobportal_data['resumeid']) && (int) wpjobportal::$wpjobportal_data['resumeid'] > 0
+                                    && !wpjobportal::$_common->wpjp_isadmin()
+                                    && !WPJOBPORTALincluder::getJSModel('resume')->getIfResumeOwner((int) wpjobportal::$wpjobportal_data['resumeid'])) {
+                                    wpjobportal::$_error_flag_message = WPJOBPORTALLayout::setMessageFor(10,null,null,1);
+                                    wpjobportal::$_error_flag_message_for = 2;
+                                    wpjobportal::$_error_flag = true;
+                                    break;
+                                }
                                 // code to make sure the current resume being edidted is not quick apply resume
                                 if(isset(wpjobportal::$wpjobportal_data['resumeid']) && is_numeric(wpjobportal::$wpjobportal_data['resumeid'])){
                                     $quick_apply_check = WPJOBPORTALincluder::getJSModel('resume')->checkQuickApply(wpjobportal::$wpjobportal_data['resumeid']);
@@ -584,6 +591,11 @@ class WPJOBPORTALResumeController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')

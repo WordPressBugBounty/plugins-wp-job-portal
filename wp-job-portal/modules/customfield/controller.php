@@ -44,6 +44,11 @@ class WPJOBPORTALCustomFieldController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')
@@ -110,7 +115,7 @@ class WPJOBPORTALCustomFieldController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('customfield')->fieldsPublishedOrNot($wpjobportal_ids, 1);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'customfield');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_customfield&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -130,7 +135,7 @@ class WPJOBPORTALCustomFieldController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('customfield')->fieldsPublishedOrNot($wpjobportal_ids, 0);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'customfield');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_customfield&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -144,7 +149,7 @@ class WPJOBPORTALCustomFieldController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('customfield')->visitorFieldsPublishedOrNot($wpjobportal_ids, 1);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'customfield');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_customfield&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)
@@ -158,7 +163,7 @@ class WPJOBPORTALCustomFieldController {
         $wpjobportal_fieldfor = WPJOBPORTALrequest::getVar('ff');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('customfield')->visitorFieldsPublishedOrNot($wpjobportal_ids, 0);
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'customfield');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url('admin.php?page=wpjobportal_customfield&wpjobportallt=fieldsordering&ff=' . esc_attr($wpjobportal_fieldfor)));
         if ($wpjobportal_pagenum)

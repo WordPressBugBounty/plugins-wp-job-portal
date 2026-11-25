@@ -345,7 +345,7 @@ wp_register_script( 'wpjobportal-licences', '', array(), WPJOBPORTAL_VERSION, tr
             <section class="wjp-licences-key" aria-labelledby="wjp-licences-key-title">
                 <div class="wjp-licences-key-head">
                     <div>
-                        <h2 id="wjp-licences-key-title"><?php echo esc_html__('Your licence', 'wp-job-portal'); ?></h2>
+                        <h2 id="wjp-licences-key-title"><?php echo esc_html__('Your Licence', 'wp-job-portal'); ?></h2>
                         <p><?php echo esc_html__('One key covers every product in the plan you bought.', 'wp-job-portal'); ?></p>
                     </div>
                     <span class="wjp-licences-chip is-<?php echo esc_attr($wpjobportal_chip[0]); ?>"><?php echo esc_html($wpjobportal_chip[1]); ?></span>
@@ -395,7 +395,7 @@ wp_register_script( 'wpjobportal-licences', '', array(), WPJOBPORTAL_VERSION, tr
                                    value="" placeholder="XXXXX-XXXXX-XXXXX" autocomplete="off" spellcheck="false" required>
                             <button type="submit" class="wjp-licences-btn is-primary" name="wpjobportal_licence_action" value="save"
                                     data-busy="<?php echo esc_attr__('Activating…', 'wp-job-portal'); ?>">
-                                <?php echo esc_html__('Save and activate', 'wp-job-portal'); ?>
+                                <?php echo esc_html__('Save and Activate', 'wp-job-portal'); ?>
                             </button>
                         </div>
                         <p class="wjp-licences-hint">
@@ -419,14 +419,14 @@ wp_register_script( 'wpjobportal-licences', '', array(), WPJOBPORTAL_VERSION, tr
                             <?php } else { ?>
                                 <button type="submit" class="wjp-licences-btn" name="wpjobportal_licence_action" value="refresh"
                                         data-busy="<?php echo esc_attr__('Checking…', 'wp-job-portal'); ?>">
-                                    <?php echo esc_html__('Check again', 'wp-job-portal'); ?>
+                                    <?php echo esc_html__('Check Again', 'wp-job-portal'); ?>
                                 </button>
                             <?php } ?>
                             <?php if ($wpjobportal_active) { ?>
                                 <button type="submit" class="wjp-licences-btn is-link-danger" name="wpjobportal_licence_action" value="deactivate"
                                         data-busy="<?php echo esc_attr__('Releasing…', 'wp-job-portal'); ?>"
                                         data-confirm="<?php echo esc_attr__('Release this site from the licence? Installed products keep working, but installs and updates stop until it is activated again.', 'wp-job-portal'); ?>">
-                                    <?php echo esc_html__('Release this site', 'wp-job-portal'); ?>
+                                    <?php echo esc_html__('Release This Site', 'wp-job-portal'); ?>
                                 </button>
                             <?php } ?>
                         </div>
@@ -438,14 +438,14 @@ wp_register_script( 'wpjobportal-licences', '', array(), WPJOBPORTAL_VERSION, tr
                     <form method="post" action="" data-wpjp-no-pending class="wjp-licences-form">
                         <?php wp_nonce_field('wpjobportal_save_licence', 'wpjobportal_licence_nonce'); ?>
                             <details class="wjp-licences-replace">
-                                <summary><?php echo esc_html__('Replace key', 'wp-job-portal'); ?></summary>
-                                <label class="wjp-licences-label" for="wpjobportal_licence_key"><?php echo esc_html__('New licence key', 'wp-job-portal'); ?></label>
+                                <summary><?php echo esc_html__('Replace Key', 'wp-job-portal'); ?></summary>
+                                <label class="wjp-licences-label" for="wpjobportal_licence_key"><?php echo esc_html__('New Licence Key', 'wp-job-portal'); ?></label>
                                 <div class="wjp-licences-keyrow">
                                     <input type="text" class="wjp-licences-input" id="wpjobportal_licence_key" name="wpjobportal_licence_key"
                                            value="" placeholder="<?php echo esc_attr($wpjobportal_masked); ?>" autocomplete="off" spellcheck="false">
                                     <button type="submit" class="wjp-licences-btn is-primary" name="wpjobportal_licence_action" value="save"
                                             data-busy="<?php echo esc_attr__('Activating…', 'wp-job-portal'); ?>">
-                                        <?php echo esc_html__('Save and activate', 'wp-job-portal'); ?>
+                                        <?php echo esc_html__('Save and Activate', 'wp-job-portal'); ?>
                                     </button>
                                 </div>
                                 <p class="wjp-licences-hint"><?php echo esc_html__('The current key releases this site first, so its slot is given back.', 'wp-job-portal'); ?></p>

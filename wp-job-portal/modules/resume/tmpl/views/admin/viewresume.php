@@ -16,10 +16,7 @@ if( !empty(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_se
         $wpjobportal_extra_featured_class = 'wjportal-view-page-featured-flag';
     }
 }
- if (isset(wpjobportal::$_data['socialprofile']) && wpjobportal::$_data['socialprofile'] == true && in_array('sociallogin', wpjobportal::$_active_addons)) { // social profile
-            $wpjobportal_profileid = wpjobportal::$_data['socialprofileid'];
-            WPJOBPORTALincluder::getObjectClass('SocialLogin')->showprofilebyprofileid($wpjobportal_profileid);
-        } else {
+ { // 2.9.2: Social Login is removed
             $wpjobportal_html = '<div class="wjportal-resume-detail-wrapper '.esc_attr($wpjobportal_extra_featured_class).'">';
             $wpjobportal_isowner = (WPJOBPORTALincluder::getObjectClass('user')->uid() == wpjobportal::$_data[0]['personal_section']->uid) ? 1 : 0;
             $wpjobportal_html .= '<div class="wjportal-resume-detail-left-wrapper">';

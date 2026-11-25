@@ -27,8 +27,8 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                 $wpjobportal_countryid = get_option("wpjobportal_countryid_for_city" );
                 ?>
                 <div class="wpjobportal-admin--backlink-wrap">
-                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_city&wpjobportal_restore_results='.$wpjobportal_token.'&countryid='.$wpjobportal_countryid)); ?>" title="<?php echo esc_attr(__('Back To Listing', 'wp-job-portal')); ?>">
-                        <?php echo esc_html(__('Back To Listing', 'wp-job-portal')); ?>
+                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_city&wpjobportal_restore_results='.$wpjobportal_token.'&countryid='.$wpjobportal_countryid)); ?>" title="<?php echo esc_attr(__('Back to Listing', 'wp-job-portal')); ?>">
+                        <?php echo esc_html(__('Back to Listing', 'wp-job-portal')); ?>
                     </a>
                 </div>
             <?php }?>

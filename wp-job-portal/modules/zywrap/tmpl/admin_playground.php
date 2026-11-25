@@ -52,7 +52,7 @@ $wpjobportal_saved_key = WPJOBPORTAL_AI_Engine::usable('zywrap') ? '1' : ''; // 
 #wpjobportaladmin-wrapper .wpjobportal-zywrap-playground-container .wpjobportal-zywrap-playground-chip.wpjbpis-active svg,
 #wpjobportaladmin-wrapper .wpjobportal-zywrap-playground-container .wpjobportal-zywrap-playground-chip.wpjbpis-active:hover svg{color:#fff !important;stroke:#fff !important}
 /* Generate: the admin's solid primary button. */
-#wpjobportaladmin-wrapper .zywrap-playground-grid .btn-primary{background:var(--wjp-color-primary,#4f46e5);border:1px solid var(--wjp-color-primary,#4f46e5);color:#fff;min-height:44px;padding:0 20px;border-radius:6px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:0 1px 2px rgba(0,0,0,.05);transform:none}
+#wpjobportaladmin-wrapper .zywrap-playground-grid .btn-primary{background:var(--wjp-color-primary,#4f46e5);border:1px solid var(--wjp-color-primary,#4f46e5);color:#fff;min-height:40px;padding:0 20px;border-radius:6px;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:0 1px 2px rgba(0,0,0,.05);transform:none}
 #wpjobportaladmin-wrapper .zywrap-playground-grid .btn-primary:hover,
 #wpjobportaladmin-wrapper .zywrap-playground-grid .btn-primary:focus-visible{background:var(--wjp-color-primary-dark,#4338ca);border-color:var(--wjp-color-primary-dark,#4338ca);color:#fff;transform:none;box-shadow:0 1px 2px rgba(0,0,0,.08);outline:none}
 #wpjobportaladmin-wrapper .zywrap-playground-grid .btn-primary:hover svg{color:#fff !important;stroke:#fff !important}
@@ -60,6 +60,15 @@ $wpjobportal_saved_key = WPJOBPORTAL_AI_Engine::usable('zywrap') ? '1' : ''; // 
 #wpjobportaladmin-wrapper .zywrap-playground-grid .btn-icon{border-radius:6px;border:1px solid #cbd5e1}
 #wpjobportaladmin-wrapper .zywrap-playground-grid .btn-icon:hover{background:var(--wjp-color-primary-bg,#eef2ff);color:var(--wjp-color-primary,#4f46e5);border-color:var(--wjp-color-primary,#4f46e5)}
 #wpjobportaladmin-wrapper .zywrap-playground-grid .output-container{font-size:13px}
+/* 2026-11-23 C7: wrap long AI output lines (keeps its own line breaks) instead of cutting them at the box edge. */
+#wpjobportaladmin-wrapper #zywrap-output{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 2026-11-23 C38: the setup notice reads amber like its bar (was red) and has a real button to AI Settings. */
+#wpjobportaladmin-wrapper .wpjobportal-setup-notice { align-items: center; gap: 10px; flex-wrap: wrap; border-radius: 8px; background: #fffbeb; border-left-color: #f59e0b; }
+#wpjobportaladmin-wrapper .wpjobportal-setup-notice a { color: #92400e; font-weight: 600; }
+#wpjobportaladmin-wrapper .wpjobportal-setup-notice a:hover { color: #78350f; }
+#wpjobportaladmin-wrapper .wpjobportal-setup-notice a.wpjobportal-setup-go { margin-left: auto; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #374151; font-size: 13.5px; text-decoration: none; }
+#wpjobportaladmin-wrapper .wpjobportal-setup-notice a.wpjobportal-setup-go:hover { background: #f9fafb; color: #111827; text-decoration: none; }
+.rtl #wpjobportaladmin-wrapper .wpjobportal-setup-notice a.wpjobportal-setup-go { margin-left: 0; margin-right: auto; }
 </style>
 <div id="wpjobportaladmin-wrapper">
     <div id="wpjobportaladmin-leftmenu">
@@ -92,19 +101,21 @@ $wpjobportal_saved_key = WPJOBPORTAL_AI_Engine::usable('zywrap') ? '1' : ''; // 
                         <div style="clear: both;">
                             <?php if(!$wpjobportal_saved_key): ?>
                                 <div class="wpjobportal-setup-notice">
-                                    <span class="dashicons dashicons-warning" style="font-size: 24px; color: #d63638;"></span>
+                                    <span class="dashicons dashicons-warning" style="font-size: 24px; color: #b45309;"></span>
                                     <a href="<?php echo esc_url(admin_url("admin.php?page=wpjobportal_zywrap&wpjobportallt=zywrap")); ?>">
                                         <?php echo esc_html(__('Setup Required: Please add your API Key in settings.', 'wp-job-portal')); ?>
                                     </a>
+                                    <a class="wpjobportal-setup-go" href="<?php echo esc_url(admin_url("admin.php?page=wpjobportal_zywrap&wpjobportallt=zywrap")); ?>"><?php echo esc_html(__('Open AI Settings', 'wp-job-portal')); ?></a>
                                 </div>
                             <?php else:
                                 $wpjobportal_categories_count = count($wpjobportal_categories);
                                 if($wpjobportal_categories_count < 1):?>
                                 <div class="wpjobportal-setup-notice">
-                                    <span class="dashicons dashicons-warning" style="font-size: 24px; color: #d63638;"></span>
+                                    <span class="dashicons dashicons-warning" style="font-size: 24px; color: #b45309;"></span>
                                     <a href="<?php echo esc_url(admin_url("admin.php?page=wpjobportal_zywrap&wpjobportallt=zywrap")); ?>">
-                                        <?php echo esc_html(__('Action Needed: Please sync the Wrapper Catalog (Step 2) in settings.', 'wp-job-portal')); ?>
+                                        <?php echo esc_html(__('The Zywrap catalogue is not downloaded yet. Open AI settings and press "Download the catalogue".', 'wp-job-portal')); ?>
                                     </a>
+                                    <a class="wpjobportal-setup-go" href="<?php echo esc_url(admin_url("admin.php?page=wpjobportal_zywrap&wpjobportallt=zywrap")); ?>"><?php echo esc_html(__('Open AI Settings', 'wp-job-portal')); ?></a>
                                 </div>
                                 <?php endif; ?>
                             <?php endif; ?>
@@ -297,7 +308,7 @@ $wpjobportal_saved_key = WPJOBPORTAL_AI_Engine::usable('zywrap') ? '1' : ''; // 
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                                 </svg>
                                                 <span id="zywrap_prompt_label_text">
-                                                    <?php echo esc_html(__('Input', 'wp-job-portal')); ?><span>(<?php echo esc_html(__('Optional', 'wp-job-portal')); ?>)</span>
+                                                    <?php echo esc_html(__('Input', 'wp-job-portal')); ?> <span>(<?php echo esc_html(__('Optional', 'wp-job-portal')); ?>)</span>
                                                 </span>
                                             </div>
                                         </div>
@@ -339,7 +350,7 @@ $wpjobportal_saved_key = WPJOBPORTAL_AI_Engine::usable('zywrap') ? '1' : ''; // 
                                             </div>
 
                                             <div id="zywrap-output-container" class="output-container">
-                                                <pre id="zywrap-output"><?php echo esc_html( __('Ready to generate content. Select a wrapper and click Run.', 'wp-job-portal') ); ?></pre>
+                                                <pre id="zywrap-output"><?php echo esc_html( __('Ready to generate content. Select a wrapper and press Generate content.', 'wp-job-portal') ); ?></pre>
                                             </div>
                                         </div>
                                     </div>
@@ -697,7 +708,7 @@ function updateWrapperListLocal() {
 
     // 2. Clear Button
     $('#zywrap-clear-button').on('click', function() {
-        $('#zywrap-output').text('" . esc_js(__('Ready to generate content. Select a wrapper and click Run.', 'wp-job-portal')) . "');
+        $('#zywrap-output').text('" . esc_js(__('Ready to generate content. Select a wrapper and press Generate content.', 'wp-job-portal')) . "');
         $('#zywrap-output-error').hide();
     });
 

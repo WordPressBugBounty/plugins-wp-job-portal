@@ -58,9 +58,11 @@ class WPJOBPORTALwpjpsession {
     }
 
     private function jshd_set_user_cookies(){
-        wpjobportalphplib::wpJP_setcookie( '_wpjsjp_session_', $this->sessionid . '/' . $this->sessionexpire . '/' . $this->nextsessionexpire , $this->sessionexpire, COOKIEPATH, COOKIE_DOMAIN);
-        $wpjobportal_count = get_option( '_wpjsjp_session_', 0 );
-        update_option( '_wpjsjp_session_', ++$wpjobportal_count);
+        // 2.9.2: the cookie is HttpOnly (no script reads it) and Secure on HTTPS sites.
+        // The counter that was written to the options table on every page view is
+        // gone: the id is already 32 random bytes, and that write changed an
+        // autoloaded option (and the options cache) on each request.
+        wpjobportalphplib::wpJP_setcookie( '_wpjsjp_session_', $this->sessionid . '/' . $this->sessionexpire . '/' . $this->nextsessionexpire , $this->sessionexpire, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
     }
 
 }

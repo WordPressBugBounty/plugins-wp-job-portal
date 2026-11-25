@@ -6,7 +6,8 @@ if (!defined('ABSPATH'))
 class WPJOBPORTALReportModel {
 
     function getChartColor() {
-        $wpjobportal_colors = array('#3366CC', '#DC3912', '#FF9900', '#109618', '#990099', '#B77322', '#8B0707', '#AAAA11', '#316395', '#DD4477', '#3B3EAC', '#ADD042', '#9D98CA', '#ED3237', '#585570', '#4E5A62', '#5CC6D0');
+        // 2026-11-23 C25: one series = one colour (was a different colour per bar).
+        $wpjobportal_colors = array_fill(0, 17, '#4f46e5');
         return $wpjobportal_colors;
     }
 
@@ -115,8 +116,8 @@ class WPJOBPORTALReportModel {
             $wpjobportal_job = $wpjobportal_jobs[$wpjobportal_i];
             /*$wpjobportal_company = $wpjobportal_companies[$wpjobportal_i];*/
             $resum = $wpjobportal_resume[$wpjobportal_i];
-            wpjobportal::$_data['catbar1'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_job->cat_title) . "', " . $wpjobportal_job->jobs . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
-            wpjobportal::$_data['catbar2'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($resum->cat_title) . "', " . $resum->resumes . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
+            wpjobportal::$_data['catbar1'] .= "[" . $this->jsString($wpjobportal_job->cat_title) . ", " . (int) $wpjobportal_job->jobs . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
+            wpjobportal::$_data['catbar2'] .= "[" . $this->jsString($resum->cat_title) . ", " . (int) $resum->resumes . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
             /*wpjobportal::$_data['catpie'] .= "['" . $wpjobportal_company->cat_title . "', " . $wpjobportal_company->companies . "],";*/
         }
 
@@ -139,9 +140,9 @@ class WPJOBPORTALReportModel {
             $wpjobportal_job = $wpjobportal_jobs[$wpjobportal_i];
             $wpjobportal_company = $wpjobportal_companies[$wpjobportal_i];
             $resum = $wpjobportal_resume[$wpjobportal_i];
-            wpjobportal::$_data['citybar1'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_job->name) . "', " . $wpjobportal_job->jobs . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
-            wpjobportal::$_data['citybar2'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($resum->name) . "', " . $resum->resumes . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
-            wpjobportal::$_data['citypie'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_company->name) . "', " . $wpjobportal_company->companies . "],";
+            wpjobportal::$_data['citybar1'] .= "[" . $this->jsString($wpjobportal_job->name) . ", " . (int) $wpjobportal_job->jobs . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
+            wpjobportal::$_data['citybar2'] .= "[" . $this->jsString($resum->name) . ", " . (int) $resum->resumes . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
+            wpjobportal::$_data['citypie'] .= "[" . $this->jsString($wpjobportal_company->name) . ", " . (int) $wpjobportal_company->companies . "],";
         }
 
         $query = "SELECT jobtype.title,(SELECT COUNT(jobid) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` WHERE jobtype = jobtype.id ) AS jobs
@@ -158,10 +159,25 @@ class WPJOBPORTALReportModel {
             if (isset($wpjobportal_jobs[$wpjobportal_i]) && isset($wpjobportal_jobs[$wpjobportal_i])) {
                 $wpjobportal_job = $wpjobportal_jobs[$wpjobportal_i];
                 $resum = $wpjobportal_resume[$wpjobportal_i];
-                wpjobportal::$_data['jobtypebar1'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_job->title) . "', " . $wpjobportal_job->jobs . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
-                wpjobportal::$_data['jobtypebar2'] .= "['" . wpjobportalphplib::wpJP_htmlspecialchars($resum->title) . "', " . $resum->resumes . ", '" . $wpjobportal_colors[$wpjobportal_i] . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "' ],";
+                wpjobportal::$_data['jobtypebar1'] .= "[" . $this->jsString($wpjobportal_job->title) . ", " . (int) $wpjobportal_job->jobs . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
+                wpjobportal::$_data['jobtypebar2'] .= "[" . $this->jsString($resum->title) . ", " . (int) $resum->resumes . ", " . $this->jsString($wpjobportal_colors[$wpjobportal_i]) . ", " . $this->jsString(__('Jobs', 'wp-job-portal')) . " ],";
             }
         }
+    }
+
+    /**
+     * A chart label as a JavaScript string literal, quotes included.
+     *
+     * Security (2.9.2): the chart rows were built as '...' strings with htmlspecialchars(ENT_COMPAT),
+     * which leaves the apostrophe alone. A city name is typed by employers and job seekers when new
+     * cities are allowed, so X'-alert(1)-' ran as code on this admin page (and a real city with an
+     * apostrophe, such as Coeur d'Alene, stopped the whole page's script).
+     *
+     * @param mixed $wpjobportal_value Label.
+     * @return string
+     */
+    private function jsString($wpjobportal_value) {
+        return (string) wp_json_encode((string) $wpjobportal_value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
     }
 
     function getMessagekey(){

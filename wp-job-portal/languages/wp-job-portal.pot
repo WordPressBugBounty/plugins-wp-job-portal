@@ -1,10 +1,10 @@
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Job Portal 2.9.1\n"
+"Project-Id-Version: WP Job Portal 2.9.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-job-portal\n"
-"POT-Creation-Date: 2026-11-10 10:00+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-11-23 14:07+0000\n"
+"PO-Revision-Date: 2026-11-23 14:07+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -26216,4 +26216,2795 @@ msgid "Done."
 msgstr ""
 
 msgid "AI"
+msgstr ""
+
+msgid "Plans & Credits"
+msgstr ""
+
+msgid "No Invoices Yet"
+msgstr ""
+
+msgid "%s invoice"
+msgid_plural "%s invoices"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s voided"
+msgstr ""
+
+msgid "Invoice status"
+msgstr ""
+
+msgid "Newest First"
+msgstr ""
+
+msgid "Oldest First"
+msgstr ""
+
+msgid "Largest Amount"
+msgstr ""
+
+msgid "Smallest Amount"
+msgstr ""
+
+msgid "Paid by %s"
+msgstr ""
+
+msgid "Transaction %s"
+msgstr ""
+
+msgid "invoice"
+msgstr ""
+
+msgid "Void Invoices?"
+msgstr ""
+
+msgid "Number of Companies"
+msgstr ""
+
+msgid "Enter -1 for unlimited"
+msgstr ""
+
+msgid "Number of Featured Companies"
+msgstr ""
+
+msgid "Number of Company Contact Detail Views"
+msgstr ""
+
+msgid "Number of Featured Jobs"
+msgstr ""
+
+msgid "Number of Job Alerts"
+msgstr ""
+
+msgid "Number of Job Apply"
+msgstr ""
+
+msgid "Number of Resumes"
+msgstr ""
+
+msgid "Number of Featured Resumes"
+msgstr ""
+
+msgid "Number of Resume Contact Detail Views"
+msgstr ""
+
+msgid "Number of Departments"
+msgstr ""
+
+msgid "Number of Cover Letters"
+msgstr ""
+
+msgid "No Packages Yet"
+msgstr ""
+
+msgid "%s package"
+msgid_plural "%s packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s published"
+msgstr ""
+
+msgid "Package status"
+msgstr ""
+
+msgid "For Everyone"
+msgstr ""
+
+msgid "Price, Low to High"
+msgstr ""
+
+msgid "Price, High to Low"
+msgstr ""
+
+msgid "Most Bought"
+msgstr ""
+
+msgid "Least Bought"
+msgstr ""
+
+msgid "For nobody yet"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
+
+msgid "Expires in %s"
+msgstr ""
+
+msgid "Renewal %s off"
+msgstr ""
+
+msgid "Not yet"
+msgstr ""
+
+msgid "Created %s"
+msgstr ""
+
+msgid "Delete Packages?"
+msgstr ""
+
+msgid "Number of Job Searches"
+msgstr ""
+
+msgid "Number of Resume Searches"
+msgstr ""
+
+msgid "Number of Job Applications"
+msgstr ""
+
+msgid "No User Packages Yet"
+msgstr ""
+
+msgid "%s user package"
+msgid_plural "%s user packages"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "User package status"
+msgstr ""
+
+msgid "Ending Soonest"
+msgstr ""
+
+msgid "Ending Latest"
+msgstr ""
+
+msgid "Package Z–A"
+msgstr ""
+
+msgid "Bought %s"
+msgstr ""
+
+msgid "Revoke User Packages?"
+msgstr ""
+
+msgid "Add to Featured"
+msgstr ""
+
+msgid "Sales Reports"
+msgstr ""
+
+msgid "Payments Overview"
+msgstr ""
+
+msgid "Your packages, sales and company checks in one place. WooCommerce takes the payments."
+msgstr ""
+
+msgid "%s linked to WooCommerce"
+msgid_plural "%s linked to WooCommerce"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "active now"
+msgstr ""
+
+msgid "View User Packages"
+msgstr ""
+
+msgid "Sales, Last 30 Days"
+msgstr ""
+
+msgid "%s paid order"
+msgid_plural "%s paid orders"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s featured-job schedule"
+msgid_plural "%s featured-job schedules"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Company Checks"
+msgstr ""
+
+msgid "waiting for review"
+msgstr ""
+
+msgid "Prices, coupons, taxes, checkout, orders and refunds are managed in WooCommerce."
+msgstr ""
+
+msgid "Open WooCommerce Orders"
+msgstr ""
+
+msgid "Package sales, coupons, subscriptions and featured-job schedules from your WooCommerce orders."
+msgstr ""
+
+msgid "Reporting Window"
+msgstr ""
+
+msgid "Only the latest 500 orders in this period are counted. For more, use WooCommerce › Analytics."
+msgstr ""
+
+msgid "Paid Revenue"
+msgstr ""
+
+msgid "Orders Paid"
+msgstr ""
+
+msgid "Coupon Uses"
+msgstr ""
+
+msgid "Featured-Job Schedules"
+msgstr ""
+
+msgid "Schedule is running"
+msgstr ""
+
+msgid "Schedule is not running (check WP-Cron)"
+msgstr ""
+
+msgid "WooCommerce Package Orders"
+msgstr ""
+
+msgid "Only orders for package products are listed."
+msgstr ""
+
+msgid "No package orders in this period."
+msgstr ""
+
+msgid "Open Order"
+msgstr ""
+
+msgid "WooCommerce Subscriptions"
+msgstr ""
+
+msgid "Package subscriptions from WooCommerce Subscriptions."
+msgstr ""
+
+msgid "Next Payment"
+msgstr ""
+
+msgid "No package subscriptions."
+msgstr ""
+
+msgid "Jobs featured for a set time with a package."
+msgstr ""
+
+msgid "No featured-job schedules."
+msgstr ""
+
+msgid "Company checked again."
+msgstr ""
+
+msgid "The company could not be checked."
+msgstr ""
+
+msgid "Check that companies are real, see warning signs on new jobs and accounts, and choose whether risky ones wait for approval."
+msgstr ""
+
+msgid "Risk Policy"
+msgstr ""
+
+msgid "Verification Cases"
+msgstr ""
+
+msgid "Verified Companies"
+msgstr ""
+
+msgid "Expired checks are not counted."
+msgstr ""
+
+msgid "Open Risk Events"
+msgstr ""
+
+msgid "Warning signs waiting for a look."
+msgstr ""
+
+msgid "Monitor only: risky items are listed here, nothing else happens. Hold: a risky job or company waits in Approvals until you approve it. Nothing is deleted."
+msgstr ""
+
+msgid "Policy Mode"
+msgstr ""
+
+msgid "High-Risk Threshold"
+msgstr ""
+
+msgid "0 to 100. A score at or above this is high risk. We suggest 70."
+msgstr ""
+
+msgid "Save Risk Policy"
+msgstr ""
+
+msgid "Verifying a company does not publish it or its held jobs; approve those in Approvals."
+msgstr ""
+
+msgid "Risk Scan"
+msgstr ""
+
+msgid "Reason (reject/suspend)"
+msgstr ""
+
+msgid "Verification Expiry"
+msgstr ""
+
+msgid "Save Review"
+msgstr ""
+
+msgid "Check Again"
+msgstr ""
+
+msgid "Mark each warning as resolved or as a false alarm. The record is kept."
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "%1$s #%2$d (deleted)"
+msgstr ""
+
+msgid "Risk Review Result"
+msgstr ""
+
+msgid "False alarm"
+msgstr ""
+
+msgid "Review Note"
+msgstr ""
+
+msgid "Complete Review"
+msgstr ""
+
+msgid "Waiting for Approval"
+msgstr ""
+
+msgid "No Cover Letters Yet"
+msgstr ""
+
+msgid "Cover letter status"
+msgstr ""
+
+msgid "Job Seeker A–Z"
+msgstr ""
+
+msgid "Job Seeker Z–A"
+msgstr ""
+
+msgid "Most Used"
+msgstr ""
+
+msgid "Least Used"
+msgstr ""
+
+msgid "Sent with %s application"
+msgid_plural "Sent with %s applications"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Not sent yet"
+msgstr ""
+
+msgid "Job Seeker Details"
+msgstr ""
+
+msgid "Delete Cover Letters?"
+msgstr ""
+
+msgid "No Departments Yet"
+msgstr ""
+
+msgid "Department status"
+msgstr ""
+
+msgid "Company Z–A"
+msgstr ""
+
+msgid "Most Jobs"
+msgstr ""
+
+msgid "Fewest Jobs"
+msgstr ""
+
+msgid "No company"
+msgstr ""
+
+msgid "All Departments of This Company"
+msgstr ""
+
+msgid "Delete Departments?"
+msgstr ""
+
+msgid "Export all"
+msgstr ""
+
+msgid "No Folders Yet"
+msgstr ""
+
+msgid "%s folder"
+msgid_plural "%s folders"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Folder status"
+msgstr ""
+
+msgid "Owner Z–A"
+msgstr ""
+
+msgid "Most Resumes"
+msgstr ""
+
+msgid "Fewest Resumes"
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Resumes in This Folder"
+msgstr ""
+
+msgid "Delete Folders?"
+msgstr ""
+
+msgid "All Folders"
+msgstr ""
+
+msgid "Remove Resume from Folder"
+msgstr ""
+
+msgid "This Folder Is Empty"
+msgstr ""
+
+msgid "All Messages"
+msgstr ""
+
+msgid "No Messages"
+msgstr ""
+
+msgid "No Messages Yet"
+msgstr ""
+
+msgid "%s conversation"
+msgid_plural "%s conversations"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s flagged"
+msgstr ""
+
+msgid "Message status"
+msgstr ""
+
+msgid "Oldest Activity"
+msgstr ""
+
+msgid "Subject Z–A"
+msgstr ""
+
+msgid "Most Replies"
+msgstr ""
+
+msgid "Fewest Replies"
+msgstr ""
+
+msgid "Last Activity"
+msgstr ""
+
+msgid "Resume %s"
+msgstr ""
+
+msgid "No replies yet"
+msgstr ""
+
+msgid "View Conversation"
+msgstr ""
+
+msgid "conversation"
+msgstr ""
+
+msgid "Delete Conversations?"
+msgstr ""
+
+msgid "Jobs by Categories"
+msgstr ""
+
+msgid "Jobs by Cities"
+msgstr ""
+
+msgid "Jobs by Types"
+msgstr ""
+
+msgid "Jobs by Companies"
+msgstr ""
+
+msgid "Jobs by City"
+msgstr ""
+
+msgid "Jobs by Company"
+msgstr ""
+
+msgid "Resumes by Categories"
+msgstr ""
+
+msgid "Resumes by Job Types"
+msgstr ""
+
+msgid "Resumes by Cities"
+msgstr ""
+
+msgid "Resumes by Job Salaries"
+msgstr ""
+
+msgid "Jobs by Salary"
+msgstr ""
+
+msgid "Reject This Application"
+msgstr ""
+
+msgid "Candidates Assigned to Me"
+msgstr ""
+
+msgid "Team Members"
+msgstr ""
+
+msgid "Last Change"
+msgstr ""
+
+msgid "Owned Jobs"
+msgstr ""
+
+msgid "Run Scan Now"
+msgstr ""
+
+msgid "Mark Read"
+msgstr ""
+
+msgid "Upcoming Interview Window"
+msgstr ""
+
+msgid "Pending Approval Age"
+msgstr ""
+
+msgid "Stalled Application Age"
+msgstr ""
+
+msgid "E-Signature Webhook Provider"
+msgstr ""
+
+msgid "Adapter Endpoint"
+msgstr ""
+
+msgid "Shared HMAC Secret"
+msgstr ""
+
+msgid "Save Automation Settings"
+msgstr ""
+
+msgid "Send Action Request"
+msgstr ""
+
+msgid "Cancel Request"
+msgstr ""
+
+msgid "Application Assignment"
+msgstr ""
+
+msgid "Save Assignment"
+msgstr ""
+
+msgid "Candidate Source"
+msgstr ""
+
+msgid "Save Source"
+msgstr ""
+
+msgid "Add to Pool"
+msgstr ""
+
+msgid "Structured Rejection"
+msgstr ""
+
+msgid "Record Rejection"
+msgstr ""
+
+msgid "Candidates & Talent Pools"
+msgstr ""
+
+msgid "Create Pool"
+msgstr ""
+
+msgid "Link as One Candidate"
+msgstr ""
+
+msgid "Not a Duplicate"
+msgstr ""
+
+msgid "Undo Merge"
+msgstr ""
+
+msgid "Show This Company"
+msgstr ""
+
+msgid "Save Template"
+msgstr ""
+
+msgid "Add Reason"
+msgstr ""
+
+msgid "Schedule Interview"
+msgstr ""
+
+msgid "Send Calendar Invitation"
+msgstr ""
+
+msgid "Save Scorecard"
+msgstr ""
+
+msgid "Export Aggregate CSV"
+msgstr ""
+
+msgid "Apply Filters"
+msgstr ""
+
+msgid "No Recruiting Scope Available"
+msgstr ""
+
+msgid "Create Offer Draft"
+msgstr ""
+
+msgid "Request Approval"
+msgstr ""
+
+msgid "Send for E-Signature"
+msgstr ""
+
+msgid "Delete Offer"
+msgstr ""
+
+msgid "Any Role"
+msgstr ""
+
+msgid "Records per Page"
+msgstr ""
+
+msgid "WordPress Profile"
+msgstr ""
+
+msgid "Owned Jobs (%s)"
+msgstr ""
+
+msgid "Open Team"
+msgstr ""
+
+msgid "Find a Job"
+msgstr ""
+
+msgid "Add Stage"
+msgstr ""
+
+msgid "Previous Stages"
+msgstr ""
+
+msgid "Next Stages"
+msgstr ""
+
+msgid "Delete Empty Stage"
+msgstr ""
+
+msgid "Send Link Again"
+msgstr ""
+
+msgid "Revoke Access"
+msgstr ""
+
+msgid "Assign Job Owner"
+msgstr ""
+
+msgid "Add a Team Member"
+msgstr ""
+
+msgid "Assign a Job Owner"
+msgstr ""
+
+msgid "Open Workspace"
+msgstr ""
+
+msgid "Back to Pipeline"
+msgstr ""
+
+msgid "Add an Internal Note"
+msgstr ""
+
+msgid "Remove Note"
+msgstr ""
+
+msgid "Send to Candidate"
+msgstr ""
+
+msgid "Create Task"
+msgstr ""
+
+msgid "%s application not opened yet"
+msgid_plural "%s applications not opened yet"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Help & Docs"
+msgstr ""
+
+msgid "Don't email me"
+msgstr ""
+
+msgid "Email me each applicant's resume"
+msgstr ""
+
+msgid "Email me each applicant's resume with attachments"
+msgstr ""
+
+msgid "short List"
+msgstr ""
+
+msgid "%s saved."
+msgstr ""
+
+msgid "%s could not be saved."
+msgstr ""
+
+msgid "Not found. It may have been deleted already."
+msgstr ""
+
+msgid "Transaction verified."
+msgstr ""
+
+msgid "Transaction marked as not verified."
+msgstr ""
+
+msgid "The transaction could not be verified."
+msgstr ""
+
+msgid "The transaction could not be marked as not verified."
+msgstr ""
+
+msgid "Fields are now required."
+msgstr ""
+
+msgid "Fields are now optional."
+msgstr ""
+
+msgid "%1$s: %2$s could not be deleted."
+msgstr ""
+
+msgid "%s could not be deleted."
+msgstr ""
+
+msgid "%1$s: %2$s published."
+msgstr ""
+
+msgid "%s published."
+msgstr ""
+
+msgid "%1$s: %2$s could not be published."
+msgstr ""
+
+msgid "%s could not be published."
+msgstr ""
+
+msgid "%1$s: %2$s unpublished."
+msgstr ""
+
+msgid "%s unpublished."
+msgstr ""
+
+msgid "%1$s: %2$s could not be unpublished."
+msgstr ""
+
+msgid "%s could not be unpublished."
+msgstr ""
+
+msgid "%1$s: %2$s deleted."
+msgstr ""
+
+msgid "%s deleted."
+msgstr ""
+
+msgid "Change Pin"
+msgstr ""
+
+msgid "Pin on Map"
+msgstr ""
+
+msgid "+ Add"
+msgstr ""
+
+msgid "Required fields: %1$s of %2$s filled"
+msgstr ""
+
+msgid "Required fields: all %s filled"
+msgstr ""
+
+msgid "You have unsaved changes"
+msgstr ""
+
+msgid "Pick a date"
+msgstr ""
+
+msgid "Drop a file here"
+msgstr ""
+
+msgid "Drop files here"
+msgstr ""
+
+msgid "browse"
+msgstr ""
+
+msgid "Remove %s"
+msgstr ""
+
+msgid "+ Add more"
+msgstr ""
+
+msgid "up to %s"
+msgstr ""
+
+msgid "Shown on the site as %s"
+msgstr ""
+
+msgid "to"
+msgstr ""
+
+msgid "%s settings and tools"
+msgstr ""
+
+msgid "Settings and tools"
+msgstr ""
+
+msgid "More Filters"
+msgstr ""
+
+msgid "Sort:"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "More actions for %s"
+msgstr ""
+
+msgid "Nothing in %s"
+msgstr ""
+
+msgid "This tab is empty right now."
+msgstr ""
+
+msgid "Show All"
+msgstr ""
+
+msgid "Showing <b>%1$s</b> of %2$s %3$s"
+msgstr ""
+
+msgid "Showing <b>%1$s–%2$s</b> of %3$s %4$s"
+msgstr ""
+
+msgid "Rows per Page"
+msgstr ""
+
+msgid "Clear Selection"
+msgstr ""
+
+msgid "New Application"
+msgstr ""
+
+msgid "From WordPress and other plugins"
+msgstr ""
+
+msgid "Everything Waiting"
+msgstr ""
+
+msgid "Text area"
+msgstr ""
+
+msgid "Dropdown"
+msgstr ""
+
+msgid "Multi-select"
+msgstr ""
+
+msgid "Checkboxes"
+msgstr ""
+
+msgid "Radio buttons"
+msgstr ""
+
+msgid "File upload"
+msgstr ""
+
+msgid "Web address"
+msgstr ""
+
+msgid "Company picker"
+msgstr ""
+
+msgid "User picker"
+msgstr ""
+
+msgid "Image upload"
+msgstr ""
+
+msgid "Text editor"
+msgstr ""
+
+msgid "City picker"
+msgstr ""
+
+msgid "Number"
+msgstr ""
+
+msgid "Checkbox"
+msgstr ""
+
+msgid "Choice"
+msgstr ""
+
+msgid "Section heading · custom"
+msgstr ""
+
+msgid "Section heading"
+msgstr ""
+
+msgid "%s · custom field"
+msgstr ""
+
+msgid "%s · built-in field"
+msgstr ""
+
+msgid "Built-in field"
+msgstr ""
+
+msgid "Show All %s"
+msgstr ""
+
+msgid "Show Fewer"
+msgstr ""
+
+msgid "Colours"
+msgstr ""
+
+msgid "How It Looks on the Site"
+msgstr ""
+
+msgid "on job cards and the job page"
+msgstr ""
+
+msgid "White text is hard to read on this colour. Pick a darker one so every visitor can read it."
+msgstr ""
+
+msgid "Shown on the site and in the forms."
+msgstr ""
+
+msgid "Selected first when a new form opens."
+msgstr ""
+
+msgid "used by %s"
+msgstr ""
+
+msgid "Add %s"
+msgstr ""
+
+msgid "Changes show on the site after you save."
+msgstr ""
+
+msgid "%1$s use this %2$s"
+msgstr ""
+
+msgid "Nothing uses this %s yet."
+msgstr ""
+
+msgid "See Them →"
+msgstr ""
+
+msgid "Reset Filters"
+msgstr ""
+
+msgid "The new order is not saved yet. The site shows %s in this order."
+msgstr ""
+
+msgid "Save Order"
+msgstr ""
+
+msgid "Used By"
+msgstr ""
+
+msgid "It is the default. Make another one the default first."
+msgstr ""
+
+msgid "Used by %s."
+msgstr ""
+
+msgid "Still in use elsewhere on the site."
+msgstr ""
+
+msgid "The default stays published. Make another one the default first."
+msgstr ""
+
+msgid "This one cannot be unpublished now."
+msgstr ""
+
+msgid "Not used yet"
+msgstr ""
+
+msgid "Published: %s"
+msgstr ""
+
+msgid "Move Up"
+msgstr ""
+
+msgid "Move Down"
+msgstr ""
+
+msgid "Make Default"
+msgstr ""
+
+msgid "Nothing on This Page"
+msgstr ""
+
+msgid "Add new %s"
+msgstr ""
+
+msgid "Drag a row by its handle, or use Move up / Move down in its menu, to change the order on the site."
+msgstr ""
+
+msgid "Selected: %s. Items that jobs or resumes still use are kept."
+msgstr ""
+
+msgid "Search pages, jobs, companies, resumes and people (press /)"
+msgstr ""
+
+msgid "Search jobs, candidates, companies…"
+msgstr ""
+
+msgid "Licences and Add-Ons"
+msgstr ""
+
+msgid "WordPress Updates"
+msgstr ""
+
+msgid "Appearance & Language"
+msgstr ""
+
+msgid "Site Mode"
+msgstr ""
+
+msgid "Choose Mode & Setup"
+msgstr ""
+
+msgid "Apply Form"
+msgstr ""
+
+msgid "Forms & Fields"
+msgstr ""
+
+msgid "Job Attributes"
+msgstr ""
+
+msgid "Countries & Cities"
+msgstr ""
+
+msgid "On/Off Options"
+msgstr ""
+
+msgid "All Users"
+msgstr ""
+
+msgid "Site Health"
+msgstr ""
+
+msgid "Scheduled Tasks"
+msgstr ""
+
+msgid "Hooks & Filters"
+msgstr ""
+
+msgid "Needs Your Attention"
+msgstr ""
+
+msgid "Key Numbers"
+msgstr ""
+
+msgid "Job Performance"
+msgstr ""
+
+msgid "Hiring Funnel"
+msgstr ""
+
+msgid "Recent Activity"
+msgstr ""
+
+msgid "New Members"
+msgstr ""
+
+msgid "Send a Test Email"
+msgstr ""
+
+msgid "Choose an Operating Mode"
+msgstr ""
+
+msgid "Review Mode"
+msgstr ""
+
+msgid "Configure Employer Registration"
+msgstr ""
+
+msgid "Review Employer Settings"
+msgstr ""
+
+msgid "Load the City List"
+msgstr ""
+
+msgid "Review Locations"
+msgstr ""
+
+msgid "Approve the First Company"
+msgstr ""
+
+msgid "Review Companies"
+msgstr ""
+
+msgid "Configure the Main Portal Page"
+msgstr ""
+
+msgid "Review Page Settings"
+msgstr ""
+
+msgid "Publish the First Job"
+msgstr ""
+
+msgid "Review Jobs"
+msgstr ""
+
+msgid "Verify the Application Workflow"
+msgstr ""
+
+msgid "Review the Candidate Workflow"
+msgstr ""
+
+msgid "Review Job Applications"
+msgstr ""
+
+msgid "AI Logs"
+msgstr ""
+
+msgid "Job Searches"
+msgstr ""
+
+msgid "Resume Searches"
+msgstr ""
+
+msgid "Salary Ranges"
+msgstr ""
+
+msgid "Activity type"
+msgstr ""
+
+msgid "ID, Highest First"
+msgstr ""
+
+msgid "ID, Lowest First"
+msgstr ""
+
+msgid "What Happened"
+msgstr ""
+
+msgid "No Activity Yet"
+msgstr ""
+
+msgid "entry"
+msgstr ""
+
+msgid "Featured Request"
+msgstr ""
+
+msgid "Approve Feature"
+msgstr ""
+
+msgid "Reject Feature"
+msgstr ""
+
+msgid "Nothing Is Waiting"
+msgstr ""
+
+msgid "Selected: %s. They will be deleted."
+msgstr ""
+
+msgid "Job Form Fields"
+msgstr ""
+
+msgid "View “Jobs by Category” on the Site"
+msgstr ""
+
+msgid "Back to Listing"
+msgstr ""
+
+msgid "View “Jobs by city” on the site"
+msgstr ""
+
+msgid "Import Settings"
+msgstr ""
+
+msgid "City Names"
+msgstr ""
+
+msgid "Location Z–A"
+msgstr ""
+
+msgid "Company Form Fields"
+msgstr ""
+
+msgid "Import Companies"
+msgstr ""
+
+msgid "No Companies Yet"
+msgstr ""
+
+msgid "%s approved"
+msgstr ""
+
+msgid "Company settings and tools"
+msgstr ""
+
+msgid "Company status"
+msgstr ""
+
+msgid "Created %1$s – %2$s"
+msgstr ""
+
+msgid "Created Between"
+msgstr ""
+
+msgid "Added %s"
+msgstr ""
+
+msgid "Not shown on the site"
+msgstr ""
+
+msgid "Waiting for the employer to pay"
+msgstr ""
+
+msgid "Shown on the site"
+msgstr ""
+
+msgid "Featured Request Waiting"
+msgstr ""
+
+msgid "%1$s open · %2$s application"
+msgid_plural "%1$s open · %2$s applications"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "View on Site"
+msgstr ""
+
+msgid "View %s on the site (opens in a new tab)"
+msgstr ""
+
+msgid "Not shown on the site yet"
+msgstr ""
+
+msgid "No location set"
+msgstr ""
+
+msgid "Close preview"
+msgstr ""
+
+msgid "Waiting for You"
+msgstr ""
+
+msgid "Approve company"
+msgstr ""
+
+msgid "Accepting Applicants"
+msgstr ""
+
+msgid "Request waiting"
+msgstr ""
+
+msgid "Contact email"
+msgstr ""
+
+msgid "Profile views"
+msgstr ""
+
+msgid "No Companies Match These Filters"
+msgstr ""
+
+msgid "Showing <b>%1$s</b> of %2$s company"
+msgid_plural "Showing <b>%1$s</b> of %2$s companies"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Showing <b>%1$s–%2$s</b> of %3$s companies"
+msgstr ""
+
+msgid "Delete Companies?"
+msgstr ""
+
+msgid "Selected: %s. Companies that still have jobs or departments are kept unless you also tick the box below."
+msgstr ""
+
+msgid "Jobs of This Company"
+msgstr ""
+
+msgid "Not saved yet · it shows on the site when you save it as Approved."
+msgstr ""
+
+msgid "Company Details"
+msgstr ""
+
+msgid "Rows follow this site’s company form order · order set in %s"
+msgstr ""
+
+msgid "Approval Status"
+msgstr ""
+
+msgid "Save Company"
+msgstr ""
+
+msgid "Delete All Data When the Plugin Is Deleted"
+msgstr ""
+
+msgid "Redirect Link for Non-Portal WP User"
+msgstr ""
+
+msgid "Show Log In/Out Button for Employer"
+msgstr ""
+
+msgid "Show Log In/Out Button for Job Seeker"
+msgstr ""
+
+msgid "Activity History (Days)"
+msgstr ""
+
+msgid "User Messages (Days)"
+msgstr ""
+
+msgid "Operational Audit (Days)"
+msgstr ""
+
+msgid "Categories per Row"
+msgstr ""
+
+msgid "Sub-Categories Limit"
+msgstr ""
+
+msgid "Resume by Categories"
+msgstr ""
+
+msgid "Job Types per Row"
+msgstr ""
+
+msgid "Enable Quick Apply for Logged-In Users"
+msgstr ""
+
+msgid "Enable Cover Letter Copilot on Job Apply"
+msgstr ""
+
+msgid "Send Emails Through the Reliable Queue"
+msgstr ""
+
+msgid "AI Search on Job Search Page"
+msgstr ""
+
+msgid "AI Search Filter on Job Listing"
+msgstr ""
+
+msgid "AI Search on Resume Search Page"
+msgstr ""
+
+msgid "AI Search Filter on Resume Listing"
+msgstr ""
+
+msgid "User Can Add New City in the System"
+msgstr ""
+
+msgid "Built-In Check"
+msgstr ""
+
+msgid "reCAPTCHA V3 Score Threshold"
+msgstr ""
+
+msgid "Salary Currency"
+msgstr ""
+
+msgid "Auto-Assign Free Package to New User"
+msgstr ""
+
+msgid "Price Per"
+msgstr ""
+
+msgid "Choose a group of settings. Changes apply when you press Save Changes."
+msgstr ""
+
+msgid "Show Total Number of Jobs"
+msgstr ""
+
+msgid "%s state"
+msgid_plural "%s states"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Set Up a Task on %s"
+msgstr ""
+
+msgid "Log in to %s, open the Cron area and click New Cron. Then enter the values below. Any name works, for example \"Job alerts\"."
+msgstr ""
+
+msgid "180 seconds. Increase it to 600 only if the task does not finish in time."
+msgstr ""
+
+msgid "URL to Call"
+msgstr ""
+
+msgid "Leave this blank."
+msgstr ""
+
+msgid "In the grid below the other options, choose when and how often the task runs. Once a day is enough."
+msgstr ""
+
+msgid "If you have set up alert methods in %s, pick one here and leave \"Only on error\" unticked, so you hear about every run. Then click Submit to save the task."
+msgstr ""
+
+msgid "Cron Command with Wget (Most Hosts)"
+msgstr ""
+
+msgid "Cron Command with cURL (SiteGround and Some Other Hosts)"
+msgstr ""
+
+msgid "Custom PHP Script to Run"
+msgstr ""
+
+msgid "URL for Use with Your Own Scripts and Third Party Services"
+msgstr ""
+
+msgid "Show on Listing"
+msgstr ""
+
+msgid "The section cannot be changed after the field is saved."
+msgstr ""
+
+msgid "Placeholder"
+msgstr ""
+
+msgid "Shows this field only when another field has a chosen value: pick the field, its value and the condition."
+msgstr ""
+
+msgid "Email On/Off Options"
+msgstr ""
+
+msgid "%s Fields"
+msgstr ""
+
+msgid "Form Fields"
+msgstr ""
+
+msgid "%1$s field"
+msgid_plural "%1$s fields"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s custom"
+msgstr ""
+
+msgid "%s required"
+msgstr ""
+
+msgid "Open the company form"
+msgstr ""
+
+msgid "Open the Job Form"
+msgstr ""
+
+msgid "Open the resume form"
+msgstr ""
+
+msgid "Open the job alert form"
+msgstr ""
+
+msgid "Add New Field"
+msgstr ""
+
+msgid "Turn each field on or off for signed-in users and for visitors, and choose which are required."
+msgstr ""
+
+msgid "Shown When Signed In"
+msgstr ""
+
+msgid "Hidden When Signed In"
+msgstr ""
+
+msgid "The new order is not saved yet. The form shows the fields in this order."
+msgstr ""
+
+msgid "Shown on the form to people who are signed in."
+msgstr ""
+
+msgid "Signed In"
+msgstr ""
+
+msgid "Shown on the form to visitors who are not signed in."
+msgstr ""
+
+msgid "The form needs this field."
+msgstr ""
+
+msgid "Not a field"
+msgstr ""
+
+msgid "The form always asks for this field."
+msgstr ""
+
+msgid "File upload fields cannot be made required."
+msgstr ""
+
+msgid "Only custom fields can be deleted. Switch it off instead."
+msgstr ""
+
+msgid "No Fields Match These Filters"
+msgstr ""
+
+msgid "Drag a row by its handle (tick several to move them together), or use Move up / Move down in its menu."
+msgstr ""
+
+msgid "Reset the filters to change the order."
+msgstr ""
+
+msgid "Showing %s field"
+msgid_plural "Showing %s fields"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s Search Fields"
+msgstr ""
+
+msgid "Search fields"
+msgstr ""
+
+msgid "%s for users"
+msgstr ""
+
+msgid "%s for visitors"
+msgstr ""
+
+msgid "%1$s: %2$s for %3$s, change"
+msgstr ""
+
+msgid "The new order is not saved yet. The search form shows the fields in this order."
+msgstr ""
+
+msgid "Drag a row by its handle, or use Move up / Move down in its menu, to change the order on the search form."
+msgstr ""
+
+msgid "No Search Fields"
+msgstr ""
+
+msgid "Fields that people can search by show here."
+msgstr ""
+
+msgid "Hiring Status"
+msgstr ""
+
+msgid "Openings"
+msgstr ""
+
+msgid "How many people you are hiring for this job."
+msgstr ""
+
+msgid "Closes On"
+msgstr ""
+
+msgid "The job leaves the site after this day."
+msgstr ""
+
+msgid "Emails About New Applicants"
+msgstr ""
+
+msgid "Shows an Urgent badge on the job."
+msgstr ""
+
+msgid "No closing date"
+msgstr ""
+
+msgid "Not saved yet · it goes live on the site when you save it as Approved."
+msgstr ""
+
+msgid "Job Details"
+msgstr ""
+
+msgid "Rows follow this site’s job form order · order set in %s"
+msgstr ""
+
+msgid "This Job"
+msgstr ""
+
+msgid "(%s withdrawn)"
+msgstr ""
+
+msgid "Last Edited"
+msgstr ""
+
+msgid "Not edited since posting"
+msgstr ""
+
+msgid "Not featured"
+msgstr ""
+
+msgid "Delete this job and its %s application?"
+msgid_plural "Delete this job and its %s applications?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Delete this job?"
+msgstr ""
+
+msgid "This can’t be undone."
+msgstr ""
+
+msgid "Keep It"
+msgstr ""
+
+msgid "Type in a search term"
+msgstr ""
+
+msgid "Closing in 7 Days"
+msgstr ""
+
+msgid "Expiring Soonest"
+msgstr ""
+
+msgid "Expiring Latest"
+msgstr ""
+
+msgid "Most Applications"
+msgstr ""
+
+msgid "Fewest Applications"
+msgstr ""
+
+msgid "Category Z–A"
+msgstr ""
+
+msgid "Job Type A–Z"
+msgstr ""
+
+msgid "Job Type Z–A"
+msgstr ""
+
+msgid "No jobs posted yet"
+msgstr ""
+
+msgid "%s accepting applicants"
+msgstr ""
+
+msgid "Job settings and tools"
+msgstr ""
+
+msgid "Job Search Fields"
+msgstr ""
+
+msgid "Apply Settings"
+msgstr ""
+
+msgid "Import Jobs"
+msgstr ""
+
+msgid "Accepting applicants for 7 days or more, and nobody has applied"
+msgstr ""
+
+msgid "Needs Attention"
+msgstr ""
+
+msgid "Posted %1$s – %2$s"
+msgstr ""
+
+msgid "Posted Between"
+msgstr ""
+
+msgid "Featured Jobs Only"
+msgstr ""
+
+msgid "Posted %s"
+msgstr ""
+
+msgid "Not Published Yet"
+msgstr ""
+
+msgid "Closed to new applicants"
+msgstr ""
+
+msgid "Ended %s day ago"
+msgid_plural "Ended %s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Ends today"
+msgstr ""
+
+msgid "%s day left"
+msgid_plural "%s days left"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s in Inbox"
+msgstr ""
+
+msgid "%s not opened"
+msgstr ""
+
+msgid "%1$s view · %2$s%% apply rate"
+msgid_plural "%1$s views · %2$s%% apply rate"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No views counted yet"
+msgstr ""
+
+msgid "No active applicants"
+msgstr ""
+
+msgid "Open %s days, no applicants"
+msgstr ""
+
+msgid "%s withdrawn"
+msgstr ""
+
+msgid "Hidden on the site"
+msgstr ""
+
+msgid "Reopen to Applicants"
+msgstr ""
+
+msgid "Close to New Applicants"
+msgstr ""
+
+msgid "Hiring Progress"
+msgstr ""
+
+msgid "%1$s of %2$s opening filled"
+msgid_plural "%1$s of %2$s openings filled"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Number of openings not set"
+msgstr ""
+
+msgid "Reach"
+msgstr ""
+
+msgid "Apply Rate"
+msgstr ""
+
+msgid "Workplace"
+msgstr ""
+
+msgid "No Jobs Yet"
+msgstr ""
+
+msgid "No Jobs Match These Filters"
+msgstr ""
+
+msgid "Showing <b>%1$s</b> of %2$s job"
+msgid_plural "Showing <b>%1$s</b> of %2$s jobs"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Showing <b>%1$s–%2$s</b> of %3$s jobs"
+msgstr ""
+
+msgid "Delete Jobs?"
+msgstr ""
+
+msgid "Selected: %s. Jobs that have applications are kept unless you also tick the box below."
+msgstr ""
+
+msgid "No Job Alerts Yet"
+msgstr ""
+
+msgid "%s sending emails"
+msgstr ""
+
+msgid "Job Alert Form Fields"
+msgstr ""
+
+msgid "Job alert status"
+msgstr ""
+
+msgid "Last Sent"
+msgstr ""
+
+msgid "Keywords: %s"
+msgstr ""
+
+msgid "Last sent %s"
+msgstr ""
+
+msgid "Sending emails"
+msgstr ""
+
+msgid "Not sending emails"
+msgstr ""
+
+msgid "Unsubscribe Job Alerts?"
+msgstr ""
+
+msgid "Selected: %s. They will be removed and stop sending emails. This cannot be undone."
+msgstr ""
+
+msgid "Not Opened Yet"
+msgstr ""
+
+msgid "Highest Rated"
+msgstr ""
+
+msgid "Lowest Rated"
+msgstr ""
+
+msgid "Candidate Z–A"
+msgstr ""
+
+msgid "Job Z–A"
+msgstr ""
+
+msgid "Draft a Rejection E-Mail"
+msgstr ""
+
+msgid "Draft an Offer E-Mail"
+msgstr ""
+
+msgid "No Applications Yet"
+msgstr ""
+
+msgid "%s not opened yet"
+msgstr ""
+
+msgid "%s short listed"
+msgstr ""
+
+msgid "Application status"
+msgstr ""
+
+msgid "Withdrawn by Candidate"
+msgstr ""
+
+msgid "%s day ago"
+msgid_plural "%s days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Not opened"
+msgstr ""
+
+msgid "With a cover letter"
+msgstr ""
+
+msgid "%s out of 5"
+msgstr ""
+
+msgid "Not rated"
+msgstr ""
+
+msgid "Stage: %s"
+msgstr ""
+
+msgid "View the resume of %s"
+msgstr ""
+
+msgid "Applicants of %s"
+msgstr ""
+
+msgid "Change Status on the Job's Applicants"
+msgstr ""
+
+msgid "Only This Job"
+msgstr ""
+
+msgid "AI Writer"
+msgstr ""
+
+msgid "Applied to %1$s"
+msgstr ""
+
+msgid "Change status"
+msgstr ""
+
+msgid "AI Drafts"
+msgstr ""
+
+msgid "Pipeline stage"
+msgstr ""
+
+msgid "Expected Salary"
+msgstr ""
+
+msgid "Applied with"
+msgstr ""
+
+msgid "A resume"
+msgstr ""
+
+msgid "Opened"
+msgstr ""
+
+msgid "No Applications Match These Filters"
+msgstr ""
+
+msgid "Showing <b>%1$s</b> of %2$s application"
+msgid_plural "Showing <b>%1$s</b> of %2$s applications"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Showing <b>%1$s–%2$s</b> of %3$s applications"
+msgstr ""
+
+msgid "Copy to Folder"
+msgstr ""
+
+msgid "All Applications"
+msgstr ""
+
+msgid "View Job on Site"
+msgstr ""
+
+msgid "Newest Applications"
+msgstr ""
+
+msgid "View cover letter"
+msgstr ""
+
+msgid "Move To"
+msgstr ""
+
+msgid "No Applicants Yet"
+msgstr ""
+
+msgid "Nobody Matches These Filters"
+msgstr ""
+
+msgid "Takes Applications"
+msgstr ""
+
+msgid "View “Jobs by Type” on the Site"
+msgstr ""
+
+msgid "What Each Mode Includes"
+msgstr ""
+
+msgid "Why a Menu Item Is Missing"
+msgstr ""
+
+msgid "Change Your Mode"
+msgstr ""
+
+msgid "Differences That Are Not Locked"
+msgstr ""
+
+msgid "Continue Setup"
+msgstr ""
+
+msgid "Onboarding Checklist"
+msgstr ""
+
+msgid "Reopen Checklist"
+msgstr ""
+
+msgid "Hide Checklist for My Account"
+msgstr ""
+
+msgid "Sample data cleanup: %1$d removed, %2$d kept, %3$d could not be removed."
+msgstr ""
+
+msgid "Nothing to remove: the %d sample record left was changed or other data uses it, so it is kept."
+msgid_plural "Nothing to remove: the %d sample records left were changed or other data uses them, so they are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d sample record can be removed."
+msgid_plural "%d sample records can be removed."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d is kept because it was changed or other data uses it."
+msgid_plural "%d are kept because they were changed or other data uses them."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d kept"
+msgstr ""
+
+msgid "Only records added by the sample import are removed. Your own jobs, companies, users, settings, payments and files are never touched."
+msgstr ""
+
+msgid "I understand these sample records will be deleted permanently."
+msgstr ""
+
+msgid "Remove Sample Data"
+msgstr ""
+
+msgid "Only an administrator can remove sample data."
+msgstr ""
+
+msgid "Sample Data Owner"
+msgstr ""
+
+msgid "The sample data shows in these accounts' dashboards."
+msgstr ""
+
+msgid "Change Owner"
+msgstr ""
+
+msgid "Add New User"
+msgstr ""
+
+msgid "There is no sample data to remove. Content that only looks like sample data is never removed automatically, because it may be yours."
+msgstr ""
+
+msgid "Site Mode & Setup"
+msgstr ""
+
+msgid "Pick how your site will be used. You can change the mode later under Site Mode."
+msgstr ""
+
+msgid "Your job board is ready to use."
+msgstr ""
+
+msgid "See the Sample Jobs"
+msgstr ""
+
+msgid "Choose who owns the sample data: an employer and a job seeker. Add a user first if you need one, or choose No to skip it."
+msgstr ""
+
+msgid "Adds example companies, jobs, resumes and applications so you can see the site working. Remove them any time from Site Mode & Setup."
+msgstr ""
+
+msgid "Menus"
+msgstr ""
+
+msgid "Theme Pages"
+msgstr ""
+
+msgid "Yes creates and publishes the pages and menus of the job manager template."
+msgstr ""
+
+msgid "Yes: a job seeker's resume is visible at once. No: you approve it first, under Resumes."
+msgstr ""
+
+msgid "Accounts and Notifications"
+msgstr ""
+
+msgid "Demo Data Has Been Successfully Imported"
+msgstr ""
+
+msgid "Exit Setup"
+msgstr ""
+
+msgid "Setup steps"
+msgstr ""
+
+msgid "(done)"
+msgstr ""
+
+msgid "Everything here can be changed later in Settings."
+msgstr ""
+
+msgid "Total Resumes"
+msgstr ""
+
+msgid "Report by Job Categories"
+msgstr ""
+
+msgid "Report by Resume Categories"
+msgstr ""
+
+msgid "Report by Job Cities"
+msgstr ""
+
+msgid "Report by Company Cities"
+msgstr ""
+
+msgid "Report by Resume Cities"
+msgstr ""
+
+msgid "Report by Job Types"
+msgstr ""
+
+msgid "Report by Resume Types"
+msgstr ""
+
+msgid "Not saved yet · it shows to employers when you save it as Approved."
+msgstr ""
+
+msgid "Resume Details"
+msgstr ""
+
+msgid "Rows follow this site’s resume form order · order set in"
+msgstr ""
+
+msgid "Only approved resumes show to employers."
+msgstr ""
+
+msgid "This Resume"
+msgstr ""
+
+msgid "Views by employers"
+msgstr ""
+
+msgid "In resume search"
+msgstr ""
+
+msgid "Not edited since it was added"
+msgstr ""
+
+msgid "First Name A–Z"
+msgstr ""
+
+msgid "First Name Z–A"
+msgstr ""
+
+msgid "Application Title A–Z"
+msgstr ""
+
+msgid "Application Title Z–A"
+msgstr ""
+
+msgid "Resume Form Fields"
+msgstr ""
+
+msgid "Resume Search Fields"
+msgstr ""
+
+msgid "No Resumes Yet"
+msgstr ""
+
+msgid "Resume settings and tools"
+msgstr ""
+
+msgid "Resume status"
+msgstr ""
+
+msgid "Expects %1$s – %2$s"
+msgstr ""
+
+msgid "Featured Resumes Only"
+msgstr ""
+
+msgid "Looking For"
+msgstr ""
+
+msgid "Hidden from employers"
+msgstr ""
+
+msgid "Waiting for the job seeker to pay"
+msgstr ""
+
+msgid "Employers can find it"
+msgstr ""
+
+msgid "Not in resume search"
+msgstr ""
+
+msgid "No application title"
+msgstr ""
+
+msgid "%s view by employers"
+msgid_plural "%s views by employers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Approve resume"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "No Resumes Match These Filters"
+msgstr ""
+
+msgid "Showing <b>%1$s</b> of %2$s resume"
+msgid_plural "Showing <b>%1$s</b> of %2$s resumes"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Showing <b>%1$s–%2$s</b> of %3$s resumes"
+msgstr ""
+
+msgid "Delete Resumes?"
+msgstr ""
+
+msgid "Selected: %s. Resumes that have applications are kept unless you also tick the box below."
+msgstr ""
+
+msgid "Reset All to Defaults"
+msgstr ""
+
+msgid "Home Page Prefix"
+msgstr ""
+
+msgid "Conflict Prefix"
+msgstr ""
+
+msgid "Search by slug"
+msgstr ""
+
+msgid "Word in the Link"
+msgstr ""
+
+msgid "Nothing Matches This Search"
+msgstr ""
+
+msgid "No Page Addresses"
+msgstr ""
+
+msgid "Reset All Page Addresses?"
+msgstr ""
+
+msgid "No Errors"
+msgstr ""
+
+msgid "Nothing Matches These Filters"
+msgstr ""
+
+msgid "Mode and Workflow Readiness"
+msgstr ""
+
+msgid "Database Readiness"
+msgstr ""
+
+msgid "Request Security"
+msgstr ""
+
+msgid "Privacy and Payments"
+msgstr ""
+
+msgid "Scheduled Tasks and Mail"
+msgstr ""
+
+msgid "Privacy Retention Controls"
+msgstr ""
+
+msgid "Reliable Notification Queue"
+msgstr ""
+
+msgid "Process Next Batch Now"
+msgstr ""
+
+msgid "Retry Failed Notifications"
+msgstr ""
+
+msgid "InnoDB Conversion"
+msgstr ""
+
+msgid "Pause Conversion"
+msgstr ""
+
+msgid "Portal Data of Deleted WordPress Users"
+msgstr ""
+
+msgid "Remove Portal Data of Deleted Users"
+msgstr ""
+
+msgid "Technical Details"
+msgstr ""
+
+msgid "Operational Audit"
+msgstr ""
+
+msgid "Migration History"
+msgstr ""
+
+msgid "Support-Safe Report"
+msgstr ""
+
+msgid "Copy System Status"
+msgstr ""
+
+msgid "Standard Design"
+msgstr ""
+
+msgid "Reset to Elegant Defaults"
+msgstr ""
+
+msgid "Choose a Design"
+msgstr ""
+
+msgid "Install and activate %s to bring its jobs, companies and resumes over."
+msgstr ""
+
+msgid "Role Details"
+msgstr ""
+
+msgid "Account, portal role and activity of one user."
+msgstr ""
+
+msgid "Back to list"
+msgstr ""
+
+msgid "User not found."
+msgstr ""
+
+msgid "No Portal Role"
+msgstr ""
+
+msgid "%s user"
+msgid_plural "%s users"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s employer"
+msgid_plural "%s employers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%s job seeker"
+msgid_plural "%s job seekers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "User Profile Fields"
+msgstr ""
+
+msgid "WordPress Users"
+msgstr ""
+
+msgid "Login Z–A"
+msgstr ""
+
+msgid "Company / Resume"
+msgstr ""
+
+msgid "Login %s"
+msgstr ""
+
+msgid "Can sign in"
+msgstr ""
+
+msgid "Cannot use the portal"
+msgstr ""
+
+msgid "No Users Yet"
+msgstr ""
+
+msgid "Delete Users?"
+msgstr ""
+
+msgid "Selected: %s. They are deleted with their WordPress accounts. Users who still own companies, jobs or resumes are kept unless you also tick the box below."
+msgstr ""
+
+msgid "application received"
+msgstr ""
+
+msgid "applications received"
+msgstr ""
+
+msgid "application sent"
+msgstr ""
+
+msgid "applications sent"
+msgstr ""
+
+msgid "WordPress role"
+msgstr ""
+
+msgid "User ID"
+msgstr ""
+
+msgid "Delete this user and their WordPress account? A user who still owns companies, jobs or resumes is kept."
+msgstr ""
+
+msgid "Delete this user and everything they own (companies, jobs, resumes, applications and files)? This cannot be undone."
+msgstr ""
+
+msgid "Delete with All Data"
+msgstr ""
+
+msgid "Search all actions and filters"
+msgstr ""
+
+msgid "Open Job"
+msgstr ""
+
+msgid "Show Less"
+msgstr ""
+
+msgid "Getting Started"
+msgstr ""
+
+msgid "Add a Job"
+msgstr ""
+
+msgid "Copy a Job"
+msgstr ""
+
+msgid "Visitor Creates a Job"
+msgstr ""
+
+msgid "Add a Resume"
+msgstr ""
+
+msgid "Resume Data"
+msgstr ""
+
+msgid "Export (CSV)"
+msgstr ""
+
+msgid "Create a Company"
+msgstr ""
+
+msgid "Settings and Add-Ons"
+msgstr ""
+
+msgid "Install Add-Ons"
+msgstr ""
+
+msgid "Custom Fields and Social"
+msgstr ""
+
+msgid "More Tools"
+msgstr ""
+
+msgid "Colour Manager"
+msgstr ""
+
+msgid "A tour of everything WP Job Portal does."
+msgstr ""
+
+msgid "Pages, settings and your first job."
+msgstr ""
+
+msgid "Make the job board match your site."
+msgstr ""
+
+msgid "1 video for “%s”"
+msgstr ""
+
+msgid "%1$d videos for “%2$s”"
+msgstr ""
+
+msgid "Video guides and support · %1$d videos in %2$d topics"
+msgstr ""
+
+msgid "Submit a Ticket"
+msgstr ""
+
+msgid "All Videos on YouTube"
+msgstr ""
+
+msgid "Start Here"
+msgstr ""
+
+msgid "Step %d"
+msgstr ""
+
+msgid "All video guides"
+msgstr ""
+
+msgid "Topics"
+msgstr ""
+
+msgid "All Videos"
+msgstr ""
+
+msgid "Search all videos"
+msgstr ""
+
+msgid "Watch on YouTube"
+msgstr ""
+
+msgid "No video matches “%1$s”. Try another word, or %2$s."
+msgstr ""
+
+msgid "submit a ticket"
+msgstr ""
+
+msgid "Still stuck?"
+msgstr ""
+
+msgid "Send a ticket and the WP Job Portal team answers you."
+msgstr ""
+
+msgid "Your Licence"
+msgstr ""
+
+msgid "Save and Activate"
+msgstr ""
+
+msgid "Release This Site"
+msgstr ""
+
+msgid "Replace Key"
+msgstr ""
+
+msgid "New Licence Key"
+msgstr ""
+
+msgid "Shortcode with All Options"
+msgstr ""
+
+msgid "Use It for Me"
+msgstr ""
+
+msgid "This Site's Languages"
+msgstr ""
+
+msgid "Check for Updates"
+msgstr ""
+
+msgid "All Translations"
+msgstr ""
+
+msgid "Changing the Wording"
+msgstr ""
+
+msgid "The Zywrap catalogue is not downloaded yet. Open AI settings and press \"Download the catalogue\"."
+msgstr ""
+
+msgid "Ready to generate content. Select a wrapper and press Generate content."
+msgstr ""
+
+msgid "Engine & Account"
+msgstr ""
+
+msgid "Usage & Limits"
+msgstr ""
+
+msgid "Zywrap Catalogue"
+msgstr ""
+
+msgid "Download the Catalogue"
+msgstr ""
+
+msgid "Claim the Licence Credits"
+msgstr ""
+
+msgid "Your Name (Optional)"
+msgstr ""
+
+msgid "Create or Connect a Free Zywrap Account"
+msgstr ""
+
+msgid "Send a New Code"
+msgstr ""
+
+msgid "Other Ways to Connect"
+msgstr ""
+
+msgid "Connect on zywrap.com Instead"
+msgstr ""
+
+msgid "Key Saved"
+msgstr ""
+
+msgid "Spare Engine"
+msgstr ""
+
+msgid "Test the Connection"
+msgstr ""
+
+msgid "Who Uses It"
+msgstr ""
+
+msgid "Cost on Your Own Key"
+msgstr ""
+
+msgid "This Month"
+msgstr ""
+
+msgid "This Month by Task"
+msgstr ""
+
+msgid "Requests per User per Day"
+msgstr ""
+
+msgid "Requests per Day, Whole Site"
+msgstr ""
+
+msgid "Daily Budget, Own Key (USD)"
+msgstr ""
+
+msgid "Monthly Budget, Own Key (USD)"
+msgstr ""
+
+msgid "Latest Requests"
+msgstr ""
+
+msgid "Engine / Model"
+msgstr ""
+
+msgid "Removed Before Text Leaves the Site"
+msgstr ""
+
+msgid "Notice Under the AI Buttons"
+msgstr ""
+
+msgid "Changes to These Settings"
+msgstr ""
+
+msgid "Connection test"
+msgstr ""
+
+msgid "Zywrap key check"
+msgstr ""
+
+msgid "Catalogue download"
+msgstr ""
+
+msgid "AI Requests"
+msgstr ""
+
+msgid "Zywrap Key and Catalogue"
+msgstr ""
+
+msgid "Last 24 hours: %1$s AI request, %2$s failed"
+msgid_plural "Last 24 hours: %1$s AI requests, %2$s failed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "most used model: %s"
+msgstr ""
+
+msgid "Log type"
+msgstr ""
+
+msgid "Search task, user, model or error"
+msgstr ""
+
+msgid "Search the AI logs"
+msgstr ""
+
+msgid "Any Result"
+msgstr ""
+
+msgid "Succeeded"
+msgstr ""
+
+msgid "Time and Cost"
+msgstr ""
+
+msgid "No reason was recorded."
+msgstr ""
+
+msgid "Site (no user)"
+msgstr ""
+
+msgid "%1$s in · %2$s out"
+msgstr ""
+
+msgid "%s s"
+msgstr ""
+
+msgid "own key"
+msgstr ""
+
+msgid "No AI Activity Yet"
+msgstr ""
+
+msgid "Each time someone uses an AI button, the Playground or a connection test, it is listed here, with Zywrap key checks and catalogue downloads. Only counts are kept, never the text."
+msgstr ""
+
+msgid "Totals and recent activity on your job board."
+msgstr ""
+
+msgid "Install or update the plugin in your site's languages."
+msgstr ""
+
+msgid "Activate add-ons and keep them up to date."
+msgstr ""
+
+msgid "What each site mode switches on, and when to use it."
+msgstr ""
+
+msgid "Choose the AI engine and what it may write for you."
+msgstr ""
+
+msgid "Try the AI writer here before you use it in the forms."
+msgstr ""
+
+msgid "AI logs"
+msgstr ""
+
+msgid "Every AI request: when, what for, and the result."
+msgstr ""
+
+msgid "Places where developers can change what the plugin does."
+msgstr ""
+
+msgid "Bring jobs, companies and resumes over from another job plugin."
+msgstr ""
+
+msgid "Import report"
+msgstr ""
+
+msgid "What the last import brought over."
+msgstr ""
+
+msgid "How WP Job Portal Modes Work"
+msgstr ""
+
+msgid "Please accept the terms and conditions to continue."
+msgstr ""
+
+msgid "%1$s &lsaquo; %2$s &#8212; WordPress"
+msgstr ""
+
+msgid "Redirect on Apply"
+msgstr ""
+
+msgid "Settings Groups"
+msgstr ""
+
+msgid "Clear search"
+msgstr ""
+
+msgid "Edit the emails the site sends for each event."
+msgstr ""
+
+msgid "Choose who gets an email for each event."
+msgstr ""
+
+msgid "Oldest Applications"
+msgstr ""
+
+msgid "Highest Rating"
+msgstr ""
+
+msgid "Resume Title A–Z"
+msgstr ""
+
+msgid "You're All Set"
+msgstr ""
+
+msgid "Your settings are saved and your job board is live. A few steps below will get it ready for real employers and job seekers."
+msgstr ""
+
+msgid "Your settings are saved and your job board is live."
+msgstr ""
+
+msgid "View Your Job Board"
+msgstr ""
+
+msgid "Next Steps"
+msgstr ""
+
+msgid "%1$d of %2$d left"
+msgstr ""
+
+msgid "See Full Checklist"
+msgstr ""
+
+msgid "Sample Jobs"
+msgstr ""
+
+msgid "Sign in as %1$s (employer) or %2$s (job seeker) to see each side."
+msgstr ""
+
+msgid "Manage in Site Mode & Setup"
+msgstr ""
+
+msgid "Jobs, resumes, companies and applications over time."
+msgstr ""
+
+msgid "Joined %s"
+msgstr ""
+
+msgid "View applicants"
+msgstr ""
+
+msgid "Open AI Settings"
 msgstr ""

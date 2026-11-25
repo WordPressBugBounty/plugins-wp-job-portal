@@ -526,3 +526,7 @@ div.wjportal-folderdetail-wrapper {text-align: right;}
 	.wpjobportal-layout-list.wpjobportal-cols-1 .wpjobportal-resume-name a{text-align: right;padding-right: 15px;}
 	.wpjobportal-layout-list.wpjobportal-cols-1 .wpjobportal-resume-title{text-align: right;padding-right: 15px;}
 	.wpjobportal-layout-list.wpjobportal-cols-1 .wpjobportal-resume-meta-row{text-align: right;padding-right: 15px;}
+
+/* 2.9.2: jQuery UI hides its screen-reader text at left:-99999999px; in RTL the page can scroll that way.
+   Hide it by clipping instead. */
+.ui-helper-hidden-accessible { left: auto; right: auto; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

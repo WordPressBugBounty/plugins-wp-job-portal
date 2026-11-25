@@ -29,7 +29,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_jobseeker_controlpanel]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_jobseeker_controlpanel &nbsp;
                             <span class="shortcode-blue-color">hide_profile_section="1"&nbsp;</span>
                             <span class="shortcode-green-color">hide_graph="1"&nbsp;</span>
@@ -53,7 +53,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_employer_controlpanel]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_employer_controlpanel&nbsp;
                             <span class="shortcode-blue-color">hide_profile_section="1"&nbsp;</span>
                             <span class="shortcode-green-color">hide_graph="1"&nbsp;</span>
@@ -77,7 +77,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_job_search]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_job_search]</span>
                     </div>
                 </div>
@@ -94,7 +94,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_job]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_job&nbsp;<span class="shortcode-blue-color">no_of_jobs="5"&nbsp;</span>
                             <span class="shortcode-green-color">hide_filter="1"&nbsp;</span>
                             <span class="shortcode-pink-color">hide_filter_job_title="1"&nbsp;</span>
@@ -126,7 +126,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_featured_jobs]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_featured_jobs]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -173,7 +173,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_job_categories]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_job_categories]</span>
                     </div>
                 </div>
@@ -190,7 +190,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_job_types]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_job_types]</span>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[[wpjobportal_my_appliedjobs]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_my_appliedjobs]</span>
                     </div>
                 </div>
@@ -224,7 +224,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_my_companies]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_my_companies]</span>
                     </div>
                 </div>
@@ -241,7 +241,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_all_companies]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_all_companies&nbsp;<span class="shortcode-blue-color">hide_company_logo="1"&nbsp;</span>
                             <span class="shortcode-blue-color">hide_company_name="1"&nbsp;</span>
                             <span class="shortcode-green-color">hide_company_location="1"&nbsp;</span>
@@ -295,7 +295,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_featured_companies]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_featured_companies]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -342,7 +342,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_my_jobs]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_my_jobs]</span>
                     </div>
                 </div>
@@ -359,7 +359,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_my_resumes]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_my_resumes]</span>
                     </div>
                 </div>
@@ -376,7 +376,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_all_resumes]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_all_resumes&nbsp;<span class="shortcode-blue-color">hide_resume_photo="1"&nbsp;</span>
                             <span class="shortcode-green-color">hide_resume_location="1"&nbsp;</span>
                             <span class="shortcode-pink-color">hide_resume_salary="1"&nbsp;</span>
@@ -432,7 +432,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_featured_resumes]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_featured_resumes]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -479,7 +479,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_add_company]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_add_company]</span>
                     </div>
                 </div>
@@ -496,7 +496,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_add_department]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_add_department]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -542,7 +542,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_add_job]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_add_job]</span>
                     </div>
                 </div>
@@ -559,7 +559,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_add_resume]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_add_resume]</span>
                     </div>
                 </div>
@@ -576,7 +576,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_resume_search]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_resume_search]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -622,7 +622,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_registration]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_registration]</span>
                     </div>
                 </div>
@@ -639,7 +639,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_employer_registration]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_employer_registration hide_role="1" show_header="1" show_title="1" button_text="Register as Employer" redirect_url="" class=""]</span>
                         <p class="wpjobportal-shortcode-text"><?php echo esc_html(__('hide_role: 1 hides the role choice. show_header: 1 shows the breadcrumb trail, 0 hides it. show_title: 1 shows the page heading, 0 hides it.','wp-job-portal')); ?></p>
                     </div>
@@ -657,7 +657,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_jobseeker_registration]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_jobseeker_registration hide_role="1" show_header="1" show_title="1" button_text="Register as Job Seeker" redirect_url="" class=""]</span>
                         <p class="wpjobportal-shortcode-text"><?php echo esc_html(__('hide_role: 1 hides the role choice. show_header: 1 shows the breadcrumb trail, 0 hides it. show_title: 1 shows the page heading, 0 hides it.','wp-job-portal')); ?></p>
                     </div>
@@ -675,7 +675,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_login_page]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_login_page]</span>
                     </div>
                 </div>
@@ -692,7 +692,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_searchjob]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_searchjob]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -738,7 +738,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_mypackages]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_mypackages]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -784,7 +784,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_mysubscription]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_mysubscription]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -830,7 +830,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo'[wpjobportal_allpackages]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_allpackages]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
@@ -876,7 +876,7 @@
                         <span class="wpjobportal-shortcode-shortcodetext"><?php echo '[wpjobportal_myinvoices]'; ?></span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">
-                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode With All Options','wp-job-portal')); ?></span>
+                        <span class="wpjobportal-shortcode-title"><?php echo esc_html(__('Shortcode with All Options','wp-job-portal')); ?></span>
                         <span class="wpjobportal-shortcode-secndshortcodetext">[wpjobportal_myinvoices]</span>
                     </div>
                     <div class="wpjobportal-shortcode-shortcodewrp">

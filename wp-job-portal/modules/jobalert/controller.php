@@ -100,6 +100,11 @@ class WPJOBPORTALJobalertController {
     }
 
     function canaddfile($layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         if (WPJOBPORTALrequest::getVar('form_request', 'post', '') == 'wpjobportal')
             return false;
         elseif (WPJOBPORTALrequest::getVar('action', 'get', '') == 'wpjobportaltask')

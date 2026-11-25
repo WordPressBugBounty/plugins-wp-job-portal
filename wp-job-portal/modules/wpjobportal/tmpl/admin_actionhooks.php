@@ -1171,7 +1171,7 @@ $wpjobportal_hook_entity_labels = [
                     <div class="wjp-search-card">
                         <div class="wjp-search-input-wrapper">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="text" id="wjp-global-search" placeholder="<?php echo esc_attr__( 'Search Across All Actions And Filters...', 'wp-job-portal' ); ?>">
+                            <input type="text" id="wjp-global-search" placeholder="<?php echo esc_attr__( 'Search all actions and filters', 'wp-job-portal' ); ?>">
                         </div>
                     </div>
 
@@ -1453,7 +1453,7 @@ $wpjobportal_hook_entity_labels = [
     .wjp-syntax-key { color: #F472B6; }
     .wjp-syntax-func { color: #60A5FA; }
     .wjp-syntax-str { color: #FCD34D; }
-    .wjp-syntax-comment { color: #64748B; font-style: italic; }
+    .wjp-syntax-comment { color: #94a3b8; font-style: italic; }
 
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-hook-reference-wrap .wjp-info-note {
         margin-top: 20px;
@@ -1495,9 +1495,9 @@ $wpjobportal_hook_entity_labels = [
         }
 
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-detail-heading {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 700;
-            color: var(--wjp-text-lighter);
+            color: #64748b;
             text-transform: uppercase;
             letter-spacing: 0.1em;
             margin-bottom: 12px;
@@ -1505,7 +1505,7 @@ $wpjobportal_hook_entity_labels = [
         }
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-param-meta { min-width: 90px; }
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-param-name { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--wjp-text-dark); display: block; }
-    #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-param-type { font-size: 9px; font-weight: 800; color: var(--wjp-text-lighter); text-transform: uppercase; }
+    #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-param-type { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; }
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-param-desc { font-size: 13px; color: var(--wjp-text-medium); line-height: 1.4; }
 
     #wpjobportaladmin-wrapper #wpjobportaladmin-data .wjp-hook-reference-wrap .wjp-return-box {

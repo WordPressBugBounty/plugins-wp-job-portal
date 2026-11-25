@@ -1034,8 +1034,10 @@ class WPJOBPORTALjobModel {
             'closed' => "job.jobstatus IN (" . $wpjobportal_closed_in . ")",
             'waiting' => "job.status = 0",
             'expired' => "job.stoppublishing < CURDATE()",
-            // W-20: the Dashboard's "close in the next 7 days" link; no chip of its own.
+            // W-20: the Dashboard's "close in the next 7 days" link, and a tab of its own.
             'closing' => "job.status = 1 AND " . $wpjobportal_in_window . " AND job.jobstatus NOT IN (" . $wpjobportal_closed_in . ") AND DATE(job.stoppublishing) <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)",
+            // Needs attention: accepting applicants for a week or more, and nobody has applied.
+            'attention' => "job.status = 1 AND " . $wpjobportal_in_window . " AND job.jobstatus NOT IN (" . $wpjobportal_closed_in . ") AND DATE(job.created) <= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND NOT EXISTS (SELECT 1 FROM `" . $wpjobportal_prefix . "jobapply` AS att WHERE att.jobid = job.id AND att.status = 1)",
         );
 
         $wpjobportal_filter = array(
@@ -1050,6 +1052,8 @@ class WPJOBPORTALjobModel {
             'to' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $wpjobportal_get('to')) ? $wpjobportal_get('to') : '',
             'featured' => $wpjobportal_get('featured') === '1' ? '1' : '',
             'sort' => $wpjobportal_get('sort'),
+            // Rows per page; empty = the site's default page size.
+            'per' => in_array($wpjobportal_get('per'), array('10', '20', '50', '100'), true) ? $wpjobportal_get('per') : '',
         );
 
         // Sort: key|direction. The column list is fixed here, never taken from the request.
@@ -1115,19 +1119,26 @@ class WPJOBPORTALjobModel {
         $wpjobportal_counts = array_map('absint', $wpjobportal_counts);
 
         $wpjobportal_total = absint($wpjobportal_db->get_var('SELECT COUNT(job.id)' . $wpjobportal_from . ' WHERE 1=1' . $wpjobportal_view_sql . $wpjobportal_filters_sql));
+        if ($wpjobportal_filter['per'] !== '') {
+            WPJOBPORTALpagination::setLimit((int) $wpjobportal_filter['per']);
+        }
         $wpjobportal_pagination = WPJOBPORTALpagination::getPagination($wpjobportal_total);
 
         $wpjobportal_rows = (array) $wpjobportal_db->get_results(
             "SELECT job.id, job.title, job.alias, job.uid, job.status, job.jobstatus, job.created, job.startpublishing, job.stoppublishing,
                 job.isfeaturedjob, job.startfeatureddate, job.endfeatureddate, job.city, job.salarytype, job.salarymin, job.salarymax,
-                job.currency, job.workplace_type, job.is_urgent,
+                job.currency, job.workplace_type, job.is_urgent, job.hits, job.noofjobs, job.hidesalaryrange,
                 company.id AS companyid, company.name AS companyname, company.logofilename AS logo,
                 cat.cat_title, jobtype.title AS jobtypetitle, salaryrangetype.title AS salaryrangetype, hiring.title AS hiringstatus,
                 CONCAT(job.alias, '-', job.id) AS jobaliasid,
                 (SELECT COUNT(id) FROM `" . $wpjobportal_prefix . "jobapply` WHERE jobid = job.id AND status = 1) AS totalapps,
                 (SELECT COUNT(id) FROM `" . $wpjobportal_prefix . "jobapply` WHERE jobid = job.id AND status = 1 AND action_status = 1) AS newapps,
+                (SELECT COUNT(id) FROM `" . $wpjobportal_prefix . "jobapply` WHERE jobid = job.id AND status = 1 AND resumeview = 0) AS notopened,
+                (SELECT COUNT(id) FROM `" . $wpjobportal_prefix . "jobapply` WHERE jobid = job.id AND status = 4) AS withdrawn,
                 (" . $wpjobportal_in_window . ") AS inwindow, (job.stoppublishing < CURDATE()) AS isexpired,
-                DATEDIFF(DATE(job.stoppublishing), CURDATE()) AS daysleft"
+                DATEDIFF(DATE(job.stoppublishing), CURDATE()) AS daysleft,
+                DATEDIFF(CURDATE(), DATE(job.created)) AS daysopen,
+                GREATEST(1, DATEDIFF(DATE(job.stoppublishing), DATE(job.startpublishing))) AS windowdays"
             . $wpjobportal_from . ' WHERE 1=1' . $wpjobportal_view_sql . $wpjobportal_filters_sql
             . ' ORDER BY ' . $wpjobportal_sorts[$wpjobportal_sort_key] . ' ' . $wpjobportal_sort_dir . ', job.id DESC'
             . $wpjobportal_db->prepare(' LIMIT %d, %d', WPJOBPORTALpagination::$_offset, WPJOBPORTALpagination::$_limit)
@@ -1141,8 +1152,12 @@ class WPJOBPORTALjobModel {
             'categories' => (array) $wpjobportal_db->get_results("SELECT id, cat_title AS title FROM `" . $wpjobportal_prefix . "categories` WHERE isactive = 1 ORDER BY cat_title"),
         );
 
+        $wpjobportal_job_ids = array_map('absint', wp_list_pluck($wpjobportal_rows, 'id'));
+
         wpjobportal::$_data['joblist'] = array(
             'rows' => $wpjobportal_rows,
+            'pipelines' => $this->getAdminJobPipelines($wpjobportal_job_ids),
+            'notopened' => absint($wpjobportal_db->get_var("SELECT COUNT(id) FROM `" . $wpjobportal_prefix . "jobapply` WHERE status = 1 AND resumeview = 0")),
             'total' => $wpjobportal_total,
             'counts' => $wpjobportal_counts,
             'filter' => $wpjobportal_filter,
@@ -1153,6 +1168,63 @@ class WPJOBPORTALjobModel {
         );
         // The add-on row actions (Feature, Copy) read the job config from here.
         wpjobportal::$_data['config'] = wpjobportal::$_data['joblist']['config'];
+    }
+
+    /**
+     * Where each job's active applications are in the hiring process, for the
+     * Pipeline column and the preview panel of the admin Jobs list.
+     *
+     * The core answer uses each application's status (Inbox, Short listed,
+     * Hired, Rejected, Spam). Recruit Suite replaces it with the company's own
+     * stages through the 'wpjobportal_admin_jobs_pipeline' filter.
+     *
+     * @param int[] $job_ids Jobs on the current page.
+     * @return array job id => list of array('slug', 'label', 'color', 'count'), in hiring order.
+     */
+    function getAdminJobPipelines($job_ids) {
+        $job_ids = array_values(array_filter(array_map('absint', (array) $job_ids)));
+        $pipelines = array();
+        if (empty($job_ids)) {
+            return $pipelines;
+        }
+        $statuses = array(
+            WPJOBPORTAL_Application_Status::INBOX => array('inbox', '#64748b'),
+            WPJOBPORTAL_Application_Status::SHORTLISTED => array('shortlisted', '#2563eb'),
+            WPJOBPORTAL_Application_Status::HIRED => array('hired', '#059669'),
+            WPJOBPORTAL_Application_Status::REJECTED => array('rejected', '#dc2626'),
+            WPJOBPORTAL_Application_Status::SPAM => array('spam', '#475569'),
+        );
+        $labels = WPJOBPORTAL_Application_Status::employer_labels();
+        $counts = array();
+        $placeholders = implode(',', array_fill(0, count($job_ids), '%d'));
+        $query = wpjobportal::$_db->prepare(
+            "SELECT jobid, action_status, COUNT(id) AS total FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply`
+            WHERE status = 1 AND jobid IN (" . $placeholders . ") GROUP BY jobid, action_status",
+            $job_ids
+        );
+        foreach ((array) wpjobportal::$_db->get_results($query) as $row) {
+            $status = isset($statuses[(int) $row->action_status]) ? (int) $row->action_status : WPJOBPORTAL_Application_Status::INBOX;
+            $key = (int) $row->jobid;
+            $counts[$key][$status] = (isset($counts[$key][$status]) ? $counts[$key][$status] : 0) + (int) $row->total;
+        }
+        foreach ($job_ids as $job_id) {
+            $pipelines[$job_id] = array();
+            foreach ($statuses as $status => $info) {
+                $pipelines[$job_id][] = array(
+                    'slug' => $info[0],
+                    'label' => $labels[$status],
+                    'color' => $info[1],
+                    'count' => isset($counts[$job_id][$status]) ? $counts[$job_id][$status] : 0,
+                );
+            }
+        }
+        /**
+         * Filters the hiring stages shown for each job on the admin Jobs list.
+         *
+         * @param array $pipelines job id => list of array('slug', 'label', 'color', 'count').
+         * @param int[] $job_ids   Jobs on the current page.
+         */
+        return (array) apply_filters('wpjobportal_admin_jobs_pipeline', $pipelines, $job_ids);
     }
 
     /**
@@ -1625,6 +1697,11 @@ class WPJOBPORTALjobModel {
             $wpjobportal_data['startpublishing'] = date_i18n("Y-m-d H:i:s");
         } else {
             $wpjobportal_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
+            // 2026-11-19: saving an existing job records when and by whom (it never did, so the
+            // Edit job page always read "Not edited since posting"). Set here, after the posted
+            // data was limited to the form's fields, so nobody can send their own date.
+            $wpjobportal_data['modified'] = date_i18n("Y-m-d H:i:s");
+            $wpjobportal_data['modified_by'] = (int) $wpjobportal_uid;
         }
 
         #Currency For Job
@@ -3462,20 +3539,15 @@ class WPJOBPORTALjobModel {
     }
 
 
+   /**
+    * Deprecated in 2.9.2 (Patchstack 40802). This wrote the saved-jobs cookie
+    * (wp_wpjobportal_cookie, row id => job id) that the shortlist trusted as
+    * proof of ownership; it also unserialize()d the client cookie. Saved jobs
+    * now belong to the signed-in job seeker's account only, so nothing is
+    * written. Kept so a theme that still calls it keeps working.
+    */
    function custom_wpjobportal_cookie($cookievalue, $cookieindex) {
-        $wpjobportal_value = array();
-        if (WPJOBPORTALrequest::hasCookie('wp_wpjobportal_cookie')) {
-            $cookie = WPJOBPORTALrequest::rawCookie('wp_wpjobportal_cookie');
-            $decoded_cookie = json_decode($cookie, true);
-            if (!is_array($decoded_cookie)) {
-                $decoded_cookie = @unserialize($cookie, array('allowed_classes' => false));
-            }
-            if (is_array($decoded_cookie)) {
-                $wpjobportal_value = array_map('absint', $decoded_cookie);
-            }
-        }
-        $wpjobportal_value[(int) $cookieindex] = (int) $cookievalue;
-        wpjobportalphplib::wpJP_setcookie('wp_wpjobportal_cookie', wp_json_encode($wpjobportal_value), time() + 1209600, SITECOOKIEPATH, null, false, true);
+        return;
     }
 
     function getjobsvar() {

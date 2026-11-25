@@ -16,8 +16,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
         ?>
         <!-- top head -->
         <?php ob_start(); ?>
-                <?php echo esc_html(__('Email Templates Options', 'wp-job-portal')) ?>
-            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES)), '', array(__('Send a test email', 'wp-job-portal') => WPJOBPORTAL_Mail_Health_Notice::test_url())); ?>
+                <?php echo esc_html(__('Email On/Off Options', 'wp-job-portal')) ?>
+            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES)), __('Choose who gets an email for each event.', 'wp-job-portal'), array(__('Send a Test Email', 'wp-job-portal') => WPJOBPORTAL_Mail_Health_Notice::test_url())); ?>
         <?php
         // W-12: most mail servers refuse a sender address on a bare IP, and say nothing to the site.
         $wpjobportal_from_address = (string) wpjobportal::$_config->getConfigValue('mailfromaddress');
@@ -78,7 +78,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_company']['admin'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_company']['tempid'].'&actionfor=3'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -90,8 +90,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <tr>
                         <?php
@@ -111,10 +111,10 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <tr>
                         <?php
@@ -134,10 +134,10 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <!-- job section -->
                     <tr>
@@ -163,7 +163,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_job']['admin'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_job']['tempid'].'&actionfor=3'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -175,7 +175,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_job']['employer_vis'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_job']['tempid'].'&actionfor=5'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -206,10 +206,10 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <tr>
                         <?php
@@ -229,9 +229,9 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td> - </td>
-                        <td> - </td>
-                        <td> - </td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['job_status']['employer_vis'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['job_status']['tempid'].'&actionfor=5'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -257,7 +257,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                         <td class="wpjobportal-text-left">
                             <?php echo esc_html($wpjobportal_lang); ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_resume']['jobseeker'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_resume']['tempid'].'&actionfor=2'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -291,7 +291,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <tr>
                         <?php
@@ -300,7 +300,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                         <td class="wpjobportal-text-left">
                             <?php echo esc_html($wpjobportal_lang); ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['resume-delete']['jobseeker'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['resume-delete']['tempid'].'&actionfor=2'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -312,9 +312,9 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
-                        <td>-</td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <tr>
                         <?php
@@ -323,7 +323,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                         <td class="wpjobportal-text-left">
                             <?php echo esc_html($wpjobportal_lang); ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['resume_status']['jobseeker'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['resume_status']['tempid'].'&actionfor=2'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -335,7 +335,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['resume_status']['jobseeker_vis'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['resume_status']['tempid'].'&actionfor=4'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -347,7 +347,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <!-- employer section -->
                     <tr>
@@ -373,7 +373,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_employer']['admin'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_employer']['tempid'].'&actionfor=3'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -385,13 +385,13 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <!-- jobseeker section -->
                     <tr>
                         <td colspan="6" class="wpjobportal-table-section-header">
-                            <?php echo esc_html(__('Job seeker', 'wp-job-portal')); ?>
+                            <?php echo esc_html(__('Job Seeker', 'wp-job-portal')); ?>
                         </td>
                     </tr>
                     <tr>
@@ -401,7 +401,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                         <td class="wpjobportal-text-left">
                             <?php echo esc_html($wpjobportal_lang); ?>
                         </td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                         <td>
                             <?php if (wpjobportal::$_data[0]['add_new_jobseeker']['jobseeker'] == 1) { ?>
                                 <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['add_new_jobseeker']['tempid'].'&actionfor=2'),'wpjobportal_emailstatus_nonce')); ?>" title="<?php echo esc_attr(__('Send email', 'wp-job-portal')); ?>">
@@ -424,8 +424,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                     <!-- miscellaneous section -->
                     <tr>
@@ -474,8 +474,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                         </a>
                                     <?php } ?>
                                 </td>
-                                <td>-</td>
-                                <td>-</td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
                             </tr>
                             <tr>
                                 <?php
@@ -517,8 +517,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                         </a>
                                     <?php } ?>
                                 </td>
-                                <td>-</td>
-                                <td>-</td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
                             </tr>
                             <tr>
                                 <?php
@@ -560,8 +560,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                         </a>
                                     <?php } ?>
                                 </td>
-                                <td>-</td>
-                                <td>-</td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
+                                <td><span class="wjpl-na">&mdash;</span></td>
                             </tr>
                     <?php } ?>
                     <tr>
@@ -604,8 +604,8 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 </a>
                             <?php } ?>
                         </td>
-                        <td>-</td>
-                        <td>-</td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
+                        <td><span class="wjpl-na">&mdash;</span></td>
                     </tr>
                 <?php if(in_array('resumeaction', wpjobportal::$_active_addons)){ ?>
                         <tr>
@@ -613,7 +613,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 $wpjobportal_lang = WPJOBPORTALincluder::getJSModel('emailtemplatestatus')->getLanguageForEmail(wpjobportal::$_data[0]['applied-resume_status']['tempname']);
                             ?>
                             <td class="wpjobportal-text-left"><?php echo esc_html($wpjobportal_lang); ?></td>
-                            <td>-</td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
                             <td>
                                 <?php if (wpjobportal::$_data[0]['applied-resume_status']['jobseeker'] == 1) { ?>
                                     <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_emailtemplatestatus&task=noSendEmail&action=wpjobportaltask&wpjobportalid='.wpjobportal::$_data[0]['applied-resume_status']['tempid'].'&actionfor=2'),'wpjobportal_emailstatus_nonce')); ?>">
@@ -623,9 +623,9 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                         <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/control_panel/dashboard/view-disable.png" border="0" alt="<?php echo esc_attr(__('Do not send email', 'wp-job-portal')); ?>" /></a>
                                 <?php } ?>
                             </td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>-</td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
                         </tr>
                 <?php } ?>
                 <?php if(in_array('message', wpjobportal::$_active_addons)){ ?>
@@ -655,9 +655,9 @@ wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
                                 <?php } ?>
                             </td>
 
-                            <td>-</td>
-                            <td>-</td>
-                            <td>-</td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
+                            <td><span class="wjpl-na">&mdash;</span></td>
                         </tr>
                 <?php } ?>
                 </tbody>

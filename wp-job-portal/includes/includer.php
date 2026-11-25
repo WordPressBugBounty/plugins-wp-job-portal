@@ -5,8 +5,30 @@ if (!defined('ABSPATH'))
 
 class WPJOBPORTALincluder {
 
+    /**
+     * True while the form handler loads a controller for a form post or a task
+     * (WPJOBPORTALformhandler::dispatch()): no layout is drawn then.
+     *
+     * @var bool
+     */
+    public static $wpjobportal_hold_layouts = false;
+
     function __construct() {
 
+    }
+
+    /**
+     * Whether the current user may see the plugin's admin screens: the
+     * capability the WP Job Portal admin menu asks for, or manage_options,
+     * which a few add-on admin pages ask for.
+     *
+     * is_admin() is not this check: it is also true on admin-ajax.php, for
+     * logged-out visitors too.
+     *
+     * @return bool
+     */
+    public static function current_user_can_see_admin() {
+        return current_user_can('wpjobportal') || current_user_can('manage_options');
     }
 
     /*
@@ -17,6 +39,22 @@ class WPJOBPORTALincluder {
         // making usre no relative path is being used
         $filename = wpjobportalphplib::wpJP_clean_file_path($filename);
         $wpjobportal_module_name = wpjobportalphplib::wpJP_clean_file_path($wpjobportal_module_name);
+
+        if ($wpjobportal_module_name != null) {
+            // Security (2.9.2, Patchstack 40801). Every layout of every module,
+            // add-ons included, is drawn here, so the two checks sit here too:
+            // - a form post or a task is being dispatched: no page is drawn;
+            // - an admin screen (an admin_* layout) is drawn only for a user
+            //   allowed to open the WP Job Portal admin. Before, a controller's
+            //   canaddfile() decided, and a request could get past it from a
+            //   public page or from admin-ajax.php.
+            if (self::$wpjobportal_hold_layouts) {
+                return;
+            }
+            if (strpos(wpjobportalphplib::wpJP_strtolower((string) $filename), 'admin_') === 0 && !self::current_user_can_see_admin()) {
+                return;
+            }
+        }
 
 
         if ( ! function_exists( 'WP_Filesystem' ) ) {
@@ -339,8 +377,8 @@ class WPJOBPORTALincluder {
             $file_name = wpjobportalphplib::wpJP_clean_file_path($file_name);
         }
 
-        //$wpjobportal_addons_secondry = array('socialmedia','facebook','linkedin','xing','folderresume','mystats','creditslog','creditspack','purchasehistory','purchase','userpackage','subscription','invoice','userpackage','jobalertsetting','package','jobseekerviewcompany','employerviewresume','rating','transactionlog','jobalertcities','paymentmethodconfiguration','paypal','Stripe','resumeformAdons','ResumeViewAdons','Stripe/init','coverletter');
-        $wpjobportal_addons_secondry = array('socialmedia','facebook','linkedin','xing','folderresume','mystats','creditslog','creditspack','purchasehistory','purchase','userpackage','subscription','invoice','userpackage','jobalertsetting','package','jobseekerviewcompany','employerviewresume','rating','transactionlog','jobalertcities','paymentmethodconfiguration','paypal','Stripe','resumeformAdons','ResumeViewAdons','Stripe/init','coverletter','popup','multicompany');
+        // 2.9.2: 'socialmedia','facebook','linkedin','xing' (Social Login, removed) are no longer add-on modules.
+        $wpjobportal_addons_secondry = array('folderresume','mystats','creditslog','creditspack','purchasehistory','purchase','userpackage','subscription','invoice','userpackage','jobalertsetting','package','jobseekerviewcompany','employerviewresume','rating','transactionlog','jobalertcities','paymentmethodconfiguration','paypal','Stripe','resumeformAdons','ResumeViewAdons','Stripe/init','coverletter','popup','multicompany');
         if(in_array($wpjobportal_module, wpjobportal::$_active_addons) && $wpjobportal_module != 'theme' && $wpjobportal_module != 'customfields'){
 
             $wpjobportal_path = WP_PLUGIN_DIR.'/'.'wp-job-portal-'.$wpjobportal_module.'/';
@@ -386,12 +424,6 @@ class WPJOBPORTALincluder {
             switch ($wpjobportal_module) {// to identify addon for submodules.
                 case 'folderresume':
                     $parent_module = 'folder';
-                    break;
-                    case 'socialmedia':
-                    case 'facebook':
-                    case 'linkedin':
-                    case 'xing':
-                    $parent_module = 'sociallogin';
                     break;
                 case 'mystats':
                     $parent_module = 'reports';

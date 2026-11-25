@@ -12,8 +12,7 @@ class WPJOBPORTALajax {
         add_action("wp_ajax_nopriv_wpjobportal_ajax_popup", array($this, "ajaxhandlerpopup")); // when user is not login
         add_action("wp_ajax_wpjobportal_ajax_popup_action", array($this, "ajaxhandlerpopupaction")); // when user is login
         add_action("wp_ajax_nopriv_wpjobportal_ajax_popup_action", array($this, "ajaxhandlerpopupaction")); // when user is not login
-        add_action("wp_ajax_wpjobportal_loginwith_ajax", array($this, "ajaxhandlerloginwith")); // when user is login
-        add_action("wp_ajax_nopriv_wpjobportal_loginwith_ajax", array($this, "ajaxhandlerloginwith")); // when user is not login
+        // Security (2.9.2): Social Login is removed, with its wpjobportal_loginwith_ajax handler.
     }
 
     function ajaxhandler() {
@@ -21,14 +20,17 @@ class WPJOBPORTALajax {
         // anything that needs an account or the admin is listed apart and checked here
         // before the model runs, on top of each task's own nonce.
         $wpjobportal_public_tasks = array(
-            'DataForDepandantFieldResume', 'DataForDepandantField', 'getQuickViewByJobId', 'getShortListViewByJobId',
-            'getShortListViewByJobIdJobPortal', 'getApplyNowByJobid', 'jobapply', 'jobapplyjobmanager', 'getTellaFriend',
+            'DataForDepandantFieldResume', 'DataForDepandantField', 'getQuickViewByJobId',
+            'getApplyNowByJobid', 'jobapply', 'jobapplyjobmanager', 'getTellaFriend',
             'sendmailtofriend', 'deletecompanylogo', 'deleteResumeLogo', 'listdepartments', 'listDepartments', 'saveTokenInputTag',
             'getsubcategorypopup', 'canceljobapplyasvisitor', 'visitorapplyjob', 'removeResumeFileById', 'getResumeSectionAjax',
             'deleteResumeSectionAjax', 'savetokeninputcity', 'getPackagePopupJobView',
             'getPackagePopupForCompanyContactDetail', 'getPackagePopupForResumeContactDetail', 'isFieldRequired', 'getAjaxJobs',
             'executeCompanyCopilot', 'executeJobCopilot', 'executeResumeCopilot', 'executeCoverLetterCopilot');
         $wpjobportal_user_tasks = array(
+            // Security (2.9.2, Patchstack 40802): the saved-job popup moved here from the public list; it shows the
+            // signed-in job seeker's own note and rating, so a visitor has nothing to ask it for.
+            'getShortListViewByJobId', 'getShortListViewByJobIdJobPortal',
             'saveJobShortlist', 'saveJobShortlistJobManager', 'changeNotifyOfNotifications', 'changeViewOfNotifications',
             'makeJobCopyAjax', 'updateJobApplyResumeStatus', 'getResumeCommentSection', 'getResumeCommentSectionJobManager',
             'storeResumeComments', 'setResumeRatting', 'getFolderSection', 'getFolderSectionJobManager', 'saveToFolderResume',
@@ -108,41 +110,6 @@ class WPJOBPORTALajax {
         die();
     }
 
-    function ajaxhandlerloginwith() {
-        $wpjobportal_socialmedia = sanitize_key(WPJOBPORTALrequest::getVar('socialmedia'));
-        $wpjobportal_task = preg_replace('/[^A-Za-z0-9_]/', '', (string) WPJOBPORTALrequest::getVar('task'));
-        $wpjobportal_allowed_tasks = array(
-            'facebook' => array('login', 'logout', 'applywithfacebook'),
-            'linkedin' => array('login', 'logout', 'applywithlinkedin'),
-            'xing' => array('login', 'logout', 'applywithxing'),
-        );
-        if (!isset($wpjobportal_allowed_tasks[$wpjobportal_socialmedia]) || !in_array($wpjobportal_task, $wpjobportal_allowed_tasks[$wpjobportal_socialmedia], true)) {
-            die('Not Allowed!');
-        }
-        $wpjobportal_result = '';
-        switch ($wpjobportal_socialmedia) {
-            case 'facebook':
-                $wpjobportal_object = WPJOBPORTALincluder::getObjectClass('facebook');
-                break;
-            case 'linkedin':
-                $wpjobportal_object = WPJOBPORTALincluder::getObjectClass('linkedin');
-                break;
-            case 'xing':
-                $wpjobportal_object = WPJOBPORTALincluder::getObjectClass('xing');
-                break;
-        }
-        if (!isset($wpjobportal_object) || !method_exists($wpjobportal_object, $wpjobportal_task) || !is_callable(array($wpjobportal_object, $wpjobportal_task))) {
-            die('Not Allowed!');
-        }
-        $wpjobportal_reflection = new ReflectionMethod($wpjobportal_object, $wpjobportal_task);
-        if ($wpjobportal_reflection->getNumberOfRequiredParameters() > 0) {
-            die('Not Allowed!');
-        }
-        $wpjobportal_result = $wpjobportal_object->$wpjobportal_task();
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Intentional raw response (AJAX / HTML)
-        echo $wpjobportal_result;
-        die();
-    }
 
 }
 

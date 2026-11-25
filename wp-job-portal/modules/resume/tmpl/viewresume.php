@@ -36,10 +36,7 @@ if (wpjobportal::$_error_flag == null && $wpjobportal_has_resume) {
         </div>
         <?php do_action('wpjobportal_addons_popup_main_outer_resume',wpjobportal::$_data[0]['personal_section']); ?>
         <?php
-            if (isset(wpjobportal::$_data['socialprofile']) && wpjobportal::$_data['socialprofile'] == true) { // social profile
-                $wpjobportal_profileid = wpjobportal::$_data['socialprofileid'];
-                WPJOBPORTALincluder::getObjectClass('socialmedia')->showprofilebyprofileid($wpjobportal_profileid);
-            } else {
+            { // 2.9.2: Social Login is removed; a resume is always shown by the resume view
                 /**
                 * @param get Template Method
                 * recalling files redirection

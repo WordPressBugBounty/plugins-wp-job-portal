@@ -60,7 +60,7 @@ $wpjobportal_chips = array(
                     </p>
                     <?php if ($wpjobportal_result === 'added') { ?>
                         <p class="wjp-translations-actions">
-                            <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('useme', $wpjobportal_trl)); ?>"><?php echo esc_html__('Use it for me', 'wp-job-portal'); ?></a>
+                            <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('useme', $wpjobportal_trl)); ?>"><?php echo esc_html__('Use It for Me', 'wp-job-portal'); ?></a>
                             <a class="wjp-licences-btn" href="<?php echo esc_url(admin_url('options-general.php#WPLANG')); ?>"><?php echo esc_html__('Use it for the whole site', 'wp-job-portal'); ?></a>
                         </p>
                     <?php } ?>
@@ -87,7 +87,7 @@ $wpjobportal_chips = array(
             <section class="wjp-licences-products wjp-translations-box<?php echo in_array('failed', wp_list_pluck($wpjobportal_site, 'status'), true) ? ' is-warning' : ''; ?>">
                 <div class="wjp-licences-products-head">
                     <div>
-                        <h2><?php echo esc_html__('This site\'s languages', 'wp-job-portal'); ?></h2>
+                        <h2><?php echo esc_html__('This Site\'s Languages', 'wp-job-portal'); ?></h2>
                         <p><?php echo esc_html__('WP Job Portal installs the translation for your site\'s language, and for every language WordPress has installed for your users, by itself - when it is installed or updated, when the site language changes, and once a day for improvements.', 'wp-job-portal'); ?></p>
                     </div>
                 </div>
@@ -154,7 +154,7 @@ $wpjobportal_chips = array(
                                     <?php } elseif (get_user_locale() === $wpjobportal_row['locale']) { ?>
                                         <span class="wjp-translations-sub"><?php echo esc_html__('Your language', 'wp-job-portal'); ?></span>
                                     <?php } elseif (in_array($wpjobportal_row['locale'], get_available_languages(), true) && $wpjobportal_can_install) { ?>
-                                        <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('useme', $wpjobportal_row['locale'])); ?>"><?php echo esc_html__('Use it for me', 'wp-job-portal'); ?></a>
+                                        <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('useme', $wpjobportal_row['locale'])); ?>"><?php echo esc_html__('Use It for Me', 'wp-job-portal'); ?></a>
                                     <?php } ?>
                                 </td>
                             </tr>
@@ -165,7 +165,7 @@ $wpjobportal_chips = array(
 
                 <div class="wjp-translations-actions">
                     <?php if ($wpjobportal_can_install) { ?>
-                        <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('sync')); ?>"><?php echo esc_html__('Check for updates', 'wp-job-portal'); ?></a>
+                        <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('sync')); ?>"><?php echo esc_html__('Check for Updates', 'wp-job-portal'); ?></a>
                         <?php if (get_user_locale() !== 'en_US') { ?>
                             <a class="wjp-licences-btn" href="<?php echo esc_url(WPJOBPORTAL_Translations::action_url('useme', 'en_US')); ?>"><?php echo esc_html__('Use English for me', 'wp-job-portal'); ?></a>
                         <?php } ?>
@@ -183,7 +183,7 @@ $wpjobportal_chips = array(
                 <section class="wjp-licences-products wjp-translations-box">
                     <div class="wjp-licences-products-head">
                         <div>
-                            <h2><?php echo esc_html__('All translations', 'wp-job-portal'); ?></h2>
+                            <h2><?php echo esc_html__('All Translations', 'wp-job-portal'); ?></h2>
                             <p><?php echo esc_html__('Install adds a language to this site - WordPress\'s own and WP Job Portal\'s - so it can be chosen for the whole site or for one person. The files are for a site that cannot download by itself, or to change the wording: the .po file is the one you edit (with Poedit or Loco Translate), the .mo file is what WordPress reads. Both go in wp-content/languages/plugins/.', 'wp-job-portal'); ?></p>
                         </div>
                     </div>
@@ -227,7 +227,7 @@ $wpjobportal_chips = array(
             <?php } ?>
 
             <section class="wjp-licences-products wjp-translations-box">
-                <h2><?php echo esc_html__('Changing the wording', 'wp-job-portal'); ?></h2>
+                <h2><?php echo esc_html__('Changing the Wording', 'wp-job-portal'); ?></h2>
                 <p class="wjp-translations-note"><?php echo esc_html__('A newer translation replaces the files in wp-content/languages/plugins/, so wording you change there is lost at the next update. To keep your own wording, save it with Loco Translate in its Custom location, which updates never touch, or switch automatic updates off by adding define(\'WPJOBPORTAL_TRANSLATIONS_AUTO\', false); to wp-config.php.', 'wp-job-portal'); ?></p>
                 <p class="wjp-translations-note"><?php echo esc_html__('Your language is missing, or a word is wrong? Contact us at wpjobportal.com - corrections go into the next update for everyone.', 'wp-job-portal'); ?></p>
             </section>

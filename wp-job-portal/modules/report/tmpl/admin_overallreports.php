@@ -17,9 +17,9 @@
         <!-- top head -->
         <?php ob_start(); ?>
                 <?php echo esc_html(__('Overall Reports', 'wp-job-portal')); ?>
-            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES))); ?>
+            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES)), __('Jobs, resumes, companies and applications over time.', 'wp-job-portal')); ?>
         <!-- page content -->
-        <div id="wpjobportal-admin-wrapper" class="p0 bg-n bs-n">
+        <div id="wpjobportal-admin-wrapper" class="p0 bg-n bs-n wjpl-report-grid">
             <?php
             if(isset(wpjobportal::$_data['tot_jobs']) && !empty(wpjobportal::$_dat['tot_jobs'])){
                 $wpjobportal_total_jobs = @round((wpjobportal::$_data['tot_jobs'] / wpjobportal::$_data['totaljobs']) * 100);
@@ -94,7 +94,7 @@
                         </div>
                         <div class="wpjobportal-count-link-text">
                             <?php
-                                echo '<b class="wjpl-kpi-n">' . esc_html(number_format_i18n((float) wpjobportal::$_data['totalresume'])) . '</b><span class="wjpl-kpi-l">' . esc_html(__('Total Resume', 'wp-job-portal')) . '</span>';
+                                echo '<b class="wjpl-kpi-n">' . esc_html(number_format_i18n((float) wpjobportal::$_data['totalresume'])) . '</b><span class="wjpl-kpi-l">' . esc_html(__('Total Resumes', 'wp-job-portal')) . '</span>';
                             ?>
                         </div>
                     </a>
@@ -144,7 +144,7 @@
                         </div>
                         <div class="wpjobportal-count-link-text">
                             <?php
-                                echo '<b class="wjpl-kpi-n">' . esc_html(number_format_i18n((float) wpjobportal::$_data['totalappliedresume'])) . '</b><span class="wjpl-kpi-l">' . esc_html(__('Applied Resume', 'wp-job-portal')) . '</span>';
+                                echo '<b class="wjpl-kpi-n">' . esc_html(number_format_i18n((float) wpjobportal::$_data['totalappliedresume'])) . '</b><span class="wjpl-kpi-l">' . esc_html(__('Applications', 'wp-job-portal')) . '</span>';
                             ?>
                         </div>
                     </a>
@@ -158,45 +158,45 @@
             </div>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Job Categories','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Job Categories','wp-job-portal')); ?>
                 </div>
                 <div id="catbar1" class="wpjobportal-report-chart"></div>
             </div>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Resume Categories','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Resume Categories','wp-job-portal')); ?>
                 </div>
                 <div id="catbar2" class="wpjobportal-report-chart"></div>
             </div>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Job Cities','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Job Cities','wp-job-portal')); ?>
                 </div>
                 <div id="citybar1" class="wpjobportal-report-chart"></div>
             </div>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Company Cities','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Company Cities','wp-job-portal')); ?>
                 </div>
                 <div id="citypie" class="wpjobportal-report-chart"></div>
             </div>
             <?php if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){ ?>
                 <div class="wpjobportal-report halfwidth">
                     <div class="wpjobportal-report-heading">
-                        <?php echo esc_html(__('Report By Resume Cities','wp-job-portal')); ?>
+                        <?php echo esc_html(__('Report by Resume Cities','wp-job-portal')); ?>
                     </div>
                     <div id="citybar2" class="wpjobportal-report-chart"></div>
                 </div>
             <?php } ?>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Job Types','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Job Types','wp-job-portal')); ?>
                 </div>
                 <div id="jobtypebar1" class="wpjobportal-report-chart"></div>
             </div>
             <div class="wpjobportal-report halfwidth">
                 <div class="wpjobportal-report-heading">
-                    <?php echo esc_html(__('Report By Resume Types','wp-job-portal')); ?>
+                    <?php echo esc_html(__('Report by Resume Types','wp-job-portal')); ?>
                 </div>
                 <div id="jobtypebar2" class="wpjobportal-report-chart"></div>
             </div>
@@ -214,22 +214,24 @@ $wpjobportal_drawChartTop_js_script = "
             var data = new google.visualization.DataTable();
                     data.addColumn('date', '". esc_html(__("Dates", 'wp-job-portal'))."');
                     data.addColumn('number', '". esc_html(__("Jobs", 'wp-job-portal')) ."');
-                    data.addColumn('number', '". esc_html(__("Resume", 'wp-job-portal'))."');
-                    data.addColumn('number', '". esc_html(__("Company", 'wp-job-portal'))."');
-                    data.addColumn('number', '". esc_html(__("Applied Resume", 'wp-job-portal'))."');
+                    data.addColumn('number', '". esc_html(__("Resumes", 'wp-job-portal'))."');
+                    data.addColumn('number', '". esc_html(__("Companies", 'wp-job-portal'))."');
+                    data.addColumn('number', '". esc_html(__("Applications", 'wp-job-portal'))."');
                     data.addRows([
                         ".wpjobportal::$_data['line_chart_json_array']."
                     ]);
                     var options = {
                     colors:['#1EADD8', '#179650', '#D98E11', '#5F3BBB', '#DB624C'],
-                            curveType: 'function',
+                            curveType: 'none',
+                            vAxis: { viewWindow: { min: 0 }, format: '0' },
                             legend: { position: 'bottom' },
                             pointSize: 6,
                             height: 400,
                             width: '100%',
                             // This line will make you select an entire row of data at a time
                             focusTarget: 'category',
-                            chartArea: {width:'90%', top:50}
+                            chartArea: {width:'90%', top:50},
+                            hAxis: { format: 'MMM d' } // 2026-11-23 C35: short dates
                     };
                     var chart = new google.visualization.LineChart(document.getElementById('curve_chart'));
                     chart.draw(data, options);
@@ -247,8 +249,7 @@ $wpjobportal_drawChartCatBar1_js_script = "
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
@@ -258,7 +259,8 @@ $wpjobportal_drawChartCatBar1_js_script = "
                     height: 300,
                     bar: {groupWidth: '80%'},
                     legend: { position: 'none' },
-                    chartArea: {width:'90%', top:50}
+                    chartArea: {left: 160, right: 32, top: 24, bottom: 36},
+                    hAxis: { format: '0', viewWindow: { min: 0 } }
             };
             var chart = new google.visualization.BarChart(document.getElementById('catbar1'));
             chart.draw(view, options);
@@ -270,17 +272,16 @@ $wpjobportal_drawChartCatBar2_js_script = "
     google.setOnLoadCallback(drawChartCatBar2);
     function drawChartCatBar2(){
     var data = google.visualization.arrayToDataTable([
-            ['". esc_html(__('Categories', 'wp-job-portal'))."', '". esc_html(__('Resume', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
+            ['". esc_html(__('Categories', 'wp-job-portal'))."', '". esc_html(__('Resumes', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
     ". wpjobportal::$_data['catbar2'] ."
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
-            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }};
+            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }, vAxis: { format: '0', viewWindow: { min: 0 } }};
             var chart = new google.visualization.ColumnChart(document.getElementById('catbar2'));
             chart.draw(view, options);
     }
@@ -310,8 +311,7 @@ $wpjobportal_drawChartCatBar3_js_script = "
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
@@ -321,7 +321,8 @@ $wpjobportal_drawChartCatBar3_js_script = "
                     height: 300,
                     bar: {groupWidth: '80%'},
                     legend: { position: 'none' },
-                    chartArea: {width:'90%', top:50}
+                    chartArea: {left: 160, right: 32, top: 24, bottom: 36},
+                    hAxis: { format: '0', viewWindow: { min: 0 } }
             };
             var chart = new google.visualization.BarChart(document.getElementById('citybar1'));
             chart.draw(view, options);
@@ -337,17 +338,16 @@ $wpjobportal_drawChartCatBar4_js_script = "
     // Its box is only printed with the resume builder add-on.
     if (!document.getElementById('citybar2')) { return; }
     var data = google.visualization.arrayToDataTable([
-            ['". esc_html(__('Cities', 'wp-job-portal')) ."', '". esc_html(__('Resume', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
+            ['". esc_html(__('Cities', 'wp-job-portal')) ."', '". esc_html(__('Resumes', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
     ". wpjobportal::$_data['citybar2'] ."
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
-            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }};
+            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }, vAxis: { format: '0', viewWindow: { min: 0 } }};
             var chart = new google.visualization.ColumnChart(document.getElementById('citybar2'));
             chart.draw(view, options);
     }
@@ -370,13 +370,12 @@ $wpjobportal_drawChartCatBar5_js_script = "
     google.setOnLoadCallback(drawChartJobtypeBar1);
     function drawChartJobtypeBar1(){
     var data = google.visualization.arrayToDataTable([
-            ['". esc_html(__('Job type', 'wp-job-portal')) ."', '". esc_html(__('Jobs', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
+            ['". esc_html(__('Job Type', 'wp-job-portal')) ."', '". esc_html(__('Jobs', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
      ". wpjobportal::$_data['jobtypebar1'] ."
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
@@ -386,7 +385,8 @@ $wpjobportal_drawChartCatBar5_js_script = "
                     height: 300,
                     bar: {groupWidth: '80%'},
                     legend: { position: 'none' },
-                    chartArea: {width:'90%', top:50}
+                    chartArea: {left: 160, right: 32, top: 24, bottom: 36},
+                    hAxis: { format: '0', viewWindow: { min: 0 } }
             };
             var chart = new google.visualization.BarChart(document.getElementById('jobtypebar1'));
             chart.draw(view, options);
@@ -395,17 +395,16 @@ $wpjobportal_drawChartCatBar5_js_script = "
     google.setOnLoadCallback(drawChartJobtypeBar2);
     function drawChartJobtypeBar2(){
     var data = google.visualization.arrayToDataTable([
-            ['". esc_html(__('Job type', 'wp-job-portal')) ."', '". esc_html(__('Resume', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
+            ['". esc_html(__('Job Type', 'wp-job-portal')) ."', '". esc_html(__('Resumes', 'wp-job-portal')) ."', { role: 'style' }, { role: 'annotation' } ],
     ". wpjobportal::$_data['jobtypebar2'] ."
     ]);
             var view = new google.visualization.DataView(data);
             view.setColumns([0, 1,
-            { calc: 'stringify',
-                    sourceColumn: 1,
+            { calc: function (dt, r) { var v = dt.getValue(r, 1); return v ? String(v) : null; }, // 2026-11-23 C35: no label on 0 bars
                     type: 'string',
                     role: 'annotation' },
                     2]);
-            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }};
+            var options = {title: '', width:'100%', height: 300, bar: {groupWidth: '80%'}, legend: { position: 'none' }, vAxis: { format: '0', viewWindow: { min: 0 } }};
             var chart = new google.visualization.ColumnChart(document.getElementById('jobtypebar2'));
             chart.draw(view, options);
     }

@@ -5,6 +5,11 @@ if (!defined('ABSPATH'))
 
 //total stats widget start
 function wpjobportal_dashboard_widgets_totalstats() {
+    // Security (2.9.2): the site's totals are admin data. Every account that can
+    // open wp-admin (a subscriber, an employer) saw this widget on its Dashboard.
+    if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+        return;
+    }
 
     wp_add_dashboard_widget(
             'wpjobportal_dashboard_widgets_totalstats', // Widget slug.

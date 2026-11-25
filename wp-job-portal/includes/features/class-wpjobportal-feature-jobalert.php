@@ -199,11 +199,16 @@ final class WPJOBPORTAL_Feature_jobalert {
             if ($field->required == 1) {
                     $req = 'required';
                 }
-           $html = ' <div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'.WPJOBPORTALformfield::radiobutton('sendemail', array('0' => __('Do not email me', 'wp-job-portal')), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
+            // Admin job form (2026-11 mockup): short choice words; the notes under them are not shown there.
+            $is_admin_form = is_admin() && wpjobportal::$_common->wpjp_isadmin();
+            $labels = $is_admin_form
+                ? array(__('Don\'t email me', 'wp-job-portal'), __('Email me each applicant\'s resume', 'wp-job-portal'), __('Email me each applicant\'s resume with attachments', 'wp-job-portal'))
+                : array(__('Do not email me', 'wp-job-portal'), __('Email me resume of new applicants', 'wp-job-portal'), __('Email me resume and resume attachments of new applicant', 'wp-job-portal'));
+           $html = ' <div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'.WPJOBPORTALformfield::radiobutton('sendemail', array('0' => $labels[0]), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
             $html .= ' <div class="wjportal-form-email-field-txt">'. __('No job applied notification will be emailed to you','wp-job-portal') .', '. __('you can only check your workspace for new applicants', 'wp-job-portal').'</div> </div>';
-           $html .= ' <div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'.WPJOBPORTALformfield::radiobutton('sendemail', array('1' => __('Email me resume of new applicants', 'wp-job-portal')), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
+           $html .= ' <div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'.WPJOBPORTALformfield::radiobutton('sendemail', array('1' => $labels[1]), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
            $html .= ' <div class="wjportal-form-email-field-txt">'. __('Job applied notification will be emailed to you with resume of the applicant','wp-job-portal') .', '. __('you can also check your workspace', 'wp-job-portal').'</div> </div>';
-            $html .= '<div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'. WPJOBPORTALformfield::radiobutton('sendemail', array('2' => __('Email me resume and resume attachments of new applicant', 'wp-job-portal')), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
+            $html .= '<div class="wjportal-form-email-field-wrp"> <div class="wjportal-form-email-field">'. WPJOBPORTALformfield::radiobutton('sendemail', array('2' => $labels[2]), $selected, array('class' => 'radiobutton', 'data-validation' => $req)).'</div>';
             $html .= ' <div class="wjportal-form-email-field-txt">'. __('Job applied notification will be emailed to you with resume and attachments of the applicant','wp-job-portal') .', '. __('you can also check your workspace', 'wp-job-portal').'</div> </div>';
             return $html;
     }

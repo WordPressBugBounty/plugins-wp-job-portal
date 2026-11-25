@@ -51,7 +51,7 @@ if (!in_array($wpjobportal_switched, array('standard', 'alternative'), true)
  */
 $wpjobportal_designs = array(
     'standard' => array(
-        'name' => __('Standard design', 'wp-job-portal'),
+        'name' => __('Standard Design', 'wp-job-portal'),
         'tag' => '',
         'points' => array(
             __('Light, flat layout', 'wp-job-portal'),
@@ -91,7 +91,7 @@ $wpjobportal_designs = array(
     .wpjp-design-live { display: inline-flex; align-items: center; gap: 6px; color: #116329; font-weight: 600; }
     .wpjp-design-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #1a7f37; }
     /* The switch is the card's one action: full width, the size of the page's other main buttons. */
-    #wpjobportaladmin-wrapper .wpjp-design-card .wpjp-design-switch { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; height: auto; margin: 0; padding: 10px 18px; border-radius: 6px; background: var(--wjp-color-primary, #4f46e5); border: 1px solid var(--wjp-color-primary, #4f46e5); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; box-shadow: none; }
+    #wpjobportaladmin-wrapper .wpjp-design-card .wpjp-design-switch { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; height: auto; margin: 0; padding: 6px 18px; border-radius: 6px; background: var(--wjp-color-primary, #4f46e5); border: 1px solid var(--wjp-color-primary, #4f46e5); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; box-shadow: none; }
     #wpjobportaladmin-wrapper .wpjp-design-card .wpjp-design-switch:hover,
     #wpjobportaladmin-wrapper .wpjp-design-card .wpjp-design-switch:focus-visible { background: var(--wjp-color-primary-dark, #3730a3); border-color: var(--wjp-color-primary-dark, #3730a3); color: #fff; }
     #wpjobportaladmin-wrapper .wpjp-design-card .wpjp-design-switch:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: 2px; }
@@ -137,7 +137,7 @@ $wpjobportal_designs = array(
     .wpjp-design-mock.is-alternative .mock-line.is-meta { grid-column: 1 / -1; font-weight: 600; color: #4d5566; }
 </style>
 <form class="wpjp-design-picker" method="post" action="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=wpjobportal_theme&task=savedesign&action=task'), 'wpjobportal_theme_nonce')); ?>">
-    <h2><?php echo esc_html__('Choose a design', 'wp-job-portal'); ?></h2>
+    <h2><?php echo esc_html__('Choose a Design', 'wp-job-portal'); ?></h2>
     <p><?php echo esc_html__('How your job board looks to visitors. Each design keeps its own settings.', 'wp-job-portal'); ?></p>
     <input type="hidden" name="form_request" value="wpjobportal" />
     <?php if ($wpjobportal_switched !== '') { ?>
@@ -198,7 +198,7 @@ $wpjobportal_designs = array(
                             <button type="submit" name="design" value="<?php echo esc_attr($wpjobportal_design_key); ?>" class="button wpjp-design-switch"<?php disabled($wpjobportal_switch_locked); ?>>
                                 <?php
                                 /* translators: %s: design name, e.g. Elegant Design */
-                                echo esc_html(sprintf(__('Switch to %s', 'wp-job-portal'), $wpjobportal_design['name']));
+                                echo esc_html(WPJOBPORTAL_Admin_List_UI::title_case(sprintf(__('Switch to %s', 'wp-job-portal'), $wpjobportal_design['name'])));
                                 ?>
                                 <span class="wpjp-design-switch-arrow" aria-hidden="true">&rarr;</span>
                             </button>

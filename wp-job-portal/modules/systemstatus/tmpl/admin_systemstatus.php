@@ -18,11 +18,11 @@ $wpjobportal_storage_maintenance_needed = !empty($wpjobportal_storage['remaining
     || !empty($wpjobportal_storage['last_error']);
 $wpjobportal_labels = array(
     'environment' => __('Environment', 'wp-job-portal'),
-    'operational_readiness' => __('Mode and workflow readiness', 'wp-job-portal'),
-    'database' => __('Database readiness', 'wp-job-portal'),
-    'request_security' => __('Request security', 'wp-job-portal'),
-    'privacy_payments' => __('Privacy and payments', 'wp-job-portal'),
-    'scheduled_tasks' => __('Scheduled tasks and mail', 'wp-job-portal'),
+    'operational_readiness' => __('Mode and Workflow Readiness', 'wp-job-portal'),
+    'database' => __('Database Readiness', 'wp-job-portal'),
+    'request_security' => __('Request Security', 'wp-job-portal'),
+    'privacy_payments' => __('Privacy and Payments', 'wp-job-portal'),
+    'scheduled_tasks' => __('Scheduled Tasks and Mail', 'wp-job-portal'),
 );
 $wpjobportal_status_symbols = array(
     'good' => '✓',
@@ -46,7 +46,7 @@ wp_add_inline_script(
         <div class="wjpl wjpl-formhead">
             <?php
             WPJOBPORTAL_Admin_List_UI::top_bar(WPJOBPORTAL_Admin_List_UI::menu_crumbs());
-            WPJOBPORTAL_Admin_List_UI::title_row(__('System status', 'wp-job-portal'), __('Diagnostics are support-safe and do not expose passwords, API keys, request payloads or candidate email addresses.', 'wp-job-portal'));
+            WPJOBPORTAL_Admin_List_UI::title_row(__('System Status', 'wp-job-portal'), __('Diagnostics are support-safe and do not expose passwords, API keys, request payloads or candidate email addresses.', 'wp-job-portal'));
             WPJOBPORTAL_Admin_List_UI::section_tabs();
             ?>
         </div>
@@ -87,7 +87,7 @@ wp_add_inline_script(
                     </table>
                 <?php endforeach; ?>
 
-                <h2><?php echo esc_html__('Privacy retention controls', 'wp-job-portal'); ?></h2>
+                <h2><?php echo esc_html__('Privacy Retention Controls', 'wp-job-portal'); ?></h2>
                 <div class="card" style="max-width:none;margin:0 0 24px;padding:20px;">
                     <p><?php echo esc_html__('Set a value from 0 to the shown maximum. Zero keeps the corresponding records until an administrator or a WordPress privacy erasure request removes them.', 'wp-job-portal'); ?></p>
                     <?php // U-1: the retention periods are set under Settings now; this shows what is in force ?>
@@ -99,7 +99,7 @@ wp_add_inline_script(
                     <p><a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_configuration')); ?>"><?php echo esc_html__('Change under Settings, System & Site, Privacy Retention', 'wp-job-portal'); ?></a></p>
                 </div>
 
-                <h2><?php echo esc_html__('Reliable notification queue', 'wp-job-portal'); ?></h2>
+                <h2><?php echo esc_html__('Reliable Notification Queue', 'wp-job-portal'); ?></h2>
                 <div class="card" style="max-width:none;margin:0 0 24px;padding:20px;">
                     <p>
                         <strong><?php echo esc_html__('Mode', 'wp-job-portal'); ?>:</strong>
@@ -144,10 +144,10 @@ wp_add_inline_script(
                     <p>
                         <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_configuration')); ?>"><?php echo esc_html__('Turn on or off under Settings, Email', 'wp-job-portal'); ?></a>
                         <?php if (!empty($wpjobportal_queue['outstanding'])) : ?>
-                            <button type="button" class="button" data-wpjobportal-queue-action="run_now"><?php echo esc_html__('Process next batch now', 'wp-job-portal'); ?></button>
+                            <button type="button" class="button" data-wpjobportal-queue-action="run_now"><?php echo esc_html__('Process Next Batch Now', 'wp-job-portal'); ?></button>
                         <?php endif; ?>
                         <?php if (!empty($wpjobportal_queue['counts']['failed'])) : ?>
-                            <button type="button" class="button" data-wpjobportal-queue-action="retry_failed"><?php echo esc_html__('Retry failed notifications', 'wp-job-portal'); ?></button>
+                            <button type="button" class="button" data-wpjobportal-queue-action="retry_failed"><?php echo esc_html__('Retry Failed Notifications', 'wp-job-portal'); ?></button>
                         <?php endif; ?>
                     </p>
                     <?php if (empty($wpjobportal_queue['enabled']) && !empty($wpjobportal_queue['outstanding'])) : ?>
@@ -156,7 +156,7 @@ wp_add_inline_script(
                 </div>
 
                 <?php if ($wpjobportal_storage_maintenance_needed) : ?>
-                    <h2><?php echo esc_html__('InnoDB conversion', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('InnoDB Conversion', 'wp-job-portal'); ?></h2>
                     <div class="card" style="max-width:none;margin:0 0 24px;padding:20px;">
                     <p>
                         <strong><?php echo esc_html__('Status', 'wp-job-portal'); ?>:</strong>
@@ -211,7 +211,7 @@ wp_add_inline_script(
                             <?php wp_nonce_field('wpjobportal_storage_engine_action', 'wpjobportal_storage_nonce'); ?>
                             <?php if (in_array($wpjobportal_storage['status'], array('scheduled', 'running'), true)) : ?>
                                 <button type="submit" name="wpjobportal_storage_action" value="pause" class="button">
-                                    <?php echo esc_html__('Pause conversion', 'wp-job-portal'); ?>
+                                    <?php echo esc_html__('Pause Conversion', 'wp-job-portal'); ?>
                                 </button>
                             <?php else : ?>
                                 <button type="submit" name="wpjobportal_storage_action" value="start" class="button button-primary">
@@ -229,7 +229,7 @@ wp_add_inline_script(
                     </div>
                 <?php endif; ?>
 
-                <h2 id="wpjobportal-orphaned-users"><?php echo esc_html__('Portal data of deleted WordPress users', 'wp-job-portal'); ?></h2>
+                <h2 id="wpjobportal-orphaned-users"><?php echo esc_html__('Portal Data of Deleted WordPress Users', 'wp-job-portal'); ?></h2>
                 <div class="card" style="max-width:none;margin:0 0 24px;padding:20px;">
                     <?php if ($wpjobportal_orphans_removed >= 0) : ?>
                         <div class="notice notice-success inline"><p>
@@ -256,15 +256,15 @@ wp_add_inline_script(
                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                             <input type="hidden" name="action" value="wpjobportal_orphaned_users_cleanup">
                             <?php wp_nonce_field('wpjobportal_orphaned_users_cleanup', 'wpjobportal_orphaned_nonce'); ?>
-                            <button type="submit" class="button button-primary"><?php echo esc_html__('Remove portal data of deleted users', 'wp-job-portal'); ?></button>
+                            <button type="submit" class="button button-primary"><?php echo esc_html__('Remove Portal Data of Deleted Users', 'wp-job-portal'); ?></button>
                         </form>
                     <?php else : ?>
                         <p><?php echo esc_html__('None. Every job portal profile belongs to an existing WordPress user.', 'wp-job-portal'); ?></p>
                     <?php endif; ?>
                 </div>
 
-                <details style="margin:0 0 24px;"><summary style="cursor:pointer;font-weight:600;"><?php echo esc_html__('Technical details', 'wp-job-portal'); ?></summary>
-                <h2><?php echo esc_html__('Operational audit', 'wp-job-portal'); ?></h2>
+                <details style="margin:0 0 24px;"><summary style="cursor:pointer;font-weight:600;"><?php echo esc_html__('Technical Details', 'wp-job-portal'); ?></summary>
+                <h2><?php echo esc_html__('Operational Audit', 'wp-job-portal'); ?></h2>
                 <p>
                     <?php echo esc_html__('This bounded diagnostic log stores operational event names and outcomes only. It does not store recipients, email subjects, message bodies, request payloads or credentials.', 'wp-job-portal'); ?>
                 </p>
@@ -291,7 +291,7 @@ wp_add_inline_script(
                     <p><?php echo esc_html__('No operational events have been recorded yet.', 'wp-job-portal'); ?></p>
                 <?php endif; ?>
 
-                <h2><?php echo esc_html__('Migration history', 'wp-job-portal'); ?></h2>
+                <h2><?php echo esc_html__('Migration History', 'wp-job-portal'); ?></h2>
                 <?php if (!empty($status['migrations']['recent'])) : ?>
                     <table class="widefat striped" style="margin-bottom:24px;">
                         <thead>
@@ -321,10 +321,10 @@ wp_add_inline_script(
 
                 </details>
 
-                <h2><?php echo esc_html__('Support-safe report', 'wp-job-portal'); ?></h2>
+                <h2><?php echo esc_html__('Support-Safe Report', 'wp-job-portal'); ?></h2>
                 <p><?php echo esc_html__('Copy this report when support asks for system information. Sensitive values are removed automatically.', 'wp-job-portal'); ?></p>
                 <textarea id="wpjobportal-system-status-text" class="large-text code" rows="18" readonly aria-label="<?php echo esc_attr__('System status report', 'wp-job-portal'); ?>"><?php echo esc_textarea($wpjobportal_status_text); ?></textarea>
-                <p><button type="button" id="wpjobportal-copy-status" class="button button-primary"><?php echo esc_html__('Copy system status', 'wp-job-portal'); ?></button></p>
+                <p><button type="button" id="wpjobportal-copy-status" class="button button-primary"><?php echo esc_html__('Copy System Status', 'wp-job-portal'); ?></button></p>
             </div>
         </div>
     </div>

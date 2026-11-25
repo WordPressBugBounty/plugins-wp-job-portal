@@ -15,6 +15,8 @@ if ($wpjobportal_state !== '') {
 }
 $wpjobportal_place = $wpjobportal_state !== '' ? $wpjobportal_state : $wpjobportal_country;
 WPJOBPORTAL_Admin_Lookup_UI::render(array(
+    // Header ⋯ menu: where these values are used.
+    'more' => array(__('Job Form Fields', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_fieldordering&ff=2'), __('View “Jobs by city” on the site', 'wp-job-portal') => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'jobsbycities'))),
     'page' => 'wpjobportal_city', 'form' => 'formcity', 'nonce' => 'wpjobportal_city_nonce', 'remove' => 'removecity',
     'title' => $wpjobportal_place !== '' ? sprintf(/* translators: %s: country or state */ __('Cities of %s', 'wp-job-portal'), $wpjobportal_place) : __('Cities', 'wp-job-portal'),
     'noun' => __('city', 'wp-job-portal'), 'nouns' => __('cities', 'wp-job-portal'), 'noun_title' => __('City', 'wp-job-portal'),
@@ -22,4 +24,6 @@ WPJOBPORTAL_Admin_Lookup_UI::render(array(
     'url_args' => array('countryid' => $wpjobportal_countryid, 'stateid' => $wpjobportal_stateid),
     'label' => 'name', 'published' => 'enabled', 'ordering' => false,
     'search' => array('searchname', isset(wpjobportal::$_data['filter']['searchname']) ? wpjobportal::$_data['filter']['searchname'] : '', __('Search cities', 'wp-job-portal')),
+    'table' => 'cities', 'scope' => array('countryid' => $wpjobportal_countryid, 'stateid' => $wpjobportal_stateid), 'module' => 'city', 'can_delete' => 'cityCanDelete', 'can_unpublish' => 'cityCanUnpublish',
+    'used_by' => array(array('table' => 'jobcities', 'column' => 'cityid', 'label' => _n_noop('%s job', '%s jobs', 'wp-job-portal'), 'link' => 'admin.php?page=wpjobportal_job&loc=%d')),
 ));

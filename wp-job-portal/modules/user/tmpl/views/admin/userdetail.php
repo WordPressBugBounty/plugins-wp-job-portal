@@ -21,7 +21,7 @@
 				                if($wpjobportal_user->roleid == 1){
 				                    echo esc_html(__('Employer','wp-job-portal'));
 				                }elseif($wpjobportal_user->roleid == 2){
-				                    echo esc_html(__('Job seeker','wp-job-portal'));
+				                    echo esc_html(__('Job Seeker','wp-job-portal'));
 				                }
 			                ?>
 			            </span>
@@ -98,7 +98,7 @@
 		                        <?php if($wpjobportal_user->roleid == 1){
 		                            echo esc_html(__('Employer','wp-job-portal'));
 		                            }elseif($wpjobportal_user->roleid == 2){
-		                                echo esc_html(__('Job seeker','wp-job-portal'));
+		                                echo esc_html(__('Job Seeker','wp-job-portal'));
 		                            }
 	                            ?>
 		                    </span>

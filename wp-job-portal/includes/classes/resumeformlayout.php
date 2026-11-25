@@ -42,12 +42,14 @@ class WPJOBPORTALResumeFormlayout {
     }
 
     function getResumeFormUserField($wpjobportal_field, $object , $wpjobportal_section , $wpjobportal_sectionid, $wpjobportal_ishidden,$wpjobportal_themecall=null) {
-        $wpjobportal_visibleclass = "";
-        if (isset($wpjobportal_field->visibleparams) && $wpjobportal_field->visibleparams != ''){
-            $wpjobportal_visibleclass = " visible js-form-custm-flds-wrp ";
-        }
         $wpjobportal_id = isset($object->id)  ? $object->id : NULL;
         $params = isset($object->params) ? $object->params : NULL;
+        $wpjobportal_visibleclass = "";
+        if (isset($wpjobportal_field->visibleparams) && $wpjobportal_field->visibleparams != ''){
+            // 2026-11-20 (tester): start shown when the saved parent value meets the condition (see customfields.php formCustomFieldsResume).
+            $wpjobportal_starts_shown = wpjobportal::$_wpjpcustomfield->visibleFieldStartsShown($wpjobportal_field, is_string($params) ? $params : '');
+            $wpjobportal_visibleclass = $wpjobportal_starts_shown ? " js-form-custm-flds-wrp " : " visible js-form-custm-flds-wrp ";
+        }
         $wpjobportal_data = NULL;
         $wpjobportal_result = wpjobportal::$_wpjpcustomfield->formCustomFieldsResume($wpjobportal_field , $wpjobportal_id , $params,null,$wpjobportal_section , $wpjobportal_sectionid, $wpjobportal_ishidden,$wpjobportal_themecall);
         if( isset($wpjobportal_result['value']) && $wpjobportal_result['value'] != null){

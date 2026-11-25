@@ -11,14 +11,14 @@ if (!defined('ABSPATH'))
             <div class="js-col-xs-12  js-job-configuration-description"><small><?php echo esc_html(__('Show featured jobs in jobs listing page', 'wp-job-portal')); ?></small></div>
         </div>
         <div class="js-col-xs-12 js-col-md-12 js-job-configuration-row">
-            <div class="js-col-xs-12  js-job-configuration-title"><?php echo esc_html(__('Show Total Number Of jobs', 'wp-job-portal')); ?></div>
+            <div class="js-col-xs-12  js-job-configuration-title"><?php echo esc_html(__('Show Total Number of Jobs', 'wp-job-portal')); ?></div>
             <div class="js-col-xs-12  js-job-configuration-value"><?php echo wp_kses(WPJOBPORTALformfield::select('show_total_number_of_jobs', $wpjobportal_yesno, wpjobportal::$_data[0]['show_total_number_of_jobs']),WPJOBPORTAL_ALLOWED_TAGS); ?></div>
             <div class="js-col-xs-12  js-job-configuration-description"><small><?php echo esc_html(__('Show total number of jobs in jobs listing page', 'wp-job-portal')); ?></small></div>
         </div>
     </div>
     <div class="right">
         <div class="js-col-xs-12 js-col-md-12 js-job-configuration-row">
-            <div class="js-col-xs-12  js-job-configuration-title"><?php echo esc_html(__('Number Of Featured Jobs', 'wp-job-portal')); ?><font style="color:#1C6288;font-size:20px;margin:0px 5px;">*</font></div>
+            <div class="js-col-xs-12  js-job-configuration-title"><?php echo esc_html(__('Number of Featured Jobs', 'wp-job-portal')); ?><font style="color:#1C6288;font-size:20px;margin:0px 5px;">*</font></div>
             <div class="js-col-xs-12  js-job-configuration-value"><?php echo wp_kses(WPJOBPORTALformfield::text('nooffeaturedjobsinlisting', wpjobportal::$_data[0]['nooffeaturedjobsinlisting'], array('class' => 'inputbox')),WPJOBPORTAL_ALLOWED_TAGS); ?></div>
             <div class="js-col-xs-12  js-job-configuration-description"><small><?php echo esc_html(__('Number of featured job show per scroll', 'wp-job-portal')); ?></small></div>
         </div>

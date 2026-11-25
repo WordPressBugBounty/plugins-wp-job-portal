@@ -15,7 +15,7 @@ wp_enqueue_script( 'wpjobportal-res-tables', WPJOBPORTAL_PLUGIN_URL . 'includes/
             WPJOBPORTALMessages::getLayoutMessage($wpjobportal_msgkey);
         ?>
         <!-- page content -->
-        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Location name settings', 'wp-job-portal'), __('Show city names in English or in their own language.', 'wp-job-portal'), __('City names', 'wp-job-portal'), 'wpjobportal-list-form'); ?>
+        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Location Name Settings', 'wp-job-portal'), __('Show city names in English or in their own language.', 'wp-job-portal'), __('City Names', 'wp-job-portal'), 'wpjobportal-list-form'); ?>
         <?php WPJOBPORTAL_Admin_List_UI::section_tabs(); ?>
         <div id="wpjobportal-admin-wrapper">
             <form id="wpjobportal-list-form" class="wpjobportal-form wjpl-form wjpl-form-simple" enctype="multipart/form-data" method="post" action="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_city')); ?>"><?php WPJOBPORTAL_Admin_Form_UI::simple_open(); ?>

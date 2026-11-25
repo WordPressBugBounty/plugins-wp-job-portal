@@ -12,9 +12,11 @@
     </div>
     <div id="wpjobportaladmin-data">
         <!-- top head -->
-        <?php ob_start(); ?>
-                <?php echo esc_html(__('User Details', 'wp-job-portal')) ?>
-            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES))); ?>
+        <?php
+        // 2026-11-20: sentence case title + summary like every page; Jobs-list parts (pills) for the card.
+        WPJOBPORTAL_Admin_Jobs_List_UI::enqueue();
+        WPJOBPORTAL_Admin_List_UI::page_head(__('User Details', 'wp-job-portal'), __('Account, portal role and activity of one user.', 'wp-job-portal'));
+        ?>
         <!-- page content -->
         <div id="wpjobportal-admin-wrapper">
             <?php
@@ -23,8 +25,8 @@
             if(!empty($wpjobportal_transient_val)){
                 ?>
                 <div class="wpjobportal-admin--backlink-wrap">
-                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_user&wpjobportal_restore_results='.$wpjobportal_token)); ?>" title="<?php echo esc_attr(__('Back To Listing', 'wp-job-portal')); ?>">
-                        <?php echo esc_html(__('Back To Listing', 'wp-job-portal')); ?>
+                    <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_user&wpjobportal_restore_results='.$wpjobportal_token)); ?>" title="<?php echo esc_attr(__('Back to list', 'wp-job-portal')); ?>">
+                        <?php echo esc_html(__('Back to list', 'wp-job-portal')); ?>
                     </a>
                 </div>
             <?php }?>
@@ -34,7 +36,7 @@
                     WPJOBPORTALincluder::getTemplate('user/views/admin/user-detail',array('wpjobportal_user' => $wpjobportal_user));
                 
                 } else {
-                    $wpjobportal_msg = esc_html(__('No Records Found','wp-job-portal'));
+                    $wpjobportal_msg = esc_html(__('User not found.','wp-job-portal'));
                     WPJOBPORTALlayout::getNoRecordFound($wpjobportal_msg);
                 }
             ?>

@@ -56,12 +56,16 @@ die('Restricted Access');
                     }
                 ?>
                     <div class="wpjobportal-plugins-imprt-datasec <?php echo esc_attr($wpjobportal_extr_clss);?>">
-                        <span class="wpjobportal-plugins-imprt-data-plgnnme"><?php echo esc_html($plugin['name']); ?></span>
+                        <span class="wpjobportal-plugins-imprt-data-plgnnme"><?php echo esc_html($plugin['name']); ?>
+                            <?php if ($wpjobportal_extr_clss != '') : ?>
+                                <span class="wjim-help"><?php
+                                    /* translators: %s: name of the other job plugin */
+                                    echo esc_html(sprintf(__('Install and activate %s to bring its jobs, companies and resumes over.', 'wp-job-portal'), $plugin['name']));
+                                ?></span>
+                            <?php endif; ?>
+                        </span>
                         <?php if($wpjobportal_extr_clss != ''){ ?>
-                            <span class="wpjobportal-plugins-imprt-databtn">
-                                <img class="wpjobportal-plugins-imprterror-image" alt="<?php echo esc_attr(__('Icons','wp-job-portal')); ?>" src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/imprt-icon.png" />
-                                <?php echo esc_html(__('Plugin Not Installed','wp-job-portal')); ?>
-                            </span>
+                            <span class="wjim-status"><?php echo esc_html__('Not Installed', 'wp-job-portal'); ?></span>
                         <?php }else{ ?>
                             <a class="wpjobportal-plugins-imprt-databtn" href="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_thirdpartyimport&wpjobportallt=importdata&selected_plugin=".$plugin['internalid'])); ?>" title="<?php echo esc_attr(__('Fetch Data','wp-job-portal')); ?>"><?php echo esc_html(__('Fetch Data','wp-job-portal')); ?></a>
                         <?php } ?>

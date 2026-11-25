@@ -116,27 +116,27 @@ class WPJOBPORTAL_Recruit_Design_Compatibility_Service {
     private static function admin_screens() {
         return array(
             'wpjobportal_recruitteam' => array(
-                'title' => __('Recruiting Team', 'wp-job-portal'),
+                'title' => __('Team', 'wp-job-portal'),
                 'action_label' => __('Candidate Workspace', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_recruitworkspace'),
             ),
             'wpjobportal_recruitpipeline' => array(
-                'title' => __('Recruit Pipeline', 'wp-job-portal'),
+                'title' => __('Pipeline', 'wp-job-portal'),
                 'action_label' => __('Candidate Workspace', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_recruitworkspace'),
             ),
             'wpjobportal_recruitworkspace' => array(
                 'title' => __('Candidate Workspace', 'wp-job-portal'),
-                'action_label' => __('Recruit Pipeline', 'wp-job-portal'),
+                'action_label' => __('Pipeline', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_recruitpipeline'),
             ),
             'wpjobportal_recruitinsights' => array(
-                'title' => __('Recruiting Insights', 'wp-job-portal'),
-                'action_label' => __('Recruit Pipeline', 'wp-job-portal'),
+                'title' => __('Insights', 'wp-job-portal'),
+                'action_label' => __('Pipeline', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_recruitpipeline'),
             ),
             'wpjobportal_recruitautomation' => array(
-                'title' => __('Recruiting Automation', 'wp-job-portal'),
+                'title' => __('Automation', 'wp-job-portal'),
                 'action_label' => __('Candidate Workspace', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_recruitworkspace'),
             ),

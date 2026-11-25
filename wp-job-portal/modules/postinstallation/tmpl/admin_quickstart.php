@@ -85,7 +85,7 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                 </fieldset>
 
                 <div class="wpjobportal-post-action-btn">
-                    <button type="submit" class="next-step wpjobportal-post-act-btn"><?php echo esc_html__('Continue setup', 'wp-job-portal'); ?></button>
+                    <button type="submit" class="next-step wpjobportal-post-act-btn"><?php echo esc_html__('Continue Setup', 'wp-job-portal'); ?></button>
                 </div>
 
                 <?php // W-18: exactly what each mode would change here, shown for the mode selected above.
@@ -120,19 +120,19 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                 <?php if (!empty($wpjobportal_onboarding['dismissed'])) : ?>
                     <div class="wpjobportal-onboarding-dismissed">
                         <div>
-                            <h2 id="wpjobportal-onboarding-title"><?php echo esc_html__('Onboarding checklist', 'wp-job-portal'); ?></h2>
+                            <h2 id="wpjobportal-onboarding-title"><?php echo esc_html__('Onboarding Checklist', 'wp-job-portal'); ?></h2>
                             <p><?php echo esc_html__('The checklist is hidden for your administrator account. Completion still reflects the real site state.', 'wp-job-portal'); ?></p>
                         </div>
                         <form method="post" action="<?php echo esc_url(add_query_arg('task', 'reopenonboarding', $wpjobportal_action_url)); ?>">
                             <input type="hidden" name="form_request" value="wpjobportal" />
                             <?php wp_nonce_field('wpjobportal_postinstallation_nonce'); ?>
-                            <button type="submit" class="button button-secondary"><?php echo esc_html__('Reopen checklist', 'wp-job-portal'); ?></button>
+                            <button type="submit" class="wjpl-btn wjpl-btn-sec"><?php echo esc_html__('Reopen Checklist', 'wp-job-portal'); ?></button>
                         </form>
                     </div>
                 <?php else : ?>
                     <div class="wpjobportal-onboarding-heading">
                         <div>
-                            <h2 id="wpjobportal-onboarding-title"><?php echo esc_html__('Onboarding checklist', 'wp-job-portal'); ?></h2>
+                            <h2 id="wpjobportal-onboarding-title"><?php echo esc_html__('Onboarding Checklist', 'wp-job-portal'); ?></h2>
                             <p>
                                 <?php
                                 echo esc_html(sprintf(
@@ -162,7 +162,7 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                                         <?php echo !empty($wpjobportal_item['complete']) ? esc_html__('Complete', 'wp-job-portal') : esc_html__('Pending', 'wp-job-portal'); ?>
                                     </span>
                                 </div>
-                                <a class="button button-secondary" href="<?php echo esc_url($wpjobportal_item['url']); ?>"><?php echo esc_html($wpjobportal_item['action']); ?></a>
+                                <a class="wjpl-btn wjpl-btn-sec" href="<?php echo esc_url($wpjobportal_item['url']); ?>"><?php echo esc_html($wpjobportal_item['action']); ?></a>
                             </li>
                         <?php endforeach; ?>
                     </ol>
@@ -170,13 +170,13 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                     <form class="wpjobportal-onboarding-dismiss-form" method="post" action="<?php echo esc_url(add_query_arg('task', 'dismissonboarding', $wpjobportal_action_url)); ?>">
                         <input type="hidden" name="form_request" value="wpjobportal" />
                         <?php wp_nonce_field('wpjobportal_postinstallation_nonce'); ?>
-                        <button type="submit" class="button-link"><?php echo esc_html__('Hide checklist for my account', 'wp-job-portal'); ?></button>
+                        <button type="submit" class="button-link"><?php echo esc_html__('Hide Checklist for My Account', 'wp-job-portal'); ?></button>
                     </form>
                 <?php endif; ?>
             </section>
 
             <section class="wpjobportal-sample-cleanup-card" aria-labelledby="wpjobportal-sample-cleanup-title">
-                <h2 id="wpjobportal-sample-cleanup-title"><?php echo esc_html__('Sample-data safety', 'wp-job-portal'); ?></h2>
+                <h2 id="wpjobportal-sample-cleanup-title"><?php echo esc_html__('Sample Data', 'wp-job-portal'); ?></h2>
 
                 <?php $wpjobportal_owner_notice = isset(wpjobportal::$_data['sample_owner_notice']) ? wpjobportal::$_data['sample_owner_notice'] : null; ?>
                 <?php if (!empty($wpjobportal_owner_notice['text'])) : ?>
@@ -190,7 +190,7 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                         <p>
                             <?php
                             echo esc_html(sprintf(
-                                /* translators: 1: cleanup result deleted, 2: cleanup result skipped, 3: cleanup result failed */ __('Cleanup result: %1$d deleted, %2$d skipped, %3$d failed.', 'wp-job-portal'),
+                                /* translators: 1: cleanup result deleted, 2: cleanup result skipped, 3: cleanup result failed */ __('Sample data cleanup: %1$d removed, %2$d kept, %3$d could not be removed.', 'wp-job-portal'),
                                 absint($wpjobportal_cleanup_result['deleted']),
                                 absint($wpjobportal_cleanup_result['skipped']),
                                 absint($wpjobportal_cleanup_result['failed'])
@@ -201,17 +201,28 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                 <?php endif; ?>
 
                 <?php if (!empty($wpjobportal_sample_preview['has_markers'])) : ?>
-                    <p>
+                    <?php
+                    // 2026-11-20: plain wording and count tiles (was "strongly marked / tracked / eligible / protected").
+                    $wpjobportal_sample_eligible = absint($wpjobportal_sample_preview['eligible']);
+                    $wpjobportal_sample_kept = absint($wpjobportal_sample_preview['skipped']);
+                    ?>
+                    <p class="wjsd-lead">
                         <?php
-                        echo esc_html(sprintf(
-                            /* translators: 1: sample preview tracked, 2: sample preview eligible, 3: sample preview skipped */ __('Cleanup preview: %1$d strongly marked records are tracked; %2$d are currently eligible and %3$d will be skipped to protect changed or dependent data.', 'wp-job-portal'),
-                            absint($wpjobportal_sample_preview['tracked']),
-                            absint($wpjobportal_sample_preview['eligible']),
-                            absint($wpjobportal_sample_preview['skipped'])
-                        ));
+                        if ($wpjobportal_sample_eligible === 0) {
+                            /* translators: %d: number of sample records kept */
+                            echo esc_html(sprintf(_n('Nothing to remove: the %d sample record left was changed or other data uses it, so it is kept.', 'Nothing to remove: the %d sample records left were changed or other data uses them, so they are kept.', $wpjobportal_sample_kept, 'wp-job-portal'), $wpjobportal_sample_kept));
+                        } else {
+                            /* translators: %d: number of sample records */
+                            echo esc_html(sprintf(_n('%d sample record can be removed.', '%d sample records can be removed.', $wpjobportal_sample_eligible, 'wp-job-portal'), $wpjobportal_sample_eligible));
+                        }
+                        if ($wpjobportal_sample_eligible > 0 && $wpjobportal_sample_kept > 0) {
+                            echo ' ';
+                            /* translators: %d: number of sample records kept */
+                            echo esc_html(sprintf(_n('%d is kept because it was changed or other data uses it.', '%d are kept because they were changed or other data uses them.', $wpjobportal_sample_kept, 'wp-job-portal'), $wpjobportal_sample_kept));
+                        }
                         ?>
                     </p>
-                    <ul class="wpjobportal-sample-counts">
+                    <ul class="wpjobportal-sample-counts wjsd-counts">
                         <?php
                         $wpjobportal_sample_labels = array(
                             'companies' => __('Companies', 'wp-job-portal'),
@@ -224,33 +235,34 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                             $wpjobportal_type_counts = isset($wpjobportal_sample_preview['counts'][$wpjobportal_type])
                                 ? $wpjobportal_sample_preview['counts'][$wpjobportal_type]
                                 : array('tracked' => 0, 'eligible' => 0, 'skipped' => 0);
+                            if (absint($wpjobportal_type_counts['tracked']) === 0) {
+                                continue;
+                            }
                             ?>
                             <li>
-                                <strong><?php echo esc_html($wpjobportal_label); ?>:</strong>
-                                <?php
-                                echo esc_html(sprintf(
-                                    /* translators: 1: type counts tracked, 2: type counts eligible, 3: type counts skipped */ __('%1$d tracked, %2$d eligible, %3$d protected', 'wp-job-portal'),
-                                    absint($wpjobportal_type_counts['tracked']),
-                                    absint($wpjobportal_type_counts['eligible']),
-                                    absint($wpjobportal_type_counts['skipped'])
-                                ));
-                                ?>
+                                <span class="wjsd-n"><?php echo esc_html(number_format_i18n(absint($wpjobportal_type_counts['eligible']))); ?></span>
+                                <span class="wjsd-l"><?php echo esc_html($wpjobportal_label); ?></span>
+                                <?php if (absint($wpjobportal_type_counts['skipped']) > 0) : ?>
+                                    <span class="wjsd-k"><?php /* translators: %d: records kept */ echo esc_html(sprintf(__('%d kept', 'wp-job-portal'), absint($wpjobportal_type_counts['skipped']))); ?></span>
+                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                    <p><?php echo esc_html__('Cleanup never guesses from titles or content. It preserves unmarked historical data, users, settings, payments, credits, and uploaded files.', 'wp-job-portal'); ?></p>
-                    <?php if (current_user_can('manage_options')) : ?>
+                    <p class="wjsd-note"><?php echo esc_html__('Only records added by the sample import are removed. Your own jobs, companies, users, settings, payments and files are never touched.', 'wp-job-portal'); ?></p>
+                    <?php if ($wpjobportal_sample_eligible === 0) : ?>
+                        <?php // Nothing can be removed: no disabled checkbox and button. ?>
+                    <?php elseif (current_user_can('manage_options')) : ?>
                         <form class="wpjobportal-sample-cleanup-form" method="post" action="<?php echo esc_url(add_query_arg('task', 'cleansampledata', $wpjobportal_action_url)); ?>">
                             <input type="hidden" name="form_request" value="wpjobportal" />
                             <?php wp_nonce_field('wpjobportal_postinstallation_nonce'); ?>
                             <label>
                                 <input type="checkbox" name="sample_cleanup_confirmation" value="cleanup_marked_sample_data" required />
-                                <?php echo esc_html__('I understand that only the eligible, plugin-marked records in this preview will be removed.', 'wp-job-portal'); ?>
+                                <?php echo esc_html__('I understand these sample records will be deleted permanently.', 'wp-job-portal'); ?>
                             </label>
-                            <button type="submit" class="button button-secondary" <?php disabled(0, absint($wpjobportal_sample_preview['eligible'])); ?>><?php echo esc_html__('Clean marked sample data', 'wp-job-portal'); ?></button>
+                            <button type="submit" class="wjpl-btn wjpl-btn-sec wjsd-remove" <?php disabled(0, absint($wpjobportal_sample_preview['eligible'])); ?>><?php echo esc_html__('Remove Sample Data', 'wp-job-portal'); ?></button>
                         </form>
                     <?php else : ?>
-                        <p><?php echo esc_html__('An administrator must run sample-data cleanup.', 'wp-job-portal'); ?></p>
+                        <p class="wjsd-note"><?php echo esc_html__('Only an administrator can remove sample data.', 'wp-job-portal'); ?></p>
                     <?php endif; ?>
 
                     <?php
@@ -260,13 +272,14 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                     if (current_user_can('manage_options')) :
                         $wpjobportal_owner_roles = array(
                             'employer' => array(WPJOBPORTAL_Sample_Data_Service::ROLE_EMPLOYER, __('Employer', 'wp-job-portal'), __('companies and jobs', 'wp-job-portal')),
-                            'jobseeker' => array(WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER, __('Job seeker', 'wp-job-portal'), __('resumes and applications', 'wp-job-portal')),
+                            'jobseeker' => array(WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER, __('Job Seeker', 'wp-job-portal'), __('resumes and applications', 'wp-job-portal')),
                         );
                         ?>
                         <form class="wpjobportal-sample-owner-form" method="post" action="<?php echo esc_url(add_query_arg('task', 'assignsampleowner', $wpjobportal_action_url)); ?>">
                             <input type="hidden" name="form_request" value="wpjobportal" />
                             <?php wp_nonce_field('wpjobportal_postinstallation_nonce'); ?>
-                            <h3><?php echo esc_html__('Who owns the sample data', 'wp-job-portal'); ?></h3>
+                            <h3><?php echo esc_html__('Sample Data Owner', 'wp-job-portal'); ?></h3>
+                            <p class="wjsd-note"><?php echo esc_html__('The sample data shows in these accounts\' dashboards.', 'wp-job-portal'); ?></p>
                             <?php foreach ($wpjobportal_owner_roles as $wpjobportal_owner_key => $wpjobportal_owner_role) :
                                 $wpjobportal_owner_now = WPJOBPORTAL_Sample_Data_Service::current_owner($wpjobportal_owner_role[0]);
                                 $wpjobportal_owner_user = $wpjobportal_owner_now > 0 ? get_userdata($wpjobportal_owner_now) : false;
@@ -291,13 +304,13 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
                                 </div>
                             <?php endforeach; ?>
                             <p class="wpjobportal-sample-owner-actions">
-                                <button type="submit" class="button button-secondary"><?php echo esc_html__('Change owner', 'wp-job-portal'); ?></button>
-                                <a href="<?php echo esc_url(admin_url('user-new.php')); ?>" target="_blank" rel="noopener"><?php echo esc_html__('Add new user', 'wp-job-portal'); ?></a>
+                                <button type="submit" class="wjpl-btn wjpl-btn-sec"><?php echo esc_html__('Change Owner', 'wp-job-portal'); ?></button>
+                                <a href="<?php echo esc_url(admin_url('user-new.php')); ?>" target="_blank" rel="noopener"><?php echo esc_html__('Add New User', 'wp-job-portal'); ?></a>
                             </p>
                         </form>
                     <?php endif; ?>
                 <?php else : ?>
-                    <p><?php echo esc_html__('No strongly marked sample records are available for automatic cleanup. Historical sample-like content is preserved for manual review because ownership cannot be proven.', 'wp-job-portal'); ?></p>
+                    <p class="wjsd-note"><?php echo esc_html__('There is no sample data to remove. Content that only looks like sample data is never removed automatically, because it may be yours.', 'wp-job-portal'); ?></p>
                 <?php endif; ?>
             </section>
 <?php $wpjobportal_setup_cards = ob_get_clean(); ?>
@@ -313,57 +326,47 @@ $wpjobportal_setup_done = WPJOBPORTAL_Product_Mode_Service::is_selected() && WPJ
         <div class="wjpl">
             <?php
             WPJOBPORTAL_Admin_List_UI::page_head(
-                __('Site mode & setup', 'wp-job-portal'),
+                __('Site Mode & Setup', 'wp-job-portal'),
                 $wpjobportal_steps_left === 0
                     /* translators: %s: site mode, e.g. Job Marketplace */
                     ? sprintf(__('Your setup is complete. The site runs as %s.', 'wp-job-portal'), WPJOBPORTAL_Product_Mode_Service::get_label())
                     /* translators: 1: steps left, 2: site mode */
                     : sprintf(_n('%1$d setup step left. The site runs as %2$s.', '%1$d setup steps left. The site runs as %2$s.', $wpjobportal_steps_left, 'wp-job-portal'), $wpjobportal_steps_left, WPJOBPORTAL_Product_Mode_Service::get_label()),
-                array(__('How modes work', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=modeguide'))
+                array(__('How Modes Work', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=modeguide'))
             );
             ?>
             <div class="wpjobportal-post-data wpjp-setup-overview-body">
-                <?php echo $wpjobportal_setup_cards; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it was built above ?>
                 <details class="wjpl-card wpjp-mode-change"<?php echo $wpjobportal_mode_error ? ' open' : ''; ?>>
                     <summary>
-                        <span class="wpjp-mode-change-title"><?php echo esc_html__('Change mode', 'wp-job-portal'); ?></span>
-                        <span class="wpjp-mode-change-now"><?php /* translators: %s: site mode */ echo esc_html(sprintf(__('Now: %s', 'wp-job-portal'), WPJOBPORTAL_Product_Mode_Service::get_label())); ?></span>
+                        <?php /* 2026-11-20: the mode first, as a one-line bar; the choice opens below it. */ ?>
+                        <span class="wpjp-mode-change-title"><?php echo esc_html__('Site Mode', 'wp-job-portal'); ?></span>
+                        <span class="wjpl-pill wjpl-pill-info wpjp-mode-change-now"><?php echo esc_html(WPJOBPORTAL_Product_Mode_Service::get_label()); ?></span>
+                        <span class="wpjp-mode-change-act"><?php echo esc_html__('Change Mode', 'wp-job-portal'); ?><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
                     </summary>
                     <div class="wpjp-mode-change-warning" role="note">
                         <?php echo esc_html__('Changing mode applies the new mode\'s defaults to registration, approvals and the admin menu, so settings you changed by hand there may be reset. Jobs, companies, candidates and applications are kept. You then go through the setup steps again.', 'wp-job-portal'); ?>
                     </div>
                     <?php echo $wpjobportal_mode_form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it was built above ?>
                 </details>
+                <?php echo $wpjobportal_setup_cards; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it was built above ?>
             </div>
         </div>
     </div>
 </div>
-<?php else : ?>
-<div id="wpjobportaladmin-wrapper" class="wpjobportal-post-installation-wrp">
-    <div class="wpjobportal-post-installation">
-        <div class="wpjobportal-post-menu">
-            <div class="wpjobportal-post-installation-logowrp">
-                <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/postinstallation/quickstrt_logo.png" alt="<?php echo esc_attr__('WP Job Portal', 'wp-job-portal'); ?>" />
-            </div>
-            <?php $wpjobportal_setup_active = 'mode'; include __DIR__ . '/setup-steps.php'; ?>
-        </div>
-
-        <div class="wpjobportal-post-data">
-            <div class="wpjobportal-post-heading-wrp">
-                <h1 class="wpjobportal-post-heading">
-                    <?php echo esc_html__('Choose your WP Job Portal setup', 'wp-job-portal'); ?>
-                </h1>
-                <div class="wpjobportal-post-head-rightbtns-wrp">
-                    <span id="wpjobportal-mode-step-count" class="wpjobportal-post-head-pagestep" data-marketplace="<?php echo esc_attr__('Step 1 of 4', 'wp-job-portal'); ?>" data-careers="<?php echo esc_attr__('Step 1 of 4', 'wp-job-portal'); ?>">
-                        <?php echo esc_html(__('Step 1 of 4', 'wp-job-portal')); ?>
-                    </span>
-                    <a class="wpjobportal-post-head-closebtn" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal')); ?>" title="<?php echo esc_attr__('Close', 'wp-job-portal'); ?>">
-                        <?php echo esc_html__('Exit setup', 'wp-job-portal'); ?>
-                    </a>
-                </div>
-            </div>
-
+<?php else :
+    $wpjobportal_setup_title = __('Choose Mode', 'wp-job-portal');
+    $wpjobportal_setup_count = __('Step 1 of 4', 'wp-job-portal');
+    $wpjobportal_setup_summary = __('Pick how your site will be used. You can change the mode later under Site Mode.', 'wp-job-portal');
+    $wpjobportal_setup_active = 'mode';
+    ?>
+<div id="wpjobportaladmin-wrapper" class="wjsu">
+    <div class="wjsu-layout">
+        <?php include __DIR__ . '/setup-steps.php'; ?>
+        <div class="wjsu-main">
+            <?php include __DIR__ . '/setup-head.php'; ?>
+            <div class="wjsu-modeform wpjobportal-post-data wpjp-setup-overview-body">
 <?php echo $wpjobportal_mode_form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it was built above ?>
+            </div>
 <?php
 // The checklist and sample-data cards belong to the overview after setup. Here,
 // before a mode is saved, their buttons only led away from the first step.

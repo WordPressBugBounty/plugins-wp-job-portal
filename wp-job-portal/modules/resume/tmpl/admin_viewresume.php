@@ -165,7 +165,7 @@ if (wpjobportal::$_error_flag == null) {
             WPJOBPORTAL_Admin_List_UI::page_head(
                 $wpjobportal_person !== '' ? $wpjobportal_person : __('View Resume', 'wp-job-portal'),
                 (string) $wpjobportal_ps->application_title,
-                array(__('Edit resume', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_resume&wpjobportallt=formresume&wpjobportalid=' . (int) $wpjobportal_ps->id), __('All resumes', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_resume'))
+                array(__('Edit Resume', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_resume&wpjobportallt=formresume&wpjobportalid=' . (int) $wpjobportal_ps->id), __('All resumes', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_resume'))
             );
             ?>
             <!-- page content -->
@@ -176,8 +176,8 @@ if (wpjobportal::$_error_flag == null) {
                 if(!empty($wpjobportal_transient_val)){
                     ?>
                     <div class="wpjobportal-admin--backlink-wrap">
-                        <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_resume&wpjobportal_restore_results='.$wpjobportal_token)); ?>" title="<?php echo esc_attr(__('Back To Listing', 'wp-job-portal')); ?>">
-                            <?php echo esc_html(__('Back To Listing', 'wp-job-portal')); ?>
+                        <a id="form-back-button" class="wpjobportal-form-back-btn" href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_resume&wpjobportal_restore_results='.$wpjobportal_token)); ?>" title="<?php echo esc_attr(__('Back to Listing', 'wp-job-portal')); ?>">
+                            <?php echo esc_html(__('Back to Listing', 'wp-job-portal')); ?>
                         </a>
                     </div>
                 <?php }?>

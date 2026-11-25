@@ -41,7 +41,7 @@
                 var tokenConfig = {
                     theme: "wpjobportal",
                     preventDuplicates: true,
-                    hintText: "<?php echo esc_html__('Type In A Search Term', 'wp-job-portal'); ?>",
+                    hintText: "<?php echo esc_html__('Type in a search term', 'wp-job-portal'); ?>",
                     noResultsText: "<?php echo esc_html__('No Results', 'wp-job-portal'); ?>",
                     searchingText: "<?php echo esc_html__('Searching', 'wp-job-portal'); ?>",
                     <?php $wpjobportal_newtyped_cities = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('newtyped_cities');
@@ -107,7 +107,7 @@
                     preventDuplicates: true,
                     tokenLimit: 5,
                     <?php if (!empty($wpjobportal_pre_populate)) { echo 'prePopulate: ' . wp_json_encode($wpjobportal_pre_populate) . ','; } ?>
-                    hintText: "<?php echo esc_html__('Type In A Search Term', 'wp-job-portal'); ?>",
+                    hintText: "<?php echo esc_html__('Type in a search term', 'wp-job-portal'); ?>",
                     noResultsText: "<?php echo esc_html__('No Results', 'wp-job-portal'); ?>",
                     searchingText: "<?php echo esc_html__('Searching', 'wp-job-portal'); ?>"
                 });

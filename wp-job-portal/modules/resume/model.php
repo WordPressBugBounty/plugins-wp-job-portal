@@ -289,7 +289,10 @@ class WPJOBPORTALResumeModel {
                 $wpjobportal_inquery .= " AND ( " . $res . " )";
         }
         if (isset($params['city'])) {
-            wpjobportal::$_data['filter']['city'] = $params['city'];
+            // Security (2.9.2): a saved search is stored as the employer sent it, and this value is printed
+            // into the page's script. It is a list of city ids: keep the digits and commas and build the
+            // cities from the database, as a fresh search does.
+            wpjobportal::$_data['filter']['city'] = WPJOBPORTALincluder::getJSModel('common')->getCitiesForFilter(preg_replace('/[^0-9,]/', '', (string) $params['city']));
             //$_SESSION['wpjobportal-searchresume-form']['city'] = $params['city'];
         }
         //custom field code
@@ -1512,6 +1515,8 @@ class WPJOBPORTALResumeModel {
             'smin' => is_numeric($get('smin')) ? $get('smin') : '',
             'smax' => is_numeric($get('smax')) ? $get('smax') : '',
             'sort' => $get('sort'),
+            // Rows per page; empty = the site's default page size.
+            'per' => in_array($get('per'), array('10', '20', '50', '100'), true) ? $get('per') : '',
         );
         $sorts = array('created' => 'app.created', 'title' => 'app.application_title', 'name' => 'app.first_name', 'cat' => 'cat.cat_title',
             'type' => 'jobtype.title', 'loc' => 'city.name', 'stat' => 'app.status', 'apps' => 'totalapps');
@@ -1551,9 +1556,13 @@ class WPJOBPORTALResumeModel {
         }
         $counts = array_map('absint', (array) $db->get_row('SELECT ' . implode(', ', $cols) . " FROM `{$p}resume` AS app WHERE app.quick_apply <> 1", ARRAY_A));
         $total = absint($db->get_var('SELECT COUNT(app.id)' . $from . ' WHERE 1=1' . $view_sql . $filters_sql));
+        if ($filter['per'] !== '') {
+            WPJOBPORTALpagination::setLimit((int) $filter['per']);
+        }
         WPJOBPORTALpagination::getPagination($total);
         $rows = (array) $db->get_results(
             "SELECT app.id, app.uid, app.application_title, app.first_name, app.last_name, app.email_address, app.photo, app.salaryfixed,
+                app.cell, app.searchable, app.hits, app.last_modified, app.skills,
                 app.created, app.status, app.isfeaturedresume, app.endfeatureddate, cat.cat_title, jobtype.title AS jobtypetitle,
                 city.id AS city, (" . $featured_now . ") AS featurednow,
                 (SELECT COUNT(id) FROM `{$p}jobapply` WHERE cvid = app.id) AS totalapps"
@@ -2066,7 +2075,11 @@ class WPJOBPORTALResumeModel {
                 $wpjobportal_uid = $wpjobportal_userobject->uid();
 			}
         }
-        if(WPJOBPORTALrequest::hasCookie('wpjobportal_apply_visitor') && is_numeric(WPJOBPORTALrequest::cookie('wpjobportal_apply_visitor', '')) && !is_user_logged_in()){
+        // Security (2.9.2): the cookie is the visitor's own choice of job id, so the
+        // job card is shown only for a job that is open for applications (it printed
+        // pending, rejected or expired jobs too).
+        if(WPJOBPORTALrequest::hasCookie('wpjobportal_apply_visitor') && is_numeric(WPJOBPORTALrequest::cookie('wpjobportal_apply_visitor', '')) && !is_user_logged_in()
+            && WPJOBPORTALincluder::getJSModel('jobapply')->getJobApplyRefusal(absint(WPJOBPORTALrequest::cookie('wpjobportal_apply_visitor', ''))) == ''){
             $query = "SELECT job.id as id,job.endfeatureddate,job.id,job.uid,job.title,job.isfeaturedjob,job.serverid,job.noofjobs,job.city,job.status,job.currency,
                 CONCAT(job.alias,'-',job.id) AS jobaliasid,job.created,job.serverid,company.name AS companyname,company.id AS companyid,company.logofilename,CONCAT(company.alias,'-',company.id) AS compnayaliasid,job.salarytype,job.salarymin,job.salarymax,salaryrangetype.title AS salarydurationtitle,
                 cat.cat_title, jobtype.title AS jobtypetitle,salaryrangetype.title AS srangetypetitle,
@@ -2232,8 +2245,10 @@ class WPJOBPORTALResumeModel {
                 }
             }
         }
-        // count resume hits
-        if (WPJOBPORTALincluder::getObjectClass('user')->isguest() || (wpjobportal::$_common->wpjp_isadmin() || (isset(wpjobportal::$_data[0]['personal_section']->uid) && wpjobportal::$_data[0]['personal_section']->uid != WPJOBPORTALincluder::getObjectClass('user')->uid()))) {
+        // count resume hits ("views by employers"): visitors and other users, never the resume's
+        // owner, and (2026-11-19, owner's request) never a site administrator - opening a resume in
+        // wp-admin, including its edit form, used to count as a view each time.
+        if (!wpjobportal::$_common->wpjp_isadmin() && (WPJOBPORTALincluder::getObjectClass('user')->isguest() || (isset(wpjobportal::$_data[0]['personal_section']->uid) && wpjobportal::$_data[0]['personal_section']->uid != WPJOBPORTALincluder::getObjectClass('user')->uid()))) {
             if(is_numeric($wpjobportal_id) && $wpjobportal_id > 0){
                 // if resume owner not viewing it then count the resume views, its shown on view resume page
                 $query = "UPDATE `" . wpjobportal::$_db->prefix . "wj_portal_resume` SET hits = hits + 1 WHERE id = " . (int) ($wpjobportal_id);

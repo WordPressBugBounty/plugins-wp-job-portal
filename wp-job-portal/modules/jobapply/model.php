@@ -45,6 +45,10 @@ class WPJOBPORTALjobapplyModel {
      * Leaves its result in wpjobportal::$_data['applicationlist'].
      */
     function getAdminApplicationList() {
+        // Security (2.9.2, Patchstack 40801): admin data, only for a user allowed to open the WP Job Portal admin.
+        if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return;
+        }
         $db = wpjobportal::$_db;
         $p = $db->prefix . 'wj_portal_';
         $get = function ($key) {
@@ -65,6 +69,8 @@ class WPJOBPORTALjobapplyModel {
             'job' => absint($get('job')),
             'company' => absint($get('company')),
             'sort' => $get('sort'),
+            // Rows per page; empty = the site's default page size.
+            'per' => in_array($get('per'), array('10', '20', '50', '100'), true) ? $get('per') : '',
         );
         $sorts = array('applied' => 'ja.apply_date', 'name' => "CONCAT_WS(' ', resume.first_name, resume.last_name)", 'job' => 'job.title', 'stat' => 'ja.action_status', 'rating' => 'ja.rating');
         $parts = explode('|', $filter['sort']);
@@ -99,11 +105,15 @@ class WPJOBPORTALjobapplyModel {
         }
         $counts = array_map('absint', (array) $db->get_row('SELECT ' . implode(', ', $cols) . " FROM `{$p}jobapply` AS ja INNER JOIN `{$p}jobs` AS job ON job.id = ja.jobid", ARRAY_A));
         $total = absint($db->get_var('SELECT COUNT(ja.id)' . $from . ' WHERE 1=1' . $view_sql . $filters_sql));
+        if ($filter['per'] !== '') {
+            WPJOBPORTALpagination::setLimit((int) $filter['per']);
+        }
         WPJOBPORTALpagination::getPagination($total);
         $rows = (array) $db->get_results(
             "SELECT ja.id, ja.jobid, ja.cvid, ja.uid, ja.apply_date, ja.resumeview, ja.rating, ja.action_status, ja.status AS applystatus, ja.coverletterid, ja.quick_apply,
                 job.title AS jobtitle, job.companyid, company.name AS companyname,
-                resume.first_name, resume.last_name, resume.email_address, resume.application_title, resume.photo" . $stage_cols
+                resume.first_name, resume.last_name, resume.email_address, resume.application_title, resume.photo, resume.cell, resume.salaryfixed,
+                (SELECT address_city FROM `{$p}resumeaddresses` WHERE resumeid = resume.id ORDER BY id DESC LIMIT 1) AS city" . $stage_cols
             . $from . ' WHERE 1=1' . $view_sql . $filters_sql
             . ' ORDER BY ' . $sorts[$key] . ' ' . $dir . ', ja.id DESC'
             . $db->prepare(' LIMIT %d, %d', WPJOBPORTALpagination::$_offset, WPJOBPORTALpagination::$_limit)
@@ -116,6 +126,10 @@ class WPJOBPORTALjobapplyModel {
     }
 
     function getAppliedResume() {
+        // Security (2.9.2, Patchstack 40801): admin data, only for a user allowed to open the WP Job Portal admin.
+        if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return;
+        }
         //Filters
         $wpjobportal_searchtitle = WPJOBPORTALrequest::getVar('searchtitle');
         $wpjobportal_searchcompany = WPJOBPORTALrequest::getVar('searchcompany');
@@ -364,9 +378,6 @@ class WPJOBPORTALjobapplyModel {
                 , job.workplace_type, job.is_urgent
                 , app.job_category, app.job_category as jobcategory, app.jobtype, app.salaryfixed
                 ";
-                if(in_array('sociallogin', wpjobportal::$_active_addons)){
-                    $query.=" ,socialprofiles.profiledata as socialprofile ";
-                }
                 $query.=" FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply  ON jobapply.jobid = job.id
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
@@ -375,9 +386,6 @@ class WPJOBPORTALjobapplyModel {
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS resum_cat ON resum_cat.id = app.job_category
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = app.jobtype
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city ON city.id = (SELECT address_city FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeaddresses` WHERE resumeid = app.id LIMIT 1)";
-                if(in_array('sociallogin', wpjobportal::$_active_addons)){
-                    $query.=" LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_socialprofiles` AS socialprofiles ON socialprofiles.id = jobapply.socialprofileid";
-                }
             $query .= wpjobportal::$_db->prepare(" WHERE jobapply.jobid = %d AND jobapply.status = 1 ", $wpjobportal_jobid);
         $query.= $wpjobportal_inquery;
         $query .= " ORDER BY " . wpjobportal::$_data['sorting'];
@@ -525,12 +533,17 @@ class WPJOBPORTALjobapplyModel {
                 return esc_html(__('You are not allowed to view this resume.', 'wp-job-portal'));
             }
             $wpjobportal_salary = (string) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT salaryfixed FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE id = %d", $wpjobportal_rid));
+            // Experience and education also come from the resume itself (same check as the salary).
+            $wpjobportal_exprince = (string) wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_rid));
+            $wpjobportal_edu = wpjobportal::$_db->get_row(wpjobportal::$_db->prepare("SELECT institute, institute_study_area FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` WHERE resumeid = %d ORDER BY id ASC LIMIT 1", $wpjobportal_rid));
+            $wpjobportal_insitute = $wpjobportal_edu ? (string) $wpjobportal_edu->institute : '';
+            $wpjobportal_study = $wpjobportal_edu ? (string) $wpjobportal_edu->institute_study_area : '';
         } else {
             $wpjobportal_salary = sanitize_text_field((string) WPJOBPORTALrequest::getVar('sal'));
+            $wpjobportal_exprince = sanitize_text_field((string) WPJOBPORTALrequest::getVar('expe'));
+            $wpjobportal_insitute = sanitize_text_field((string) WPJOBPORTALrequest::getVar('institue'));
+            $wpjobportal_study = sanitize_text_field((string) WPJOBPORTALrequest::getVar('stud'));
         }
-        $wpjobportal_exprince = sanitize_text_field((string) WPJOBPORTALrequest::getVar('expe'));
-        $wpjobportal_insitute = sanitize_text_field((string) WPJOBPORTALrequest::getVar('institue'));
-        $wpjobportal_study = sanitize_text_field((string) WPJOBPORTALrequest::getVar('stud'));
         $available = (int) WPJOBPORTALrequest::getVar('ava');
 
         if ($available == 1) {
@@ -548,19 +561,37 @@ class WPJOBPORTALjobapplyModel {
             return $return;
         }
         $wpjobportal_html = '';
+        // The value is the resume's salaryfixed field: shown under that field's own name from
+        // Forms & fields ("Desired Salary" by default), not as "Current Salary".
+        $wpjobportal_salary_label = WPJOBPORTALincluder::getJSModel('fieldordering')->getFieldTitleByFieldAndFieldfor('salaryfixed', 3);
+        $wpjobportal_salary_label = ($wpjobportal_salary_label !== null && $wpjobportal_salary_label !== false && $wpjobportal_salary_label !== '') ? wpjobportal::wpjobportal_getVariableValue($wpjobportal_salary_label) : __('Desired Salary', 'wp-job-portal');
+        // 2026-11-19 (owner): View details also shows the total experience and the education
+        // (institute · study area); before, only the salary was shown although both were sent.
+        $wpjobportal_education = implode(' · ', array_filter(array(trim($wpjobportal_insitute), trim($wpjobportal_study)), 'strlen'));
+        $wpjobportal_rows = array(array($wpjobportal_salary_label, $wpjobportal_salary));
+        if (trim($wpjobportal_exprince) !== '') {
+            $wpjobportal_rows[] = array(__('Experience', 'wp-job-portal'), $wpjobportal_exprince);
+        }
+        if ($wpjobportal_education !== '') {
+            $wpjobportal_rows[] = array(__('Education', 'wp-job-portal'), $wpjobportal_education);
+        }
         if (wpjobportal::$wpjobportal_theme_chk == 1) {
             $wpjobportal_html.='<img id="close-section" onclick="closeSection()" src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/no.png"/>';
             $wpjobportal_html.='<div class="wpj-jp-applied-resume-cnt wpj-jp-actions-detail-wrp">';
-            $wpjobportal_html.='<div class="wpj-jp-applied-resume-cnt-row">';
-            $wpjobportal_html.='<span class="wpj-jp-applied-resume-cnt-tit">' . esc_html(__("Current Salary", 'wp-job-portal')) . ': </span><span class="wpj-jp-applied-resume-cnt-val">' . esc_html($wpjobportal_salary);
-            $wpjobportal_html.='</span></div>';
+            foreach ($wpjobportal_rows as $wpjobportal_row) {
+                $wpjobportal_html.='<div class="wpj-jp-applied-resume-cnt-row">';
+                $wpjobportal_html.='<span class="wpj-jp-applied-resume-cnt-tit">' . esc_html($wpjobportal_row[0]) . ': </span><span class="wpj-jp-applied-resume-cnt-val">' . esc_html($wpjobportal_row[1]);
+                $wpjobportal_html.='</span></div>';
+            }
             $wpjobportal_html.='</div>';
         } else {
             $wpjobportal_html.='<img id="close-section" onclick="closeSection()" src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/no.png"/>';
             $wpjobportal_html.='<div class="wjportal-applied-job-actions-wrp wjportal-job-actions-detail-wrp">';
-            $wpjobportal_html.='<div class="wjportal-job-actions-detail-row">';
-            $wpjobportal_html.='<span class="wjportal-job-actions-detail-tit">' . esc_html(__('Current Salary', 'wp-job-portal')) . ': </span><span class="wjportal-job-actions-detail-val">' . esc_html($wpjobportal_salary);
-            $wpjobportal_html.='</span></div>';
+            foreach ($wpjobportal_rows as $wpjobportal_row) {
+                $wpjobportal_html.='<div class="wjportal-job-actions-detail-row">';
+                $wpjobportal_html.='<span class="wjportal-job-actions-detail-tit">' . esc_html($wpjobportal_row[0]) . ': </span><span class="wjportal-job-actions-detail-val">' . esc_html($wpjobportal_row[1]);
+                $wpjobportal_html.='</span></div>';
+            }
             $wpjobportal_html.='</div>';
         }
         return $wpjobportal_html;
@@ -906,9 +937,9 @@ class WPJOBPORTALjobapplyModel {
                             if (!isset($wpjobportal_upakid)) {
                                 $wpjobportal_upakid = 0;
                             }
-                            $wpjobportal_link1 = 'href="#" onclick="jobApply(' . $wpjobportal_jobid . ',' .esc_js($wpjobportal_upakid). ','.$wpjobportal_pageid_ajax.',1);"';
+                            $wpjobportal_link1 = 'href="#" onclick="jobApply(' . $wpjobportal_jobid . ',' . (int) $wpjobportal_upakid . ','.$wpjobportal_pageid_ajax.',1);"';
                         } else {
-                            $wpjobportal_link1 = 'href="#" onclick="jobApply(' . $wpjobportal_jobid . ',' .esc_js($wpjobportal_upakid). ','.$wpjobportal_pageid_ajax.');"';
+                            $wpjobportal_link1 = 'href="#" onclick="jobApply(' . $wpjobportal_jobid . ',' . (int) $wpjobportal_upakid . ','.$wpjobportal_pageid_ajax.');"';
                         }
                         $wpjobportal_link2 = 'href="#" onclick="closePopup();"';
                         $wpjobportal_text1 = esc_html(__('Apply Now', 'wp-job-portal'));
@@ -985,8 +1016,6 @@ class WPJOBPORTALjobapplyModel {
                         $wpjobportal_content .= '<a ' . $wpjobportal_link1 . ' class="'.esc_attr($this->class_prefix).'-visitor-msg-btn login' . $wpjobportal_class2 . '" id="apply-now-btn" >' . $wpjobportal_text1 . '</a>';
                     }                    $wpjobportal_content .= ' </div>';
                 }
-                $wpjobportal_isemployer = WPJOBPORTALincluder::getObjectClass('user')->isemployer();
-                $wpjobportal_content .= apply_filters('wpjobportal_addons_social_appy_job',false,$wpjobportal_config_array,$wpjobportal_isemployer,$wpjobportal_jobid);
                 $wpjobportal_content .= '</div>';
                 if (wpjobportal::$wpjobportal_theme_chk == 1) {
                     $wpjobportal_content .= '</div>'; /// end left wrp

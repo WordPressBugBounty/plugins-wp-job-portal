@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
  */
 class WPJOBPORTAL_Admin_Menu_Service {
 
-    const COUNTS_TRANSIENT = 'wpjobportal_admin_menu_counts_v2';
+    const COUNTS_TRANSIENT = 'wpjobportal_admin_menu_counts_v3';
 
     public static function register() {
         // One WordPress entry: the submenu stays registered (WordPress names each
@@ -41,13 +41,139 @@ class WPJOBPORTAL_Admin_Menu_Service {
         add_action('wpjobportal_visitor_application_submitted', array(__CLASS__, 'flush_counts'));
         add_action('wpjobportal_quick_apply_submitted', array(__CLASS__, 'flush_counts'));
         add_action('wp_ajax_wpjobportal_admin_search', array(__CLASS__, 'admin_search'));
+        // Frame A: the plugin's pages get a body class, and WordPress's footer line is left out there.
+        add_filter('admin_body_class', array(__CLASS__, 'frame_body_class'));
+        add_filter('admin_footer_text', array(__CLASS__, 'frame_footer_text'), 99);
+        add_filter('update_footer', array(__CLASS__, 'frame_footer_text'), 99);
+        // Frame A (owner, 2026-11-18): the search sits at the top right of the page, not in the menu.
+        add_action('in_admin_header', array(__CLASS__, 'top_search'), 20);
+        // The old "+" quick-add (owner removed the icon, 2026-11-18): its entries live in WordPress's own "+ New" menu.
+        add_action('admin_bar_menu', array(__CLASS__, 'admin_bar_new'), 80);
         // Add-ons decide which approval queues exist.
         add_action('activated_plugin', array(__CLASS__, 'flush_counts'));
         add_action('deactivated_plugin', array(__CLASS__, 'flush_counts'));
     }
 
     /**
-     * Records for the menu search (Ctrl K): up to five jobs, companies, resumes
+     * Whether the admin page being shown is one of the plugin's own.
+     *
+     * @return bool
+     */
+    public static function is_plugin_page() {
+        $wpjobportal_page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the page slug
+        return $wpjobportal_page !== '' && strpos($wpjobportal_page, 'wpjobportal') === 0;
+    }
+
+    /**
+     * Frame A body class on the plugin's pages (hides WordPress's footer line there).
+     *
+     * @param string $classes Space-separated classes.
+     * @return string
+     */
+    public static function frame_body_class($classes) {
+        if (!self::is_plugin_page()) {
+            return $classes;
+        }
+        $classes = trim($classes . ' wpjobportal-admin-frame');
+        // A short list's Add/Edit form opened in the list's side panel (an iframe): only the form is shown.
+        if (self::in_panel()) {
+            $classes .= ' wjpl-in-panel';
+        }
+        return $classes;
+    }
+
+    /**
+     * Whether this page is shown inside a short list's side panel (wjpl_panel=1).
+     *
+     * @return bool
+     */
+    public static function in_panel() {
+        return isset($_GET['wjpl_panel']) && sanitize_key(wp_unslash($_GET['wjpl_panel'])) === '1'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display mode only
+    }
+
+    /**
+     * Frame A: no "Thank you for creating with WordPress" / version line on the plugin's pages.
+     *
+     * @param string $text Footer text.
+     * @return string
+     */
+    public static function frame_footer_text($text) {
+        return self::is_plugin_page() ? '' : $text;
+    }
+
+    /**
+     * Frame A: the one search box (pages, jobs, companies, resumes, people), at the
+     * top right of every plugin page that has the plugin menu. It is printed in
+     * WordPress's page header because many screens draw their own top; the menu
+     * script (wpjobportaladminsidemenu.php) runs it and the "/" key focuses it.
+     *
+     * @return void
+     */
+    public static function top_search() {
+        if (!self::is_plugin_page()) {
+            return;
+        }
+        // The demo importer is the one plugin screen without the menu (and so without the search script).
+        $wpjobportal_layout = isset($_GET['wpjobportallt']) ? sanitize_key(wp_unslash($_GET['wpjobportallt'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the layout slug
+        if ($wpjobportal_layout === 'demoimporter' || self::in_panel()) {
+            return;
+        }
+        ?>
+        <div class="wjpf-topsearch">
+            <div class="wjpm-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="search" id="wjpm-q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wjpm-results" aria-label="<?php echo esc_attr(__('Search pages, jobs, companies, resumes and people (press /)', 'wp-job-portal')); ?>" aria-keyshortcuts="/" placeholder="<?php echo esc_attr(__('Search jobs, candidates, companies…', 'wp-job-portal')); ?>">
+                <kbd>/</kbd>
+                <div class="wjpm-pop" id="wjpm-results" role="listbox" hidden></div>
+            </div>
+            <span class="wjpf-bellbox"><?php WPJOBPORTAL_Admin_List_UI::bell(); ?></span>
+        </div>
+        <?php
+    }
+
+    /**
+     * Adds New job / company / department / job alert to WordPress's "+ New" menu in
+     * the black bar (in the admin), for users who can manage the job board.
+     *
+     * @param WP_Admin_Bar $wp_admin_bar Toolbar.
+     * @return void
+     */
+    public static function admin_bar_new($wp_admin_bar) {
+        if (!is_admin() || !current_user_can('wpjobportal') || !$wp_admin_bar->get_node('new-content')) {
+            return;
+        }
+        foreach (self::create_items() as $wpjobportal_i => $wpjobportal_c) {
+            $wp_admin_bar->add_node(array(
+                'parent' => 'new-content',
+                'id' => 'wpjobportal-new-' . $wpjobportal_i,
+                'title' => esc_html($wpjobportal_c[0]),
+                'href' => admin_url('admin.php?page=' . $wpjobportal_c[1]),
+            ));
+        }
+    }
+
+    /**
+     * Quick-add entries (WordPress "+ New" menu): array(label, admin.php page query, icon).
+     *
+     * @return array
+     */
+    public static function create_items() {
+        $wpjobportal_create = array(
+            array(__('New job', 'wp-job-portal'), 'wpjobportal_job&wpjobportallt=formjob', 'job'),
+            array(__('New company', 'wp-job-portal'), 'wpjobportal_company&wpjobportallt=formcompany', 'co'),
+        );
+        if (in_array('departments', (array) wpjobportal::$_active_addons, true)) {
+            $wpjobportal_create[] = array(__('New department', 'wp-job-portal'), 'wpjobportal_departments&wpjobportallt=formdepartment', 'co');
+        }
+        // No "New resume": resumes are created by job seekers; the admin form has no way to choose one (it would belong to the admin). As in 2.7, admins edit resumes only.
+        if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_exists('WPJOBPORTAL_Feature_Tiers') || WPJOBPORTAL_Feature_Tiers::job_alert_admin_tools())) {
+            $wpjobportal_create[] = array(__('New job alert', 'wp-job-portal'), 'wpjobportal_jobalert&wpjobportallt=formjobalert', 'mail');
+        }
+        return $wpjobportal_create;
+    }
+
+    /**
+     * Records for the menu search (the / key): up to five jobs, companies, resumes
      * and people whose text has every word typed. Administrators only.
      */
     public static function admin_search() {
@@ -303,7 +429,7 @@ class WPJOBPORTAL_Admin_Menu_Service {
             array('id' => 'dashboard', 'group' => 'overview', 'label' => __('Dashboard', 'wp-job-portal'), 'icon' => 'home', 'subs' => array(
                 array('label' => __('Overview', 'wp-job-portal'), 'url' => 'wpjobportal',
                     'match' => array(array('page' => 'wpjobportal', 'lt' => array('', 'controlpanel')))),
-                array('label' => __('Activity log', 'wp-job-portal'), 'url' => 'wpjobportal_activitylog',
+                array('label' => __('Activity Log', 'wp-job-portal'), 'url' => 'wpjobportal_activitylog',
                     'match' => array(array('page' => 'wpjobportal_activitylog'))),
             )),
             // One page: Everything waiting, with each queue as a tab (the queue screens keep their URLs).
@@ -323,47 +449,47 @@ class WPJOBPORTAL_Admin_Menu_Service {
             array('id' => 'reports', 'group' => 'overview', 'label' => __('Reports', 'wp-job-portal'), 'icon' => 'chart', 'subs' => array(
                 array('label' => __('Overall', 'wp-job-portal'), 'url' => 'wpjobportal_report&wpjobportallt=overallreports', 'match' => array(array('page' => 'wpjobportal_report'))),
                 array('label' => __('Employer', 'wp-job-portal'), 'url' => 'wpjobportal_reports&wpjobportallt=employerreports', 'match' => array(array('page' => 'wpjobportal_reports', 'lt' => array('employerreports'))), 'show' => $wpjobportal_has('reports')),
-                array('label' => __('Job seeker', 'wp-job-portal'), 'url' => 'wpjobportal_reports&wpjobportallt=jobseekerreports', 'match' => array(array('page' => 'wpjobportal_reports', 'lt' => array('jobseekerreports'))), 'show' => $wpjobportal_has('reports')),
+                array('label' => __('Job Seeker', 'wp-job-portal'), 'url' => 'wpjobportal_reports&wpjobportallt=jobseekerreports', 'match' => array(array('page' => 'wpjobportal_reports', 'lt' => array('jobseekerreports'))), 'show' => $wpjobportal_has('reports')),
                 array('label' => __('Stats', 'wp-job-portal'), 'url' => 'wpjobportal&wpjobportallt=wpjobportalstats', 'match' => array(array('page' => 'wpjobportal', 'lt' => array('wpjobportalstats')))),
             )),
             // Licences and add-ons are a section of their own, as in 2.7, not a page
             // inside Dashboard where owners did not find them. The count is the
             // product updates WordPress knows about.
             array('id' => 'licences', 'group' => 'overview', 'label' => __('Licences', 'wp-job-portal'), 'icon' => 'key', 'count' => 'updates', 'subs' => array(
-                array('label' => __('Licences and add-ons', 'wp-job-portal'), 'url' => 'wpjobportal&wpjobportallt=licences',
+                array('label' => __('Licences and Add-Ons', 'wp-job-portal'), 'url' => 'wpjobportal&wpjobportallt=licences',
                     'match' => array(array('page' => 'wpjobportal', 'lt' => array('licences')))),
-                array('label' => __('WordPress updates', 'wp-job-portal'), 'href' => admin_url('update-core.php'), 'match' => array()),
+                array('label' => __('WordPress Updates', 'wp-job-portal'), 'href' => admin_url('update-core.php'), 'match' => array()),
             )),
 
-            array('id' => 'jobs', 'group' => 'hiring', 'label' => __('Jobs', 'wp-job-portal'), 'icon' => 'job', 'count' => 'jobs', 'subs' => array(
-                array('label' => __('All jobs', 'wp-job-portal'), 'url' => 'wpjobportal_job',
+            array('id' => 'jobs', 'group' => 'hiring', 'label' => __('Jobs', 'wp-job-portal'), 'icon' => 'job', 'subs' => array(
+                array('label' => __('All Jobs', 'wp-job-portal'), 'url' => 'wpjobportal_job',
                     'match' => array(array('page' => 'wpjobportal_job', 'not_lt' => $wpjobportal_queues))),
                 array('label' => __('Categories', 'wp-job-portal'), 'url' => 'wpjobportal_category',
                     'match' => array(array('page' => 'wpjobportal_category'), array('page' => 'wpjobportal_jobtype'), array('page' => 'wpjobportal_tag')),
                     'third' => array(
                         array('label' => __('Categories', 'wp-job-portal'), 'url' => 'wpjobportal_category', 'match' => array(array('page' => 'wpjobportal_category'))),
-                        array('label' => __('Job types', 'wp-job-portal'), 'url' => 'wpjobportal_jobtype', 'match' => array(array('page' => 'wpjobportal_jobtype'))),
+                        array('label' => __('Job Types', 'wp-job-portal'), 'url' => 'wpjobportal_jobtype', 'match' => array(array('page' => 'wpjobportal_jobtype'))),
                         array('label' => __('Tags', 'wp-job-portal'), 'url' => 'wpjobportal_tag', 'match' => array(array('page' => 'wpjobportal_tag')), 'show' => $wpjobportal_has('tag')),
                     )),
-                array('label' => __('Job alerts', 'wp-job-portal'), 'url' => 'wpjobportal_jobalert',
+                array('label' => __('Job Alerts', 'wp-job-portal'), 'url' => 'wpjobportal_jobalert',
                     'match' => array(array('page' => 'wpjobportal_jobalert')),
                     'show' => $wpjobportal_has('jobalert') && (!class_exists('WPJOBPORTAL_Feature_Tiers') || WPJOBPORTAL_Feature_Tiers::job_alert_admin_tools())),
             )),
-            array('id' => 'candidates', 'group' => 'hiring', 'label' => __('Candidates', 'wp-job-portal'), 'icon' => 'user', 'count' => 'resumes', 'fresh' => 'new_applications', 'subs' => array(
+            array('id' => 'candidates', 'group' => 'hiring', 'label' => __('Candidates', 'wp-job-portal'), 'icon' => 'user', 'fresh' => 'notopened', 'subs' => array(
                 // Every application across jobs (W-19); one job's applicants screen is part of it.
                 array('label' => __('Applications', 'wp-job-portal'), 'url' => 'wpjobportal_jobapply&wpjobportallt=applications',
                     'match' => array(array('page' => 'wpjobportal_jobapply'))),
                 array('label' => __('Resumes', 'wp-job-portal'), 'url' => 'wpjobportal_resume',
                     'match' => array(array('page' => 'wpjobportal_resume', 'not_lt' => $wpjobportal_queues))),
-                array('label' => __('Cover letters', 'wp-job-portal'), 'url' => 'wpjobportal_coverletter',
+                array('label' => __('Cover Letters', 'wp-job-portal'), 'url' => 'wpjobportal_coverletter',
                     'match' => array(array('page' => 'wpjobportal_coverletter', 'not_lt' => $wpjobportal_queues)), 'show' => $wpjobportal_has('coverletter')),
                 array('label' => __('Folders', 'wp-job-portal'), 'url' => 'wpjobportal_folder',
                     'match' => array(array('page' => 'wpjobportal_folder', 'not_lt' => $wpjobportal_queues)), 'show' => $wpjobportal_has('folder'), 'addon' => true),
                 array('label' => __('Messages', 'wp-job-portal'), 'url' => 'wpjobportal_message',
                     'match' => array(array('page' => 'wpjobportal_message', 'not_lt' => $wpjobportal_queues)), 'show' => $wpjobportal_has('message'), 'addon' => true),
             )),
-            array('id' => 'companies', 'group' => 'hiring', 'label' => __('Companies', 'wp-job-portal'), 'icon' => 'co', 'count' => 'companies', 'subs' => array(
-                array('label' => __('All companies', 'wp-job-portal'), 'url' => 'wpjobportal_company',
+            array('id' => 'companies', 'group' => 'hiring', 'label' => __('Companies', 'wp-job-portal'), 'icon' => 'co', 'subs' => array(
+                array('label' => __('All Companies', 'wp-job-portal'), 'url' => 'wpjobportal_company',
                     'match' => array(array('page' => 'wpjobportal_company', 'not_lt' => $wpjobportal_queues))),
                 array('label' => __('Departments', 'wp-job-portal'), 'url' => 'wpjobportal_departments',
                     'match' => array(array('page' => 'wpjobportal_departments', 'not_lt' => $wpjobportal_queues)), 'show' => $wpjobportal_has('departments')),
@@ -372,25 +498,25 @@ class WPJOBPORTAL_Admin_Menu_Service {
             array('id' => 'recruiting', 'group' => 'suites', 'label' => __('Recruiting', 'wp-job-portal'), 'icon' => 'flow', 'tag' => __('Recruit', 'wp-job-portal'),
                 'show' => $wpjobportal_has('recruitsuite'), 'subs' => array(
                 array('label' => __('Pipeline', 'wp-job-portal'), 'url' => 'wpjobportal_recruitpipeline', 'match' => array(array('page' => 'wpjobportal_recruitpipeline'))),
-                array('label' => __('Candidate workspace', 'wp-job-portal'), 'url' => 'wpjobportal_recruitworkspace', 'match' => array(array('page' => 'wpjobportal_recruitworkspace'))),
+                array('label' => __('Candidate Workspace', 'wp-job-portal'), 'url' => 'wpjobportal_recruitworkspace', 'match' => array(array('page' => 'wpjobportal_recruitworkspace'))),
                 array('label' => __('Team', 'wp-job-portal'), 'url' => 'wpjobportal_recruitteam', 'match' => array(array('page' => 'wpjobportal_recruitteam'))),
                 array('label' => __('Insights', 'wp-job-portal'), 'url' => 'wpjobportal_recruitinsights', 'match' => array(array('page' => 'wpjobportal_recruitinsights'))),
                 array('label' => __('Automation', 'wp-job-portal'), 'url' => 'wpjobportal_recruitautomation', 'match' => array(array('page' => 'wpjobportal_recruitautomation'))),
             )),
-            array('id' => 'payments', 'group' => 'suites', 'label' => __('Payments', 'wp-job-portal'), 'icon' => 'tag', 'tag' => __('Market', 'wp-job-portal'),
+            array('id' => 'payments', 'group' => 'suites', 'label' => __('Payments', 'wp-job-portal'), 'icon' => 'tag', 'tag' => __('Market', 'wp-job-portal'), 'count' => 'pending_payment',
                 'show' => $wpjobportal_has('marketplacesuite') && class_exists('wpjobportalmarketplacesuite'),
                 'subs' => array(
                 array('label' => __('Overview', 'wp-job-portal'), 'url' => 'wpjobportal_marketplacesuite', 'match' => array(array('page' => 'wpjobportal_marketplacesuite'))),
-                array('label' => __('Trust & safety', 'wp-job-portal'), 'url' => 'wpjobportal_marketplace_trust', 'match' => array(array('page' => 'wpjobportal_marketplace_trust'))),
-                array('label' => __('Sales reports', 'wp-job-portal'), 'url' => 'wpjobportal_marketplace_commerce', 'match' => array(array('page' => 'wpjobportal_marketplace_commerce'))),
-                array('label' => __('Plans & credits', 'wp-job-portal'), 'url' => 'wpjobportal_package',
+                array('label' => __('Trust & Safety', 'wp-job-portal'), 'url' => 'wpjobportal_marketplace_trust', 'match' => array(array('page' => 'wpjobportal_marketplace_trust'))),
+                array('label' => __('Sales Reports', 'wp-job-portal'), 'url' => 'wpjobportal_marketplace_commerce', 'match' => array(array('page' => 'wpjobportal_marketplace_commerce'))),
+                array('label' => __('Plans & Credits', 'wp-job-portal'), 'url' => 'wpjobportal_package',
                     'match' => array(array('page' => 'wpjobportal_package'), array('page' => 'wpjobportal_purchasehistory'), array('page' => 'wpjobportal_invoice'), array('page' => 'wpjobportal_paymenthistory'), array('page' => 'wpjobportal_paymentmethodconfiguration'), array('page' => 'wpjobportal_paymenthistorymethodconfiguration')),
                     'show' => $wpjobportal_has('credits') && $wpjobportal_feature('credits'), 'addon' => true,
                     'third' => array(
                         array('label' => __('Packages', 'wp-job-portal'), 'url' => 'wpjobportal_package', 'match' => array(array('page' => 'wpjobportal_package'))),
-                        array('label' => __('User packages', 'wp-job-portal'), 'url' => 'wpjobportal_purchasehistory', 'match' => array(array('page' => 'wpjobportal_purchasehistory'), array('page' => 'wpjobportal_paymenthistory'))),
+                        array('label' => __('User Packages', 'wp-job-portal'), 'url' => 'wpjobportal_purchasehistory', 'match' => array(array('page' => 'wpjobportal_purchasehistory'), array('page' => 'wpjobportal_paymenthistory'))),
                         array('label' => __('Invoices', 'wp-job-portal'), 'url' => 'wpjobportal_invoice', 'match' => array(array('page' => 'wpjobportal_invoice'))),
-                        array('label' => __('Payment methods', 'wp-job-portal'), 'url' => 'wpjobportal_paymentmethodconfiguration', 'match' => array(array('page' => 'wpjobportal_paymentmethodconfiguration'), array('page' => 'wpjobportal_paymenthistorymethodconfiguration'))),
+                        array('label' => __('Payment Methods', 'wp-job-portal'), 'url' => 'wpjobportal_paymentmethodconfiguration', 'match' => array(array('page' => 'wpjobportal_paymentmethodconfiguration'), array('page' => 'wpjobportal_paymenthistorymethodconfiguration'))),
                     )),
             )),
 
@@ -401,49 +527,49 @@ class WPJOBPORTAL_Admin_Menu_Service {
             // Shortcodes are a section of their own, as in 2.7: needed whenever a page is set up.
             array('id' => 'shortcodes', 'group' => 'website', 'label' => __('Shortcodes', 'wp-job-portal'), 'icon' => 'code',
                 'url' => 'wpjobportal&wpjobportallt=shortcodes', 'match' => array(array('page' => 'wpjobportal', 'lt' => array('shortcodes'))), 'subs' => array()),
-            array('id' => 'design', 'group' => 'website', 'label' => __('Appearance & language', 'wp-job-portal'), 'icon' => 'brush', 'subs' => array(
+            array('id' => 'design', 'group' => 'website', 'label' => __('Appearance & Language', 'wp-job-portal'), 'icon' => 'brush', 'subs' => array(
                 array('label' => __('Design', 'wp-job-portal'), 'url' => 'wpjobportal_theme', 'match' => array(array('page' => 'wpjobportal_theme'), array('page' => 'wpjobportal', 'lt' => array('themes')), array('page' => 'wpjobportal_pdf'))),
                 array('label' => __('Translations', 'wp-job-portal'), 'url' => 'wpjobportal&wpjobportallt=translations', 'match' => array(array('page' => 'wpjobportal', 'lt' => array('translations')))),
             )),
 
             array('id' => 'settings', 'group' => 'setup', 'label' => __('Settings', 'wp-job-portal'), 'icon' => 'gear', 'subs' => array(
-                array('label' => __('Site mode', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=quickstart',
+                array('label' => __('Site Mode', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=quickstart',
                     'match' => array(array('page' => 'wpjobportal_postinstallation')),
                     'third' => array(
-                        array('label' => __('Choose mode & setup', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=quickstart', 'match' => array(array('page' => 'wpjobportal_postinstallation', 'not_lt' => array('modeguide')))),
-                        array('label' => __('How modes work', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=modeguide', 'match' => array(array('page' => 'wpjobportal_postinstallation', 'lt' => array('modeguide')))),
+                        array('label' => __('Choose Mode & Setup', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=quickstart', 'match' => array(array('page' => 'wpjobportal_postinstallation', 'not_lt' => array('modeguide')))),
+                        array('label' => __('How Modes Work', 'wp-job-portal'), 'url' => 'wpjobportal_postinstallation&wpjobportallt=modeguide', 'match' => array(array('page' => 'wpjobportal_postinstallation', 'lt' => array('modeguide')))),
                     )),
                 array('label' => __('General', 'wp-job-portal'), 'url' => 'wpjobportal_configuration&wpjobportallt=configurations',
                     'match' => array(array('page' => 'wpjobportal_configuration', 'not' => array('wpjpconfigid' => 'job_apply')))),
-                array('label' => __('Apply form', 'wp-job-portal'), 'url' => 'wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=job_apply',
+                array('label' => __('Apply Form', 'wp-job-portal'), 'url' => 'wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=job_apply',
                     'match' => array(array('page' => 'wpjobportal_configuration', 'args' => array('wpjpconfigid' => 'job_apply')))),
-                array('label' => __('Forms & fields', 'wp-job-portal'), 'url' => 'wpjobportal_fieldordering&ff=2',
+                array('label' => __('Forms & Fields', 'wp-job-portal'), 'url' => 'wpjobportal_fieldordering&ff=2',
                     'match' => array(array('page' => 'wpjobportal_fieldordering'), array('page' => 'wpjobportal_customfield')),
                     'third' => array(
                         self::fields_link(__('Job', 'wp-job-portal'), 2, false),
-                        self::fields_link(__('Job search', 'wp-job-portal'), 2, true),
-                        self::fields_link(__('Job alert', 'wp-job-portal'), 6, false, $wpjobportal_has('jobalert')),
+                        self::fields_link(__('Job Search', 'wp-job-portal'), 2, true),
+                        self::fields_link(__('Job Alert', 'wp-job-portal'), 6, false, $wpjobportal_has('jobalert')),
                         self::fields_link(__('Resume', 'wp-job-portal'), 3, false),
-                        self::fields_link(__('Resume search', 'wp-job-portal'), 3, true, $wpjobportal_has('resumesearch')),
-                        self::fields_link(__('Quick apply', 'wp-job-portal'), 5, false),
+                        self::fields_link(__('Resume Search', 'wp-job-portal'), 3, true, $wpjobportal_has('resumesearch')),
+                        self::fields_link(__('Quick Apply', 'wp-job-portal'), 5, false),
                         self::fields_link(__('Company', 'wp-job-portal'), 1, false),
                         self::fields_link(__('User', 'wp-job-portal'), 4, false),
                     )),
-                array('label' => __('Job attributes', 'wp-job-portal'), 'url' => 'wpjobportal_jobstatus',
+                array('label' => __('Job Attributes', 'wp-job-portal'), 'url' => 'wpjobportal_jobstatus',
                     'match' => array(array('page' => 'wpjobportal_jobstatus'), array('page' => 'wpjobportal_careerlevel'), array('page' => 'wpjobportal_highesteducation'), array('page' => 'wpjobportal_currency'), array('page' => 'wpjobportal_salaryrangetype'), array('page' => 'wpjobportal_salaryrange'), array('page' => 'wpjobportal_experience')),
                     'third' => array(
-                        array('label' => __('Job status', 'wp-job-portal'), 'url' => 'wpjobportal_jobstatus', 'match' => array(array('page' => 'wpjobportal_jobstatus'))),
-                        array('label' => __('Career levels', 'wp-job-portal'), 'url' => 'wpjobportal_careerlevel', 'match' => array(array('page' => 'wpjobportal_careerlevel'))),
-                        array('label' => __('Highest educations', 'wp-job-portal'), 'url' => 'wpjobportal_highesteducation', 'match' => array(array('page' => 'wpjobportal_highesteducation'))),
+                        array('label' => __('Job Status', 'wp-job-portal'), 'url' => 'wpjobportal_jobstatus', 'match' => array(array('page' => 'wpjobportal_jobstatus'))),
+                        array('label' => __('Career Levels', 'wp-job-portal'), 'url' => 'wpjobportal_careerlevel', 'match' => array(array('page' => 'wpjobportal_careerlevel'))),
+                        array('label' => __('Highest Educations', 'wp-job-portal'), 'url' => 'wpjobportal_highesteducation', 'match' => array(array('page' => 'wpjobportal_highesteducation'))),
                         array('label' => __('Currency', 'wp-job-portal'), 'url' => 'wpjobportal_currency', 'match' => array(array('page' => 'wpjobportal_currency'))),
-                        array('label' => __('Salary range types', 'wp-job-portal'), 'url' => 'wpjobportal_salaryrangetype', 'match' => array(array('page' => 'wpjobportal_salaryrangetype'), array('page' => 'wpjobportal_salaryrange'))),
+                        array('label' => __('Salary Range Types', 'wp-job-portal'), 'url' => 'wpjobportal_salaryrangetype', 'match' => array(array('page' => 'wpjobportal_salaryrangetype'), array('page' => 'wpjobportal_salaryrange'))),
                     )),
                 array('label' => __('Locations', 'wp-job-portal'), 'url' => 'wpjobportal_country',
                     'match' => array(array('page' => 'wpjobportal_country'), array('page' => 'wpjobportal_state'), array('page' => 'wpjobportal_city'), array('page' => 'wpjobportal_addressdata')),
                     'third' => array(
-                        array('label' => __('Countries & cities', 'wp-job-portal'), 'url' => 'wpjobportal_country', 'match' => array(array('page' => 'wpjobportal_country'), array('page' => 'wpjobportal_state'), array('page' => 'wpjobportal_city', 'not_lt' => array('loadaddressdata', 'locationnamesettings')))),
-                        array('label' => __('Load address data', 'wp-job-portal'), 'url' => 'wpjobportal_city&wpjobportallt=loadaddressdata', 'match' => array(array('page' => 'wpjobportal_city', 'lt' => array('loadaddressdata')), array('page' => 'wpjobportal_addressdata'))),
-                        array('label' => __('Location name settings', 'wp-job-portal'), 'url' => 'wpjobportal_city&wpjobportallt=locationnamesettings', 'match' => array(array('page' => 'wpjobportal_city', 'lt' => array('locationnamesettings')))),
+                        array('label' => __('Countries & Cities', 'wp-job-portal'), 'url' => 'wpjobportal_country', 'match' => array(array('page' => 'wpjobportal_country'), array('page' => 'wpjobportal_state'), array('page' => 'wpjobportal_city', 'not_lt' => array('loadaddressdata', 'locationnamesettings')))),
+                        array('label' => __('Load Address Data', 'wp-job-portal'), 'url' => 'wpjobportal_city&wpjobportallt=loadaddressdata', 'match' => array(array('page' => 'wpjobportal_city', 'lt' => array('loadaddressdata')), array('page' => 'wpjobportal_addressdata'))),
+                        array('label' => __('Location Name Settings', 'wp-job-portal'), 'url' => 'wpjobportal_city&wpjobportallt=locationnamesettings', 'match' => array(array('page' => 'wpjobportal_city', 'lt' => array('locationnamesettings')))),
                     )),
             )),
             array('id' => 'ai', 'group' => 'setup', 'label' => __('AI', 'wp-job-portal'), 'icon' => 'spark', 'subs' => array(
@@ -453,22 +579,22 @@ class WPJOBPORTAL_Admin_Menu_Service {
             )),
             array('id' => 'emails', 'group' => 'setup', 'label' => __('Emails', 'wp-job-portal'), 'icon' => 'mail', 'subs' => array(
                 array('label' => __('Templates', 'wp-job-portal'), 'url' => 'wpjobportal_emailtemplate', 'match' => array(array('page' => 'wpjobportal_emailtemplate'))),
-                array('label' => __('On/off options', 'wp-job-portal'), 'url' => 'wpjobportal_emailtemplatestatus', 'match' => array(array('page' => 'wpjobportal_emailtemplatestatus'))),
+                array('label' => __('On/Off Options', 'wp-job-portal'), 'url' => 'wpjobportal_emailtemplatestatus', 'match' => array(array('page' => 'wpjobportal_emailtemplatestatus'))),
             )),
-            array('id' => 'users', 'group' => 'setup', 'label' => __('Users', 'wp-job-portal'), 'icon' => 'users', 'count' => 'users', 'subs' => array(
-                array('label' => __('All users', 'wp-job-portal'), 'url' => 'wpjobportal_user', 'match' => array(array('page' => 'wpjobportal_user', 'not_lt' => array('assignrole')))),
+            array('id' => 'users', 'group' => 'setup', 'label' => __('Users', 'wp-job-portal'), 'icon' => 'users', 'subs' => array(
+                array('label' => __('All Users', 'wp-job-portal'), 'url' => 'wpjobportal_user', 'match' => array(array('page' => 'wpjobportal_user', 'not_lt' => array('assignrole')))),
                 array('label' => __('Roles', 'wp-job-portal'), 'url' => 'wpjobportal_user&wpjobportallt=assignrole', 'match' => array(array('page' => 'wpjobportal_user', 'lt' => array('assignrole')))),
             )),
 
-            array('id' => 'health', 'group' => 'system', 'label' => __('Site health', 'wp-job-portal'), 'icon' => 'pulse', 'subs' => array(
-                array('label' => __('System status', 'wp-job-portal'), 'url' => 'wpjobportal_systemstatus', 'match' => array(array('page' => 'wpjobportal_systemstatus'))),
-                array('label' => __('Error log', 'wp-job-portal'), 'url' => 'wpjobportal_systemerror', 'match' => array(array('page' => 'wpjobportal_systemerror'))),
-                array('label' => __('Scheduled tasks', 'wp-job-portal'), 'url' => 'wpjobportal_cronjob&wpjobportallt=cronjob', 'match' => array(array('page' => 'wpjobportal_cronjob')), 'show' => $wpjobportal_has('cronjob')),
+            array('id' => 'health', 'group' => 'system', 'label' => __('Site Health', 'wp-job-portal'), 'icon' => 'pulse', 'subs' => array(
+                array('label' => __('System Status', 'wp-job-portal'), 'url' => 'wpjobportal_systemstatus', 'match' => array(array('page' => 'wpjobportal_systemstatus'))),
+                array('label' => __('Error Log', 'wp-job-portal'), 'url' => 'wpjobportal_systemerror', 'match' => array(array('page' => 'wpjobportal_systemerror'))),
+                array('label' => __('Scheduled Tasks', 'wp-job-portal'), 'url' => 'wpjobportal_cronjob&wpjobportallt=cronjob', 'match' => array(array('page' => 'wpjobportal_cronjob')), 'show' => $wpjobportal_has('cronjob')),
             )),
             array('id' => 'tools', 'group' => 'system', 'label' => __('Tools', 'wp-job-portal'), 'icon' => 'tool', 'subs' => array(
                 array('label' => __('Import', 'wp-job-portal'), 'url' => 'wpjobportal_thirdpartyimport', 'match' => array(array('page' => 'wpjobportal_thirdpartyimport'))),
             )),
-            array('id' => 'developers', 'group' => 'system', 'label' => __('Hooks & filters', 'wp-job-portal'), 'icon' => 'code',
+            array('id' => 'developers', 'group' => 'system', 'label' => __('Hooks & Filters', 'wp-job-portal'), 'icon' => 'code',
                 'url' => 'wpjobportal&wpjobportallt=actionhooks', 'match' => array(array('page' => 'wpjobportal', 'lt' => array('actionhooks'))), 'subs' => array()),
         );
 
@@ -548,7 +674,9 @@ class WPJOBPORTAL_Admin_Menu_Service {
                 (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'companies`) AS companies,
                 (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'resume`) AS resumes,
                 (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'users`) AS users,
-                (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'jobapply` WHERE apply_date >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)) AS new_applications'
+                (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'jobapply` WHERE apply_date >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)) AS new_applications,
+                (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'jobapply` WHERE status = 1 AND resumeview = 0) AS notopened,
+                (SELECT COUNT(*) FROM `' . $wpjobportal_prefix . 'jobs` WHERE status = 3) AS pending_payment'
                 . ($wpjobportal_waiting ? ', ' . implode(', ', array_map(function ($key, $sql) { return $sql . ' AS `approvals_' . $key . '`'; }, array_keys($wpjobportal_waiting), $wpjobportal_waiting)) : ''),
             ARRAY_A
         );
@@ -589,7 +717,7 @@ class WPJOBPORTAL_Admin_Menu_Service {
             $wpjobportal_queues['departments'] = array('label' => __('Departments', 'wp-job-portal'), 'table' => 'departments', 'url' => 'wpjobportal_departments&wpjobportallt=departmentqueue', 'waiting' => 'status = 0');
         }
         if ($wpjobportal_has('coverletter')) {
-            $wpjobportal_queues['coverletters'] = array('label' => __('Cover letters', 'wp-job-portal'), 'table' => 'coverletters', 'url' => 'wpjobportal_coverletter&wpjobportallt=coverletterqueue', 'waiting' => 'status = 0');
+            $wpjobportal_queues['coverletters'] = array('label' => __('Cover Letters', 'wp-job-portal'), 'table' => 'coverletters', 'url' => 'wpjobportal_coverletter&wpjobportallt=coverletterqueue', 'waiting' => 'status = 0');
         }
         if ($wpjobportal_has('folder')) {
             $wpjobportal_queues['folders'] = array('label' => __('Folders', 'wp-job-portal'), 'table' => 'folders', 'url' => 'wpjobportal_folder&wpjobportallt=foldersqueue', 'waiting' => 'status = 0');
@@ -637,6 +765,10 @@ class WPJOBPORTAL_Admin_Menu_Service {
      * @return array Rows with jobid, jobtitle, name and apply_date.
      */
     public static function recent_applications() {
+        // Security (2.9.2, Patchstack 40801): admin data, only for a user allowed to open the WP Job Portal admin.
+        if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return array();
+        }
         $wpjobportal_rows = get_transient(self::COUNTS_TRANSIENT . '_recent');
         if (is_array($wpjobportal_rows)) {
             return $wpjobportal_rows;

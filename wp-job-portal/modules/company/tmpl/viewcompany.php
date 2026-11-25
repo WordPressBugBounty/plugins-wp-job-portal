@@ -12,18 +12,21 @@ if ( !WPJOBPORTALincluder::getTemplate('templates/header', array('wpjobportal_mo
 $wpjobportal_companyname = isset(wpjobportal::$_data[0]->name) ? wpjobportal::$_data[0]->name : '';
 $wpjobportal_companyid = isset(wpjobportal::$_data[0]->id) ? wpjobportal::$_data[0]->id : '';
 if (wpjobportal::$_error_flag == null) {
-    function wpjobportal_getDataRow($title, $wpjobportal_value) {
-        // A field the employer left blank used to print its label and a colon
-        // with nothing after it. No answer is not an answer worth a row.
-        if (trim(wp_strip_all_tags((string) $wpjobportal_value)) === '') {
-            return '';
-        }
+    // 2.9.2: the job and company views declare the same helper; declare it once.
+    if (!function_exists('wpjobportal_getDataRow')) {
+        function wpjobportal_getDataRow($title, $wpjobportal_value) {
+            // A field the employer left blank used to print its label and a colon
+            // with nothing after it. No answer is not an answer worth a row.
+            if (trim(wp_strip_all_tags((string) $wpjobportal_value)) === '') {
+                return '';
+            }
 
-        $wpjobportal_html = '<div class="wjportal-company-data">
-                    <span class="wjportal-company-data-tit">' . $title . ':</span>
-                    <span class="wjportal-company-data-val">' . $wpjobportal_value . '</span>
-                </div>';
-        return $wpjobportal_html;
+            $wpjobportal_html = '<div class="wjportal-company-data">
+                        <span class="wjportal-company-data-tit">' . $title . ':</span>
+                        <span class="wjportal-company-data-val">' . $wpjobportal_value . '</span>
+                    </div>';
+            return $wpjobportal_html;
+        }
     }
     $wpjobportal_data_class = (isset(wpjobportal::$_data[2]['logo'])) ? 'two_column' : 'one_column';
     $wpjobportal_config_array = wpjobportal::$_data['config'];

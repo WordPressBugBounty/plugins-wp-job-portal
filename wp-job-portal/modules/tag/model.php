@@ -224,6 +224,14 @@ class WPJOBPORTALTagModel {
         if (! wp_verify_nonce( $nonce, 'save-token-input-tag') ) {
             die( 'Security check Failed' );
         }
+        // Security (2.9.2): the forms offer a typed tag only when "User Can Add New
+        // Tags" is on; the request itself must obey it too (as typed cities do).
+        // This task is open to visitors, so it created published tags for anyone.
+        if ((string) wpjobportal::$_config->getConfigValue('newtyped_tags') !== '1'
+            && !current_user_can('manage_options') && !current_user_can('wpjobportal')) {
+            echo esc_html(__('You are not allowed', 'wp-job-portal'));
+            exit();
+        }
         $tag_string = WPJOBPORTALrequest::getVar('tagdata');
         $result = $this->storeTokenInputTag($tag_string);
         if (is_array($result)) {

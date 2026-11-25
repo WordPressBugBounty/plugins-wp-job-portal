@@ -35,13 +35,13 @@ $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
             <?php
             WPJOBPORTAL_Admin_List_UI::top_bar(WPJOBPORTAL_Admin_List_UI::menu_crumbs());
             WPJOBPORTAL_Admin_List_UI::title_row(
-                __('Error log', 'wp-job-portal'),
+                __('Error Log', 'wp-job-portal'),
                 /* translators: 1: number of errors, 2: number not seen yet */
                 sprintf(_n('%1$s error · %2$s new', '%1$s errors · %2$s new', $wpjobportal_counts['all'], 'wp-job-portal'), number_format_i18n($wpjobportal_counts['all']), number_format_i18n($wpjobportal_counts['new']))
             );
             WPJOBPORTAL_Admin_List_UI::section_tabs();
             ?>
-            <section class="wjpl-card" aria-label="<?php echo esc_attr(__('Error log', 'wp-job-portal')); ?>">
+            <section class="wjpl-card" aria-label="<?php echo esc_attr(__('Error Log', 'wp-job-portal')); ?>">
                 <form class="wjpl-filters" method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>">
                     <input type="hidden" name="page" value="wpjobportal_systemerror">
                     <?php if ($wpjobportal_f['view'] !== 'all') : ?><input type="hidden" name="view" value="<?php echo esc_attr($wpjobportal_f['view']); ?>"><?php endif; ?>
@@ -49,10 +49,6 @@ $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                         <?php WPJOBPORTAL_Admin_List_UI::chips($wpjobportal_views, $wpjobportal_counts, $wpjobportal_f['view'], function ($key) use ($link) {
                             return $link(array('view' => $key === 'all' ? null : $key));
                         }); ?>
-                        <?php WPJOBPORTAL_Admin_List_UI::sort_select(array(
-                            'created|-1' => __('Newest first', 'wp-job-portal'),
-                            'created|1' => __('Oldest first', 'wp-job-portal'),
-                        ), $wpjobportal_f['sort']); ?>
                     </div>
                     <div class="wjpl-tb2">
                         <div class="wjpl-search">
@@ -61,9 +57,13 @@ $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                         </div>
                         <span></span>
                         <span class="wjpl-tb2-acts">
-                            <button class="wjpl-btn wjpl-btn-pri" type="submit"><?php echo esc_html(__('Search', 'wp-job-portal')); ?></button>
+                            <button class="wjpl-btn wjpl-btn-sec wjpl-search-go" type="submit"><?php echo esc_html(__('Search', 'wp-job-portal')); ?></button>
                             <a class="wjpl-linkbtn" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_systemerror')); ?>"><?php echo esc_html(__('Reset', 'wp-job-portal')); ?></a>
                         </span>
+                        <?php WPJOBPORTAL_Admin_List_UI::sort_select(array(
+                            'created|-1' => __('Newest First', 'wp-job-portal'),
+                            'created|1' => __('Oldest First', 'wp-job-portal'),
+                        ), $wpjobportal_f['sort']); ?>
                     </div>
                 </form>
                 <div class="wjpl-tw">
@@ -110,11 +110,13 @@ $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                         </tbody>
                     </table>
                 <?php elseif ($wpjobportal_list['total'] > 0) : ?>
-                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('Nothing on this page', 'wp-job-portal'), __('This list has fewer pages now.', 'wp-job-portal'), array(__('Go to the first page', 'wp-job-portal') => $link())); ?>
+                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('Nothing on This Page', 'wp-job-portal'), __('This list has fewer pages now.', 'wp-job-portal'), array(__('Go to the first page', 'wp-job-portal') => $link())); ?>
                 <?php elseif ($wpjobportal_counts['all'] === 0) : ?>
-                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('No errors', 'wp-job-portal'), __('When a database query fails, the plugin notes it here with the page and the query.', 'wp-job-portal')); ?>
+                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('No Errors', 'wp-job-portal'), __('When a database query fails, the plugin notes it here with the page and the query.', 'wp-job-portal')); ?>
+                <?php elseif ('' !== ($wpjobportal_empty_tab = WPJOBPORTAL_Admin_Jobs_List_UI::empty_tab_label(wp_list_pluck($wpjobportal_views, 0), $wpjobportal_counts, $wpjobportal_f['view']))) : // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.Found ?>
+                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(sprintf(/* translators: %s: status tab name, e.g. New */ __('Nothing in %s', 'wp-job-portal'), '“' . $wpjobportal_empty_tab . '”'), __('This tab is empty right now.', 'wp-job-portal'), array(__('Show All', 'wp-job-portal') => $link(array('view' => null)))); ?>
                 <?php else : ?>
-                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('Nothing matches these filters', 'wp-job-portal'), __('Try fewer words, or reset the filters.', 'wp-job-portal'), array(__('Reset filters', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_systemerror'))); ?>
+                    <?php WPJOBPORTAL_Admin_List_UI::empty_state(__('Nothing Matches These Filters', 'wp-job-portal'), __('Try fewer words, or reset the filters.', 'wp-job-portal'), array(__('Reset filters', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_systemerror'))); ?>
                 <?php endif; ?>
                 </div>
                 <?php WPJOBPORTAL_Admin_List_UI::footer($wpjobportal_list['total'], __('errors', 'wp-job-portal'), function ($page) use ($link) {

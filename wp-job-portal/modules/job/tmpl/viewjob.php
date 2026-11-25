@@ -12,18 +12,21 @@ if (wpjobportal::$_error_flag == null) {
     $wpjobportal_jobfields = wpjobportal::$_data[2];
     
     /* Member Package Pop-up */
-    function wpjobportal_getDataRow($title, $wpjobportal_value) {
-        // A field the employer left blank used to print its label and a colon
-        // with nothing after it. No answer is not an answer worth a row.
-        if (trim(wp_strip_all_tags((string) $wpjobportal_value)) === '') {
-            return '';
-        }
+    // 2.9.2: the job and company views declare the same helper; declare it once.
+    if (!function_exists('wpjobportal_getDataRow')) {
+        function wpjobportal_getDataRow($title, $wpjobportal_value) {
+            // A field the employer left blank used to print its label and a colon
+            // with nothing after it. No answer is not an answer worth a row.
+            if (trim(wp_strip_all_tags((string) $wpjobportal_value)) === '') {
+                return '';
+            }
 
-        $wpjobportal_html = '<div class="wjportal-job-data">
-                    <span class="wjportal-job-data-tit">' . $title . ': </span>
-                    <span class="wjportal-job-data-val">' . $wpjobportal_value . '</span>
-                </div>';
-        return $wpjobportal_html;
+            $wpjobportal_html = '<div class="wjportal-job-data">
+                        <span class="wjportal-job-data-tit">' . $title . ': </span>
+                        <span class="wjportal-job-data-val">' . $wpjobportal_value . '</span>
+                    </div>';
+            return $wpjobportal_html;
+        }
     }
 
     echo '<meta property="description" content="'.esc_attr($wpjobportal_job->metadescription).'"/>';

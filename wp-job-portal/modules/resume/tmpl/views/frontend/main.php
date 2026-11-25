@@ -7,14 +7,6 @@
 $wpjobportal_listing_fields = WPJOBPORTALincluder::getJSModel('fieldordering')->getFieldOrderingDataForListing(3);
 echo '<div class="wjportal-resume-cnt-wrp">
         <div class="wjportal-resume-middle-wrp">      ';
-            if(isset($wpjobportal_myresume->socialprofile)){
-                $wpjobportal_socialprofile = json_decode($wpjobportal_myresume->socialprofile);
-            }
-            if(isset($wpjobportal_socialprofile)){
-                $wpjobportal_myresume->first_name = isset($wpjobportal_myresume->first_name) ? $wpjobportal_myresume->first_name : $wpjobportal_socialprofile->first_name;
-                $wpjobportal_myresume->last_name = isset($wpjobportal_myresume->last_name) ? $wpjobportal_myresume->last_name : $wpjobportal_socialprofile->last_name;
-                $wpjobportal_myresume->applicationtitle = isset($wpjobportal_myresume->applicationtitle) ? $wpjobportal_myresume->applicationtitle : $wpjobportal_socialprofile->email;
-            }
             echo '<div class="wjportal-resume-data">
             <a href="'.esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'viewresume', 'wpjobportalid'=>$wpjobportal_myresume->id, 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))).'">
                 <span class="wjportal-resume-name">'.esc_html($wpjobportal_myresume->first_name) .' ' . esc_html($wpjobportal_myresume->last_name).' '.'</span></a>';

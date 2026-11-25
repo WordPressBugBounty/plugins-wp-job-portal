@@ -18,6 +18,10 @@ class WPJOBPORTALapprovalsModel {
      * @param string $q    Words that must all appear in the title or "from".
      */
     function getEverythingWaiting($type = '', $q = '') {
+        // Security (2.9.2, Patchstack 40801): admin data, only for a user allowed to open the WP Job Portal admin.
+        if (!WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return '';
+        }
         $db = wpjobportal::$_db;
         $p = $db->prefix . 'wj_portal_';
         $queues = WPJOBPORTAL_Admin_Menu_Service::approval_queues();

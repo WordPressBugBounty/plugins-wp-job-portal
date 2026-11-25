@@ -51,7 +51,7 @@ if(!WPJOBPORTALrequest::has('case_is', 'get')){
         }
         ?>
         <!-- page content -->
-        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Load address data', 'wp-job-portal'), __('Import the cities of a country into the location lists.', 'wp-job-portal'), __('Import settings', 'wp-job-portal'), 'wpjobportal-list-form', __('Import', 'wp-job-portal')); ?>
+        <?php WPJOBPORTAL_Admin_Form_UI::header(__('Load Address Data', 'wp-job-portal'), __('Import the cities of a country into the location lists.', 'wp-job-portal'), __('Import Settings', 'wp-job-portal'), 'wpjobportal-list-form', __('Import', 'wp-job-portal')); ?>
         <?php WPJOBPORTAL_Admin_List_UI::section_tabs(); ?>
         <div id="wpjobportal-admin-wrapper">
             <form id="wpjobportal-list-form" class="wpjobportal-form wjpl-form wjpl-form-simple" enctype="multipart/form-data" method="post" action="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_city')); ?>"><?php WPJOBPORTAL_Admin_Form_UI::simple_open(); ?>

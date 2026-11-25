@@ -3,7 +3,7 @@ Contributors: wpjobportal
 Tags: job board, careers, recruitment, job listing, jobs
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 2.9.1
+Stable tag: 2.9.2
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -193,143 +193,75 @@ Through the Patchstack Vulnerability Disclosure Program, whose team validates an
 17. Admin: job listing
 18. Users
 19. User fields
-20. Configurations
+20. Settings
 
 == Changelog ==
 
-= 2.9.1 =
-Fixes: job end dates, adding new cities, password reset link, translations.
+= 2.9.2 =
+A brand-new admin and important security fixes. All sites should update.
 
-* Fixed: a job saved without a Stop Publishing date could get 1 January 1970 as its end date and never be listed. A new job now gets the number of days in Settings > Jobs > "Job Expiry Days Free" (30 on new sites; 730 days when it is empty, as before), and editing a job without a date keeps the date it has.
-* New: Settings > Integrations > Mapping & Geo Location > "User can add new city in the system". When it is on, job seekers and employers can type a city that is not in the list yet; typing the same city again uses the one already saved.
-* New: WooCommerce's "Sold individually" option for WP Job Portal package products (one of a package per order).
-* Fixed: the "Lost your password?" link under the login form went to wp-login.php even on sites where a security plugin moves the login page. It now opens the site's own password reset page, and links other plugins add under the form are kept.
-* Fixed: a PHP warning (undefined variable) from dependent drop-down fields on the resume form.
-* Fixed: the Arabic, Chinese, French, German, Greek, Italian, Japanese, Portuguese (Brazil), Russian and Spanish translations had many lines left in English.
+* New: a redesigned admin with a simpler menu, quick search, notifications and one searchable Settings page.
+* New: smarter lists for jobs, companies, resumes and applications, with status tabs, instant filters, bulk actions and a quick preview.
+* New: one clean layout for every add and edit form, plus a refreshed setup wizard, Help center, reports and profiles.
+* New: works comfortably on phones and tablets.
+* New: a full AI activity log.
+* Improved: conditional custom fields, lighter placeholder text, and the job list on block themes such as Twenty Twenty-Five.
+* Improved: add-on updates wait until WP Job Portal itself is up to date.
+* Fixed: many smaller issues.
+* Security: important fixes. Please update.
+* Removed: Social Login (discontinued since 2.8.0).
+* Translations: all 17 languages updated, with better right-to-left screens.
+
+Update Pro, Recruit Suite and Marketplace Suite too, to get the new design on their screens.
+
+= 2.9.1 =
+* Fixed: a job saved without an end date could be dated 1 January 1970 and disappear from listings.
+* New: let job seekers and employers add a city that is not in the list yet (Settings > Integrations).
+* New: WooCommerce "Sold individually" for package products.
+* Fixed: the "Lost your password?" link works with custom login pages.
+* Translations: ten languages completed.
 
 = 2.9.0 =
-AI update: choose your AI engine, new AI tools, and security fixes.
+The AI update.
 
-* Security: the cover letter writer could include another candidate's resume title and skills; it now reads only your own resume and published jobs. All sites should update.
-* Security: fixed an SQL injection reachable by a logged-in job seeker or employer through crafted field names in the profile and resume forms; saved data is now written only to the plugin's own database columns. All sites should update.
-* Security: fixed a reflected cross-site scripting issue on the employer's applicants page. A crafted link could run script in the browser of anyone who opened it, signed in or not. Job ids from the address are now read as numbers, and the page sets nothing up when access is refused.
-* Security: fixed the same kind of issue in the Apply Now popup and in dependent custom fields: values from the request are no longer printed into the page's script.
-* New: create or connect a Zywrap account from the AI screen, with no key to copy. Paid plans include monthly Zywrap credits.
-* New: or use your own Anthropic (Claude) or OpenAI key, checked before saving and stored encrypted.
-* New: AI tools for employers (job titles, job post check, screening and interview questions, rejection and offer e-mails) and job seekers (resume wording, how well you match a job).
-* New: one AI screen (WP Job Portal > AI) with a switch per task, daily limits, a budget for your own key, usage figures and a privacy level.
-* Changed: contact details and personal resume fields are never sent to the AI; answers are cleaned before they reach the editor.
-* Fixed: the Unsubscribe link in a job alert e-mail now stops only that alert. Other alerts and saved-search e-mails at the same address stay.
-* Fixed: the admin Resumes screen showed an error to users who can open the plugin's admin but are not administrators (a role given the "wpjobportal" capability). They now see the list, as on the Jobs and Companies screens.
-* Fixed: prices show their exact amount (1,950 instead of 2K, 19.99 instead of 20) on package pages, invoices, pay-to-view prices and e-mails, with the currency's decimals.
-* Fixed: a package's Job Expiry of -1 (shown as "Unlimited") gave every job posted with the package yesterday's end date, so the job was never seen. Such jobs now get the default 30 days, and the package list shows the real duration.
-* Fixed: typing a city in Greek or another non-Latin alphabet found no city on some databases, so a job could not be saved. The city search now also tries the name with capital letters.
-* Fixed: a dependent drop-down on the resume form could stop with an error when the request named a theme that is not installed.
-* Fixed: the AI instructions are no longer added to descriptions; clearer AI error messages; AI log counts.
+* New: connect Zywrap in one click, or use your own Claude or OpenAI key.
+* New: AI tools for employers (job titles, job post check, screening and interview questions, e-mails) and for job seekers (resume wording, job match).
+* New: one AI screen with a switch per task, daily limits, a budget and a privacy level. Contact details are never sent to the AI.
+* Improved: exact prices everywhere (1,950 instead of 2K).
+* Fixed: a job alert's Unsubscribe link stops only that alert, and cities in Greek and other alphabets are found.
+* Security: important fixes. Please update.
 
 = 2.8.1 =
-Security.
-
-* Security: fixed an SQL injection reachable by a logged-in job seeker or employer through crafted field names in the profile and resume forms. Saved data is now written only to the plugin's own database columns. All sites should update.
-* Security: fixed a reflected cross-site scripting issue in the e-mail form on an employer's list of applicants. A crafted link could run script when a signed-in user pressed Send. The request now needs the page's security token, real resume and job ids, and the job's owner or an administrator. All sites should update.
+* Security: important fixes. Please update.
 
 = 2.8.0 =
-Major update: redesigned admin, clearer hiring flow and security fixes. Take a backup before updating.
+A major update with a redesigned admin.
 
-* Security: uploaded resumes and files are stored privately and served only through permission-checked downloads.
-* Security: stricter permission checks across jobs, resumes, applications, messages and payments. All sites should update.
-* Includes the 2.7.1 and 2.7.2 security fixes.
-* New: redesigned admin with one menu, an Approvals page, search and a dashboard of what needs doing.
-* New: hiring status separate from approval; candidates can withdraw; employers can close a job early.
-* New: saved searches can email new jobs; clean job/company/resume addresses and job structured data.
-* New: email failure warning, test email button and one-click unsubscribe.
-* Changed: a job needs a city or remote workplace; maps use your own Google Maps key.
-* Changed: deleting the plugin keeps your data unless you choose otherwise.
-* Improved: faster pages, plainer wording, better keyboard and screen-reader support.
-* Fixed: many smaller issues (job saving, settings, email attachments, page titles).
-* Fixed: OpenStreetMap maps without a Google key; visitors' resumes stay private; "3 days ago" in every language.
-* Fixed: Licences, Reports, Candidates and Companies menu items are back; login on WordPress.com and Jetpack sites.
+* New: one admin menu, an Approvals page, search and a dashboard of what needs doing.
+* New: hiring status separate from approval; candidates can withdraw and employers can close a job early.
+* New: saved searches e-mail new jobs; clean job, company and resume addresses; job structured data for Google.
+* New: test e-mail button, e-mail failure warning and one-click unsubscribe.
+* Improved: resume files are stored privately; faster pages; better keyboard and screen-reader support.
+* Changed: maps use your own Google Maps key, and deleting the plugin keeps your data unless you choose otherwise.
+* Security: important fixes. Please update.
 
 = 2.7.2 =
-Security.
-
-* Security: fixed a missing permission check on the admin "show role info" request, where any logged-in user could read another user's company name, resume title or name by account id. The request is now restricted to administrators. All sites should update.
+* Security: important fix. Please update.
 
 = 2.7.1 =
-Security and fixes.
-
-* Security: fixed a stored cross-site scripting issue where a logged-in employer could place script in a job's structured data that ran for visitors of the job page. The job's JSON-LD is now encoded so markup cannot break out of it. All sites should update.
-* Fixed: the registration page showed a blank area to visitors who were already signed in; it now links them to their dashboard.
-* Fixed: the Custom After-Registration Link for employers and job seekers was ignored unless an After-Registration Page was also chosen. It now works on its own.
-* Fixed: a required custom field on the registration form could be left empty once an earlier required field was filled.
-* Improved: the employer and job seeker registration shortcodes hide the role choice by default, since they already set the account type. Use hide_role="0" to show it.
-* Improved: a visitor who doesn't choose employer or job seeker is now told to choose one, alongside the other form errors.
-* Improved: clearer descriptions for the registration and after-registration link settings.
+* Security: important fix. Please update.
+* Improved: registration shortcodes and after-registration links.
 
 = 2.7.0 =
-Major update: the separate add-ons become four premium products, and twelve of them are now free.
+The add-ons become four premium products, and twelve are now free.
 
-* New: Recruit Suite, a hiring pipeline for teams with stages, scorecards, shared notes, offers with approvals and e-signatures, and recruiting reports.
-* New: Marketplace Suite, to sell job packages, credits and subscriptions through Stripe, PayPal or WooCommerce, with paid featured jobs, companies and resumes.
-* New: Smart Search & Matching, with AI job and resume search, suggested jobs and resumes, and match scores.
-* New: Pro, with the advanced resume builder, resume search, messaging, PDF and export, reports, instant job alerts and maps.
-* New: twelve former add-ons are now free: Shortlist, Tags, Job Alert, RSS, Social Share, Print, Tell a Friend, Copy Job, Cron Job, All Companies, Job Listing Enhancer and Widgets.
-* New: four-step setup wizard and sample data that fits your site.
-* New: Account Sign-Up setting, separate from WordPress's "Anyone can register".
-* New: saved job searches for job seekers.
-* Fixed: updating from 2.6 could end on a critical error. Existing job and company links keep working after the update.
-* Fixed: the salary, currency, education and postcode filters in search.
-* Fixed: RSS feeds, Tags, Shortlisted Jobs and Job Alert on new installs.
-* Fixed: other errors on new installs and in the Insufficient Credits popup.
+* New: Pro, Recruit Suite, Marketplace Suite and Smart Search & Matching.
+* New: twelve former add-ons are free, including Shortlist, Tags, Job Alert, RSS and Widgets.
+* New: a four-step setup wizard with sample data, and saved job searches.
 
-= 2.6.0 =
-* Added explicit Careers & ATS and Job Marketplace setup modes.
-* Added upgrade-safe existing-site compatibility mode.
-* Added mode-aware setup steps, administrator navigation, and diagnostics.
-* Improved keyboard and screen-reader support on the setup-mode screen.
-* Aligned the first setup step with centralized mutation authorization.
-* Added a persistent, server-derived onboarding checklist with per-administrator dismissal and reopen controls.
-* Added actionable mode, page, upload, add-on, and sample-data readiness diagnostics.
-* Added durable ownership markers, exact cleanup previews, and conservative cleanup for newly installed sample records.
-* Hardened optional sample-image downloads with bounded, image-only, traversal-safe archive extraction.
-* Preserved the selected operating mode during sample-page creation and protected pre-existing or modified demo content from cleanup.
-* Simplified mode-specific administration labels while preserving bookmarked and direct URLs.
-
-= 2.5.9 =
-* Added System Status Page
-* Added Role-Based Validation Checks
-* Added InnoDB Conversion
-
-= 2.5.8 =
-* Improve SSL
-* Improved Credit System
-* Improved Job Alerts
-
-= 2.5.7 =
-* Security hardening: prepared SQL query paths for job/apply filters and related lookups.
-* SEO improvement: added native WP Job Portal jobs XML sitemap and sitemap integration hooks.
-
-Earlier versions are listed in changelog.txt in the plugin folder.
+Older versions are listed in changelog.txt in the plugin folder.
 
 == Upgrade Notice ==
 
-= 2.9.1 =
-Fixes jobs saved without an end date getting 1970, adds a switch for users to add new cities, and completes ten translations.
-
-= 2.9.0 =
-AI update with security fixes (cover letter writer, an SQL injection in the profile and resume forms, and a cross-site scripting issue on the applicants page). Your Zywrap key moves to encrypted storage by itself. Back up your site before updating.
-
-= 2.8.1 =
-Security update: fixes an SQL injection in the profile and resume forms and a cross-site scripting issue in the applicants' e-mail form. All sites should update.
-
-= 2.8.0 =
-Security and major update: uploaded resume files can no longer be downloaded directly from the uploads folder, and the admin is redesigned. Back up your site before updating. All sites should update.
-
-= 2.7.2 =
-Security update: adds a missing permission check so one user cannot read another's profile data. All sites should update.
-
-= 2.7.1 =
-Security update: fixes a stored XSS on job pages. All sites should update.
-
-= 2.7.0 =
-Major update: the add-ons become Pro, Marketplace Suite, Recruit Suite and Smart Search & Matching, and twelve add-ons are now free. Back up your site before updating.
+= 2.9.2 =
+Important security update and a brand-new admin. Back up your site, update WP Job Portal first, then Pro and the suites.

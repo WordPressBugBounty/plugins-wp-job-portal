@@ -166,7 +166,7 @@ class WPJOBPORTALFieldorderingModel {
         // }
         wpjobportal::$_data['filter']['search'] = $wpjobportal_search;
         //Data
-        $query = "SELECT field.fieldtitle,field.id,field.search_user,field.search_visitor,field.ordering
+        $query = "SELECT field.fieldtitle,field.id,field.search_user,field.search_visitor,field.ordering,field.field,field.isuserfield,field.userfieldtype,field.is_section_headline
                     FROM " . wpjobportal::$_db->prefix . "wj_portal_fieldsordering AS field
                     WHERE field.fieldfor = " . (int) ($wpjobportal_fieldfor);
         $query .= $wpjobportal_inquery;

@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) die('Restricted Access');
  * Drawn by WPJOBPORTAL_Admin_Lookup_UI; the module's model loads the rows and its tasks do the work.
  */
 WPJOBPORTAL_Admin_Lookup_UI::render(array(
+    'used_by' => array(array('table' => 'states', 'column' => 'countryid', 'label' => _n_noop('%s state', '%s states', 'wp-job-portal')), array('table' => 'cities', 'column' => 'countryid', 'label' => _n_noop('%s city', '%s cities', 'wp-job-portal'))),
     'page' => 'wpjobportal_country', 'form' => 'formcountry', 'nonce' => 'wpjobportal_country_nonce',
     'title' => __('Countries', 'wp-job-portal'), 'noun' => __('country', 'wp-job-portal'), 'nouns' => __('countries', 'wp-job-portal'), 'noun_title' => __('Country', 'wp-job-portal'),
     'crumbs' => array(array(__('Settings', 'wp-job-portal'), admin_url('admin.php?page=wpjobportal_configuration&wpjobportallt=configurations')), array(__('Locations', 'wp-job-portal'), admin_url('admin.php?page=wpjobportal_country'))),
@@ -20,4 +21,5 @@ WPJOBPORTAL_Admin_Lookup_UI::render(array(
             __('Cities', 'wp-job-portal') => admin_url('admin.php?page=wpjobportal_city&countryid=' . (int) $row->id),
         );
     },
+    'table' => 'countries', 'module' => 'country', 'can_delete' => 'countryCanDelete', 'can_unpublish' => 'countryCanUnpublish',
 ));

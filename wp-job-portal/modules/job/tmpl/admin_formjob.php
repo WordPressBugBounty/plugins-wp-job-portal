@@ -111,17 +111,38 @@ $wpjobportal_isque = WPJOBPORTALrequest::getVar('isqueue','get','');
 $wpjobportal_icon = array('WPJOBPORTAL_Admin_Form_UI', 'icon');
 $wpjobportal_foldable = array('map', 'tags', 'metakeywords', 'metadescription');
 // Two fields used to read "Status": the hiring status and, in the side panel, the approval status.
-$wpjobportal_titles = array('jobstatus' => __('Hiring status', 'wp-job-portal'));
+$wpjobportal_titles = array('jobstatus' => __('Hiring Status', 'wp-job-portal'));
 $wpjobportal_formfields = (array) WPJOBPORTALincluder::getTemplate('job/form-fields', array(
     'wpjobportal_job' => $wpjobportal_job
 ));
+// 2026-11 form mockup, point 5: clearer default wording. Only the shipped default titles are
+// replaced; a title the site changed in Forms & fields is shown as the site wrote it.
+$wpjobportal_clearer = array(
+    'noofjobs' => array('Number of Jobs', __('Openings', 'wp-job-portal'), __('How many people you are hiring for this job.', 'wp-job-portal')),
+    'stoppublishing' => array('Stop Publishing', __('Closes On', 'wp-job-portal'), __('The job leaves the site after this day.', 'wp-job-portal')),
+    'emailsetting' => array('Email Setting', __('Emails About New Applicants', 'wp-job-portal'), ''),
+    'is_urgent' => array('', '', __('Shows an Urgent badge on the job.', 'wp-job-portal')),
+);
+foreach ($wpjobportal_formfields as $wpjobportal_i => $wpjobportal_ff) {
+    $wpjobportal_fkey = isset($wpjobportal_ff['wpjobportal_field']->field) ? $wpjobportal_ff['wpjobportal_field']->field : '';
+    if (!isset($wpjobportal_clearer[$wpjobportal_fkey])) {
+        continue;
+    }
+    $wpjobportal_c = $wpjobportal_clearer[$wpjobportal_fkey];
+    if ($wpjobportal_c[0] !== '' && strcasecmp(trim((string) $wpjobportal_ff['wpjobportal_field']->fieldtitle), $wpjobportal_c[0]) === 0) {
+        $wpjobportal_titles[$wpjobportal_fkey] = $wpjobportal_c[1];
+    }
+    if ($wpjobportal_c[2] !== '' && trim((string) $wpjobportal_ff['wpjobportal_field']->description) === '') {
+        $wpjobportal_formfields[$wpjobportal_i]['wpjobportal_description'] = $wpjobportal_c[2];
+    }
+}
 $wpjobportal_field = function ($wpjobportal_formfield) use ($wpjobportal_job, $wpjobportal_foldable, $wpjobportal_titles) {
     WPJOBPORTAL_Admin_Form_UI::field($wpjobportal_formfield, $wpjobportal_job, $wpjobportal_foldable, $wpjobportal_titles);
 };
 WPJOBPORTAL_Admin_Form_UI::scripts('job_form');
 $wpjobportal_token = WPJOBPORTALincluder::getJSModel('common')->getUniqueIdForTransient();
 $wpjobportal_backlink = get_transient('current_user_token_job_'.$wpjobportal_token) ? admin_url('admin.php?page=wpjobportal_job&wpjobportal_restore_results='.$wpjobportal_token) : admin_url('admin.php?page=wpjobportal_job');
-$wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Waiting for approval', 'wp-job-portal'))), (object) array('id' => 1, 'text' => esc_html(__('Approved', 'wp-job-portal'))), (object) array('id' => -1, 'text' => esc_html(__('Rejected', 'wp-job-portal'))), (object) array('id' => 3, 'text' => esc_html(__('Pending payment', 'wp-job-portal'))));
+$wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Waiting for Approval', 'wp-job-portal'))), (object) array('id' => 1, 'text' => esc_html(__('Approved', 'wp-job-portal'))), (object) array('id' => -1, 'text' => esc_html(__('Rejected', 'wp-job-portal'))), (object) array('id' => 3, 'text' => esc_html(__('Pending Payment', 'wp-job-portal'))));
 ?>
 <div id="wpjobportaladmin-wrapper" class="wjpl-page">
     <!-- left menu -->
@@ -131,43 +152,89 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
     <div id="wpjobportaladmin-data">
         <div class="wjpl wjpl-formpage">
             <?php
-            WPJOBPORTAL_Admin_List_UI::top_bar(array(
-                array('label' => __('Jobs', 'wp-job-portal'), 'url' => $wpjobportal_backlink),
-                array('label' => $wpjobportal_isedit ? __('Edit job', 'wp-job-portal') : __('Add New Job', 'wp-job-portal')),
-            ));
-            $wpjobportal_more = array();
+            // 2026-11 form mockup, point 4: header like the list - company logo, the breadcrumb
+            // as a small line above the title, the job's state and a link to its applications.
+            WPJOBPORTAL_Admin_List_UI::enqueue();
+            $wpjobportal_j = $wpjobportal_isedit ? wpjobportal::$_data[0] : null;
+            $wpjobportal_apps = 0;
+            $wpjobportal_withdrawn = 0;
+            $wpjobportal_apps_all = 0;
+            $wpjobportal_company_row = null;
             if ($wpjobportal_isedit) {
-                $wpjobportal_more[__('View on site', 'wp-job-portal')] = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'viewjob', 'wpjobportalid' => (int) wpjobportal::$_data[0]->id));
-                $wpjobportal_more[__('Applications', 'wp-job-portal')] = admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=jobappliedresume&jobid=' . (int) wpjobportal::$_data[0]->id);
+                // Applications as the Jobs list counts them (sent, status 1); withdrawn ones (status 4)
+                // beside them; and every row, which is what deleting the job removes.
+                $wpjobportal_apps_all = (int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE jobid = ' . (int) $wpjobportal_j->id);
+                $wpjobportal_apps = (int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE jobid = ' . (int) $wpjobportal_j->id . ' AND status = ' . (int) WPJOBPORTAL_Application_Status::APPLY_ACTIVE);
+                $wpjobportal_withdrawn = (int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE jobid = ' . (int) $wpjobportal_j->id . ' AND status = ' . (int) WPJOBPORTAL_Application_Status::APPLY_WITHDRAWN);
+                if (!empty($wpjobportal_j->companyid)) {
+                    $wpjobportal_company_row = wpjobportal::$_db->get_row('SELECT id, name, logofilename FROM `' . wpjobportal::$_db->prefix . 'wj_portal_companies` WHERE id = ' . (int) $wpjobportal_j->companyid);
+                }
             }
-            WPJOBPORTAL_Admin_List_UI::title_row(
-                $wpjobportal_isedit ? __('Edit job', 'wp-job-portal') : __('Add New Job', 'wp-job-portal'),
-                $wpjobportal_isedit ? (string) wpjobportal::$_data[0]->title : __('Fields marked * are required.', 'wp-job-portal'),
-                $wpjobportal_more,
-                array()
-            );
+            $wpjobportal_apps_url = $wpjobportal_isedit ? admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=jobappliedresume&jobid=' . (int) $wpjobportal_j->id) : '';
+            $wpjobportal_site_date = function ($value) {
+                $t = strtotime((string) $value);
+                return ($t && (int) gmdate('Y', $t) > 1970) ? date_i18n(get_option('date_format'), $t) : '';
+            };
+            $wpjobportal_logo_url = '';
+            $wpjobportal_logo_txt = '';
+            if ($wpjobportal_company_row) {
+                if (!empty($wpjobportal_company_row->logofilename)) {
+                    $wpjobportal_up = wp_upload_dir();
+                    $wpjobportal_logo_url = $wpjobportal_up['baseurl'] . '/' . WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('data_directory') . '/data/employer/comp_' . (int) $wpjobportal_company_row->id . '/logo/' . $wpjobportal_company_row->logofilename;
+                }
+                $wpjobportal_logo_txt = strtoupper(implode('', array_map(function ($w) { return function_exists('mb_substr') ? mb_substr($w, 0, 1) : substr($w, 0, 1); }, array_slice(preg_split('/\s+/', trim((string) $wpjobportal_company_row->name), -1, PREG_SPLIT_NO_EMPTY), 0, 2))));
+            }
             ?>
-            <?php if ($wpjobportal_isedit) :
-                $wpjobportal_j = wpjobportal::$_data[0];
-                $wpjobportal_approval = array(1 => array('ok', __('Approved', 'wp-job-portal')), 0 => array('wait', __('Waiting for approval', 'wp-job-portal')), -1 => array('bad', __('Rejected', 'wp-job-portal')), 3 => array('wait', __('Pending payment', 'wp-job-portal')));
-                $wpjobportal_a = isset($wpjobportal_approval[(int) $wpjobportal_j->status]) ? $wpjobportal_approval[(int) $wpjobportal_j->status] : null;
-                $wpjobportal_hiring = isset($wpjobportal_j->jobstatus) ? (string) wpjobportal::$_db->get_var('SELECT title FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobstatus` WHERE id = ' . (int) $wpjobportal_j->jobstatus) : '';
-                $wpjobportal_apps = (int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE jobid = ' . (int) $wpjobportal_j->id);
-                ?>
-                <div class="wjpl-formmeta">
-                    <?php if ($wpjobportal_a) : ?><span class="wjpl-badge wjpl-b-<?php echo esc_attr($wpjobportal_a[0]); ?>"><?php echo esc_html($wpjobportal_a[1]); ?></span><?php endif; ?>
-                    <?php if ($wpjobportal_hiring !== '') : ?><span class="wjpl-badge wjpl-b-closed"><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_hiring)); ?></span><?php endif; ?>
-                    <?php if (!empty($wpjobportal_j->stoppublishing)) : ?><span><?php echo esc_html(sprintf(/* translators: %s: date */ __('Closes %s', 'wp-job-portal'), date_i18n(wpjobportal::$_configuration['date_format'], strtotime((string) $wpjobportal_j->stoppublishing)))); ?></span><?php endif; ?>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=jobappliedresume&jobid=' . (int) $wpjobportal_j->id)); ?>"><?php echo esc_html(sprintf(/* translators: %s: number of applications */ _n('%s application', '%s applications', $wpjobportal_apps, 'wp-job-portal'), number_format_i18n($wpjobportal_apps))); ?></a>
+            <div class="wjpl-formtop">
+                <?php if ($wpjobportal_logo_url !== '') : ?>
+                    <img class="wjpl-formtop-logo" src="<?php echo esc_url($wpjobportal_logo_url); ?>" alt="">
+                <?php elseif ($wpjobportal_logo_txt !== '') : ?>
+                    <span class="wjpl-formtop-logo" aria-hidden="true"><?php echo esc_html($wpjobportal_logo_txt); ?></span>
+                <?php endif; ?>
+                <div class="wjpl-formtop-main">
+                    <nav class="wjpl-crumbline" aria-label="<?php echo esc_attr(__('Breadcrumb', 'wp-job-portal')); ?>">
+                        <a href="<?php echo esc_url($wpjobportal_backlink); ?>"><?php echo esc_html(__('Jobs', 'wp-job-portal')); ?></a><span class="wjpl-crumbsep" aria-hidden="true">›</span><span aria-current="page"><?php echo esc_html($wpjobportal_isedit ? __('Edit Job', 'wp-job-portal') : __('Add New Job', 'wp-job-portal')); ?></span>
+                    </nav>
+                    <h1><?php echo esc_html($wpjobportal_isedit && trim((string) $wpjobportal_j->title) !== '' ? (string) $wpjobportal_j->title : ($wpjobportal_isedit ? __('Edit Job', 'wp-job-portal') : __('Add New Job', 'wp-job-portal'))); ?></h1>
+                    <div class="wjpl-formtop-meta">
+                        <?php if ($wpjobportal_isedit) :
+                            $wpjobportal_approval = array(1 => array('ok', __('Approved', 'wp-job-portal')), 0 => array('wait', __('Waiting for Approval', 'wp-job-portal')), -1 => array('bad', __('Rejected', 'wp-job-portal')), 3 => array('wait', __('Pending Payment', 'wp-job-portal')));
+                            $wpjobportal_a = isset($wpjobportal_approval[(int) $wpjobportal_j->status]) ? $wpjobportal_approval[(int) $wpjobportal_j->status] : null;
+                            $wpjobportal_hiring = isset($wpjobportal_j->jobstatus) ? (string) wpjobportal::$_db->get_var('SELECT title FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobstatus` WHERE id = ' . (int) $wpjobportal_j->jobstatus) : '';
+                            $wpjobportal_hiring_txt = wpjobportal::wpjobportal_getVariableValue($wpjobportal_hiring);
+                            $wpjobportal_hiring_tone = in_array(strtolower($wpjobportal_hiring), array('open'), true) ? 'ok' : (in_array(strtolower($wpjobportal_hiring), array('on hold'), true) ? 'wait' : (in_array(strtolower($wpjobportal_hiring), array('closed'), true) ? 'muted' : 'info'));
+                            $wpjobportal_featured_now = (int) $wpjobportal_j->isfeaturedjob === 1 && $wpjobportal_site_date($wpjobportal_j->endfeatureddate) !== '' && strtotime((string) $wpjobportal_j->endfeatureddate) >= strtotime(date_i18n('Y-m-d'));
+                            $wpjobportal_closes = !empty($wpjobportal_j->stoppublishing) ? $wpjobportal_site_date($wpjobportal_j->stoppublishing) : '';
+                            ?>
+                            <?php if ($wpjobportal_a) : ?><span class="wjpl-pill wjpl-pill-<?php echo esc_attr($wpjobportal_a[0]); ?>"><?php echo esc_html($wpjobportal_a[1]); ?></span><?php endif; ?>
+                            <?php if ($wpjobportal_hiring_txt !== '') : ?><span class="wjpl-pill wjpl-pill-<?php echo esc_attr($wpjobportal_hiring_tone); ?>"><?php echo esc_html($wpjobportal_hiring_txt); ?></span><?php endif; ?>
+                            <?php if ($wpjobportal_featured_now) : ?><span class="wjpl-pill wjpl-pill-wait"><?php echo esc_html(__('Featured', 'wp-job-portal')); ?></span><?php endif; ?>
+                            <span><?php echo esc_html($wpjobportal_company_row ? (string) $wpjobportal_company_row->name : __('No company', 'wp-job-portal')); ?></span>
+                            <span class="wjpl-dot" aria-hidden="true">·</span>
+                            <span><?php echo esc_html($wpjobportal_closes !== '' ? sprintf(/* translators: %s: date */ __('Closes %s', 'wp-job-portal'), $wpjobportal_closes) : __('No closing date', 'wp-job-portal')); ?></span>
+                            <span class="wjpl-dot" aria-hidden="true">·</span>
+                            <a href="<?php echo esc_url($wpjobportal_apps_url); ?>"><?php echo esc_html(sprintf(/* translators: %s: number of applications */ _n('%s application', '%s applications', $wpjobportal_apps, 'wp-job-portal'), number_format_i18n($wpjobportal_apps))); ?></a>
+                        <?php else : ?>
+                            <span><?php echo esc_html(__('Not saved yet · it goes live on the site when you save it as Approved.', 'wp-job-portal')); ?></span>
+                        <?php endif; ?>
+                    </div>
                 </div>
-            <?php endif; ?>
+            </div>
             <?php if (isset(wpjobportal::$_data[0]->msg) AND wpjobportal::$_data[0]->msg != '') { ?>
                 <div class="wjpl-flash wjpl-flash-bad" role="alert"><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_data[0]->msg)); ?></div>
             <?php } ?>
             <form id="job_form" class="wpjobportal-form wpjp-ds-form wjpl-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_job&task=savejob")); ?>">
                 <div class="wjpl-form-main">
                     <section class="wjpl-card wjpl-fcard" aria-labelledby="wjpl-fs-details">
-                        <h2 id="wjpl-fs-details"><?php echo $wpjobportal_icon('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG icon ?><?php echo esc_html(__('Job details', 'wp-job-portal')); ?></h2>
+                        <div class="wjpl-fhead">
+                            <h2 id="wjpl-fs-details"><?php echo esc_html(__('Job Details', 'wp-job-portal')); ?></h2>
+                            <?php if (current_user_can('manage_options')) : ?>
+                                <span class="wjpl-fhead-note"><?php
+                                    /* translators: %s: link "Forms & fields" */
+                                    echo wp_kses(sprintf(__('Rows follow this site’s job form order · order set in %s', 'wp-job-portal'), '<a href="' . esc_url(admin_url('admin.php?page=wpjobportal_fieldordering&ff=2')) . '">' . esc_html(__('Forms & Fields', 'wp-job-portal')) . '</a>'), array('a' => array('href' => array())));
+                                ?></span>
+                            <?php endif; ?>
+                        </div>
                         <div class="wjpl-fgrid">
                             <?php foreach ($wpjobportal_formfields as $wpjobportal_formfield) { $wpjobportal_field($wpjobportal_formfield); } ?>
                         </div>
@@ -175,11 +242,11 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                 </div>
                 <aside class="wjpl-form-side">
                     <section class="wjpl-card wjpl-fcard wjpl-publish" aria-labelledby="wjpl-fs-publishing">
-                        <h2 id="wjpl-fs-publishing"><span class="wjpl-fcard-i" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><?php echo esc_html(__('Publishing', 'wp-job-portal')); ?></h2>
+                        <h2 id="wjpl-fs-publishing"><?php echo esc_html(__('Publishing', 'wp-job-portal')); ?></h2>
                         <div class="wjpl-fgrid">
                             <?php
                             $wpjobportal_field(array(
-                                'title' => esc_html(__('Approval status', 'wp-job-portal')),
+                                'title' => esc_html(__('Approval Status', 'wp-job-portal')),
                                 'wpjobportal_content' => WPJOBPORTALformfield::select('status', $wpjobportal_status, isset(wpjobportal::$_data[0]->status) ? wpjobportal::$_data[0]->status : 1, esc_html(__('Select Status', 'wp-job-portal')), array('class' => 'inputbox one wpjobportal-form-select-field')),
                                 'wpjobportal_description' => __('Only approved jobs show on the site.', 'wp-job-portal'),
                             ));
@@ -188,7 +255,7 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                         <div class="wpjobportal-form-button wjpl-form-acts">
                             <?php
                                 if (isset(wpjobportal::$_data[0]->id) || (!WPJOBPORTAL_Monetisation::usable('credits')) ) {
-                                echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);
+                                echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);
                             }else{
                                 // handle the case of package not defined for employer role
                                 $wpjobportal_subType = wpjobportal::$_config->getConfigValue('submission_type');
@@ -196,12 +263,12 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                                     $wpjobportal_no_package_needed = 0;
                                     $wpjobportal_result = WPJOBPORTALincluder::getJSModel('credits')->checkIfPackageDefinedForRole(1); // 1 is for employer
                                     if($wpjobportal_result == 0){ // 0 means no package found. so allow the action.
-                                        echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);
+                                        echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);
                                     }else{
-                                        echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn','credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_job','job_form');")),WPJOBPORTAL_ALLOWED_TAGS);
+                                        echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn','credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_job','job_form');")),WPJOBPORTAL_ALLOWED_TAGS);
                                     }
                                 }else{
-                                    echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn','credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_job','job_form');")),WPJOBPORTAL_ALLOWED_TAGS);
+                                    echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save Job', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn','credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_job','job_form');")),WPJOBPORTAL_ALLOWED_TAGS);
                                 }
                             }
                             ?>
@@ -210,6 +277,89 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                             </a>
                         </div>
                     </section>
+                    <?php if ($wpjobportal_isedit) :
+                        // 2026-11 form mockup, point 2: what is not a field - the job's numbers, featured,
+                        // View on site, Copy job (add-on), Delete.
+                        $wpjobportal_ico = function ($d, $color = 'currentColor') {
+                            return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="' . esc_attr($color) . '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . esc_attr($d) . '"/></svg>';
+                        };
+                        $wpjobportal_svg_kses = array('svg' => array('width' => true, 'height' => true, 'viewbox' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true, 'aria-hidden' => true), 'path' => array('d' => true));
+                        $wpjobportal_edited = $wpjobportal_site_date(isset($wpjobportal_j->modified) ? $wpjobportal_j->modified : '');
+                        $wpjobportal_has_feature = in_array('featuredjob', wpjobportal::$_active_addons, true) && (int) wpjobportal::$_config->getConfigValue('system_have_featured_job') === 1;
+                        // The add-ons draw their own actions (they may open a payment popup), as on the Jobs list.
+                        if (!isset(wpjobportal::$_data['config']) || !is_array(wpjobportal::$_data['config'])) {
+                            wpjobportal::$_data['config'] = (array) wpjobportal::$_configuration;
+                        }
+                        wpjobportal::$_data['config']['system_have_featured_job'] = wpjobportal::$_config->getConfigValue('system_have_featured_job');
+                        ob_start();
+                        do_action('wpjobportal_addons_copyjob_credit_for_job', $wpjobportal_j);
+                        $wpjobportal_copy_html = trim(ob_get_clean());
+                        $wpjobportal_feat_html = '';
+                        if ($wpjobportal_has_feature && (int) $wpjobportal_j->isfeaturedjob !== 0 && !$wpjobportal_featured_now) {
+                            ob_start();
+                            do_action('wpjobportal_addons_admin_feature_for_job', wpjobportal::$_data['config'], $wpjobportal_j, true);
+                            $wpjobportal_feat_html = trim(ob_get_clean());
+                        }
+                        $wpjobportal_delete_url = add_query_arg(array('page' => 'wpjobportal_job', 'action' => 'wpjobportaltask', 'task' => 'remove', 'wpjobportal-cb[]' => (int) $wpjobportal_j->id, '_wpnonce' => wp_create_nonce('wpjobportal_job_nonce')), admin_url('admin.php'));
+                        ?>
+                        <section class="wjpl-card wjpl-fcard wjpl-sidecard" aria-labelledby="wjpl-fs-thisjob">
+                            <h2 id="wjpl-fs-thisjob"><?php echo esc_html(__('This Job', 'wp-job-portal')); ?></h2>
+                            <dl class="wjpl-sidefacts">
+                                <dt><?php echo esc_html(__('Applications', 'wp-job-portal')); ?></dt>
+                                <dd><a href="<?php echo esc_url($wpjobportal_apps_url); ?>"><?php echo esc_html(number_format_i18n($wpjobportal_apps)); ?></a><?php if ($wpjobportal_withdrawn > 0) : ?> <span class="wjpl-muted"><?php echo esc_html(sprintf(/* translators: %s: number of withdrawn applications */ __('(%s withdrawn)', 'wp-job-portal'), number_format_i18n($wpjobportal_withdrawn))); ?></span><?php endif; ?></dd>
+                                <dt><?php echo esc_html(__('Views', 'wp-job-portal')); ?></dt>
+                                <dd class="is-strong"><?php echo esc_html(number_format_i18n((int) $wpjobportal_j->hits)); ?></dd>
+                                <dt><?php echo esc_html(__('Posted', 'wp-job-portal')); ?></dt>
+                                <dd><?php echo esc_html($wpjobportal_site_date($wpjobportal_j->created)); ?></dd>
+                                <dt><?php echo esc_html(__('Last Edited', 'wp-job-portal')); ?></dt>
+                                <dd><?php echo esc_html($wpjobportal_edited !== '' ? $wpjobportal_edited : __('Not edited since posting', 'wp-job-portal')); ?></dd>
+                            </dl>
+                            <?php if ($wpjobportal_has_feature) : ?>
+                                <div class="wjpl-sidefeat">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="<?php echo $wpjobportal_featured_now ? '#f59e0b' : 'none'; ?>" stroke="<?php echo $wpjobportal_featured_now ? '#f59e0b' : '#9ca3af'; ?>" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+                                    <span class="wjpl-sidefeat-t"><?php
+                                        if ($wpjobportal_featured_now) {
+                                            /* translators: %s: date */
+                                            echo esc_html(sprintf(__('Featured until %s', 'wp-job-portal'), $wpjobportal_site_date($wpjobportal_j->endfeatureddate)));
+                                        } elseif ((int) $wpjobportal_j->isfeaturedjob === 0) {
+                                            echo esc_html(__('Featured Request Waiting', 'wp-job-portal'));
+                                        } else {
+                                            echo esc_html(__('Not featured', 'wp-job-portal'));
+                                        }
+                                    ?></span>
+                                    <?php if ($wpjobportal_featured_now) : ?>
+                                        <a href="<?php echo esc_url(add_query_arg(array('page' => 'wpjobportal_featuredjob', 'task' => 'removefeaturedjob', 'action' => 'wpjobportaltask', 'wpjobportal-cb[]' => (int) $wpjobportal_j->id, '_wpnonce' => wp_create_nonce('delete-featured-job')), admin_url('admin.php'))); ?>"><?php echo esc_html(__('Remove Featured', 'wp-job-portal')); ?></a>
+                                    <?php elseif ((int) $wpjobportal_j->isfeaturedjob === 0) : ?>
+                                        <a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_job&wpjobportallt=jobqueue')); ?>"><?php echo esc_html(__('Review', 'wp-job-portal')); ?></a>
+                                    <?php elseif ($wpjobportal_feat_html !== '') : ?>
+                                        <span class="wjpl-sidefeat-act" data-wjpl-package="featuredjob"><?php
+                                            // The Feature add-on's own link, its words made short like the mockup's.
+                                            echo wp_kses(preg_replace('#>\s*' . preg_quote(esc_html__('Add to Featured', 'wp-job-portal'), '#') . '\s*</a>#', '>' . esc_html__('Add Featured', 'wp-job-portal') . '</a>', $wpjobportal_feat_html), WPJOBPORTAL_ALLOWED_TAGS);
+                                        ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                            <div class="wjpl-sidelinks">
+                                <a class="wjpl-sidelink" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'viewjob', 'wpjobportalid' => (int) $wpjobportal_j->id))); ?>" target="_blank" rel="noopener"><?php echo wp_kses($wpjobportal_ico('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'), $wpjobportal_svg_kses); ?><span><?php echo esc_html(__('View on Site', 'wp-job-portal')); ?></span><span class="wjpl-ext" aria-hidden="true">↗</span></a>
+                                <?php if ($wpjobportal_copy_html !== '' && preg_match('#<a\b([^>]*)>#i', $wpjobportal_copy_html, $wpjobportal_m)) :
+                                    // The Copy add-on's own link (plain link or its payment popup), drawn as a side link.
+                                    $wpjobportal_copy_attrs = preg_replace('#\sclass="[^"]*"#i', '', $wpjobportal_m[1]);
+                                    echo wp_kses('<a class="wjpl-sidelink"' . $wpjobportal_copy_attrs . '>' . $wpjobportal_ico('M8 8h12v12H8zM4 16V4h12') . '<span>' . esc_html(__('Copy Job', 'wp-job-portal')) . '</span></a>', array_merge(WPJOBPORTAL_ALLOWED_TAGS, $wpjobportal_svg_kses, array('a' => array('class' => true, 'href' => true, 'onclick' => true, 'title' => true), 'span' => array('class' => true))));
+                                endif; ?>
+                            </div>
+                            <div class="wjpl-sidedel">
+                                <div class="wjpl-delask" id="wjpl-delask" role="alert" hidden>
+                                    <b><?php echo esc_html($wpjobportal_apps_all > 0 ? sprintf(/* translators: %s: number of applications */ _n('Delete this job and its %s application?', 'Delete this job and its %s applications?', $wpjobportal_apps_all, 'wp-job-portal'), number_format_i18n($wpjobportal_apps_all)) : __('Delete this job?', 'wp-job-portal')); ?></b>
+                                    <span><?php echo esc_html(__('This can’t be undone.', 'wp-job-portal')); ?></span>
+                                    <div class="wjpl-delask-acts">
+                                        <a href="<?php echo esc_url($wpjobportal_delete_url); ?>" data-wjpl-leave><?php echo esc_html(__('Delete Job', 'wp-job-portal')); ?></a>
+                                        <button type="button" data-wjpl-delno><?php echo esc_html(__('Keep It', 'wp-job-portal')); ?></button>
+                                    </div>
+                                </div>
+                                <button type="button" class="wjpl-sidelink" data-wjpl-delyes aria-controls="wjpl-delask" aria-expanded="false"><?php echo wp_kses($wpjobportal_ico('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'), $wpjobportal_svg_kses); ?><span><?php echo esc_html(__('Delete Job', 'wp-job-portal')); ?></span></button>
+                            </div>
+                        </section>
+                    <?php endif; ?>
                 </aside>
                 <?php echo wp_kses(WPJOBPORTALformfield::hidden('isqueue', $wpjobportal_isque != '' ? 1 : 0),WPJOBPORTAL_ALLOWED_TAGS); ?>
                 <?php echo wp_kses(WPJOBPORTALformfield::hidden('id', isset(wpjobportal::$_data[0]->id) ? esc_html(wpjobportal::$_data[0]->id) : ''),WPJOBPORTAL_ALLOWED_TAGS); ?>
@@ -502,7 +652,7 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                             $wpjobportal_multicities = "var multicities = '';";
                             if(isset(wpjobportal::$_data[0]->multicity)) 
                                 if(!(wpjobportal::$_data[0]->multicity == "[]")) 
-                                    $wpjobportal_multicities = "var multicities = ". wpjobportal::$_data[0]->multicity.";";
+                                    $wpjobportal_multicities = "var multicities = ". wp_json_encode(json_decode(wpjobportal::$_data[0]->multicity)).";";
                             
                             $wpjobportal_inline_js_script .= $wpjobportal_multicities;
                             $wpjobportal_inline_js_script .= "
@@ -565,7 +715,7 @@ $wpjobportal_status = array((object) array('id' => 0, 'text' => esc_html(__('Wai
                             jQuery('#tags').tokenInput(tagArray, {
                                 theme: 'wpjobportal',
                                 preventDuplicates: true,
-                                hintText: \"". esc_html(__('Type In A Search Term', 'wp-job-portal')) ."\",
+                                hintText: \"". esc_html(__('Type in a search term', 'wp-job-portal')) ."\",
                                 noResultsText: \"". esc_html(__('No Results', 'wp-job-portal')). "\",
                                 searchingText: \"". esc_html(__('Searching', 'wp-job-portal')) ."\",
                                 tokenLimit: 5,

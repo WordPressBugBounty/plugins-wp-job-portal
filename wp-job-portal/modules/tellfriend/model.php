@@ -154,8 +154,16 @@ class WPJOBPORTALtellfriendMODEL{
         }
         $jobid = WPJOBPORTALrequest::getVar('jobid');
         //if(!is_numeric($jobid)) return false;
-        $query = "SELECT job.title,job.id FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job WHERE job.id = '".esc_sql($jobid)."' ";
+        // Security (2.9.2): only an approved job (this popup is open to visitors and
+        // printed the title of pending or rejected jobs too); an administrator sees any.
+        $query = wpjobportal::$_db->prepare("SELECT job.title,job.id FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job WHERE job.id = %d", absint($jobid));
+        if (!current_user_can('manage_options')) {
+            $query .= " AND job.status = 1";
+        }
         $job = wpjobportal::$_db->get_row($query);
+        if (!$job) {
+            return wp_json_encode(array('title' => __('No Records Found', 'wp-job-portal'), 'content' => '<h2>' . esc_html__('No Records Found', 'wp-job-portal') . '</h2>'));
+        }
         if (wpjobportal::$wpjobportal_theme_chk == 1) {
             $result = $this->getJobByid($jobid);
             $job = $result[0];

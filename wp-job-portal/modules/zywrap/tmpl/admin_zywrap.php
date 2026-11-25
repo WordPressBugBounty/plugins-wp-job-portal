@@ -17,9 +17,9 @@ $wpjobportal_msgkey = WPJOBPORTALincluder::getJSModel('wpjobportal')->getMessage
 WPJOBPORTALMessages::getLayoutMessage($wpjobportal_msgkey);
 
 $wpjobportal_tabs = array(
-    'engine'   => __('Engine & account', 'wp-job-portal'),
+    'engine'   => __('Engine & Account', 'wp-job-portal'),
     'features' => __('Features', 'wp-job-portal'),
-    'usage'    => __('Usage & limits', 'wp-job-portal'),
+    'usage'    => __('Usage & Limits', 'wp-job-portal'),
     'privacy'  => __('Privacy', 'wp-job-portal'),
 );
 $wpjobportal_tab = sanitize_key((string) WPJOBPORTALrequest::getVar('tab', 'get', 'engine'));
@@ -51,32 +51,37 @@ $wpjobportal_allowed_form = array(
 <style>
 /* AI settings: the look of the plugin's Settings screen (wpjobportaladmin_redesign.css tokens). */
 .wpjp-ai-screen{--wpjp-ai-primary:var(--wjp-color-primary,#4f46e5);--wpjp-ai-primary-dark:var(--wjp-color-primary-dark,#4338ca);--wpjp-ai-border:var(--wjp-border-color,#e2e8f0);--wpjp-ai-field:#cbd5e1;--wpjp-ai-text:var(--wjp-text-dark,#1e293b);--wpjp-ai-muted:var(--wjp-text-light,#64748b);color:var(--wpjp-ai-text);font-size:14px}
-.wpjp-ai-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px;padding:6px;background:var(--wjp-bg-light,#f1f5f9);border-radius:10px;border:0}
-.wpjp-ai-tabs a{padding:8px 16px;text-decoration:none;color:var(--wjp-text-medium,#475569);background:#fff;border:1px solid var(--wpjp-ai-border);border-radius:6px;font-weight:500;font-size:14px;line-height:20px;transition:background .15s,color .15s,border-color .15s}
-.wpjp-ai-tabs a:hover{color:var(--wpjp-ai-primary);border-color:var(--wpjp-ai-primary)}
-.wpjp-ai-tabs a:focus{outline:2px solid var(--wpjp-ai-primary);outline-offset:1px;box-shadow:none}
-.wpjp-ai-tabs a.is-active{background:var(--wpjp-ai-primary);border-color:var(--wpjp-ai-primary);color:#fff}
+/* 2026-11-19: plain underline tabs, as on the lists (they sat as filled pills under the page's tab bar). */
+.wpjp-ai-tabs{display:flex;gap:0;flex-wrap:wrap;margin:0 0 20px;padding:0 8px;background:#fff;border-radius:12px;border:0;box-shadow:0 1px 2px rgba(17,24,39,.06),0 1px 3px rgba(17,24,39,.04)}
+.wpjp-ai-tabs a{display:inline-flex;align-items:center;height:48px;margin-bottom:0;padding:0 12px;text-decoration:none;color:#4b5563;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-weight:500;font-size:14px;line-height:20px;box-shadow:none}
+.wpjp-ai-tabs a:hover{color:#111827}
+.wpjp-ai-tabs a:focus{outline:2px solid #4f46e5;outline-offset:-2px;box-shadow:none}
+#wpjobportal-admin-wrapper.wpjp-ai-screen .wpjp-ai-tabs{align-items:center}
+#wpjobportal-admin-wrapper.wpjp-ai-screen .wpjp-ai-tabs .wpjp-ai-tabs-save{margin-left:auto;min-height:40px !important;height:40px !important;padding:0 16px}
+.wpjp-ai-tabs a.is-active{background:none;border-bottom-color:#4f46e5;color:#111827;font-weight:600}
 .wpjp-ai-status{padding:12px 16px;border:1px solid var(--wpjp-ai-border);border-left:4px solid #72aee6;border-radius:8px;background:#fff;margin:0 0 16px}
 .wpjp-ai-status.is-ready{border-left-color:var(--wjp-color-success,#10b981)}.wpjp-ai-status.is-off{border-left-color:var(--wjp-color-danger,#ef4444)}
-.wpjp-ai-card{background:#fff;border:1px solid var(--wpjp-ai-border);border-radius:12px;padding:20px 24px;margin:0 0 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+/* 2026-11-20: cards like every page (12px, no border, light shadow); the chosen engine keeps its indigo ring. */
+.wpjp-ai-card{background:#fff;border:1px solid transparent;border-radius:12px;padding:20px 24px;margin:0 0 16px;box-shadow:0 1px 2px rgba(17,24,39,.06),0 1px 3px rgba(17,24,39,.04)}
+.wpjp-ai-card > :first-child{margin-top:0}.wpjp-ai-card > :last-child{margin-bottom:0}
 .wpjp-ai-card h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--wpjp-ai-text);display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .wpjp-ai-card h3 label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .wpjp-ai-card p{margin:6px 0;line-height:1.55}
 .wpjp-ai-card.is-current{border-color:var(--wpjp-ai-primary);box-shadow:0 0 0 1px var(--wpjp-ai-primary)}
 .wpjp-ai-muted{color:var(--wpjp-ai-muted);font-size:13px}
-.wpjp-ai-row{display:grid;grid-template-columns:200px minmax(0,440px);gap:6px 20px;align-items:center;margin:14px 0}
+.wpjp-ai-row{display:grid;grid-template-columns:200px minmax(0,520px);gap:6px 20px;align-items:center;margin:14px 0}
 .wpjp-ai-row > .wpjp-ai-muted{grid-column:2}
 .wpjp-ai-row.is-wide{grid-template-columns:minmax(0,1fr)}
 #wpjobportal-admin-wrapper.wpjp-ai-screen .wpjp-ai-row.is-wide input{max-width:720px}
 .wpjp-ai-card p > label{display:inline-flex;align-items:center;gap:8px}
 .wpjp-ai-row > label{font-weight:500;color:var(--wpjp-ai-text);font-size:14px;min-width:0}
 .wpjp-ai-indent{margin-left:220px !important}
-#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=text],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=email],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=password],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=number],#wpjobportal-admin-wrapper.wpjp-ai-screen select{box-sizing:border-box;width:100%;max-width:440px;min-height:44px !important;height:44px !important;padding:8px 12px;margin:0;background-color:#fff;border:1px solid var(--wpjp-ai-field);border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:14px;line-height:1.4;color:#334155;font-family:var(--wjp-font-family,inherit)}
+#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=text],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=email],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=password],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=number],#wpjobportal-admin-wrapper.wpjp-ai-screen select{box-sizing:border-box;width:100%;max-width:520px;min-height:40px !important;height:40px !important;padding:0 12px;margin:0;background-color:#fff;border:1px solid var(--wpjp-ai-field);border-radius:8px;box-shadow:none;font-size:14px;line-height:1.4;color:#334155;font-family:var(--wjp-font-family,inherit)}
 #wpjobportal-admin-wrapper.wpjp-ai-screen select{padding-right:32px}
 #wpjobportal-admin-wrapper.wpjp-ai-screen input[type=number]{max-width:160px}
 #wpjobportal-admin-wrapper.wpjp-ai-screen input:focus,#wpjobportal-admin-wrapper.wpjp-ai-screen select:focus{outline:none;border-color:var(--wpjp-ai-primary);box-shadow:0 0 0 2px rgba(79,70,229,.2)}
 #wpjobportal-admin-wrapper.wpjp-ai-screen input[type=radio],#wpjobportal-admin-wrapper.wpjp-ai-screen input[type=checkbox]{accent-color:var(--wpjp-ai-primary);margin:0}
-#wpjobportal-admin-wrapper.wpjp-ai-screen .button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;height:auto;padding:0 16px;margin:0;font-size:14px;font-weight:500;line-height:1.3;border-radius:6px;border:1px solid var(--wpjp-ai-field);background:#fff;color:#334155;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,color .15s;cursor:pointer;white-space:normal;text-align:center}
+#wpjobportal-admin-wrapper.wpjp-ai-screen .button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;height:auto;padding:0 16px;margin:0;font-size:14px;font-weight:500;line-height:1.3;border-radius:8px;border:1px solid var(--wpjp-ai-field);background:#fff;color:#374151;box-shadow:none;font-weight:600;transition:background .15s,border-color .15s,color .15s;cursor:pointer;white-space:normal;text-align:center}
 #wpjobportal-admin-wrapper.wpjp-ai-screen .button:hover{background:var(--wjp-bg-hover,#f8fafc);border-color:#94a3b8;color:var(--wpjp-ai-text)}
 #wpjobportal-admin-wrapper.wpjp-ai-screen .button:focus{outline:2px solid var(--wpjp-ai-primary);outline-offset:1px;box-shadow:none}
 #wpjobportal-admin-wrapper.wpjp-ai-screen .button-primary{background:var(--wpjp-ai-primary);border-color:var(--wpjp-ai-primary);color:#fff}
@@ -125,6 +130,10 @@ $wpjobportal_allowed_form = array(
                 <?php foreach ($wpjobportal_tabs as $wpjobportal_id => $wpjobportal_label) : ?>
                     <a href="<?php echo esc_url(add_query_arg('tab', $wpjobportal_id, $wpjobportal_base)); ?>" class="<?php echo $wpjobportal_id === $wpjobportal_tab ? 'is-active' : ''; ?>"><?php echo esc_html($wpjobportal_label); ?></a>
                 <?php endforeach; ?>
+                <?php // 2026-11-20 (owner): one "Save changes" in the same place on every tab, like the Settings page; it sends the tab's form. ?>
+                <?php if (in_array($wpjobportal_tab, array('engine', 'features', 'usage', 'privacy'), true)) : ?>
+                    <button type="submit" form="wpjp-ai-f-save" class="button button-primary wpjp-ai-tabs-save"><?php echo esc_html__('Save Changes', 'wp-job-portal'); ?></button>
+                <?php endif; ?>
             </nav>
 
 <?php if ($wpjobportal_tab === 'engine') :
@@ -181,7 +190,7 @@ $wpjobportal_allowed_form = array(
                         <?php $wpjobportal_data_version = get_option('wpjobportal_zywrap_version', ''); ?>
                         <div class="wpjp-ai-sub">
                             <div class="wpjp-ai-sub-head">
-                                <strong><?php echo esc_html__('Zywrap catalogue', 'wp-job-portal'); ?></strong>
+                                <strong><?php echo esc_html__('Zywrap Catalogue', 'wp-job-portal'); ?></strong>
                                 <span class="wpjp-ai-sub-state">
                                     <?php if (empty($wpjobportal_data_version)) : ?>
                                         <?php echo esc_html__('Not downloaded yet.', 'wp-job-portal'); ?>
@@ -194,9 +203,9 @@ $wpjobportal_allowed_form = array(
                                     endif; ?>
                                 </span>
                                 <?php if (empty($wpjobportal_data_version)) : ?>
-                                    <button data-type="1" type="button" class="zywrap-full-import-btn button"><?php echo esc_html__('Download the catalogue', 'wp-job-portal'); ?></button>
+                                    <button data-type="1" type="button" class="zywrap-full-import-btn button"><?php echo esc_html__('Download the Catalogue', 'wp-job-portal'); ?></button>
                                 <?php else : ?>
-                                    <button data-type="2" type="button" class="zywrap-full-import-btn button"><?php echo esc_html__('Get updates', 'wp-job-portal'); ?></button>
+                                    <button data-type="2" type="button" class="zywrap-full-import-btn button"><?php echo esc_html__('Get Updates', 'wp-job-portal'); ?></button>
                                 <?php endif; ?>
                             </div>
                             <p class="wpjp-ai-muted"><?php echo esc_html__('The playground and the editor buttons choose from Zywrap\'s catalogue of prompts, models and languages, kept on this site. The AI buttons on the job, company and resume forms do not need it.', 'wp-job-portal'); ?></p>
@@ -205,7 +214,7 @@ $wpjobportal_allowed_form = array(
 
                         <div class="wpjp-ai-actions">
                             <?php if ($wpjobportal_credit_line['claim']) : ?>
-                                <button type="submit" form="wpjp-ai-f-claim" class="button button-primary"><?php echo esc_html__('Claim the licence credits', 'wp-job-portal'); ?></button>
+                                <button type="submit" form="wpjp-ai-f-claim" class="button button-primary"><?php echo esc_html__('Claim the Licence Credits', 'wp-job-portal'); ?></button>
                             <?php endif; ?>
                             <button type="submit" form="wpjp-ai-f-disconnect" class="button-link wpjp-ai-danger"><?php echo esc_html__('Disconnect Zywrap', 'wp-job-portal'); ?></button>
                         </div>
@@ -219,7 +228,7 @@ $wpjobportal_allowed_form = array(
                                 <input type="email" id="wpjp-ai-zemail" value="<?php echo esc_attr(wp_get_current_user()->user_email); ?>">
                             </div>
                             <div class="wpjp-ai-row">
-                                <label for="wpjp-ai-zname"><?php echo esc_html__('Your name (optional)', 'wp-job-portal'); ?></label>
+                                <label for="wpjp-ai-zname"><?php echo esc_html__('Your Name (Optional)', 'wp-job-portal'); ?></label>
                                 <input type="text" id="wpjp-ai-zname" value="<?php echo esc_attr(wp_get_current_user()->display_name); ?>">
                             </div>
                             <p class="wpjp-ai-consent">
@@ -234,7 +243,7 @@ $wpjobportal_allowed_form = array(
                                 ?></label>
                             </p>
                             <div class="wpjp-ai-actions">
-                                <button type="button" class="button button-primary" id="wpjp-ai-zstart"><?php echo esc_html__('Create or connect a free Zywrap account', 'wp-job-portal'); ?></button>
+                                <button type="button" class="button button-primary" id="wpjp-ai-zstart"><?php echo esc_html__('Create or Connect a Free Zywrap Account', 'wp-job-portal'); ?></button>
                                 <span class="wpjp-ai-muted"><?php echo esc_html__('New accounts start with 10,000 free credits.', 'wp-job-portal'); ?></span>
                             </div>
                             <div id="wpjp-ai-zcode" style="display:none">
@@ -243,7 +252,7 @@ $wpjobportal_allowed_form = array(
                                     <div class="wpjp-ai-inline-controls">
                                         <input type="text" id="wpjp-ai-zcodein" inputmode="numeric" maxlength="7" autocomplete="one-time-code">
                                         <button type="button" class="button button-primary" id="wpjp-ai-zverify"><?php echo esc_html__('Connect', 'wp-job-portal'); ?></button>
-                                        <button type="button" class="button-link" id="wpjp-ai-zresend"><?php echo esc_html__('Send a new code', 'wp-job-portal'); ?></button>
+                                        <button type="button" class="button-link" id="wpjp-ai-zresend"><?php echo esc_html__('Send a New Code', 'wp-job-portal'); ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -256,9 +265,9 @@ $wpjobportal_allowed_form = array(
                             </div>
                             <p class="wpjp-ai-muted wpjp-ai-indent"><?php echo esc_html__('The key is checked with the provider before it is saved, and kept encrypted.', 'wp-job-portal'); ?></p>
                             <details>
-                                <summary><?php echo esc_html__('Other ways to connect', 'wp-job-portal'); ?></summary>
+                                <summary><?php echo esc_html__('Other Ways to Connect', 'wp-job-portal'); ?></summary>
                                 <p class="wpjp-ai-muted"><?php echo esc_html__('Signed in to Zywrap with Google, GitHub or two-factor sign-in? Connect on zywrap.com instead:', 'wp-job-portal'); ?></p>
-                                <p><button type="submit" class="button" name="do" value="browser" formnovalidate><?php echo esc_html__('Connect on zywrap.com instead', 'wp-job-portal'); ?></button></p>
+                                <p><button type="submit" class="button" name="do" value="browser" formnovalidate><?php echo esc_html__('Connect on zywrap.com Instead', 'wp-job-portal'); ?></button></p>
                             </details>
                         </div>
                     <?php endif; ?>
@@ -273,11 +282,11 @@ $wpjobportal_allowed_form = array(
                     <div class="wpjp-ai-card <?php echo $wpjobportal_current === $wpjobportal_id ? 'is-current' : ''; ?>">
                         <h3>
                             <label><input type="radio" name="ai_engine" value="<?php echo esc_attr($wpjobportal_id); ?>" <?php checked($wpjobportal_current, $wpjobportal_id); ?>> <?php echo esc_html($wpjobportal_def['label']); ?></label>
-                            <?php if ($wpjobportal_hint !== '') : ?><span class="wpjp-ai-badge is-green"><?php echo esc_html__('Key saved', 'wp-job-portal'); ?></span><?php endif; ?>
+                            <?php if ($wpjobportal_hint !== '') : ?><span class="wpjp-ai-badge is-green"><?php echo esc_html__('Key Saved', 'wp-job-portal'); ?></span><?php endif; ?>
                         </h3>
                         <p class="wpjp-ai-muted"><?php echo esc_html($wpjobportal_def['blurb']); ?></p>
                         <div class="wpjp-ai-row">
-                            <label for="ai_key_<?php echo esc_attr($wpjobportal_id); ?>"><?php echo esc_html__('API key', 'wp-job-portal'); ?></label>
+                            <label for="ai_key_<?php echo esc_attr($wpjobportal_id); ?>"><?php echo esc_html__('API Key', 'wp-job-portal'); ?></label>
                             <input type="password" name="ai_key_<?php echo esc_attr($wpjobportal_id); ?>" id="ai_key_<?php echo esc_attr($wpjobportal_id); ?>" value="" autocomplete="new-password"
                                 placeholder="<?php echo esc_attr($wpjobportal_hint !== '' ? $wpjobportal_hint . '  (' . __('leave empty to keep', 'wp-job-portal') . ')' : ''); ?>">
                         </div>
@@ -300,7 +309,7 @@ $wpjobportal_allowed_form = array(
 
                 <div class="wpjp-ai-card">
                     <div class="wpjp-ai-row">
-                        <label for="ai_fallback"><?php echo esc_html__('Spare engine', 'wp-job-portal'); ?></label>
+                        <label for="ai_fallback"><?php echo esc_html__('Spare Engine', 'wp-job-portal'); ?></label>
                         <select name="ai_fallback" id="ai_fallback">
                             <option value=""><?php echo esc_html__('None', 'wp-job-portal'); ?></option>
                             <?php foreach ($wpjobportal_engines as $wpjobportal_id => $wpjobportal_def) : ?>
@@ -312,8 +321,7 @@ $wpjobportal_allowed_form = array(
                 </div>
 
                 <div class="wpjp-ai-footer">
-                    <button type="submit" class="button button-primary"><?php echo esc_html__('Save', 'wp-job-portal'); ?></button>
-                    <button type="submit" form="wpjp-ai-f-test" class="button" <?php disabled(!WPJOBPORTAL_AI_Engine::usable()); ?>><?php echo esc_html__('Test the connection', 'wp-job-portal'); ?></button>
+                    <button type="submit" form="wpjp-ai-f-test" class="button" <?php disabled(!WPJOBPORTAL_AI_Engine::usable()); ?>><?php echo esc_html__('Test the Connection', 'wp-job-portal'); ?></button>
                 </div>
             </form>
 
@@ -336,7 +344,7 @@ $wpjobportal_allowed_form = array(
             <?php endforeach; ?>
 
 <?php elseif ($wpjobportal_tab === 'features') : ?>
-            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>">
+            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>" id="wpjp-ai-f-save">
                 <?php echo wp_kses($wpjobportal_hidden('save'), $wpjobportal_allowed_form); ?>
                 <div class="wpjp-ai-card">
                     <p><label><input type="checkbox" name="ai_master" value="1" <?php checked(WPJOBPORTAL_AI_Policy::enabled()); ?>>
@@ -345,7 +353,7 @@ $wpjobportal_allowed_form = array(
                 </div>
                 <div class="wpjp-ai-card">
                     <table class="wpjp-ai-table">
-                        <thead><tr><th><?php echo esc_html__('On', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Task', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Who uses it', 'wp-job-portal'); ?></th></tr></thead>
+                        <thead><tr><th><?php echo esc_html__('On', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Task', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Who Uses It', 'wp-job-portal'); ?></th></tr></thead>
                         <tbody>
                         <?php
                         $wpjobportal_who = array(
@@ -364,7 +372,6 @@ $wpjobportal_allowed_form = array(
                     </table>
                     <p class="wpjp-ai-muted"><?php echo esc_html__('Administrators can use every task while AI is on. Each task runs only when a person presses its button; nothing runs on its own, and no task ranks or rejects candidates.', 'wp-job-portal'); ?></p>
                 </div>
-                <p><button type="submit" class="button button-primary"><?php echo esc_html__('Save', 'wp-job-portal'); ?></button></p>
             </form>
 
 <?php elseif ($wpjobportal_tab === 'usage') :
@@ -381,9 +388,9 @@ $wpjobportal_allowed_form = array(
             <?php endforeach; ?>
             <div class="wpjp-ai-card">
                 <table class="wpjp-ai-table">
-                    <thead><tr><th></th><th><?php echo esc_html__('Requests', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Failed', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Tokens', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Cost on your own key', 'wp-job-portal'); ?></th></tr></thead>
+                    <thead><tr><th></th><th><?php echo esc_html__('Requests', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Failed', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Tokens', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Cost on Your Own Key', 'wp-job-portal'); ?></th></tr></thead>
                     <tbody>
-                        <?php foreach (array(__('Today', 'wp-job-portal') => $wpjobportal_day, __('This month', 'wp-job-portal') => $wpjobportal_month) as $wpjobportal_label => $wpjobportal_s) : ?>
+                        <?php foreach (array(__('Today', 'wp-job-portal') => $wpjobportal_day, __('This Month', 'wp-job-portal') => $wpjobportal_month) as $wpjobportal_label => $wpjobportal_s) : ?>
                             <tr>
                                 <th><?php echo esc_html($wpjobportal_label); ?></th>
                                 <td><?php echo esc_html(number_format_i18n($wpjobportal_s['calls'])); ?></td>
@@ -396,7 +403,7 @@ $wpjobportal_allowed_form = array(
                 </table>
             </div>
             <div class="wpjp-ai-card">
-                <h3><?php echo esc_html__('This month by task', 'wp-job-portal'); ?></h3>
+                <h3><?php echo esc_html__('This Month by Task', 'wp-job-portal'); ?></h3>
                 <table class="wpjp-ai-table">
                     <thead><tr><th><?php echo esc_html__('Task', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Requests', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Failed', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Tokens', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Cost', 'wp-job-portal'); ?></th></tr></thead>
                     <tbody>
@@ -416,28 +423,27 @@ $wpjobportal_allowed_form = array(
                     </tbody>
                 </table>
             </div>
-            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>">
+            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>" id="wpjp-ai-f-save">
                 <?php echo wp_kses($wpjobportal_hidden('save'), $wpjobportal_allowed_form); ?>
                 <div class="wpjp-ai-card">
                     <h3><?php echo esc_html__('Limits', 'wp-job-portal'); ?></h3>
                     <p class="wpjp-ai-muted"><?php echo esc_html__('0 means no limit. A limit is checked before a request is sent.', 'wp-job-portal'); ?></p>
-                    <div class="wpjp-ai-row"><label for="ai_usercalls"><?php echo esc_html__('Requests per user per day', 'wp-job-portal'); ?></label><input type="number" min="0" step="1" name="ai_usercalls" id="ai_usercalls" value="<?php echo esc_attr($wpjobportal_budget['usercalls']); ?>"> <span class="wpjp-ai-muted"><?php echo esc_html__('Employers and job seekers; administrators are not limited.', 'wp-job-portal'); ?></span></div>
-                    <div class="wpjp-ai-row"><label for="ai_daycalls"><?php echo esc_html__('Requests per day, whole site', 'wp-job-portal'); ?></label><input type="number" min="0" step="1" name="ai_daycalls" id="ai_daycalls" value="<?php echo esc_attr($wpjobportal_budget['daycalls']); ?>"></div>
-                    <div class="wpjp-ai-row"><label for="ai_daymoney"><?php echo esc_html__('Daily budget, own key (USD)', 'wp-job-portal'); ?></label><input type="number" min="0" step="0.01" name="ai_daymoney" id="ai_daymoney" value="<?php echo esc_attr($wpjobportal_budget['daymoney']); ?>"></div>
-                    <div class="wpjp-ai-row"><label for="ai_monthmoney"><?php echo esc_html__('Monthly budget, own key (USD)', 'wp-job-portal'); ?></label><input type="number" min="0" step="0.01" name="ai_monthmoney" id="ai_monthmoney" value="<?php echo esc_attr($wpjobportal_budget['monthmoney']); ?>"></div>
+                    <div class="wpjp-ai-row"><label for="ai_usercalls"><?php echo esc_html__('Requests per User per Day', 'wp-job-portal'); ?></label><input type="number" min="0" step="1" name="ai_usercalls" id="ai_usercalls" value="<?php echo esc_attr($wpjobportal_budget['usercalls']); ?>"> <span class="wpjp-ai-muted"><?php echo esc_html__('Employers and job seekers; administrators are not limited.', 'wp-job-portal'); ?></span></div>
+                    <div class="wpjp-ai-row"><label for="ai_daycalls"><?php echo esc_html__('Requests per Day, Whole Site', 'wp-job-portal'); ?></label><input type="number" min="0" step="1" name="ai_daycalls" id="ai_daycalls" value="<?php echo esc_attr($wpjobportal_budget['daycalls']); ?>"></div>
+                    <div class="wpjp-ai-row"><label for="ai_daymoney"><?php echo esc_html__('Daily Budget, Own Key (USD)', 'wp-job-portal'); ?></label><input type="number" min="0" step="0.01" name="ai_daymoney" id="ai_daymoney" value="<?php echo esc_attr($wpjobportal_budget['daymoney']); ?>"></div>
+                    <div class="wpjp-ai-row"><label for="ai_monthmoney"><?php echo esc_html__('Monthly Budget, Own Key (USD)', 'wp-job-portal'); ?></label><input type="number" min="0" step="0.01" name="ai_monthmoney" id="ai_monthmoney" value="<?php echo esc_attr($wpjobportal_budget['monthmoney']); ?>"></div>
                     <p><label><input type="checkbox" name="ai_alerts" value="1" <?php checked($wpjobportal_budget['alerts']); ?>> <?php echo esc_html__('E-mail the site administrator at 80% and 100% of a limit', 'wp-job-portal'); ?></label></p>
                 </div>
-                <p><button type="submit" class="button button-primary"><?php echo esc_html__('Save', 'wp-job-portal'); ?></button></p>
             </form>
             <div class="wpjp-ai-card">
-                <h3><?php echo esc_html__('Latest requests', 'wp-job-portal'); ?></h3>
+                <h3><?php echo esc_html__('Latest Requests', 'wp-job-portal'); ?></h3>
                 <table class="wpjp-ai-table">
-                    <thead><tr><th><?php echo esc_html__('When', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Task', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Engine / model', 'wp-job-portal'); ?></th><th><?php echo esc_html__('User', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Result', 'wp-job-portal'); ?></th></tr></thead>
+                    <thead><tr><th><?php echo esc_html__('When', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Task', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Engine / Model', 'wp-job-portal'); ?></th><th><?php echo esc_html__('User', 'wp-job-portal'); ?></th><th><?php echo esc_html__('Result', 'wp-job-portal'); ?></th></tr></thead>
                     <tbody>
                     <?php foreach (WPJOBPORTAL_AI_Usage::recent(25) as $wpjobportal_r) :
                         $wpjobportal_u = $wpjobportal_r->userid ? get_userdata((int) $wpjobportal_r->userid) : null; ?>
                         <tr>
-                            <td><?php echo esc_html($wpjobportal_r->created); ?></td>
+                            <td><?php /* 2026-11-20: site date and time format (was raw 2026-11-19 11:38:41) */ echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string) $wpjobportal_r->created)); ?></td>
                             <td><?php echo esc_html(isset($wpjobportal_tasks[$wpjobportal_r->feature]) ? $wpjobportal_tasks[$wpjobportal_r->feature]['label'] : $wpjobportal_r->feature); ?></td>
                             <td><?php echo esc_html($wpjobportal_r->engine . ' / ' . $wpjobportal_r->model); ?></td>
                             <td><?php echo esc_html($wpjobportal_u ? $wpjobportal_u->user_login : '-'); ?></td>
@@ -450,10 +456,10 @@ $wpjobportal_allowed_form = array(
             </div>
 
 <?php else : /* privacy */ ?>
-            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>">
+            <form method="post" action="<?php echo esc_url($wpjobportal_action); ?>" id="wpjp-ai-f-save">
                 <?php echo wp_kses($wpjobportal_hidden('save'), $wpjobportal_allowed_form); ?>
                 <div class="wpjp-ai-card">
-                    <h3><?php echo esc_html__('Removed before text leaves the site', 'wp-job-portal'); ?></h3>
+                    <h3><?php echo esc_html__('Removed Before Text Leaves the Site', 'wp-job-portal'); ?></h3>
                     <?php foreach (WPJOBPORTAL_AI_Policy::redactionModes() as $wpjobportal_id => $wpjobportal_mode) : ?>
                         <p><label><input type="radio" name="ai_redact" value="<?php echo esc_attr($wpjobportal_id); ?>" <?php checked(WPJOBPORTAL_AI_Policy::redactionMode(), $wpjobportal_id); ?>>
                             <strong><?php echo esc_html($wpjobportal_mode['label']); ?></strong></label><br><span class="wpjp-ai-muted"><?php echo esc_html($wpjobportal_mode['blurb']); ?></span></p>
@@ -461,14 +467,13 @@ $wpjobportal_allowed_form = array(
                     <p class="wpjp-ai-muted"><?php echo esc_html__('Names, e-mail, phone, address and date-of-birth fields of a resume are never sent, at any level.', 'wp-job-portal'); ?></p>
                 </div>
                 <div class="wpjp-ai-card">
-                    <h3><?php echo esc_html__('Notice under the AI buttons', 'wp-job-portal'); ?></h3>
+                    <h3><?php echo esc_html__('Notice Under the AI Buttons', 'wp-job-portal'); ?></h3>
                     <div class="wpjp-ai-row is-wide"><input type="text" name="ai_disclosure" value="<?php echo esc_attr((string) get_option(WPJOBPORTAL_AI_Policy::OPT_NOTICE, '')); ?>" placeholder="<?php echo esc_attr(WPJOBPORTAL_AI_Policy::disclosure()); ?>" style="width:100%"></div>
                     <p class="wpjp-ai-muted"><?php echo esc_html__('Leave empty for the default. Tell people their text is sent to an AI provider; mention it in your privacy policy too.', 'wp-job-portal'); ?></p>
                 </div>
-                <p><button type="submit" class="button button-primary"><?php echo esc_html__('Save', 'wp-job-portal'); ?></button></p>
             </form>
             <div class="wpjp-ai-card">
-                <h3><?php echo esc_html__('Changes to these settings', 'wp-job-portal'); ?></h3>
+                <h3><?php echo esc_html__('Changes to These Settings', 'wp-job-portal'); ?></h3>
                 <table class="wpjp-ai-table"><tbody>
                 <?php foreach (array_slice(WPJOBPORTAL_AI_Policy::journal(), 0, 20) as $wpjobportal_e) :
                     $wpjobportal_u = !empty($wpjobportal_e['user']) ? get_userdata((int) $wpjobportal_e['user']) : null; ?>

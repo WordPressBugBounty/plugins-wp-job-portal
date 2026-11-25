@@ -27,7 +27,7 @@ class WPJOBPORTALpagination {
      * @return int
      */
     static function getOffset(){
-        return (int) self::$_offset;
+        return max(0, (int) self::$_offset);
     }
 
     /**
@@ -56,6 +56,10 @@ class WPJOBPORTALpagination {
         // next query with both statics still unset, producing "LIMIT , " and a
         // SQL syntax error on top of whatever had already gone wrong.
         self::ensureWindow();
+        // Admin lists (2026-11 design): "Rows per page" in the list footer sends per=10|20|50|100.
+        if (is_admin() && isset($_GET['per']) && in_array((string) wp_unslash($_GET['per']), array('10', '20', '50', '100'), true)) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display setting only
+            self::setLimit((int) $_GET['per']);
+        }
 
         if(!is_numeric($wpjobportal_total)) return false;
         $wpjobportal_maybe_page_num = 0;
@@ -75,6 +79,9 @@ class WPJOBPORTALpagination {
             }
             self::setLimit($limit); // number of rows in page
         }
+        // 2.9.2: page 1 at least. A non-numeric pagenum (absint() gives 0) made the offset -10, and every
+        // list then failed with an SQL error ("LIMIT -10, 10") that anyone could cause with a link.
+        $wpjobportal_pagenum = max(1, absint($wpjobportal_pagenum));
         self::$_offset = ( $wpjobportal_pagenum - 1 ) * self::$_limit;
         self::$_currentpage = $wpjobportal_pagenum;
         $wpjobportal_num_of_pages = ceil($wpjobportal_total / self::$_limit);

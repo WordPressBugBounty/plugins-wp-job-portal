@@ -13,7 +13,7 @@
         <!-- top head -->
         <?php ob_start(); ?>
                 <?php echo esc_html(__('Email Templates', 'wp-job-portal')); ?>
-            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES)), '', array(__('Send a test email', 'wp-job-portal') => WPJOBPORTAL_Mail_Health_Notice::test_url())); ?>
+            <?php WPJOBPORTAL_Admin_List_UI::page_head(trim(html_entity_decode(wp_strip_all_tags(ob_get_clean()), ENT_QUOTES)), __('Edit the emails the site sends for each event.', 'wp-job-portal'), array(__('Send a Test Email', 'wp-job-portal') => WPJOBPORTAL_Mail_Health_Notice::test_url())); ?>
         <!-- page content -->
         <div id="wpjobportal-admin-wrapper" class="p0 bg-n bs-n">
             <form method="post" class="emailtemplateform" action="<?php echo esc_url_raw(admin_url("?page=wpjobportal_emailtemplate&task=saveemailtemplate")); ?>">

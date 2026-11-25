@@ -1272,8 +1272,11 @@ function getDataForVisibleField(wpnonce, val, parentf, child, pvalue, cond) {
 }
 
 function isFieldRequired (field_type, field, state, wpnonce) {
+    // 2026-11-24: resume forms pass the posted name, sec_1[ufield_x]. The server knows the field as
+    // ufield_x; the control is still found by its posted name below.
+    var fieldname = String(field).replace(/^sec_\d+\[([^\]]+)\]$/, '$1');
     //jQuery.post(common.ajaxurl, { action: 'wpjobportal_ajax', wpjobportalme: 'fieldordering', task: 'DataForDepandantField', fvalue: val, child: childf, themecall: themecall,js_nonce: common.js_nonce }, function (data) {
-    jQuery.post(common.ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'fieldordering', task: 'isFieldRequired', field:field, '_wpnonce':wpnonce}, function (data) {
+    jQuery.post(common.ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'fieldordering', task: 'isFieldRequired', field:fieldname, '_wpnonce':wpnonce}, function (data) {
         if (data) {
             if (data == 1 && state == 'show' && field_type == 'required') {
                 jQuery('[name="'+field+'"]').attr('data-validation', 'required');

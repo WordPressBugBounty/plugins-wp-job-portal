@@ -133,35 +133,8 @@
             				</div>
             			</div>
             		</div>
-            		<div class="small_box">
-            			<div class="box bgwhite">
-            				<div class="img"><img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/apply-social.png"></div>
-            				<div class="data">
-            					<div class="heading">Apply With Social Media</div>
-            					<div class="detail">WP Job Portal offer a very useful feature for job seeker. Job seeker can apply any job using<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/facebook.png">  Facebook<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/in.png">  Linkedin<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/xing.png">  Xing
-                                </div>
-            				</div>
-            			</div>
-            		</div>
             	</div>
             	<div class="pro_wrapper">
-            		<div class="small_box">
-            			<div class="box bgwhite">
-            				<div class="img"><img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/login-social.png"></div>
-            				<div class="data">
-            					<div class="heading">Login With Social Media</div>
-            					<div class="detail">If user hesitate to register, don’t worry about it, WP Job Portal offer social login to these user.
-                                    WP Job Portal also offer social login of these popular social sites.<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/facebook.png">  Facebook<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/in.png">  Linkedin<br>
-                                    <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/xing.png">  Xing
-                                </div>
-            				</div>
-            			</div>
-            		</div>
             		<div class="small_box">
             			<div class="box bgwhite">
             				<div class="img"><img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/pro/tags.png"></div>

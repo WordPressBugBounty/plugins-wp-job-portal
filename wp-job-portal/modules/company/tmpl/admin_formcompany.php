@@ -29,37 +29,56 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
     <div id="wpjobportaladmin-data">
         <div class="wjpl wjpl-formpage">
             <?php
-            WPJOBPORTAL_Admin_List_UI::top_bar(array(
-                array('label' => __('Companies', 'wp-job-portal'), 'url' => $wpjobportal_backlink),
-                array('label' => $wpjobportal_isedit ? __('Edit company', 'wp-job-portal') : __('Add New Company', 'wp-job-portal')),
-            ));
+            // 2026-11 form mockup: header like the Edit job page.
             $wpjobportal_more = array();
+            $wpjobportal_meta = array();
+            $wpjobportal_logo_url = '';
             if ($wpjobportal_isedit) {
-                $wpjobportal_more[__('View on site', 'wp-job-portal')] = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'company', 'wpjobportallt' => 'viewcompany', 'wpjobportalid' => (int) $wpjobportal_company->id));
-                $wpjobportal_more[__('Jobs of this company', 'wp-job-portal')] = admin_url('admin.php?page=wpjobportal_job&company=' . (int) $wpjobportal_company->id);
-            }
-            WPJOBPORTAL_Admin_List_UI::title_row(
-                $wpjobportal_isedit ? __('Edit company', 'wp-job-portal') : __('Add New Company', 'wp-job-portal'),
-                $wpjobportal_isedit ? (string) $wpjobportal_company->name : __('Fields marked * are required.', 'wp-job-portal'),
-                $wpjobportal_more,
-                array()
-            );
-            if ($wpjobportal_isedit) :
-                $wpjobportal_approval = array(1 => array('ok', __('Approved', 'wp-job-portal')), 0 => array('wait', __('Waiting for approval', 'wp-job-portal')), -1 => array('bad', __('Rejected', 'wp-job-portal')), 3 => array('wait', __('Pending payment', 'wp-job-portal')));
-                $wpjobportal_a = isset($wpjobportal_approval[(int) $wpjobportal_company->status]) ? $wpjobportal_approval[(int) $wpjobportal_company->status] : null;
+                $wpjobportal_more[__('View on Site', 'wp-job-portal')] = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'company', 'wpjobportallt' => 'viewcompany', 'wpjobportalid' => (int) $wpjobportal_company->id));
+                $wpjobportal_more[__('Jobs of This Company', 'wp-job-portal')] = admin_url('admin.php?page=wpjobportal_job&company=' . (int) $wpjobportal_company->id);
+                $wpjobportal_approval = array(1 => array('ok', __('Approved', 'wp-job-portal')), 0 => array('wait', __('Waiting for Approval', 'wp-job-portal')), -1 => array('bad', __('Rejected', 'wp-job-portal')), 3 => array('wait', __('Pending Payment', 'wp-job-portal')));
+                if (isset($wpjobportal_approval[(int) $wpjobportal_company->status])) {
+                    $wpjobportal_meta[] = array('pill' => $wpjobportal_approval[(int) $wpjobportal_company->status][0], 'text' => $wpjobportal_approval[(int) $wpjobportal_company->status][1]);
+                }
                 $wpjobportal_jobs = (int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobs` WHERE companyid = ' . (int) $wpjobportal_company->id);
                 $wpjobportal_owner = (int) $wpjobportal_company->uid ? (string) wpjobportal::$_db->get_var('SELECT CONCAT_WS(" ", first_name, last_name) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_users` WHERE id = ' . (int) $wpjobportal_company->uid) : '';
-                ?>
-                <div class="wjpl-formmeta">
-                    <?php if ($wpjobportal_a) : ?><span class="wjpl-badge wjpl-b-<?php echo esc_attr($wpjobportal_a[0]); ?>"><?php echo esc_html($wpjobportal_a[1]); ?></span><?php endif; ?>
-                    <?php if (trim($wpjobportal_owner) !== '') : ?><span><?php echo esc_html(sprintf(/* translators: %s: person */ __('Owner: %s', 'wp-job-portal'), $wpjobportal_owner)); ?></span><?php endif; ?>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_job&company=' . (int) $wpjobportal_company->id)); ?>"><?php echo esc_html(sprintf(/* translators: %s: number of jobs */ _n('%s job', '%s jobs', $wpjobportal_jobs, 'wp-job-portal'), number_format_i18n($wpjobportal_jobs))); ?></a>
-                </div>
-            <?php endif; ?>
+                if (trim($wpjobportal_owner) !== '') {
+                    /* translators: %s: person */
+                    $wpjobportal_meta[] = array('text' => sprintf(__('Owner: %s', 'wp-job-portal'), $wpjobportal_owner));
+                }
+                /* translators: %s: number of jobs */
+                $wpjobportal_meta[] = array('text' => sprintf(_n('%s job', '%s jobs', $wpjobportal_jobs, 'wp-job-portal'), number_format_i18n($wpjobportal_jobs)), 'url' => admin_url('admin.php?page=wpjobportal_job&company=' . (int) $wpjobportal_company->id));
+                if (!empty($wpjobportal_company->logofilename)) {
+                    $wpjobportal_up = wp_upload_dir();
+                    $wpjobportal_logo_url = $wpjobportal_up['baseurl'] . '/' . WPJOBPORTALincluder::getJSModel('configuration')->getConfigValue('data_directory') . '/data/employer/comp_' . (int) $wpjobportal_company->id . '/logo/' . $wpjobportal_company->logofilename;
+                }
+            } else {
+                $wpjobportal_meta[] = array('text' => __('Not saved yet · it shows on the site when you save it as Approved.', 'wp-job-portal'));
+            }
+            WPJOBPORTAL_Admin_Form_UI::form_top(array(
+                'crumbs' => array(
+                    array('label' => __('Companies', 'wp-job-portal'), 'url' => $wpjobportal_backlink),
+                    array('label' => $wpjobportal_isedit ? __('Edit Company', 'wp-job-portal') : __('Add New Company', 'wp-job-portal')),
+                ),
+                'title' => $wpjobportal_isedit && trim((string) $wpjobportal_company->name) !== '' ? (string) $wpjobportal_company->name : ($wpjobportal_isedit ? __('Edit Company', 'wp-job-portal') : __('Add New Company', 'wp-job-portal')),
+                'logo' => $wpjobportal_logo_url,
+                'initials' => $wpjobportal_isedit ? WPJOBPORTAL_Admin_Form_UI::initials($wpjobportal_company->name) : '',
+                'meta' => $wpjobportal_meta,
+                'more' => $wpjobportal_more,
+            ));
+            ?>
             <form id="company_form" class="wpjobportal-form wpjp-ds-form wjpl-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_company&task=savecompany")); ?>">
                 <div class="wjpl-form-main">
                     <section class="wjpl-card wjpl-fcard" aria-labelledby="wjpl-fs-company">
-                        <h2 id="wjpl-fs-company"><?php echo WPJOBPORTAL_Admin_Form_UI::icon('<path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG icon ?><?php echo esc_html(__('Company details', 'wp-job-portal')); ?></h2>
+                        <div class="wjpl-fhead">
+                            <h2 id="wjpl-fs-company"><?php echo esc_html(__('Company Details', 'wp-job-portal')); ?></h2>
+                            <?php if (current_user_can('manage_options')) : ?>
+                                <span class="wjpl-fhead-note"><?php
+                                    /* translators: %s: link "Forms & fields" */
+                                    echo wp_kses(sprintf(__('Rows follow this site’s company form order · order set in %s', 'wp-job-portal'), '<a href="' . esc_url(admin_url('admin.php?page=wpjobportal_fieldordering&ff=1')) . '">' . esc_html(__('Forms & Fields', 'wp-job-portal')) . '</a>'), array('a' => array('href' => array())));
+                                ?></span>
+                            <?php endif; ?>
+                        </div>
                         <div class="wjpl-fgrid">
                             <?php
                             // The owner is chosen when the company is added (as in 2.7, first).
@@ -81,19 +100,19 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
                 </div>
                 <aside class="wjpl-form-side">
                     <section class="wjpl-card wjpl-fcard wjpl-publish" aria-labelledby="wjpl-fs-publishing">
-                        <h2 id="wjpl-fs-publishing"><?php echo WPJOBPORTAL_Admin_Form_UI::icon('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG icon ?><?php echo esc_html(__('Publishing', 'wp-job-portal')); ?></h2>
+                        <h2 id="wjpl-fs-publishing"><?php echo esc_html(__('Publishing', 'wp-job-portal')); ?></h2>
                         <?php if ($wpjobportal_show_status) : ?>
                             <div class="wjpl-fgrid">
                                 <?php
                                 $wpjobportal_status = array(
-                                    (object) array('id' => 0, 'text' => esc_html(__('Waiting for approval', 'wp-job-portal'))),
+                                    (object) array('id' => 0, 'text' => esc_html(__('Waiting for Approval', 'wp-job-portal'))),
                                     (object) array('id' => 1, 'text' => esc_html(__('Approved', 'wp-job-portal'))),
                                     (object) array('id' => -1, 'text' => esc_html(__('Rejected', 'wp-job-portal'))),
-                                    (object) array('id' => 3, 'text' => esc_html(__('Pending payment', 'wp-job-portal')))
+                                    (object) array('id' => 3, 'text' => esc_html(__('Pending Payment', 'wp-job-portal')))
                                 );
                                 WPJOBPORTAL_Admin_Form_UI::field(array(
                                     'wpjobportal_field' => $wpjobportal_fields['status'],
-                                    'title' => __('Approval status', 'wp-job-portal'),
+                                    'title' => __('Approval Status', 'wp-job-portal'),
                                     'wpjobportal_description' => __('Only approved companies show on the site.', 'wp-job-portal'),
                                     'wpjobportal_content' => WPJOBPORTALformfield::select('status', $wpjobportal_status, $wpjobportal_company ? $wpjobportal_company->status : 1, esc_html(__('Select Status', 'wp-job-portal')), array('class' => 'inputbox one wpjobportal-form-select-field'))
                                 ));
@@ -103,7 +122,7 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
                         <div class="wpjobportal-form-button wjpl-form-acts">
                             <?php
                             if (isset(wpjobportal::$_data[0]->id) || (!WPJOBPORTAL_Monetisation::usable('credits')) ) {
-                                echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);// validate_url() was only checked in edit case
+                                echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);// validate_url() was only checked in edit case
                             }else{
                                 // handle the case of package not defined for employer role
                                 $wpjobportal_subType = wpjobportal::$_config->getConfigValue('submission_type');
@@ -111,12 +130,12 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
                                     $wpjobportal_no_package_needed = 0;
                                     $wpjobportal_result = WPJOBPORTALincluder::getJSModel('credits')->checkIfPackageDefinedForRole(1); // 1 is for employer
                                     if($wpjobportal_result == 0){ // 0 means no package found. so allow the action.
-                                        echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);// validate_url() was only checked in edit case
+                                        echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn')),WPJOBPORTAL_ALLOWED_TAGS);// validate_url() was only checked in edit case
                                     }else{
-                                        echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn', 'credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_company','company_form');")),WPJOBPORTAL_ALLOWED_TAGS);
+                                        echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn', 'credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_company','company_form');")),WPJOBPORTAL_ALLOWED_TAGS);
                                     }
                                 }else{
-                                    echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn', 'credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_company','company_form');")),WPJOBPORTAL_ALLOWED_TAGS);
+                                    echo wp_kses(WPJOBPORTALformfield::button('save', esc_html(__('Save Company', 'wp-job-portal')), array('class' => 'button wpjobportal-form-save-btn', 'credit_userid' => '', 'onclick' => "wpjobportalformpopupAdmin('add_company','company_form');")),WPJOBPORTAL_ALLOWED_TAGS);
                                 }
                             }
                             ?>
@@ -156,7 +175,7 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
             $wpjobportal_multicities = "var multicities = '';";
             if(isset(wpjobportal::$_data[0]->multicity)) 
                 if(!(wpjobportal::$_data[0]->multicity == "[]")) 
-                    $wpjobportal_multicities = "var multicities = ". wpjobportal::$_data[0]->multicity.";";
+                    $wpjobportal_multicities = "var multicities = ". wp_json_encode(json_decode(wpjobportal::$_data[0]->multicity)).";";
             
             $wpjobportal_inline_js_script .= $wpjobportal_multicities;
             $wpjobportal_inline_js_script .= "

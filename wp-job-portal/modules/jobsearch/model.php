@@ -33,13 +33,13 @@ class WPJOBPORTALjobSearchModel {
             $button_style = '100';
         } else {
             if ($wpjobportal_visible_field_count > 3) {
-                $columns = $columnperrow; //
+                $columns = max(1, (int) $columnperrow); // a shortcode attribute: 0 or a non-number stopped the page
                 $wpjobportal_field_width = round(100 / $columns, 2);
                 $button_style = $wpjobportal_field_width;
             } else {
                 $button_style = $wpjobportal_show_adv_button ? 25 : 15;
                 $button_wrap_class = $wpjobportal_show_adv_button ? '' : 'wpjobportal-search-btn-full-width';// to handle button widths ( mainly for horizental style and advnce search diasble case for less then four fields)
-                $wpjobportal_field_columns = $columnperrow; // avoid divide-by-zero
+                $wpjobportal_field_columns = max(1, (int) $columnperrow); // avoid divide-by-zero (0 or a non-number)
                 $wpjobportal_field_width = round((100 - $button_style) / $wpjobportal_field_columns, 2);
             }
         }

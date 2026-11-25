@@ -216,6 +216,11 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
             'getemailfields' => array('ownership' => 'email_applicant'),
             'getemailfieldsjobmanager' => array('ownership' => 'email_applicant'),
             'sendemailtojobseeker' => array('ownership' => 'email_applicant'),
+            // Security (2.9.2, Patchstack 40802): saved jobs are a job seeker's own; any row id sent must be theirs.
+            'getshortlistviewbyjobid' => array('ownership' => 'shortlist_owner'),
+            'getshortlistviewbyjobidjobportal' => array('ownership' => 'shortlist_owner'),
+            'savejobshortlist' => array('ownership' => 'shortlist_owner'),
+            'savejobshortlistjobmanager' => array('ownership' => 'shortlist_owner'),
         );
         $filtered = apply_filters('wpjobportal_core_ajax_policies', $policies);
         return is_array($filtered) ? $filtered : $policies;
@@ -918,6 +923,17 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
             return self::owns_resume(
                 self::normalize_ids(self::request_value('wpjobportal-cb'))
             );
+        }
+        if ($resolver === 'shortlist_owner') {
+            // Security (2.9.2, Patchstack 40802): only a job seeker has saved jobs,
+            // and a row id (slid) in the request has to be one of theirs. The
+            // model also ignores slid and works on (uid, jobid).
+            $user = WPJOBPORTALincluder::getObjectClass('user');
+            if (!is_object($user) || !$user->isjobseeker() || self::current_internal_user_id() < 1) {
+                return false;
+            }
+            $id = self::request_value('slid');
+            return self::is_empty_value($id) || self::owns_records('wj_portal_jobshortlist', array($id));
         }
         if ($resolver === 'user_self') {
             $id = self::request_value('id');

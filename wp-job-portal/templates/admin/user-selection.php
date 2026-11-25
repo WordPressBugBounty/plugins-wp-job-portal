@@ -45,17 +45,17 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
         <div id="userpopupsearch">
             <div class="popup-form-fields-wrp">
                 <div class="popup-form-field search-value">
-                    <input type="text" name="uname" id="uname" placeholder="<?php echo esc_attr(__('Username', "wp-job-portal"));?>" />
+                    <input type="text" name="uname" id="wjp-pop-uname" placeholder="<?php echo esc_attr(__('Username', "wp-job-portal"));?>" />
                 </div>
                 <div class="popup-form-field search-value">
-                    <input type="text" name="name" id="name" placeholder="<?php echo esc_attr(__('Name', 'wp-job-portal'));?>" />
+                    <input type="text" name="name" id="wjp-pop-name" placeholder="<?php echo esc_attr(__('Name', 'wp-job-portal'));?>" />
                 </div>
                 <div class="popup-form-field search-value">
-                    <input type="text" name="email" id="email" placeholder="<?php echo esc_attr(__('Email Address', 'wp-job-portal'));?>"/>
+                    <input type="text" name="email" id="wjp-pop-email" placeholder="<?php echo esc_attr(__('Email Address', 'wp-job-portal'));?>"/>
                 </div>
                 <div class="popup-form-btn-wrp">
                     <input type="submit" class="popup-search-btn" onclick="getUserListAfterSearch()" value="<?php echo esc_attr(__('Search', 'wp-job-portal'));?>" />
-                    <input type="submit" class="popup-reset-btn" onclick="document.getElementById('name').value = '';document.getElementById('uname').value = ''; document.getElementById('email').value = '';getUserListAfterSearch()" value="<?php echo esc_attr(__('Reset', 'wp-job-portal'));?>" />
+                    <input type="submit" class="popup-reset-btn" onclick="document.getElementById('wjp-pop-name').value = '';document.getElementById('wjp-pop-uname').value = ''; document.getElementById('wjp-pop-email').value = '';getUserListAfterSearch()" value="<?php echo esc_attr(__('Reset', 'wp-job-portal'));?>" />
                 </div>
             </div>
         </div>
@@ -69,9 +69,9 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
 // not sending listfor 1 brings all the employer exluding admin
     $wpjobportal_inline_js_script = "
         function updateuserlist(pagenum) {
-            var username = jQuery('input#uname').val();
-                var name = jQuery('input#name').val();
-                var emailaddress = jQuery('input#email').val();
+            var username = jQuery('input#wjp-pop-uname').val();
+                var name = jQuery('input#wjp-pop-name').val();
+                var emailaddress = jQuery('input#wjp-pop-email').val();
                 var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
                 jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'user', task: 'getuserlistajax',name: name, uname: username, email: emailaddress,userlimit: pagenum, listfor: ".esc_attr($wpjobportal_listfor).", '_wpnonce':'". esc_attr(wp_create_nonce("get-user-list-ajax"))."' }, function (data) {
                 if (data) {
@@ -84,9 +84,9 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
         }
 
         function getUserListAfterSearch() {
-            var username = jQuery('input#uname').val();
-            var name = jQuery('input#name').val();
-            var emailaddress = jQuery('input#email').val();
+            var username = jQuery('input#wjp-pop-uname').val();
+            var name = jQuery('input#wjp-pop-name').val();
+            var emailaddress = jQuery('input#wjp-pop-email').val();
             var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'user', task: 'getuserlistajax', name: name, uname: username, email: emailaddress,listfor: ".esc_attr($wpjobportal_listfor).", '_wpnonce':'". esc_attr(wp_create_nonce("get-user-list-ajax"))."'}, function (data) {
                 if (data) {
@@ -136,9 +136,9 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
                 jQuery('img.icon').css('display', 'none');
                 jQuery('div#popup-record-data').css('display', 'block');
                 jQuery('div#full_background').show();
-                var username = jQuery('input#uname').val();
-                var name = jQuery('input#name').val();
-                var emailaddress = jQuery('input#email').val();
+                var username = jQuery('input#wjp-pop-uname').val();
+                var name = jQuery('input#wjp-pop-name').val();
+                var emailaddress = jQuery('input#wjp-pop-email').val();
                 var ajaxurl = '". esc_url_raw(admin_url('admin-ajax.php')) ."';
                 jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'user', task: 'getuserlistajax', name: name, uname: username, email: emailaddress,listfor: ".esc_attr($wpjobportal_listfor).", '_wpnonce':'". esc_attr(wp_create_nonce("get-user-list-ajax"))."'}, function (data) {
                     if (data) {
@@ -154,9 +154,9 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
             jQuery(document).on('submit', 'form#userpopupsearch', function (e) {
                 e.preventDefault();
                 e.preventDefault();
-                var username = jQuery('input#uname').val();
-                var name = jQuery('input#name').val();
-                var emailaddress = jQuery('input#email').val();
+                var username = jQuery('input#wjp-pop-uname').val();
+                var name = jQuery('input#wjp-pop-name').val();
+                var emailaddress = jQuery('input#wjp-pop-email').val();
                 var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
                 jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'user', task: 'getuserlistajax', name: name, uname: username, email: emailaddress, '_wpnonce':'". esc_attr(wp_create_nonce("get-user-list-ajax"))."'}, function (data) {
                     if (data) {
@@ -177,5 +177,7 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
         });
     ";
     wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script );
+    // Enter in a search box runs the search (and no longer submits the form behind the popup).
+    wp_add_inline_script( 'wpjobportal-inline-handle', 'jQuery(document).on("keydown", "#wjp-pop-uname, #wjp-pop-name, #wjp-pop-email", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); getUserListAfterSearch(); } });' );
 ?>
 

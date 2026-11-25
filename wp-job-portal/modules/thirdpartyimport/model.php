@@ -677,6 +677,20 @@ class WPJOBPORTALthirdpartyimportModel {
             // echo "<br>s: ".$source;
             // echo "<br>d: ".$wpjobportal_destination;
 
+            // Security (2.9.2): copy only a real file inside the uploads folder, of a file
+            // type WordPress allows. The path came from WP Job Manager's post meta, so a
+            // value such as <uploads>/../../wp-config.php would have been copied in as a
+            // resume file and could then be downloaded.
+            $wpjobportal_real_source = realpath($source);
+            $wpjobportal_real_base = realpath($base_path);
+            $wpjobportal_type = wp_check_filetype($file_name);
+            if ($wpjobportal_real_source === false || $wpjobportal_real_base === false
+                || strpos(wp_normalize_path($wpjobportal_real_source), trailingslashit(wp_normalize_path($wpjobportal_real_base))) !== 0
+                || empty($wpjobportal_type['ext']) || !is_file($wpjobportal_real_source)) {
+                return;
+            }
+            $source = $wpjobportal_real_source;
+
             // Make sure file exists before moving
             if ( file_exists( $source ) ) {
                 $wpjobportal_result = $filesystem->copy($source, $wpjobportal_destination, true);

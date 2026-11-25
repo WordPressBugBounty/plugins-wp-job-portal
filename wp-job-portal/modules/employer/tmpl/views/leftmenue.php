@@ -25,29 +25,34 @@ $wpjobportal_system           = array('empregister', 'emploginlogout');
 /**
  * Helper function to check if a section should print
  */
-function wpjobportal_section_enabled($wpjobportal_items, $wpjobportal_layout) {
-    foreach ($wpjobportal_items as $wpjobportal_item) {
-        if($wpjobportal_item == 'invoice'){ // handle the case of credit system section
-            // W-10: a free site has nothing to bill
-            if (!WPJOBPORTAL_Monetisation::usable() || (int) wpjobportal::$_config->getConfigValue('submission_type') === 1) {
-                continue;
-            }
-            $wpjobportal_temp_array = [];
-            $wpjobportal_temp_array[] = 'empcredits';
-            $wpjobportal_temp_array[] = 'empcreditlog';
-            $wpjobportal_temp_array[] = 'empratelist';
-            $wpjobportal_temp_array[] = 'emppurchasehistory';
-            foreach ($wpjobportal_temp_array as $wpjobportal_key => $wpjobportal_value) {
-                $wpjobportal_val = wpjobportal_employercheckLinks($wpjobportal_value);
-                if ($wpjobportal_val) {
-                    return true;
+// 2.9.2: its own name, declared once. Both control panels' menus used to declare the same
+// function name, so a page showing both panels (or one panel twice) stopped with a fatal
+// error ("Cannot redeclare").
+if (!function_exists('wpjobportal_employer_section_enabled')) {
+    function wpjobportal_employer_section_enabled($wpjobportal_items, $wpjobportal_layout) {
+        foreach ($wpjobportal_items as $wpjobportal_item) {
+            if($wpjobportal_item == 'invoice'){ // handle the case of credit system section
+                // W-10: a free site has nothing to bill
+                if (!WPJOBPORTAL_Monetisation::usable() || (int) wpjobportal::$_config->getConfigValue('submission_type') === 1) {
+                    continue;
                 }
+                $wpjobportal_temp_array = [];
+                $wpjobportal_temp_array[] = 'empcredits';
+                $wpjobportal_temp_array[] = 'empcreditlog';
+                $wpjobportal_temp_array[] = 'empratelist';
+                $wpjobportal_temp_array[] = 'emppurchasehistory';
+                foreach ($wpjobportal_temp_array as $wpjobportal_key => $wpjobportal_value) {
+                    $wpjobportal_val = wpjobportal_employercheckLinks($wpjobportal_value);
+                    if ($wpjobportal_val) {
+                        return true;
+                    }
+                }
+            }elseif (in_array($wpjobportal_item, $wpjobportal_layout) && wpjobportal_employercheckLinks($wpjobportal_item)) {
+                return true;
             }
-        }elseif (in_array($wpjobportal_item, $wpjobportal_layout) && wpjobportal_employercheckLinks($wpjobportal_item)) {
-            return true;
         }
+        return false;
     }
-    return false;
 }
 
 $wpjobportal_sections = [
@@ -75,7 +80,7 @@ $wpjobportal_sections = [
 $wpjobportal_extensions_printed = false;
 
 foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_section_items) {
-    if (!wpjobportal_section_enabled($wpjobportal_section_items, $wpjobportal_layout)) {
+    if (!wpjobportal_employer_section_enabled($wpjobportal_section_items, $wpjobportal_layout)) {
         continue;
     }
 
@@ -88,7 +93,7 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
      * A heading is printed only once its section has printed something.
      *
      * Whether a section has anything in it was decided up front, by
-     * wpjobportal_section_enabled(); but some of the links are not printed
+     * wpjobportal_employer_section_enabled(); but some of the links are not printed
      * here at all - they are a do_action, and the add-on listening decides
      * for itself whether this person may see them. A recruiter may not see
      * credits or invoices, so Account & Billing announced itself and then
@@ -245,7 +250,7 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
 
             case 'emploginlogout':
                 if (wpjobportal_employercheckLinks('emploginlogout')) {
-                    if (WPJOBPORTALincluder::getObjectClass('user')->isguest() && (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia') || empty($_COOKIE['wpjobportal-socialmedia']))) {
+                    if (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
                         $wpjobportal_thiscpurl = wpjobportal::wpjobportal_makeUrl(['wpjobportalme'=>'employer','wpjobportallt'=>'controlpanel','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()]);
                         $wpjobportal_thiscpurl = wpjobportalphplib::wpJP_safe_encoding($wpjobportal_thiscpurl);
                         $wpjobportal_defaultUrl = wpjobportal::wpjobportal_makeUrl(['wpjobportalme'=>'wpjobportal','wpjobportallt'=>'login','wpjobportalredirecturl'=>$wpjobportal_thiscpurl]);
@@ -258,9 +263,6 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
                             </div>';
                     } else {
                         $wpjobportal_logout_url = wp_logout_url(get_permalink());
-                        if (WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia') && !empty(WPJOBPORTALrequest::cookie('wpjobportal-socialmedia'))) {
-                            $wpjobportal_logout_url = wpjobportal::wpjobportal_makeUrl(['wpjobportalme'=>'sociallogin','task'=>'socialogout','action'=>'wpjobportaltask','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()]);
-                        }
                         echo '<div class="wjportal-cp-list">
                                 <a class="wjportal-list-anchor" href="'. esc_url($wpjobportal_logout_url) .'" title="'. esc_attr(__('Logout','wp-job-portal')).'">
                                     '. wp_kses(wpjobportal_cp_menu_icon('sign-out'), WPJOBPORTAL_ALLOWED_TAGS) .'

@@ -26,13 +26,18 @@ $wpjobportal_system            = array('empresume_rss', 'jsregister', 'jobslogin
 /**
  * Helper function to check if a section should print
  */
-function wpjobportal_section_enabled($wpjobportal_items, $wpjobportal_layout) {
-    foreach ($wpjobportal_items as $wpjobportal_item) {
-        if (wpjobportal_jobseekercheckLinks($wpjobportal_item)) {
-            return true;
+// 2.9.2: its own name, declared once. Both control panels' menus used to declare the same
+// function name, so a page showing both panels (or one panel twice) stopped with a fatal
+// error ("Cannot redeclare").
+if (!function_exists('wpjobportal_jobseeker_section_enabled')) {
+    function wpjobportal_jobseeker_section_enabled($wpjobportal_items, $wpjobportal_layout) {
+        foreach ($wpjobportal_items as $wpjobportal_item) {
+            if (wpjobportal_jobseekercheckLinks($wpjobportal_item)) {
+                return true;
+            }
         }
+        return false;
     }
-    return false;
 }
 
 $wpjobportal_sections = [
@@ -44,7 +49,7 @@ $wpjobportal_sections = [
 ];
 
 foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_section_items) {
-    if (!wpjobportal_section_enabled($wpjobportal_section_items, $wpjobportal_layout)) {
+    if (!wpjobportal_jobseeker_section_enabled($wpjobportal_section_items, $wpjobportal_layout)) {
         continue;
     }
     if ('system' === $wpjobportal_section_key && empty($wpjobportal_extensions_printed)) {
@@ -56,7 +61,7 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
      * A heading is printed only once its section has printed something.
      *
      * Whether a section has anything in it was decided up front, by
-     * wpjobportal_section_enabled(); but some of the links are not printed
+     * wpjobportal_jobseeker_section_enabled(); but some of the links are not printed
      * here at all - they are a do_action, and the add-on listening decides
      * for itself whether this person may see them. A recruiter may not see
      * credits or invoices, so Account & Billing announced itself and then
@@ -270,7 +275,7 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
 
             case 'jobsloginlogout':
                 if (wpjobportal_jobseekercheckLinks($wpjobportal_value)) {
-                    if (WPJOBPORTALincluder::getObjectClass('user')->isguest() && (!WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia') && empty($_COOKIE['wpjobportal-socialmedia']))) {
+                    if (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
                         $wpjobportal_thiscpurl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobseeker','wpjobportallt'=>'controlpanel','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()));
                         $wpjobportal_thiscpurl = wpjobportalphplib::wpJP_safe_encoding($wpjobportal_thiscpurl);
                         $wpjobportal_defaultUrl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal','wpjobportallt'=>'login','wpjobportalredirecturl'=>$wpjobportal_thiscpurl,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()));
@@ -283,9 +288,6 @@ foreach ($wpjobportal_sections as $wpjobportal_section_key => $wpjobportal_secti
                             </div>';
                     } else {
                         $wpjobportal_logout_url = wp_logout_url(get_permalink());
-                        if (WPJOBPORTALrequest::hasCookie('wpjobportal-socialmedia') && !empty(WPJOBPORTALrequest::cookie('wpjobportal-socialmedia'))) {
-                            $wpjobportal_logout_url = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'sociallogin','task'=>'socialogout','action'=>'wpjobportaltask','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()));
-                        }
                         echo '<div class="wjportal-cp-list">
                                 <a class="wjportal-list-anchor" href="'. esc_url($wpjobportal_logout_url) .'" title="'. esc_attr(__('Logout', 'wp-job-portal')).'">
                                     '. wp_kses(wpjobportal_cp_menu_icon('sign-out'), WPJOBPORTAL_ALLOWED_TAGS) .'

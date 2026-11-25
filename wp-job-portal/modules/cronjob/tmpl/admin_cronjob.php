@@ -29,11 +29,11 @@ $wpjobportal_code = function ($text) {
     echo '<div class="wjpl-code"><pre>' . esc_html($text) . '</pre><button type="button" class="wjpl-btn wjpl-btn-sec wjpl-copy">' . esc_html(__('Copy', 'wp-job-portal')) . '</button></div>';
 };
 $tabs = array(
-    'webcron' => array('Webcron.org', 'Configuration Of A Backup Job With'),
-    'wget' => array(__('Wget', 'wp-job-portal'), 'Cron Scheduling Using Wget Most Hosts'),
-    'curl' => array(__('CURL', 'wp-job-portal'), 'Cron Scheduling Using Curl siteground And A Few Other Hosts'),
-    'php' => array(__('PHP Script', 'wp-job-portal'), 'Custom Php Script To Run'),
-    'url' => array(__('Website', 'wp-job-portal'), 'URL For Use With Your Own Scripts And Third Party Services'),
+    'webcron' => array('Webcron.org'),
+    'wget' => array(__('Wget', 'wp-job-portal')),
+    'curl' => array(__('CURL', 'wp-job-portal')),
+    'php' => array(__('PHP Script', 'wp-job-portal')),
+    'url' => array(__('Website', 'wp-job-portal')),
 );
 ?>
 <div id="wpjobportaladmin-wrapper" class="wjpl-page">
@@ -45,7 +45,7 @@ $tabs = array(
         <div class="wjpl">
             <?php
             WPJOBPORTAL_Admin_List_UI::top_bar(WPJOBPORTAL_Admin_List_UI::menu_crumbs());
-            WPJOBPORTAL_Admin_List_UI::title_row(__('Scheduled tasks', 'wp-job-portal'), __('Job alerts run daily through WordPress Cron. Configure an external cron only when the site has low traffic or WordPress Cron is disabled.', 'wp-job-portal'));
+            WPJOBPORTAL_Admin_List_UI::title_row(__('Scheduled Tasks', 'wp-job-portal'), __('Job alerts run daily through WordPress Cron. Configure an external cron only when the site has low traffic or WordPress Cron is disabled.', 'wp-job-portal'));
             WPJOBPORTAL_Admin_List_UI::section_tabs();
             ?>
             <section class="wjpl-card wjpl-cron" aria-label="<?php echo esc_attr(__('Cron Job', 'wp-job-portal')); ?>">
@@ -59,40 +59,41 @@ $tabs = array(
                 <?php endif; ?>
 
                 <div class="wjpl-cron-p" role="tabpanel" id="wjpl-cron-p-webcron" aria-labelledby="wjpl-cron-t-webcron">
-                    <h2><?php echo esc_html__('Configuration Of A Backup Job With', 'wp-job-portal') . ' Webcron.org'; ?></h2>
+                    <?php /* 2026-11-20: help text rewritten for the job alert task; the old text was written for a backup product. */ ?>
+                    <h2><?php echo esc_html(sprintf(/* translators: %s: Webcron.org */ __('Set Up a Task on %s', 'wp-job-portal'), 'Webcron.org')); ?></h2>
                     <dl class="wjpl-cron-dl">
                         <dt><?php echo esc_html__('Cron Job Name', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('Log In To','wp-job-portal') . ' Webcron.org. ' . esc_html__('In The Cron Area','wp-job-portal') . ', ' . esc_html__('Click On The New Cron Button','wp-job-portal') . '. ' . esc_html__('Below You will Find What You Have To Enter At','wp-job-portal') . ' Webcron.orgs' . esc_html__('Interface', 'wp-job-portal'); ?></dd>
+                        <dd><?php echo esc_html(sprintf(/* translators: %s: Webcron.org */ __('Log in to %s, open the Cron area and click New Cron. Then enter the values below. Any name works, for example "Job alerts".', 'wp-job-portal'), 'Webcron.org')); ?></dd>
                         <dt><?php echo esc_html__('Timeout', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('180 Seconds If The Backup Does Not Complete','wp-job-portal') . ', ' . esc_html__('Increase It','wp-job-portal') . '. ' . esc_html__('Most Sites Will Work With A Setting Of 180 Or 600 Here','wp-job-portal') . '. ' . esc_html__('If You Have A Very Big Site Which Takes More Than 5 Minutes To Back Itself Up','wp-job-portal') . ', ' . esc_html__('You Might Consider Using Akeeba Backup Professional And The Native Cli Cron Job Instead','wp-job-portal') . ', ' . esc_html__('As Its Much More Cost-effective.', 'wp-job-portal'); ?></dd>
-                        <dt><?php echo esc_html__('Url You Want To Execute', 'wp-job-portal'); ?></dt>
+                        <dd><?php echo esc_html__('180 seconds. Increase it to 600 only if the task does not finish in time.', 'wp-job-portal'); ?></dd>
+                        <dt><?php echo esc_html__('URL to Call', 'wp-job-portal'); ?></dt>
                         <dd><?php $wpjobportal_code($wpjobportal_url); ?></dd>
                         <dt><?php echo esc_html__('Login', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('Leave This Blank', 'wp-job-portal'); ?></dd>
+                        <dd><?php echo esc_html__('Leave this blank.', 'wp-job-portal'); ?></dd>
                         <dt><?php echo esc_html__('Password', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('Leave This Blank', 'wp-job-portal'); ?></dd>
+                        <dd><?php echo esc_html__('Leave this blank.', 'wp-job-portal'); ?></dd>
                         <dt><?php echo esc_html__('Execution Time', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('Thats The Grid Below The Other Options','wp-job-portal') . '. ' . esc_html__('Select When And How Often You Want Your Cron Job To Run.', 'wp-job-portal'); ?></dd>
+                        <dd><?php echo esc_html__('In the grid below the other options, choose when and how often the task runs. Once a day is enough.', 'wp-job-portal'); ?></dd>
                         <dt><?php echo esc_html__('Alerts', 'wp-job-portal'); ?></dt>
-                        <dd><?php echo esc_html__('If You Have Already Set Up Alert Methods In','wp-job-portal') . ' Webcron.orgs' . esc_html__('Interface','wp-job-portal') . ', ' . esc_html__('We Recommend Choosing An Alert Method Here And Not Checking The only On Error So That You Always Get A Notification When The Backup Cron Job Runs','wp-job-portal') . '. ' . esc_html__('Finally Click On The Submit Button To Finish Setting Up Your Cron Job.', 'wp-job-portal'); ?></dd>
+                        <dd><?php echo esc_html(sprintf(/* translators: %s: Webcron.org */ __('If you have set up alert methods in %s, pick one here and leave "Only on error" unticked, so you hear about every run. Then click Submit to save the task.', 'wp-job-portal'), 'Webcron.org')); ?></dd>
                     </dl>
                 </div>
                 <div class="wjpl-cron-p" role="tabpanel" id="wjpl-cron-p-wget" aria-labelledby="wjpl-cron-t-wget" hidden>
-                    <h2><?php echo esc_html__('Cron Scheduling Using Wget Most Hosts', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('Cron Command with Wget (Most Hosts)', 'wp-job-portal'); ?></h2>
                     <?php $wpjobportal_code('wget --max-redirect=10000 "' . $wpjobportal_url . '" -O - 1>/dev/null 2>/dev/null'); ?>
                 </div>
                 <div class="wjpl-cron-p" role="tabpanel" id="wjpl-cron-p-curl" aria-labelledby="wjpl-cron-t-curl" hidden>
-                    <h2><?php echo esc_html__('Cron Scheduling Using Curl siteground And A Few Other Hosts', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('Cron Command with cURL (SiteGround and Some Other Hosts)', 'wp-job-portal'); ?></h2>
                     <?php $wpjobportal_code('curl "' . $wpjobportal_url . '"'); ?>
                     <p class="wjpl-small"><?php echo esc_html__('Or', 'wp-job-portal'); ?></p>
                     <?php $wpjobportal_code('curl -L --max-redirs 1000 -v "' . $wpjobportal_url . '" 1>/dev/null 2>/dev/null'); ?>
                 </div>
                 <div class="wjpl-cron-p" role="tabpanel" id="wjpl-cron-p-php" aria-labelledby="wjpl-cron-t-php" hidden>
-                    <h2><?php echo esc_html__('Custom Php Script To Run', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('Custom PHP Script to Run', 'wp-job-portal'); ?></h2>
                     <?php $wpjobportal_code($wpjobportal_php); ?>
                 </div>
                 <div class="wjpl-cron-p" role="tabpanel" id="wjpl-cron-p-url" aria-labelledby="wjpl-cron-t-url" hidden>
-                    <h2><?php echo esc_html__('URL For Use With Your Own Scripts And Third Party Services', 'wp-job-portal'); ?></h2>
+                    <h2><?php echo esc_html__('URL for Use with Your Own Scripts and Third Party Services', 'wp-job-portal'); ?></h2>
                     <?php $wpjobportal_code($wpjobportal_url); ?>
                 </div>
             </section>

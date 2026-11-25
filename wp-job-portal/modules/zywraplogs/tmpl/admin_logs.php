@@ -1,290 +1,159 @@
 <?php
-if (!defined('ABSPATH'))
-    die('Restricted Access');
-if (!WPJOBPORTALincluder::getTemplate('templates/admin/header',array('module' => 'zywraplogs'))){
+if (!defined('ABSPATH')) die('Restricted Access');
+/*
+ * AI › Logs (2026-11-20 rebuild, the Jobs list's parts: WPJOBPORTAL_Admin_Jobs_List_UI).
+ * Every AI request (forms, Playground, editor, connection tests) and every Zywrap
+ * account event (key checks, catalogue downloads), newest first, with a real search,
+ * result filter, sort and pages. The old page read only the Zywrap events, and its
+ * Filter and Details buttons showed sample data in a browser alert.
+ * Old version: backups/page-review-2026-11-20/ai/admin_logs.php.
+ */
+WPJOBPORTAL_Admin_Jobs_List_UI::enqueue();
+if (!WPJOBPORTALincluder::getTemplate('templates/admin/header', array('wpjobportal_module' => 'zywraplogs'))) {
     return;
 }
 
-// $query = "CREATE TABLE IF NOT EXISTS `".wpjobportal::$_db->prefix."wj_portal_zywrap_logs` (
-//                   `id` int(11) NOT NULL AUTO_INCREMENT,
-//                   `timestamp` datetime NOT NULL,
-//                   `user_id` bigint(20) DEFAULT NULL,
-//                   `status` varchar(50) NOT NULL,
-//                   `action` varchar(100) NOT NULL,
-//                   `wrapper_code` varchar(255) DEFAULT NULL,
-//                   `model_code` varchar(255) DEFAULT NULL,
-//                   `http_code` int(11) DEFAULT NULL,
-//                   `error_message` text DEFAULT NULL,
-//                   `prompt_tokens` int(11) DEFAULT NULL,
-//                   `completion_tokens` int(11) DEFAULT NULL,
-//                   `total_tokens` int(11) DEFAULT NULL,
-//                   `token_data` text DEFAULT NULL,
-//                   PRIMARY KEY (`id`),
-//                   KEY `user_id` (`user_id`),
-//                   KEY `action_status` (`action`, `status`)
-//                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
-//             wpjobportal::$_db->query($query);
-
-
-
-// Ensure wpjobportal::$_data[0] is retrieved and initialized safely
-$wpjobportal_data = wpjobportal::$_data[0] ?? array();
-
-// Extract logs and summary data with safe fallbacks
-$wpjobportal_logs = $wpjobportal_data['logs'] ?? array();
-   
-// Initialize summary data with default/N/A values, excluding cost.
-$wpjobportal_summary_data = $wpjobportal_data['summary'] ?? array(
-    'runs'    => '0',
-    'errors'  => '0',
-    'model'   => __('N/A (Error)', 'wp-job-portal'),
+$wpjobportal_list = wpjobportal::$_data['ailoglist'];
+$wpjobportal_f = $wpjobportal_list['filter'];
+$wpjobportal_counts = $wpjobportal_list['counts'];
+$wpjobportal_labels = $wpjobportal_list['labels'];
+$wpjobportal_day = $wpjobportal_list['day'];
+$link = function ($args = array()) use ($wpjobportal_f) {
+    $current = $wpjobportal_f;
+    if ($current['view'] === 'all') {
+        $current['view'] = '';
+    }
+    if ($current['sort'] === 'at|-1') {
+        $current['sort'] = '';
+    }
+    return WPJOBPORTAL_Admin_List_UI::url('wpjobportal_zywraplogs', $current, $args);
+};
+$ui = 'WPJOBPORTAL_Admin_Jobs_List_UI';
+$wpjobportal_tabs = array(
+    'all' => __('All', 'wp-job-portal'),
+    'ai' => __('AI Requests', 'wp-job-portal'),
+    'zy' => __('Zywrap Key and Catalogue', 'wp-job-portal'),
 );
+$wpjobportal_any_filter = ($wpjobportal_f['q'] !== '' || $wpjobportal_f['view'] !== 'all' || $wpjobportal_f['result'] !== '');
+$wpjobportal_icon = 'M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9zM19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z';
+
+/* translators: %s: number of log entries */
+$wpjobportal_summary = sprintf(_n('%s entry', '%s entries', $wpjobportal_counts['all'], 'wp-job-portal'), number_format_i18n($wpjobportal_counts['all']));
+/* translators: 1: AI requests in the last 24 hours, 2: how many of them failed */
+$wpjobportal_summary .= '  ·  ' . sprintf(_n('Last 24 hours: %1$s AI request, %2$s failed', 'Last 24 hours: %1$s AI requests, %2$s failed', $wpjobportal_day['runs'], 'wp-job-portal'), number_format_i18n($wpjobportal_day['runs']), number_format_i18n($wpjobportal_day['failed']));
+if ($wpjobportal_day['model'] !== '') {
+    /* translators: %s: AI model name */
+    $wpjobportal_summary .= '  ·  ' . sprintf(__('most used model: %s', 'wp-job-portal'), $wpjobportal_day['model']);
+}
 ?>
-
-<div id="wpjobportaladmin-wrapper">
+<div id="wpjobportaladmin-wrapper" class="wjpl-page">
     <div id="wpjobportaladmin-leftmenu">
-        <?php  WPJOBPORTALincluder::getClassesInclude('wpjobportaladminsidemenu'); ?>
+        <?php WPJOBPORTALincluder::getClassesInclude('wpjobportaladminsidemenu'); ?>
     </div>
-
     <div id="wpjobportaladmin-data">
-        <?php WPJOBPORTAL_Admin_List_UI::legacy_top(); ?>
+        <div class="wjpl wjjl">
+            <?php
+            WPJOBPORTAL_Admin_List_UI::top_bar(WPJOBPORTAL_Admin_List_UI::menu_crumbs());
+            $ui::head(__('AI Logs', 'wp-job-portal'), $wpjobportal_summary);
+            WPJOBPORTAL_Admin_List_UI::section_tabs();
 
-        <?php WPJOBPORTALincluder::getTemplate('templates/admin/pagetitle',array('wpjobportal_module' => 'wpjobportal' , 'wpjobportal_layouts' => 'zywraplogs')); ?>
+            $ui::card_open(__('AI Logs', 'wp-job-portal'));
+            $ui::tabs($wpjobportal_tabs, $wpjobportal_counts, $wpjobportal_f['view'], function ($wpjobportal_key) use ($link) {
+                return $link(array('view' => $wpjobportal_key === 'all' ? null : $wpjobportal_key, 'pagenum' => null));
+            }, __('Log type', 'wp-job-portal'));
+            $ui::filters_open(array('page' => 'wpjobportal_zywraplogs', 'view' => $wpjobportal_f['view'] !== 'all' ? $wpjobportal_f['view'] : '', 'sort' => $wpjobportal_f['sort'] !== 'at|-1' ? $wpjobportal_f['sort'] : ''));
+            $ui::search('q', $wpjobportal_f['q'], __('Search task, user, model or error', 'wp-job-portal'), __('Search the AI logs', 'wp-job-portal'));
+            $ui::select('result', __('Any Result', 'wp-job-portal'), array('ok' => __('Succeeded', 'wp-job-portal'), 'failed' => __('Failed', 'wp-job-portal')), $wpjobportal_f['result']);
+            $ui::reset_link($wpjobportal_any_filter, admin_url('admin.php?page=wpjobportal_zywraplogs'));
+            $ui::sort_menu(array(
+                'at|-1' => __('Newest First', 'wp-job-portal'),
+                'at|1' => __('Oldest First', 'wp-job-portal'),
+            ), $wpjobportal_f['sort'], 'at|-1', function ($sort) use ($link) {
+                return $link(array('sort' => $sort, 'pagenum' => null));
+            });
+            $ui::filters_close();
 
-        <div id="wpjobportal-admin-wrapper" class="wpjobportal-admin-config-wrapper p0 bg-n bs-n wpjobportal-admin-error-log-container">
+            if (!empty($wpjobportal_list['rows'])) :
+                $ui::table_open(array(
+                    array('wjjl-c-job', __('Request', 'wp-job-portal')),
+                    array('wjjl-c-status', __('Result', 'wp-job-portal')),
+                    array('wjjl-c-owner', __('User', 'wp-job-portal')),
+                    array('wjjl-c-num', __('Tokens', 'wp-job-portal')),
+                    array('wjjl-c-num', __('Time and Cost', 'wp-job-portal')),
+                    array('wjjl-c-exp', __('When', 'wp-job-portal')),
+                ), '');
+                foreach ($wpjobportal_list['rows'] as $wpjobportal_r) :
+                    $wpjobportal_is_ai = $wpjobportal_r->src === 'ai';
+                    $wpjobportal_what = (string) $wpjobportal_r->what;
+                    $wpjobportal_label = isset($wpjobportal_labels[$wpjobportal_what]) ? $wpjobportal_labels[$wpjobportal_what] : ucfirst(str_replace('_', ' ', $wpjobportal_what));
+                    $wpjobportal_ok = (int) $wpjobportal_r->ok === 1;
+                    $wpjobportal_detail = trim((string) $wpjobportal_r->detail);
 
-        <div id="wpjobportaladmin-wrapper" class="wpjobportaladmin-wrapper">
+                    $wpjobportal_meta = array();
+                    $wpjobportal_engine = trim((string) $wpjobportal_r->engine . ((string) $wpjobportal_r->model !== '' && (string) $wpjobportal_r->model !== (string) $wpjobportal_r->engine ? ' · ' . $wpjobportal_r->model : ''));
+                    if ($wpjobportal_engine !== '') {
+                        $wpjobportal_meta[] = array('', $wpjobportal_engine);
+                    }
+                    if (!$wpjobportal_is_ai && $wpjobportal_ok && $wpjobportal_detail !== '') {
+                        // A successful Zywrap event keeps a note here ("Imported version: …").
+                        $wpjobportal_meta[] = array('muted', $wpjobportal_detail);
+                    }
+                    $ui::row_open('ailog_' . $wpjobportal_r->src . '_' . (int) $wpjobportal_r->id, (int) $wpjobportal_r->id, '');
+                    $ui::main_cell(array('title' => $wpjobportal_label, 'meta' => $wpjobportal_meta));
 
-            <div class="wpjobportaladmin-body-main">
+                    $wpjobportal_why = '';
+                    if (!$wpjobportal_ok) {
+                        $wpjobportal_why = $wpjobportal_detail !== '' ? $wpjobportal_detail : __('No reason was recorded.', 'wp-job-portal');
+                        if (function_exists('mb_strimwidth')) {
+                            $wpjobportal_why = mb_strimwidth($wpjobportal_why, 0, 140, '…');
+                        }
+                    }
+                    $ui::status_cell($wpjobportal_ok ? 'ok' : 'bad', $wpjobportal_ok ? __('Succeeded', 'wp-job-portal') : __('Failed', 'wp-job-portal'), $wpjobportal_why);
 
-                        <div class="wpjobportal-admin-wrapper">
-                            <div class="wpjobportal-admin-container">
-                                <div class="wpjobportal-summary-grid">
-                                    <div class="wpjobportal-summary-card">
-                                        <div class="wpjobportal-summary-label"><?php echo esc_html( __('Total API Runs (24h)', 'wp-job-portal') ); ?></div>
-                                        <div class="wpjobportal-summary-value"><?php echo esc_html( $wpjobportal_summary_data['runs'] ); ?></div>
-                                    </div>
-                                    <div class="wpjobportal-summary-card">
-                                        <div class="wpjobportal-summary-label"><?php echo esc_html( __('API Errors (24h)', 'wp-job-portal') ); ?></div>
-                                        <div class="wpjobportal-summary-value wpjobportal-error"><?php echo esc_html( $wpjobportal_summary_data['errors'] ); ?></div>
-                                    </div>
-                                    <div class="wpjobportal-summary-card">
-                                        <div class="wpjobportal-summary-label"><?php echo esc_html( __('Top Model Used', 'wp-job-portal') ); ?></div>
-                                        <div class="wpjobportal-summary-value wpjobportal-model"><?php echo esc_html( $wpjobportal_summary_data['model'] ); ?></div>
-                                    </div>
-                                </div>
-                                <div class="wpjobportal-filter-bar">
-                                    <input type="text" placeholder="<?php echo esc_attr( __('Search by Action, User or Wrapper...', 'wp-job-portal') ); ?>" class="wpjobportal-filter-input wpjobportal-search-input" id="wpjobportal-search-input">
+                    $wpjobportal_who = (string) $wpjobportal_r->display_name !== '' ? (string) $wpjobportal_r->display_name : (string) $wpjobportal_r->user_login;
+                    if ($wpjobportal_who !== '') {
+                        $ui::text_cell('wjjl-c-owner', __('User', 'wp-job-portal'), $wpjobportal_who, (string) $wpjobportal_r->user_login !== $wpjobportal_who ? (string) $wpjobportal_r->user_login : '', admin_url('user-edit.php?user_id=' . (int) $wpjobportal_r->wpuid));
+                    } else {
+                        $ui::text_cell('wjjl-c-owner', __('User', 'wp-job-portal'), '', '', '', (int) $wpjobportal_r->wpuid ? __('Deleted user', 'wp-job-portal') : __('Site (no user)', 'wp-job-portal'));
+                    }
 
-                                    <select class="wpjobportal-filter-input wpjobportal-select-input" id="wpjobportal-status-filter">
-                                        <option value=""><?php echo esc_html( __('Filter by Status', 'wp-job-portal') ); ?></option>
-                                        <option value="success"><?php echo esc_html( __('Success', 'wp-job-portal') ); ?></option>
-                                        <option value="error"><?php echo esc_html( __('Error', 'wp-job-portal') ); ?></option>
-                                        <option value="warning"><?php echo esc_html( __('Limited', 'wp-job-portal') ); ?></option>
-                                        <option value="ok"><?php echo esc_html( __('OK/Internal', 'wp-job-portal') ); ?></option>
-                                    </select>
-                                    <button class="wpjobportal-filter-button" id="wpjobportal-apply-filter">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                                          <polygon points="3 4 21 4 14 13 14 20 10 18 10 13 3 4"></polygon>
-                                        </svg>
-                                        <?php echo esc_html( __('Filter', 'wp-job-portal') ); ?>
-                                    </button>
-                                </div>
-                                <table class="wpjobportal-table wpjobportal-table-zywrap-log">
-                                    <thead>
-                                        <tr>
-                                            <th style="width: 60px;"><?php echo esc_html( __('Status', 'wp-job-portal') ); ?></th>
-                                            <th style="width: 15%;"><?php echo esc_html( __('Action & User', 'wp-job-portal') ); ?></th>
-                                            <th style="width: 20%;"><?php echo esc_html( __('Wrapper / Model', 'wp-job-portal') ); ?></th>
-                                            <th style="width: 25%;"><?php echo esc_html( __('Performance & Tokens', 'wp-job-portal') ); ?></th>
-                                            <th style="width: 100px;"><?php echo esc_html( __('Time', 'wp-job-portal') ); ?></th>
-                                            <th class="wpjobportal-text-center" style="width: 40px;"><?php echo esc_html( __('Details', 'wp-job-portal') ); ?></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php
-                                        if ( empty( $wpjobportal_logs ) ) : ?>
-                                            <tr>
-                                                <td colspan="7" class="wpjobportal-text-center">
-                                                    <?php echo esc_html( __('No log entries found or a database error occurred.', 'wp-job-portal') ); ?>
-                                                </td>
-                                            </tr>
-                                        <?php else : ?>
-                                            <?php foreach ( $wpjobportal_logs as $wpjobportal_log ) :
-                                                // Safely retrieve data using the null coalescing operator (??)
-                                                $wpjobportal_http_status = absint($wpjobportal_log['status'] ?? 0); // Assuming status is the HTTP status code
-                                                $wpjobportal_tokens_in = absint($wpjobportal_log['prompt_tokens'] ?? 0);
-                                                $wpjobportal_tokens_out = absint($wpjobportal_log['completion_tokens'] ?? 0);
-                                                $wpjobportal_total_tokens = $wpjobportal_tokens_in + $wpjobportal_tokens_out;
+                    $wpjobportal_in = (int) $wpjobportal_r->tin;
+                    $wpjobportal_out = (int) $wpjobportal_r->tout;
+                    if ((int) $wpjobportal_r->tknown && ($wpjobportal_in + $wpjobportal_out) > 0) {
+                        /* translators: 1: tokens sent, 2: tokens received */
+                        $ui::text_cell('wjjl-c-num', __('Tokens', 'wp-job-portal'), number_format_i18n($wpjobportal_in + $wpjobportal_out), sprintf(__('%1$s in · %2$s out', 'wp-job-portal'), number_format_i18n($wpjobportal_in), number_format_i18n($wpjobportal_out)));
+                    } else {
+                        $ui::text_cell('wjjl-c-num', __('Tokens', 'wp-job-portal'), '', '', '', '—');
+                    }
 
-                                                // Determine status class/text
-                                                $wpjobportal_status_text = $wpjobportal_log['status'];
-                                                $wpjobportal_status_class = 'wpjobportal-status-ok';
-                                                if ($wpjobportal_http_status >= 500 || $wpjobportal_status_text === 'error') {
-                                                    $wpjobportal_status_class = 'wpjobportal-status-error';
-                                                    $wpjobportal_status_text = 'ERR';
-                                                } elseif ($wpjobportal_http_status >= 400 || $wpjobportal_status_text === 'warning') {
-                                                    $wpjobportal_status_class = 'wpjobportal-status-warning';
-                                                    $wpjobportal_status_text = 'LIM';
-                                                } elseif ($wpjobportal_http_status === 200 || $wpjobportal_status_text === 'success') {
-                                                    $wpjobportal_status_class = 'wpjobportal-status-success';
-                                                    $wpjobportal_status_text = 'SUC';
-                                                }
+                    $wpjobportal_speed = $wpjobportal_r->ms !== null && (int) $wpjobportal_r->ms > 0 ? sprintf(/* translators: %s: seconds */ __('%s s', 'wp-job-portal'), number_format_i18n((int) $wpjobportal_r->ms / 1000, 1)) : '';
+                    $wpjobportal_cost = '';
+                    if ($wpjobportal_is_ai && class_exists('WPJOBPORTAL_AI_Usage')) {
+                        if ((string) $wpjobportal_r->funded === WPJOBPORTAL_AI_Usage::FUNDED_ZYWRAP) {
+                            $wpjobportal_cost = WPJOBPORTAL_AI_Usage::fundedLabel($wpjobportal_r->funded);
+                        } elseif ((int) $wpjobportal_r->priced) {
+                            $wpjobportal_cost = WPJOBPORTAL_AI_Usage::money($wpjobportal_r->cost) . ' · ' . __('own key', 'wp-job-portal');
+                        }
+                    }
+                    $ui::text_cell('wjjl-c-num', __('Time and Cost', 'wp-job-portal'), $wpjobportal_speed, $wpjobportal_cost, '', $wpjobportal_cost !== '' ? $wpjobportal_cost : '—');
 
-                                                // Fallback/Simulated data for display strings (if not provided by $wpjobportal_data)
-                                                $wpjobportal_log_id = $wpjobportal_log['id'] ?? $wpjobportal_log['log_id'] ?? 0;
-                                                $action = $wpjobportal_log['action'] ?? __('N/A', 'wp-job-portal');
-                                                $wpjobportal_user = $wpjobportal_log['user'] ?? __('Guest', 'wp-job-portal');
-                                                $wpjobportal_user_id = $wpjobportal_log['user_id'] ?? 0;
-                                                $wpjobportal_wrapper = $wpjobportal_log['wrapper_code'] ?? '-';
-                                                $wpjobportal_model_code = $wpjobportal_log['model_code'] ?? '-';
-                                                $wpjobportal_message = $wpjobportal_log['response_message'] ?? $wpjobportal_log['error_message'] ?? __('Request completed or details N/A.', 'wp-job-portal');
-                                                $wpjobportal_log_timestamp = $wpjobportal_log['timestamp'] ?? null;
-                                                $wpjobportal_time_ago = __('N/A', 'wp-job-portal');
-
-                                                if ( $wpjobportal_log_timestamp ) {
-                                                    // Convert the database timestamp string to a Unix time
-                                                    $wpjobportal_timestamp_unix = strtotime($wpjobportal_log_timestamp);
-
-                                                    // Ensure the timestamp is valid and not in the future
-                                                    if ( $wpjobportal_timestamp_unix && $wpjobportal_timestamp_unix <= current_time('timestamp') ) {
-                                                        $wpjobportal_time_ago = sprintf(
-                                                            /* translators: %s: human time diff timestamp unix current time timestamp */ __('%s ago', 'wp-job-portal'),
-                                                            human_time_diff($wpjobportal_timestamp_unix, current_time('timestamp'))
-                                                        );
-                                                    } else {
-                                                         // If timestamp exists but cannot be calculated (e.g., future time)
-                                                        $wpjobportal_time_ago = esc_html( gmdate('M j, Y H:i', $wpjobportal_timestamp_unix) );
-                                                    }
-                                                }
-
-                                                // We assume the log array might be missing 'status_class', 'status', 'log_id', etc. from the DB,
-                                                // so we derive them above and use the derived variables.
-                                            ?>
-                                        <tr>
-                                            <td>
-                                                <span class="wpjobportal-status-badge <?php echo esc_attr( $wpjobportal_status_class ); ?>">
-                                                    <?php echo esc_html( $wpjobportal_status_text ); ?>
-                                                    <?php if($wpjobportal_http_status >= 400){ ?>
-                                                        <span class="wpjobportal-font-bold"><?php echo esc_html( __('HTTP:', 'wp-job-portal') ); ?></span><span class="wpjobportal-text-error">                                                        <?php echo esc_html( $wpjobportal_http_status ); ?></span>
-                                                    <?php } ?>
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div class="wpjobportal-font-bold wpjobportal-text-gray-800"><?php echo esc_html( $action ); ?></div>
-                                                <div class="wpjobportal-text-sm wpjobportal-text-gray-500" title="<?php echo esc_attr( sprintf( /* translators: %s: user id */ __('User ID: %s', 'wp-job-portal'), $wpjobportal_user_id ) ); ?>">
-                                                    <?php echo esc_html( $wpjobportal_user ); ?>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="wpjobportal-wrapper-model-cell">
-                                                    <div title="<?php echo esc_attr( $wpjobportal_wrapper ); ?>">
-                                                        <span class="wpjobportal-text-xs wpjobportal-font-semibold wpjobportal-text-gray-500"><?php echo esc_html( __('W:', 'wp-job-portal') ); ?></span>
-                                                        <?php echo esc_html( $wpjobportal_wrapper === '-' ? '-' : substr($wpjobportal_wrapper, 0, 28) . '...' ); ?>
-                                                    </div>
-                                                    <div title="<?php echo esc_attr( $wpjobportal_model_code ); ?>">
-                                                        <span class="wpjobportal-text-xs wpjobportal-font-semibold wpjobportal-text-gray-500"><?php echo esc_html( __('M:', 'wp-job-portal') ); ?></span>
-                                                        <?php echo esc_html( $wpjobportal_model_code === '-' ? '-' : substr($wpjobportal_model_code, 0, 28) . '...' ); ?>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="wpjobportal-performance-stats">
-                                                    <?php if ($wpjobportal_total_tokens > 0) : ?>
-                                                        <div class="wpjobportal-token-stats">
-                                                            <span class="wpjobportal-font-bold"><?php echo esc_html( __('Tokens:', 'wp-job-portal') ); ?></span>
-                                                            <span class="wpjobportal-text-gray-700" title="<?php echo esc_attr( sprintf( /* translators: 1: tokens in, 2: tokens out */ __('In: %1$s / Out: %2$s', 'wp-job-portal'), number_format_i18n($wpjobportal_tokens_in), number_format_i18n($wpjobportal_tokens_out) ) ); ?>">
-                                                                <?php echo esc_html( number_format_i18n($wpjobportal_total_tokens) ); ?>
-                                                            </span>
-                                                        </div>
-                                                    <?php else : ?>
-                                                        <span class="wpjobportal-text-gray-400"><?php echo esc_html( __('No tokens recorded', 'wp-job-portal') ); ?></span>
-                                                    <?php endif; ?>
-
-                                                    </div>
-                                            </td>
-                                            <td title="<?php echo esc_attr( $wpjobportal_log['timestamp'] ?? 'N/A' ); ?>" class="wpjobportal-text-gray-600">
-                                                <?php echo esc_html( $wpjobportal_time_ago ); ?>
-                                            </td>
-                                            <td class="wpjobportal-text-center">
-                                                <button class="wpjobportal-details-btn" data-log-id="<?php echo esc_attr( $wpjobportal_log_id ); ?>">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                                                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
-                                                  <circle cx="12" cy="12" r="3"/>
-                                                </svg>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <?php
-                                if (wpjobportal::$_data[1]) {
-                                    WPJOBPORTALincluder::getTemplate('templates/admin/pagination',array('wpjobportal_module' => 'zywrap' , 'pagination' => wpjobportal::$_data[1]));
-                                }
-                                ?>
-                        </div>
-
-            </div>
+                    $wpjobportal_time = strtotime((string) $wpjobportal_r->at);
+                    $ui::text_cell('wjjl-c-exp', __('When', 'wp-job-portal'), $wpjobportal_time ? $ui::date($wpjobportal_r->at) : '', $wpjobportal_time ? date_i18n(get_option('time_format'), $wpjobportal_time) : '', '', '—');
+                    $ui::row_close();
+                endforeach;
+                $ui::table_close();
+            else :
+                $ui::empty_states((int) $wpjobportal_list['total'], (int) $wpjobportal_counts['all'], $link(array('pagenum' => null)), array(
+                    'title' => __('No AI Activity Yet', 'wp-job-portal'),
+                    'text' => __('Each time someone uses an AI button, the Playground or a connection test, it is listed here, with Zywrap key checks and catalogue downloads. Only counts are kept, never the text.', 'wp-job-portal'),
+                    'nomatch' => __('Nothing matches these filters', 'wp-job-portal'),
+                ), admin_url('admin.php?page=wpjobportal_zywraplogs'), $wpjobportal_icon, array('labels' => $wpjobportal_tabs, 'counts' => $wpjobportal_counts, 'view' => $wpjobportal_f['view'], 'url' => $link(array('view' => null, 'pagenum' => null))));
+            endif;
+            $ui::footer($wpjobportal_list['total'], __('entry', 'wp-job-portal'), __('entries', 'wp-job-portal'), function ($page) use ($link) {
+                return $link(array('pagenum' => $page > 1 ? $page : null));
+            });
+            $ui::card_close();
+            ?>
         </div>
     </div>
 </div>
-
-<script>
-/**
- * jQuery implementation for log details and filtering.
- * Wrapped in the WordPress-recommended no-conflict closure.
- */
-jQuery(document).ready(function($) {
-    // Log data map used for the simulated detail view (matching PHP structure above)
-    // IMPORTANT: This static map is purely for simulation and should ideally fetch detailed data via AJAX.
-    const wpjobportal_log_data_map = {
-        '125': { tokens: '<?php echo esc_js('24,024'); ?>', status: '<?php echo esc_js('SUCCESS'); ?>' },
-        '124': { tokens: '<?php echo esc_js('1,234'); ?>', status: '<?php echo esc_js('ERROR'); ?>' },
-        '123': { tokens: '<?php echo esc_js('N/A'); ?>', status: '<?php echo esc_js('LIMITED'); ?>' },
-        '122': { tokens: '<?php echo esc_js('N/A'); ?>', status: '<?php echo esc_js('OK'); ?>' }
-    };
-
-    // Event listener for the Details buttons
-    $('.wpjobportal-details-btn').on('click', function(e) {
-        e.preventDefault();
-
-        const logId = $(this).data('log-id');
-        const row = $(this).closest('tr');
-        const errorDiv = row.find('.wpjobportal-text-error-detail');
-
-        let errorMessage;
-        if (errorDiv.length) {
-            // Use the title attribute for full error message
-            errorMessage = errorDiv.attr('title') || '<?php echo esc_js( __('Error details not explicitly logged.', 'wp-job-portal') ); ?>';
-        } else {
-            errorMessage = '<?php echo esc_js( __('Request completed successfully. Full request/response data would be displayed here.', 'wp-job-portal') ); ?>';
-        }
-
-        const logData = wpjobportal_log_data_map[logId] || { tokens: 'N/A', status: 'N/A' };
-
-        // Construct the detailed message
-        const detailMessage = 
-            '<?php echo esc_js( __('Log ID:', 'wp-job-portal') ); ?> ' + logId +
-            '\n<?php echo esc_js( __('Status', 'wp-job-portal') ); ?> ' + logData.status +
-            '\n<?php echo esc_js( __('Tokens:', 'wp-job-portal') ); ?> ' + logData.tokens +
-            '\n\n--- <?php echo esc_js( __('Error/Detail', 'wp-job-portal') ); ?> ---\n' + errorMessage;
-
-        // Use alert() for simple simulation
-        alert(detailMessage);
-    });
-
-    // Basic filter button functionality (Simulated)
-    $('#wpjobportal-apply-filter').on('click', function(e) {
-        e.preventDefault();
-        
-        const searchVal = $('#wpjobportal-search-input').val();
-        const statusVal = $('#wpjobportal-status-filter').val();
-
-        console.log('<?php echo esc_js( __('Filtering logs:', 'wp-job-portal') ); ?>' + ' Search="' + searchVal + '", Status="' + statusVal + '"');
-        alert('<?php echo esc_js( __('Simulating filter applied.', 'wp-job-portal') ); ?>');
-    });
-});
-</script>

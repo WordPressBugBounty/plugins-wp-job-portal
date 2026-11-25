@@ -28,14 +28,6 @@ $wpjobportal_listing_fields = WPJOBPORTALincluder::getJSModel('fieldordering')->
             <?php
 		break;
     	case 'detail':
-            if(isset($wpjobportal_data->socialprofile)){
-                $wpjobportal_socialprofile = json_decode($wpjobportal_data->socialprofile);
-            }
-            if(isset($wpjobportal_socialprofile)){
-                $wpjobportal_data->first_name = isset($wpjobportal_data->first_name) ? $wpjobportal_data->first_name : $wpjobportal_socialprofile->first_name;
-                $wpjobportal_data->last_name = isset($wpjobportal_data->last_name) ? $wpjobportal_data->last_name : $wpjobportal_socialprofile->last_name;
-                $wpjobportal_data->applicationtitle = isset($wpjobportal_data->applicationtitle) ? $wpjobportal_data->applicationtitle : $wpjobportal_socialprofile->email;
-            }
     		?>
 			<div class="wpjobportal-resume-cnt-wrp">
                 <div class="wpjobportal-resume-middle-wrp">

@@ -14,9 +14,16 @@ class WPJOBPORTALformhandler {
      * Handle Form request
      */
 
+    /*
+     * Security (2.9.2, Patchstack 40801): both triggers compare the raw value
+     * exactly. They used the sanitized value, which sanitize_text_field() trims,
+     * so "wpjobportal " (or "wpjobportaltask ") still dispatched while each
+     * controller's own check - the raw value - did not see a form post or a
+     * task and drew its layout, admin screens included. Now a request either
+     * matches both or neither.
+     */
     function checkFormRequest() {
-        $wpjobportal_formrequest = WPJOBPORTALrequest::getVar('form_request', 'post');
-        if ($wpjobportal_formrequest == 'wpjobportal') {
+        if (WPJOBPORTALrequest::raw('form_request', 'post') === 'wpjobportal') {
             $this->dispatch('form');
         }
     }
@@ -26,8 +33,7 @@ class WPJOBPORTALformhandler {
      */
 
     function checkDeleteRequest() {
-        $wpjobportal_action = WPJOBPORTALrequest::getVar('action', 'get');
-        if ($wpjobportal_action == 'wpjobportaltask') {
+        if (WPJOBPORTALrequest::raw('action', 'get') === 'wpjobportaltask') {
             $this->dispatch('task');
         }
     }
@@ -149,20 +155,30 @@ class WPJOBPORTALformhandler {
         wpjobportal::$_data['sanitized_args']['wpjobportal_nonce'] = esc_html(
             wp_create_nonce('wpjobportal_nonce')
         );
-        WPJOBPORTALincluder::include_file($wpjobportal_module);
 
-        $wpjobportal_class = 'WPJOBPORTAL' . $wpjobportal_module . 'Controller';
-        if (!class_exists($wpjobportal_class)) {
-            WPJOBPORTAL_Route_Registry_Service::record_denial(
-                $wpjobportal_module,
-                $wpjobportal_task,
-                $wpjobportal_channel,
-                'controller_missing'
-            );
-            return;
+        // Loading a controller runs its constructor, which draws the layout the
+        // request names unless the controller sees a form post or a task. A task
+        // never wants that page, so no layout is drawn while the controller is
+        // loaded here, whatever that controller (or an add-on's) checks itself.
+        WPJOBPORTALincluder::$wpjobportal_hold_layouts = true;
+        try {
+            WPJOBPORTALincluder::include_file($wpjobportal_module);
+
+            $wpjobportal_class = 'WPJOBPORTAL' . $wpjobportal_module . 'Controller';
+            if (!class_exists($wpjobportal_class)) {
+                WPJOBPORTAL_Route_Registry_Service::record_denial(
+                    $wpjobportal_module,
+                    $wpjobportal_task,
+                    $wpjobportal_channel,
+                    'controller_missing'
+                );
+                return;
+            }
+
+            $wpjobportal_object = new $wpjobportal_class();
+        } finally {
+            WPJOBPORTALincluder::$wpjobportal_hold_layouts = false;
         }
-
-        $wpjobportal_object = new $wpjobportal_class();
         if (!method_exists($wpjobportal_object, $wpjobportal_task)
             || !is_callable(array($wpjobportal_object, $wpjobportal_task))
         ) {

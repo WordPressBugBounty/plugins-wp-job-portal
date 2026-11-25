@@ -415,6 +415,8 @@ class WPJOBPORTALCompanyModel {
             'from' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $wpjobportal_get('from')) ? $wpjobportal_get('from') : '',
             'to' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $wpjobportal_get('to')) ? $wpjobportal_get('to') : '',
             'sort' => $wpjobportal_get('sort'),
+            // Rows per page; empty = the site's default page size.
+            'per' => in_array($wpjobportal_get('per'), array('10', '20', '50', '100'), true) ? $wpjobportal_get('per') : '',
         );
         $wpjobportal_sorts = array('name' => 'company.name', 'created' => 'company.created', 'loc' => 'city.name', 'jobs' => 'totaljobs');
         $wpjobportal_sort_parts = explode('|', $wpjobportal_filter['sort']);
@@ -453,6 +455,9 @@ class WPJOBPORTALCompanyModel {
         $wpjobportal_counts = array_map('absint', (array) $wpjobportal_db->get_row('SELECT ' . implode(', ', $wpjobportal_count_cols) . " FROM `" . $wpjobportal_prefix . "companies` AS company", ARRAY_A));
 
         $wpjobportal_total = absint($wpjobportal_db->get_var('SELECT COUNT(company.id)' . $wpjobportal_from . ' WHERE 1=1' . $wpjobportal_view_sql . $wpjobportal_filters_sql));
+        if ($wpjobportal_filter['per'] !== '') {
+            WPJOBPORTALpagination::setLimit((int) $wpjobportal_filter['per']);
+        }
         WPJOBPORTALpagination::getPagination($wpjobportal_total);
 
         $wpjobportal_has_departments = in_array('departments', (array) wpjobportal::$_active_addons, true);
@@ -460,7 +465,7 @@ class WPJOBPORTALCompanyModel {
         $wpjobportal_closed = WPJOBPORTALincluder::getJSModel('jobstatus')->getClosedStatusIds();
         $wpjobportal_closed_in = implode(',', $wpjobportal_closed ? $wpjobportal_closed : array(0));
         $wpjobportal_rows = (array) $wpjobportal_db->get_results(
-            "SELECT company.id, company.uid, company.name, company.alias, company.url, company.contactemail, company.logofilename,
+            "SELECT company.id, company.uid, company.name, company.alias, company.url, company.contactemail, company.logofilename, company.tagline, company.description,
                 company.city, company.created, company.status, company.hits, company.isfeaturedcompany, company.startfeatureddate,
                 company.endfeatureddate, company.params, CONCAT(company.alias, '-', company.id) AS aliasid,
                 CONCAT_WS(' ', owner.first_name, owner.last_name) AS ownername, owner.emailaddress AS owneremail,
@@ -1495,6 +1500,11 @@ class WPJOBPORTALCompanyModel {
         if (!is_numeric($wpjobportal_id))
             return false;
         $wpjobportal_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
+        // Security (2.9.2): a visitor or an account with no portal role (uid 0) owns no company.
+        // Companies a visitor posted, or imported ones, are stored with uid 0 and matched it.
+        if (absint($wpjobportal_uid) < 1) {
+            return false;
+        }
         $query = "SELECT company.id
         FROM `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company
         WHERE company.uid = " . (int) ($wpjobportal_uid) . "

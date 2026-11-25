@@ -45,6 +45,11 @@ class WPJOBPORTALCityController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')
@@ -102,7 +107,7 @@ class WPJOBPORTALCityController {
         $wpjobportal_pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('city')->publishUnpublish($wpjobportal_ids, 1); //  for publish
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'city');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_city&wpjobportallt=cities&countryid=" . esc_attr($wpjobportal_countryid) . "&stateid=" . esc_attr($wpjobportal_stateid)));
         if ($wpjobportal_pagenum)
@@ -125,7 +130,7 @@ class WPJOBPORTALCityController {
         $wpjobportal_pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('city')->publishUnpublish($wpjobportal_ids, 0); //  for unpublish
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'city');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_city&wpjobportallt=cities&countryid=" . esc_attr($wpjobportal_countryid) . "&stateid=" . esc_attr($wpjobportal_stateid)));
         if ($wpjobportal_pagenum)

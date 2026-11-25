@@ -57,7 +57,7 @@ class WPJOBPORTAL_Onboarding_Service {
 
         $items[] = self::item(
             'mode',
-            __('Choose an operating mode', 'wp-job-portal'),
+            __('Choose an Operating Mode', 'wp-job-portal'),
             WPJOBPORTAL_Product_Mode_Service::is_selected()
                 ? sprintf(
                     /* translators: %s: wpjobportal product mode service get label mode */ __('%s is selected.', 'wp-job-portal'),
@@ -66,7 +66,7 @@ class WPJOBPORTAL_Onboarding_Service {
                 : __('Choose Careers & ATS or Job Marketplace intentionally; existing-site compatibility remains unchanged until then.', 'wp-job-portal'),
             WPJOBPORTAL_Product_Mode_Service::is_selected(),
             admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=quickstart'),
-            __('Review mode', 'wp-job-portal')
+            __('Review Mode', 'wp-job-portal')
         );
 
         if ($is_marketplace) {
@@ -75,13 +75,13 @@ class WPJOBPORTAL_Onboarding_Service {
             $registration_enabled = '1' === (string) self::configuration_value('showemployerlink', '0');
             $items[] = self::item(
                 'employer_registration',
-                __('Configure employer registration', 'wp-job-portal'),
+                __('Configure Employer Registration', 'wp-job-portal'),
                 $employer_enabled && $registration_enabled
                     ? __('The employer area and employer registration are enabled.', 'wp-job-portal')
                     : __('Enable the employer area and decide whether employers may register.', 'wp-job-portal'),
                 $employer_enabled && $registration_enabled,
                 admin_url('admin.php?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=employers'),
-                __('Review employer settings', 'wp-job-portal')
+                __('Review Employer Settings', 'wp-job-portal')
             );
         }
 
@@ -90,7 +90,7 @@ class WPJOBPORTAL_Onboarding_Service {
         // be completed properly until a city list exists.
         $items[] = self::item(
             'cities',
-            __('Load the city list', 'wp-job-portal'),
+            __('Load the City List', 'wp-job-portal'),
             $city_count > 0
                 ? sprintf(
                     /* translators: %d: city count */ _n('%d city is available to choose from.', '%d cities are available to choose from.', $city_count, 'wp-job-portal'),
@@ -99,12 +99,12 @@ class WPJOBPORTAL_Onboarding_Service {
                 : self::city_prompt(),
             $city_count > 0,
             admin_url('admin.php?page=wpjobportal_city&wpjobportallt=loadaddressdata'),
-            $city_count > 0 ? __('Review locations', 'wp-job-portal') : __('Load address data', 'wp-job-portal')
+            $city_count > 0 ? __('Review Locations', 'wp-job-portal') : __('Load Address Data', 'wp-job-portal')
         );
 
         $items[] = self::item(
             'company',
-            $is_marketplace ? __('Approve the first company', 'wp-job-portal') : __('Complete the company profile', 'wp-job-portal'),
+            $is_marketplace ? __('Approve the First Company', 'wp-job-portal') : __('Complete the company profile', 'wp-job-portal'),
             $company_count > 0
                 ? sprintf(
                     /* translators: %d: company count */ _n('%d approved company is available.', '%d approved companies are available.', $company_count, 'wp-job-portal'),
@@ -117,23 +117,23 @@ class WPJOBPORTAL_Onboarding_Service {
             $company_count > 0
                 ? admin_url('admin.php?page=wpjobportal_company')
                 : admin_url('admin.php?page=wpjobportal_company&wpjobportallt=formcompany'),
-            $company_count > 0 ? __('Review companies', 'wp-job-portal') : __('Add company', 'wp-job-portal')
+            $company_count > 0 ? __('Review Companies', 'wp-job-portal') : __('Add Company', 'wp-job-portal')
         );
 
         $items[] = self::item(
             'portal_page',
-            __('Configure the main portal page', 'wp-job-portal'),
+            __('Configure the Main Portal Page', 'wp-job-portal'),
             $page_status['complete']
                 ? __('The configured default page is published and contains WP Job Portal content.', 'wp-job-portal')
                 : $page_status['message'],
             $page_status['complete'],
             admin_url('admin.php?page=wpjobportal_configuration&wpjobportallt=configurations'),
-            __('Review page settings', 'wp-job-portal')
+            __('Review Page Settings', 'wp-job-portal')
         );
 
         $items[] = self::item(
             'job',
-            __('Publish the first job', 'wp-job-portal'),
+            __('Publish the First Job', 'wp-job-portal'),
             $job_count > 0
                 ? sprintf(/* translators: %d: job count */ _n('%d published job is available.', '%d published jobs are available.', $job_count, 'wp-job-portal'), $job_count)
                 : __('Create and publish a real job so candidates can apply.', 'wp-job-portal'),
@@ -141,18 +141,18 @@ class WPJOBPORTAL_Onboarding_Service {
             $job_count > 0
                 ? admin_url('admin.php?page=wpjobportal_job')
                 : admin_url('admin.php?page=wpjobportal_job&wpjobportallt=formjob'),
-            $job_count > 0 ? __('Review jobs', 'wp-job-portal') : __('Add job', 'wp-job-portal')
+            $job_count > 0 ? __('Review Jobs', 'wp-job-portal') : __('Add Job', 'wp-job-portal')
         );
 
         $items[] = self::item(
             'applications',
-            $is_marketplace ? __('Verify the application workflow', 'wp-job-portal') : __('Review the candidate workflow', 'wp-job-portal'),
+            $is_marketplace ? __('Verify the Application Workflow', 'wp-job-portal') : __('Review the Candidate Workflow', 'wp-job-portal'),
             $application_count > 0
                 ? sprintf(/* translators: %d: application count */ _n('%d application has been received.', '%d applications have been received.', $application_count, 'wp-job-portal'), $application_count)
                 : __('No application has been received yet. Use a separate candidate account when testing this step.', 'wp-job-portal'),
             $application_count > 0,
             admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=applications'),
-            __('Review job applications', 'wp-job-portal')
+            __('Review Job Applications', 'wp-job-portal')
         );
 
         $completed = 0;

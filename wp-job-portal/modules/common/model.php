@@ -1033,15 +1033,10 @@ class WPJOBPORTALCommonModel {
         //     $wpjobportal_data['roleid'] = 2;
         // }
 
-        // Security: a posted socialid/socialmedia used to create a row with no
-        // WordPress owner bound to any social id the browser chose. Social Login
-        // is discontinued; only a trusted social identity may take this branch,
-        // and there is none (WPJOBPORTALuser::trustedSocialId()).
-        WPJOBPORTALincluder::getClassesInclude('user'); // not loaded yet on some requests (admin tasks such as Make default): calling it unloaded was a fatal error
-        if(WPJOBPORTALuser::trustedSocialId() !== ''){
-            $wpjobportal_data['uid'] = "";
-            $wpjobportal_data['socialmedia'] = $wpjobportal_data['socialmedia'];
-        } else {
+        // Security: the portal row always belongs to the signed-in WordPress user.
+        // A posted socialid/socialmedia used to create a row with no WordPress
+        // owner; Social Login is removed (2.9.2) and both are always empty.
+        {
             $currentuser = get_userdata(get_current_user_id());
             $wpjobportal_data['socialid'] = '';
             $wpjobportal_data['socialmedia'] = '';
@@ -1080,24 +1075,6 @@ class WPJOBPORTALCommonModel {
             return WPJOBPORTAL_SAVE_ERROR;
         }
 
-	if (WPJOBPORTALrequest::hasCookie('first_name')){
-		wpjobportalphplib::wpJP_setcookie('first_name' , '' , time() + 0 , COOKIEPATH);
-		if ( SITECOOKIEPATH != COOKIEPATH ){
-		wpjobportalphplib::wpJP_setcookie('first_name' , '' , time() + 0 , SITECOOKIEPATH);
-		}
-	}
-	if (WPJOBPORTALrequest::hasCookie('last_name')){
-		wpjobportalphplib::wpJP_setcookie('last_name' , '', time() + 0 , COOKIEPATH);
-		if ( SITECOOKIEPATH != COOKIEPATH ){
-		wpjobportalphplib::wpJP_setcookie('last_name' , '', time() + 0 , SITECOOKIEPATH);
-		}
-	}
-	if (WPJOBPORTALrequest::hasCookie('email')){
-		wpjobportalphplib::wpJP_setcookie('email' , '', time() + 0 , COOKIEPATH);
-		if ( SITECOOKIEPATH != COOKIEPATH ){
-		wpjobportalphplib::wpJP_setcookie('email' , '', time() + 0 , SITECOOKIEPATH);
-		}
-	}
         return WPJOBPORTAL_SAVED;
     }
 
@@ -1184,8 +1161,12 @@ class WPJOBPORTALCommonModel {
                         WHERE country.enabled = 1 AND city.enabled = 1";
             $query .= " AND city.id =" . (int) ($city);
 
-
-            $wpjobportal_result[] = wpjobportaldb::get_row($query);
+            // 2.9.2: a city that no longer exists (or is disabled) is skipped; it used to add null to the
+            // list, which the city field could not show.
+            $wpjobportal_row = wpjobportaldb::get_row($query);
+            if ($wpjobportal_row) {
+                $wpjobportal_result[] = $wpjobportal_row;
+            }
         }
         if(!empty($wpjobportal_result)){
             return wp_json_encode($wpjobportal_result);
@@ -2201,9 +2182,10 @@ class WPJOBPORTALCommonModel {
     function getRecordIdsForCurrentPage($wpjobportal_job_ids_list, $page_num) {
         $current_records_to_show = '';
         if($wpjobportal_job_ids_list !=''){
-            if(!is_numeric($page_num) ){ // handle no page(first page)
+            if(!is_numeric($page_num) || (int) $page_num < 1){ // handle no page(first page); 0 or less gave a negative offset
                 $page_num = 1;
             }
+            $page_num = (int) $page_num;
             // make an array
             $wpjobportal_job_id_list_arrray = array_map('intval', explode(',', $wpjobportal_job_ids_list)); // Convert to array of integers
 

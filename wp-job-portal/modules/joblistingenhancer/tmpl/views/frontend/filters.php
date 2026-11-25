@@ -404,7 +404,16 @@ $wpjobportal_filters_settings = array(
 );
 wp_register_script('wpjobportal-job-filters', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/wpjobportal-job-filters.js', array('jquery'), wpjobportal_asset_version('includes/js/wpjobportal-job-filters.js'), false);
 wp_add_inline_script('wpjobportal-job-filters', 'var wpjpJobFilters = ' . wp_json_encode($wpjobportal_filters_settings) . ';', 'before');
-wp_print_scripts('wpjobportal-job-filters');
 wp_register_style('wpjobportal-job-filters', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportal-job-filters.css', array(), wpjobportal_asset_version('includes/css/wpjobportal-job-filters.css'));
-wp_print_styles('wpjobportal-job-filters');
+// 2026-11-24: a block theme renders the page content before the page head. Printing here then put
+// jQuery in the body, after the head's scripts that need it (common.js, Chosen, the city search,
+// the form validator), so they all failed with "jQuery is not defined". Before the head, enqueue:
+// WordPress prints jQuery first. After it (classic themes) or in an AJAX/REST render, print as before.
+if (!did_action('wp_head') && !wp_doing_ajax() && !(defined('REST_REQUEST') && REST_REQUEST)) {
+    wp_enqueue_script('wpjobportal-job-filters');
+    wp_enqueue_style('wpjobportal-job-filters');
+} else {
+    wp_print_scripts('wpjobportal-job-filters');
+    wp_print_styles('wpjobportal-job-filters');
+}
 ?>

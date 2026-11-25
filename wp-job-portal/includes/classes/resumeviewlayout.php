@@ -508,7 +508,14 @@ class WPJOBPORTALResumeViewlayout {
                         $wpjobportal_data_directory = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
                         $wpjobportal_img = $wpjobportal_wpdir['baseurl'] . '/' . $wpjobportal_data_directory . '/data/jobseeker/resume_' . wpjobportal::$_data[0]['personal_section']->id . '/photo/' . wpjobportal::$_data[0]['personal_section']->photo;
                     }
-                    $wpjobportal_html .= '<img alt="' . esc_attr__('Resume photo', 'wp-job-portal') . '" src="' . esc_url($wpjobportal_img) . '" />';
+                    // 2026-11-23 C32: in the admin, no photo = the initials circle the lists use (the site keeps its picture).
+                    if (wpjobportal::$_data[0]['personal_section']->photo == '' && is_admin() && !wp_doing_ajax()) {
+                        $wpjobportal_ps = wpjobportal::$_data[0]['personal_section'];
+                        $wpjobportal_ini = WPJOBPORTAL_Admin_Jobs_List_UI::initials(trim((isset($wpjobportal_ps->first_name) ? $wpjobportal_ps->first_name : '') . ' ' . (isset($wpjobportal_ps->last_name) ? $wpjobportal_ps->last_name : '')));
+                        $wpjobportal_html .= '<span class="wjpl-resume-initials" aria-hidden="true">' . esc_html($wpjobportal_ini !== '' ? $wpjobportal_ini : '?') . '</span>';
+                    } else {
+                        $wpjobportal_html .= '<img alt="' . esc_attr__('Resume photo', 'wp-job-portal') . '" src="' . esc_url($wpjobportal_img) . '" />';
+                    }
                     $wpjobportal_html .= '</div>';
                 }
             }
@@ -664,7 +671,14 @@ class WPJOBPORTALResumeViewlayout {
                         $wpjobportal_data_directory = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
                         $wpjobportal_img = $wpjobportal_wpdir['baseurl'] . '/' . $wpjobportal_data_directory . '/data/jobseeker/resume_' . wpjobportal::$_data[0]['personal_section']->id . '/photo/' . wpjobportal::$_data[0]['personal_section']->photo;
                     }
-                    $wpjobportal_html .= '<img alt="' . esc_attr__('Resume photo', 'wp-job-portal') . '" src="' . esc_url($wpjobportal_img) . '" />';
+                    // 2026-11-23 C32: in the admin, no photo = the initials circle the lists use (the site keeps its picture).
+                    if (wpjobportal::$_data[0]['personal_section']->photo == '' && is_admin() && !wp_doing_ajax()) {
+                        $wpjobportal_ps = wpjobportal::$_data[0]['personal_section'];
+                        $wpjobportal_ini = WPJOBPORTAL_Admin_Jobs_List_UI::initials(trim((isset($wpjobportal_ps->first_name) ? $wpjobportal_ps->first_name : '') . ' ' . (isset($wpjobportal_ps->last_name) ? $wpjobportal_ps->last_name : '')));
+                        $wpjobportal_html .= '<span class="wjpl-resume-initials" aria-hidden="true">' . esc_html($wpjobportal_ini !== '' ? $wpjobportal_ini : '?') . '</span>';
+                    } else {
+                        $wpjobportal_html .= '<img alt="' . esc_attr__('Resume photo', 'wp-job-portal') . '" src="' . esc_url($wpjobportal_img) . '" />';
+                    }
                     $wpjobportal_html .= '</div>';
                 }
             }
@@ -805,6 +819,10 @@ class WPJOBPORTALResumeViewlayout {
 
     function getRowForView($wpjobportal_text, $wpjobportal_value, &$wpjobportal_i,$wpjobportal_themecall=null,$full=0) {
         $wpjobportal_html = '';
+        // 2026-11-23 C29: in the admin, an empty value shows a muted dash instead of nothing (the site is unchanged).
+        if (is_admin() && !wp_doing_ajax() && trim(wp_strip_all_tags((string) $wpjobportal_value)) === '' && strpos((string) $wpjobportal_value, '<img') === false) {
+            $wpjobportal_value = '<span class="wjpl-na">&mdash;</span>';
+        }
         if(null != $wpjobportal_themecall){
             if(1!=$full){
                 if ($wpjobportal_i == 0 || $wpjobportal_i % 2 == 0) {

@@ -208,7 +208,7 @@ if(isset(wpjobportal::$_data[2][$wpjobportal_mapfield]) && wpjobportal::$_data[2
             $wpjobportal_multicities = "var multicities = '';";
             if(isset(wpjobportal::$_data['filter']['city'])) 
                 if(!(wpjobportal::$_data['filter']['city'] == "[]")) 
-                    $wpjobportal_multicities = "var multicities = ". wpjobportal::$_data['filter']['city'].";";
+                    $wpjobportal_multicities = "var multicities = ". wp_json_encode(json_decode(wpjobportal::$_data['filter']['city'])).";";
             
             $wpjobportal_inline_js_script .= $wpjobportal_multicities;
             $wpjobportal_inline_js_script .= "

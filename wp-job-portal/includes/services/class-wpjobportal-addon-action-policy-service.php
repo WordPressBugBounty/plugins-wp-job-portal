@@ -370,6 +370,29 @@ class WPJOBPORTAL_Addon_Action_Policy_Service {
     }
 
     /**
+     * Whether a field is in both the query string and the POST body with
+     * different values.
+     *
+     * @param string $field
+     * @return bool
+     */
+    private static function field_conflicts($field) {
+        // phpcs:disable WordPress.Security.NonceVerification -- compared only, never used.
+        if (!isset($_GET[$field]) || !isset($_POST[$field])) {
+            return false;
+        }
+        $get = wp_unslash($_GET[$field]);
+        $post = wp_unslash($_POST[$field]);
+        // phpcs:enable WordPress.Security.NonceVerification
+        $norm = function ($v) {
+            $v = array_map('strval', (array) $v);
+            sort($v);
+            return $v;
+        };
+        return $norm($get) !== $norm($post);
+    }
+
+    /**
      * Request fields that can name the record an add-on mutation targets.
      *
      * Legacy add-on links do not share one identifier name: the message
@@ -442,6 +465,11 @@ class WPJOBPORTAL_Addon_Action_Policy_Service {
         if ($role === 'administrator') {
             return false;
         }
+        // Security (2.9.2): an account the administrator disabled may not use the
+        // add-on routes either (Core's policy already refuses it).
+        if (is_object($user) && method_exists($user, 'isdisabled') && $user->isdisabled()) {
+            return false;
+        }
         if ($role === 'employer_or_administrator') {
             return is_object($user) && method_exists($user, 'isemployer') && $user->isemployer();
         }
@@ -512,6 +540,10 @@ class WPJOBPORTAL_Addon_Action_Policy_Service {
 
             $value = WPJOBPORTALrequest::getVar($field);
             if ($rule['type'] === 'optional_id') {
+                // Security (2.9.2): absint() of an array is 1, so id[]=0 passed as "a valid id".
+                if (is_array($value)) {
+                    return false;
+                }
                 if ($value !== null && $value !== '' && absint($value) < 1) {
                     return false;
                 }
@@ -541,6 +573,15 @@ class WPJOBPORTAL_Addon_Action_Policy_Service {
 
         $ids = array();
         foreach (self::target_id_fields() as $field) {
+            // Security (2.9.2): this reads the query string first (getVar), while a
+            // save controller binds the POST body. An id sent once in each (your
+            // own record in the URL, someone else's in the form) was authorized
+            // for one record and saved into the other - Pro's Multi Resume let a
+            // job seeker take over any resume this way. Core's policy already
+            // refuses such requests; so does this one now.
+            if (self::field_conflicts($field)) {
+                return false;
+            }
             $candidate = WPJOBPORTALrequest::getVar($field);
             if ($candidate === null || $candidate === '') {
                 continue;
@@ -627,30 +668,42 @@ class WPJOBPORTAL_Addon_Action_Policy_Service {
      * carries it as `fd`. Both name the folder whose contents are edited.
      */
     private static function owns_folder($uid) {
-        $folder_id = 0;
+        // Security (2.9.2): every folder field the request carries must be the
+        // caller's. This stopped at the first one (folderid) while the
+        // controller removes from `fd`, so an employer could pass their own
+        // folder as folderid and another employer's as fd.
+        $folder_ids = array();
         foreach (array('folderid', 'fd') as $field) {
+            if (self::field_conflicts($field)) {
+                return false;
+            }
             $candidate = WPJOBPORTALrequest::getVar($field);
-            if (is_array($candidate)) {
-                $candidate = reset($candidate);
+            if ($candidate === null || $candidate === '') {
+                continue;
             }
-            if (absint($candidate) > 0) {
-                $folder_id = absint($candidate);
-                break;
+            if (is_array($candidate) || absint($candidate) < 1) {
+                return false;
             }
+            $folder_ids[] = absint($candidate);
         }
-        if ($folder_id < 1) {
+        if (empty($folder_ids)) {
             return false;
         }
 
         global $wpdb;
         $table = $wpdb->prefix . 'wj_portal_folders';
-        $sql = $wpdb->prepare(
-            "SELECT COUNT(id) FROM %i WHERE id = %d AND uid = %d",
-            $table,
-            $folder_id,
-            $uid
-        );
-        return absint(wpjobportaldb_direct::get_var($sql)) > 0;
+        foreach (array_unique($folder_ids) as $folder_id) {
+            $sql = $wpdb->prepare(
+                "SELECT COUNT(id) FROM %i WHERE id = %d AND uid = %d",
+                $table,
+                $folder_id,
+                $uid
+            );
+            if (absint(wpjobportaldb_direct::get_var($sql)) < 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static function deny($module, $task, $channel, $reason) {

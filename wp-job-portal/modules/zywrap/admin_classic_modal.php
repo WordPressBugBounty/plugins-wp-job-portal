@@ -547,7 +547,7 @@ if (!defined('ABSPATH')) die('Restricted Access');
                 <div class="wpjobportal-setup-notice">
                     <span class="dashicons dashicons-warning" style="font-size: 24px; color: #d63638;"></span>
                     <a href="<?php echo esc_url(admin_url("admin.php?page=wpjobportal_zywrap&wpjobportallt=zywrap")); ?>">
-                        <?php echo esc_html(__('Action Needed: Please sync the Wrapper Catalog (Step 2) in settings.', 'wp-job-portal')); ?>
+                        <?php echo esc_html(__('The Zywrap catalogue is not downloaded yet. Open AI settings and press "Download the catalogue".', 'wp-job-portal')); ?>
                     </a>
                 </div>
                 <?php endif; ?>

@@ -113,17 +113,17 @@ class WPJOBPORTAL_Marketplace_Design_Compatibility_Service {
     private static function admin_screens() {
         return array(
             'wpjobportal_marketplacesuite' => array(
-                'title' => __('Marketplace Suite', 'wp-job-portal'),
+                'title' => __('Payments Overview', 'wp-job-portal'),
                 'action_label' => __('Manage Packages', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_package'),
             ),
             'wpjobportal_marketplace_trust' => array(
                 'title' => __('Trust & Safety', 'wp-job-portal'),
-                'action_label' => __('Marketplace Overview', 'wp-job-portal'),
+                'action_label' => __('Payments Overview', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_marketplacesuite'),
             ),
             'wpjobportal_marketplace_commerce' => array(
-                'title' => __('Marketplace Reports', 'wp-job-portal'),
+                'title' => __('Sales Reports', 'wp-job-portal'),
                 'action_label' => __('Manage Packages', 'wp-job-portal'),
                 'action_url' => admin_url('admin.php?page=wpjobportal_package'),
             ),

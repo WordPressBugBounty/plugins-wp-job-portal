@@ -868,6 +868,27 @@ class WPJOBPORTALwpjobportalwidgetsModel {
         $wpjobportal_default_logoPath = WPJOBPORTALincluder::getJSModel('common')->getDefaultImage('employer');
 
 
+        /*
+         * Security (2.9.2, Wordfence report): these come from the [wpjobportal_jobsonmap] shortcode's
+         * attributes, which anyone who may write a post (a Contributor) can set. They were put into the
+         * inline script and the map's style attribute as they were, so "1;alert(1)" ran as code and
+         * '1" onmouseover="...' broke out of the attribute. Each one is a number: the two show
+         * switches 0 or 1, the height in pixels, the zoom level 1-21.
+         */
+        $wpjobportal_company = ((int) $wpjobportal_company === 1) ? 1 : 0;
+        $wpjobportal_category = ((int) $wpjobportal_category === 1) ? 1 : 0;
+        $wpjobportal_moduleheight = absint($wpjobportal_moduleheight);
+        if ($wpjobportal_moduleheight < 1) {
+            $wpjobportal_moduleheight = 300;
+        }
+        $wpjobportal_mapzoom = absint($wpjobportal_mapzoom);
+        if ($wpjobportal_mapzoom < 1 || $wpjobportal_mapzoom > 21) {
+            $wpjobportal_mapzoom = 10;
+        }
+        // Inside a JS string in the script below.
+        $wpjobportal_logopath = esc_js(esc_url($wpjobportal_logopath));
+        $wpjobportal_default_logoPath = esc_js(esc_url($wpjobportal_default_logoPath));
+
         $wpjobportal_html = '';
         if($wpjobportal_mappingservice == "gmap"){
             $wpjobportal_filekey = WPJOBPORTALincluder::getJSModel('common')->getGoogleMapApiAddress();
@@ -879,8 +900,8 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             wp_enqueue_script( 'wpjobportal-ol-script', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/ol.min.js', array(), wpjobportal_asset_version('includes/js/ol.min.js'), false );
             wp_enqueue_style('wpjobportal-ol-style', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/ol.min.css', array(), wpjobportal_asset_version('includes/css/ol.min.css'));
         }
-        $wpjobportal_default_longitude = wpjobportal::$_config->getConfigurationByConfigName('default_longitude');
-        $wpjobportal_default_latitude = wpjobportal::$_config->getConfigurationByConfigName('default_latitude');
+        $wpjobportal_default_longitude = (float) wpjobportal::$_config->getConfigurationByConfigName('default_longitude');
+        $wpjobportal_default_latitude = (float) wpjobportal::$_config->getConfigurationByConfigName('default_latitude');
         if($wpjobportal_showtitle == 1){
             $wpjobportal_html .= '
             <div id="tp_heading" class="wjportal-mod-heading">
@@ -888,18 +909,21 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             </div>';
         }
             if ($wpjobportal_jobs) {
-                $wpjobportal_html .= '<div id="map-canvas" class="map-canvas-module" style="height:'.$wpjobportal_moduleheight.'px;width:100%;"></div>';
+                $wpjobportal_html .= '<div id="map-canvas" class="map-canvas-module" style="height:'.(int) $wpjobportal_moduleheight.'px;width:100%;"></div>';
                 if($wpjobportal_mappingservice == "gmap"){
                     wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
                     wp_enqueue_script( 'wpjobportal-inline-handle' );
                     // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Google's default map marker, used only when the map has no icon of its own.
                     $wpjobportal_inline_js_script = '
                     var jobsarray = '.wp_json_encode($wpjobportal_jobs).';
-                    var showCategory = '.$wpjobportal_category.';
-                    var showCompany = '.$wpjobportal_company.';
+                    var showCategory = '.(int) $wpjobportal_category.';
+                    var showCompany = '.(int) $wpjobportal_company.';
+                    /* Job data goes into the info window as HTML: escape & < > " and the apostrophe (code 39) as numeric entities. */
+                    var wpjpMapEscRe = new RegExp("[&<>" + String.fromCharCode(34, 39) + "]", "g");
+                    function wpjpMapEsc(s){ return String(s == null ? "" : s).replace(wpjpMapEscRe, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 
                     var map = new google.maps.Map(document.getElementById("map-canvas"), {
-                      zoom: '.esc_attr($wpjobportal_mapzoom).',
+                      zoom: '.(int) $wpjobportal_mapzoom.',
                       center: new google.maps.LatLng('.$wpjobportal_default_latitude.','.$wpjobportal_default_longitude.'),
                     });
                     var markers = [];
@@ -946,16 +970,16 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                         return function() {
                           var markerContent = "<div class=\'wjportal-jobs-list-map\'><div class=\'wjportal-jobs-list\'>";
                           if(jobObject.companylogo != ""){
-                            markerContent += "<div class=\'wjportal-jobs-logo\'><img src=\''.$wpjobportal_logopath.'"+jobObject.companyid+"/logo/"+jobObject.companylogo+"\' ></div>";
+                            markerContent += "<div class=\'wjportal-jobs-logo\'><img src=\''.$wpjobportal_logopath.'"+wpjpMapEsc(jobObject.companyid)+"/logo/"+wpjpMapEsc(jobObject.companylogo)+"\' ></div>";
                           }else{
                             markerContent += "<div class=\'wjportal-jobs-logo\'><img src=\''.$wpjobportal_default_logoPath.'\' ></div>";
                           }
                           markerContent += "<div class=\'wjportal-jobs-cnt\'>";
                           if(showCompany == 1){
-                           markerContent += "<div class=\'wjportal-jobs-data\'><a href=\'#\' class=\'wjportal-companyname\'>" + jobObject.companyname + "</a></div>";
+                           markerContent += "<div class=\'wjportal-jobs-data\'><a href=\'#\' class=\'wjportal-companyname\'>" + wpjpMapEsc(jobObject.companyname) + "</a></div>";
                           }
                           if(showCategory == 1){
-                            markerContent += "<div class=\'wjportal-jobs-data\'><a href=\'#\' class=\'wjportal-job-title\'>"+jobObject.title+"</a></div><div class=\'wjportal-jobs-data\'><span class=\'wjportal-jobs-data-txt\'>"+jobObject.cat_title+"</span></div></div></div></div>";
+                            markerContent += "<div class=\'wjportal-jobs-data\'><a href=\'#\' class=\'wjportal-job-title\'>"+wpjpMapEsc(jobObject.title)+"</a></div><div class=\'wjportal-jobs-data\'><span class=\'wjportal-jobs-data-txt\'>"+wpjpMapEsc(jobObject.cat_title)+"</span></div></div></div></div>";
                           }
                           infowindow.setContent(markerContent);
                           infowindow.open(map, marker);
@@ -984,8 +1008,8 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 wp_enqueue_script( 'wpjobportal-inline-handle' );
                 $wpjobportal_inline_js_script = '
                             osmMap = null;
-                            var showCategory = '.$wpjobportal_category.';
-                            var showCompany = '.$wpjobportal_company.';
+                            var showCategory = '.(int) $wpjobportal_category.';
+                            var showCompany = '.(int) $wpjobportal_company.';
                             var default_latitude = parseFloat('.$wpjobportal_default_latitude.');
                             var default_longitude = parseFloat('.$wpjobportal_default_longitude.');
                             var coordinate = [default_longitude,default_latitude];
@@ -1001,7 +1025,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                             }
                             osmMap.setView(new ol.View({
                                 center: ol.proj.fromLonLat(coordinate),
-                                zoom: '.esc_attr($wpjobportal_mapzoom).'
+                                zoom: '.(int) $wpjobportal_mapzoom.'
                             }));
                             // For showing multiple marker on map
                             var jobsarray = '.wp_json_encode($wpjobportal_jobs).';

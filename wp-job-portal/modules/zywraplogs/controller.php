@@ -15,11 +15,11 @@ class WPJOBPORTALzywraplogsController {
 
         $wpjobportal_layout = WPJOBPORTALrequest::getLayout('wpjobportallt', null, 'logs');
         
-        if (self::canaddfile()) {
+        if (self::canaddfile($wpjobportal_layout)) {
             switch ($wpjobportal_layout) {
                 case 'admin_logs':
                 case 'logs':
-                    WPJOBPORTALincluder::getJSModel('zywraplogs')->wpjobportalGetLogsData();
+                    WPJOBPORTALincluder::getJSModel('zywraplogs')->getAdminLogList(); // 2026-11-20: both AI tables (was wpjobportalGetLogsData, Zywrap events only)
                     break;
                 default:
                     exit;
@@ -35,17 +35,22 @@ class WPJOBPORTALzywraplogsController {
         }
     }
 
-    function canaddfile() {
-        $nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
-        if ( wp_verify_nonce( $nonce_value, 'wpjobportal_nonce') ) {
-            if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')
-                return false;
-            elseif (isset($_GET['action']) && $_GET['action'] == 'wpjobportaltask')
-                return false;
-            else
-                return true;
+    /*
+     * Security (2.9.2, Patchstack 40801): the AI logs are an admin screen. This
+     * check did not look at the layout and said yes to every plain request, so
+     * ?wpjobportalme=zywraplogs&wpjobportallt=admin_logs on any page with a
+     * WP Job Portal shortcode drew the admin screen, side menu and notification
+     * bell for a visitor. Now only inside wp-admin, for a user allowed to open
+     * the WP Job Portal admin, and never while a form post or task is handled.
+     */
+    function canaddfile($wpjobportal_layout = '') {
+        if (WPJOBPORTALrequest::raw('form_request', 'post') === 'wpjobportal' || WPJOBPORTALrequest::raw('action', 'get') === 'wpjobportaltask') {
+            return false;
         }
-        return true;
+        if (!is_admin() || strpos((string) $wpjobportal_layout, 'admin_') !== 0) {
+            return false;
+        }
+        return WPJOBPORTALincluder::current_user_can_see_admin();
     }
 }
 $WPJOBPORTALzywraplogsController = new WPJOBPORTALzywraplogsController();

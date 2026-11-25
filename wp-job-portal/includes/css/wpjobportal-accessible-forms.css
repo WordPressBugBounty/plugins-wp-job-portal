@@ -642,3 +642,10 @@ div.wjportal-add-job-form .wjportal-form-value.wpjp-has-chosen,
 .wjportal-form-needs-company p {
     margin: 0 0 0.5rem;
 }
+
+/* 2026-11-20 Conditional fields ("show this field when <parent> is <value>") on the site forms.
+   The show/hide script toggles .visible on the row (visible = hidden, an old name), but the rule that
+   hides it lives in style.css, which these redesigned forms no longer load: the child field always showed.
+   Search forms keep showing every field, as before. */
+.wjportal-form-row.visible.js-form-custm-flds-wrp { display: none; }
+.wjportal-search-job-form .wjportal-form-row.visible.js-form-custm-flds-wrp { display: grid; }

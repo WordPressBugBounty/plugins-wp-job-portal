@@ -5,7 +5,7 @@
 		<div class="wpjobportal-temp-sample-data-heading" >
 			<h1> <?php
 					if(wpjobportal::$_data['flag'] == 1){
-						echo esc_html(__('Demo data has been successfully imported','wp-job-portal')).' .';
+						echo esc_html(__('Demo Data Has Been Successfully Imported','wp-job-portal')).' .';
 					}else{
 						echo esc_html(__('Please select the right demo data to import','wp-job-portal')).' !';
 					}

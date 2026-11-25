@@ -111,7 +111,7 @@ $wpjobportal_data = wpjobportal::$_data[0];
                             <?php echo esc_html($wpjobportal_data['totalemployer']->totalemployer); ?>
                         </td>
                         <td>
-                            <?php echo '-'; ?>
+                            <span class="wjpl-na">&mdash;</span>
                         </td>
                     </tr>
                     <tr>
@@ -122,7 +122,7 @@ $wpjobportal_data = wpjobportal::$_data[0];
                             <?php echo esc_html($wpjobportal_data['totaljobseeker']->totaljobseeker); ?>
                         </td>
                         <td>
-                            <?php echo '-'; ?>
+                            <span class="wjpl-na">&mdash;</span>
                         </td>
                     </tr>
                 </tbody>

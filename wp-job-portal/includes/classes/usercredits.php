@@ -14,6 +14,14 @@ class WPJOBPORTALUserCredits {
         $wpjobportal_id = WPJOBPORTALRequest::getVar('id');
         $wpjobportal_payment = WPJOBPORTALRequest::getVar('payment');
         $wpjobportal_actionid = WPJOBPORTALRequest::getVar('actiona');
+        // Security (2.9.2): this popup action is open to everyone (wp_ajax_nopriv) and its
+        // only check was common.js_nonce, which every page prints, visitors included. The
+        // add-ons then took the owner from the record, so a visitor could feature (or reset
+        // the featuring of) any resume, job or company, and send its e-mail. Now only an
+        // administrator, or the signed-in owner of that record, may act on it.
+        if (!current_user_can('manage_options') && !$this->callerOwnsRecord($wpjobportal_actionname, $wpjobportal_id)) {
+            return false;
+        }
         switch ($wpjobportal_actionname) {
             case 'featured_company':
             $wpjobportal_result = apply_filters('wpjobportal_addons_company_credit_featurecompany',$wpjobportal_id,$wpjobportal_actionid,false,$wpjobportal_payment);
@@ -29,6 +37,34 @@ class WPJOBPORTALUserCredits {
                 break;
         }
         return $wpjobportal_result;
+    }
+
+    /**
+     * Whether the signed-in portal user owns the record a popup action names.
+     * A visitor (portal uid 0) owns nothing, so records stored with uid 0 (a
+     * visitor's job, an import) are not theirs either.
+     *
+     * @param string $wpjobportal_actionname featured_company, featured_job, featured_resume or copy_job.
+     * @param mixed  $wpjobportal_id         Record id from the request.
+     * @return bool
+     */
+    private function callerOwnsRecord($wpjobportal_actionname, $wpjobportal_id) {
+        $wpjobportal_tables = array(
+            'featured_company' => 'wj_portal_companies',
+            'featured_job' => 'wj_portal_jobs',
+            'copy_job' => 'wj_portal_jobs',
+            'featured_resume' => 'wj_portal_resume',
+        );
+        $wpjobportal_uid = absint(WPJOBPORTALincluder::getObjectClass('user')->uid());
+        $wpjobportal_id = absint($wpjobportal_id);
+        if ($wpjobportal_uid < 1 || $wpjobportal_id < 1 || !isset($wpjobportal_tables[$wpjobportal_actionname])) {
+            return false;
+        }
+        $wpjobportal_owner = wpjobportal::$_db->get_var(wpjobportal::$_db->prepare(
+            'SELECT uid FROM `' . wpjobportal::$_db->prefix . $wpjobportal_tables[$wpjobportal_actionname] . '` WHERE id = %d',
+            $wpjobportal_id
+        ));
+        return $wpjobportal_owner !== null && absint($wpjobportal_owner) === $wpjobportal_uid;
     }
 
     function getUserCreditsDetailForAction($wpjobportal_actionname) {

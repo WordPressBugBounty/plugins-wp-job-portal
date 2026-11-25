@@ -335,6 +335,10 @@ class WPJOBPORTAL_Update_Client {
             'site_url' => home_url(),
             'channel' => self::channel(),
             'products' => $products,
+            // 2.9.2: the store withholds an add-on release whose "requires Core" is newer than this, so a
+            // site is not offered (say) Pro 1.1.2, which needs Core 2.9.2, while it still runs 2.9.1. Without
+            // it the store could only offer the file and hope (2.9.1 and earlier did not send it).
+            'core_version' => defined('WPJOBPORTAL_VERSION') ? WPJOBPORTAL_VERSION : '',
         );
 
         // A token, when a recent activation left one, and the key as well. The

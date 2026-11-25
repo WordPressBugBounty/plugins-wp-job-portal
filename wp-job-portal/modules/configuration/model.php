@@ -472,7 +472,7 @@ class WPJOBPORTALconfigurationModel {
                         $wpjobportal_html .= '<li class="wpjobportal-child"><a href="?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=general_setting#googlemapadsense" class="jslm_text">'.  esc_html(__("Map" , 'wp-job-portal')) .'</a></li>';
                     }
                     $wpjobportal_html .= '<li class="wpjobportal-child"><a href="?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=general_setting#offline" class="jslm_text">'.  esc_html(__("Offline" , 'wp-job-portal')) .'</a></li>
-                    <li class="wpjobportal-child"><a href="?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=general_setting#terms" class="jslm_text">'.  esc_html(__("Terms And Conditions" , 'wp-job-portal')) .'</a></li>
+                    <li class="wpjobportal-child"><a href="?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=general_setting#terms" class="jslm_text">'.  esc_html(__("Terms and Conditions" , 'wp-job-portal')) .'</a></li>
                     <li class="wpjobportal-child"><a href="?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=general_setting#url-settings" class="jslm_text">'.  esc_html(__("URL Settings" , 'wp-job-portal')) .'</a></li>
                 </ul>
             </li>
@@ -625,18 +625,6 @@ class WPJOBPORTALconfigurationModel {
                         $wpjobportal_url = $plugininfo['url'];
                         $wpjobportal_html .= '<li class="disabled-menu">
                                     <span class="wpjobportaladmin-text">'. esc_html(__('Social Share' , 'wp-job-portal')).'</span>
-                                    <a href="'. esc_url($wpjobportal_url).'" class="jslm_text">'. esc_html($wpjobportal_text).'</a>
-                                 </li>';
-                    }
-                    if(in_array('sociallogin', wpjobportal::$_active_addons)){
-                        $wpjobportal_html .= '<li class="wpjobportal-child"><a href="admin.php?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=social_share#facebook" class="jslm_text">'.  esc_html(__("Facebook" , 'wp-job-portal')) .'</a></li>
-                        <li class="wpjobportal-child"><a href="admin.php?page=wpjobportal_configuration&wpjobportallt=configurations&wpjpconfigid=social_share#linkedin" class="jslm_text">'.  esc_html(__("Linkedin" , 'wp-job-portal')) .'</a></li>';
-                    } else {
-                        $plugininfo = wpjobportal_checkWPJPPluginInfo('wp-job-portal-sociallogin/wp-job-portal-sociallogin.php');
-                        $wpjobportal_text = $plugininfo['text'];
-                        $wpjobportal_url = $plugininfo['url'];
-                        $wpjobportal_html .= '<li class="disabled-menu">
-                                    <span class="wpjobportaladmin-text">'. esc_html(__('Social Login' , 'wp-job-portal')).'</span>
                                     <a href="'. esc_url($wpjobportal_url).'" class="jslm_text">'. esc_html($wpjobportal_text).'</a>
                                  </li>';
                     }

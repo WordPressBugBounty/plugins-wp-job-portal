@@ -78,7 +78,10 @@ class WPJOBPORTALuploads {
                     $wpjobportal_path = $wpjobportal_path . '/employer/job_'.$this->entitey_id.'/custom_uploads';
                 }elseif($this->uploadfor == 'resume'){
                     $wpjobportal_path = $wpjobportal_path . '/jobseeker/resume_'.$this->entitey_id.'/custom_uploads';
-                }elseif($this->uploadfor == 'profile'){
+                }elseif($this->uploadfor == 'profile' || $this->uploadfor == 'user'){
+                    // 2.9.2: the profile's custom fields upload as 'user'. That had no folder, so the
+                    // file landed in the data folder itself, which then got a deny-all .htaccess:
+                    // on Apache every logo and photo under it stopped loading.
                     $wpjobportal_path = $wpjobportal_path . '/profile/profile_'.$this->entitey_id.'/custom_uploads';
                 }else{
 

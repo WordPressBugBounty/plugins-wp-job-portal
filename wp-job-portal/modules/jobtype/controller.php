@@ -37,6 +37,11 @@ class WPJOBPORTALJobtypeController {
     }
 
     function canaddfile($wpjobportal_layout) {
+        // Security (2.9.2, Patchstack 40801): an admin screen only for a user allowed to open the WP Job Portal admin
+        // (is_admin() is also true on admin-ajax.php, for visitors too).
+        if (strpos((string) $wpjobportal_layout, 'admin_') === 0 && !WPJOBPORTALincluder::current_user_can_see_admin()) {
+            return false;
+        }
         $wpjobportal_nonce_value = WPJOBPORTALrequest::getVar('wpjobportal_nonce');
         if ( wp_verify_nonce( $wpjobportal_nonce_value, 'wpjobportal_nonce') ) {
             if (isset($_POST['form_request']) && $_POST['form_request'] == 'wpjobportal')
@@ -65,6 +70,8 @@ class WPJOBPORTALJobtypeController {
         $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'jobtype');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         wp_safe_redirect($wpjobportal_url);
+        // Stop here: going on would draw the list in this request and use up the one-time "saved" message.
+        die();
     }
 
     function remove() {
@@ -93,7 +100,7 @@ class WPJOBPORTALJobtypeController {
         $wpjobportal_pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('jobtype')->publishUnpublish($wpjobportal_ids, 1); //  for publish
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'jobtype');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_jobtype&wpjobportallt=jobtypes"));
         if ($wpjobportal_pagenum)
@@ -112,7 +119,7 @@ class WPJOBPORTALJobtypeController {
         $wpjobportal_pagenum = WPJOBPORTALrequest::getVar('pagenum');
         $wpjobportal_ids = WPJOBPORTALrequest::getVar('wpjobportal-cb');
         $wpjobportal_result = WPJOBPORTALincluder::getJSModel('jobtype')->publishUnpublish($wpjobportal_ids, 0); //  for unpublish
-        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'record');
+        $wpjobportal_msg = WPJOBPORTALMessages::getMessage($wpjobportal_result, 'jobtype');
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_jobtype&wpjobportallt=jobtypes"));
         if ($wpjobportal_pagenum)

@@ -267,12 +267,12 @@ class WPJOBPORTALformfield {
         if(is_array($wpjobportal_value)){
             if(wpjobportalphplib::wpJP_strstr($wpjobportal_name, '[]')){
                 for ($wpjobportal_i=0; $wpjobportal_i < count($wpjobportal_value) ; $wpjobportal_i++) {
-                    $wpjobportal_textfield .= "<input type='hidden' name='" . $wpjobportal_name . "' id='" . $wpjobportal_id . "' value='" .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value[$wpjobportal_i]) . "' /> ";
+                    $wpjobportal_textfield .= "<input type='hidden' name='" . $wpjobportal_name . "' id='" . $wpjobportal_id . "' value='" .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value[$wpjobportal_i], ENT_QUOTES) . "' /> ";
                 }
                 return $wpjobportal_textfield;
             }
         }
-        $wpjobportal_textfield = "<input type='hidden' name='" . $wpjobportal_name . "' id='" . $wpjobportal_id . "' value='" . sanitize_text_field( wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value)) . "'" ;
+        $wpjobportal_textfield = "<input type='hidden' name='" . $wpjobportal_name . "' id='" . $wpjobportal_id . "' value='" . sanitize_text_field( wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value, ENT_QUOTES)) . "'" ;
         
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)

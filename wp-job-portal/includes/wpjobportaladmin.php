@@ -508,14 +508,14 @@ class wpjobportaladmin {
         );
 
         add_submenu_page('wpjobportal', // parent slug
-                esc_html(__('AI Content Generation', 'wp-job-portal')), // Page title
+                esc_html(__('AI Settings', 'wp-job-portal')), // Page title
                 esc_html(__('AI Content Generation', 'wp-job-portal')), // menu title
                 'wpjobportal', // capability
                 'wpjobportal_zywrap', //menu slug
                 array($this, 'showAdminPage') // function name
         );
         add_submenu_page('wpjobportal_hide', // parent slug
-                esc_html(__('Zywrap Logs', 'wp-job-portal')), // Page title
+                esc_html(__('AI Logs', 'wp-job-portal')), // Page title
                 esc_html(__('Zywrap Logs', 'wp-job-portal')), // menu title
                 'wpjobportal', // capability
                 'wpjobportal_zywraplogs', //menu slug

@@ -29,7 +29,13 @@ class WPJOBPORTAL_Dashboard_Service {
             $symbol = $id ? (string) $model->getCurrencySymbol($id) : '';
             $symbol = trim($symbol) !== '' ? trim($symbol) : '$';
         }
-        return $symbol . number_format_i18n((float) $amount, 2);
+        return $symbol . self::amount_text($amount);
+    }
+
+    /** "20" for a whole amount, "19.99" otherwise - the way prices show on the rest of the site ($20, $19.99). */
+    public static function amount_text($amount) {
+        $amount = (float) $amount;
+        return number_format_i18n($amount, abs($amount - round($amount)) < 0.000001 ? 0 : 2);
     }
 
     /**
@@ -53,16 +59,35 @@ class WPJOBPORTAL_Dashboard_Service {
 
     /** Amounts per currency as text, e.g. "$1,899.99 + Rs.50.00". */
     public static function format_amounts($amounts) {
-        if (empty($amounts)) {
-            return self::money(0);
-        }
         $model = WPJOBPORTALincluder::getJSModel('currency');
+        if (empty($amounts)) {
+            // Nothing in this period: say 0 in the currency the invoices are in (with
+            // WooCommerce that is the shop's currency), so it matches the amounts beside
+            // it; the default currency only when there are no invoices at all.
+            $currency = self::invoice_currency();
+            $symbol = $currency ? trim((string) $model->getCurrencySymbol($currency)) : '';
+            return $symbol !== '' ? $symbol . self::amount_text(0) : self::money(0);
+        }
         $parts = array();
         foreach ($amounts as $currency => $amount) {
             $symbol = trim((string) $model->getCurrencySymbol($currency));
-            $parts[] = ($symbol !== '' ? $symbol : '') . number_format_i18n($amount, 2);
+            $parts[] = ($symbol !== '' ? $symbol : '') . self::amount_text($amount);
         }
         return implode(' + ', $parts);
+    }
+
+    /**
+     * The currency most invoices are in (0 when there are none).
+     *
+     * @return int
+     */
+    public static function invoice_currency() {
+        static $currency = null;
+        if ($currency === null) {
+            $db = wpjobportal::$_db;
+            $currency = (int) $db->get_var("SELECT currencyid FROM `" . $db->prefix . "wj_portal_invoices` GROUP BY currencyid ORDER BY COUNT(id) DESC LIMIT 1");
+        }
+        return $currency;
     }
 
     /** The change between two periods, only when both are in the same single currency. */
@@ -213,11 +238,11 @@ class WPJOBPORTAL_Dashboard_Service {
     /** The name shown for a section in Options. */
     public static function label($key) {
         $labels = array(
-            'attention' => __('Needs your attention', 'wp-job-portal'), 'kpis' => __('Key numbers', 'wp-job-portal'),
+            'attention' => __('Needs Your Attention', 'wp-job-portal'), 'kpis' => __('Key Numbers', 'wp-job-portal'),
             'quick_actions' => __('Quick Actions', 'wp-job-portal'), 'platform_growth' => __('Platform Growth', 'wp-job-portal'),
-            'job_performance' => __('Job performance', 'wp-job-portal'), 'hiring_funnel' => __('Hiring funnel', 'wp-job-portal'),
-            'activity_feed' => __('Recent activity', 'wp-job-portal'), 'revenue' => __('Revenue', 'wp-job-portal'),
-            'jobs_by_status_chart' => __('Jobs By Status', 'wp-job-portal'), 'top_categories_chart' => __('Top Job Categories', 'wp-job-portal'),
+            'job_performance' => __('Job Performance', 'wp-job-portal'), 'hiring_funnel' => __('Hiring Funnel', 'wp-job-portal'),
+            'activity_feed' => __('Recent Activity', 'wp-job-portal'), 'revenue' => __('Revenue', 'wp-job-portal'),
+            'jobs_by_status_chart' => __('Jobs by Status', 'wp-job-portal'), 'top_categories_chart' => __('Top Job Categories', 'wp-job-portal'),
             'latest_subscriptions' => __('Latest Package Subscriptions', 'wp-job-portal'), 'latest_payments' => __('Latest Payments', 'wp-job-portal'),
             'latest_activity' => __('Change log (staff edits)', 'wp-job-portal'), 'system_error_log' => __('System Error Log', 'wp-job-portal'),
         );
@@ -661,7 +686,7 @@ class WPJOBPORTAL_Dashboard_Service {
         }
         $rows[] = (array());
         $funnel = self::funnel($days);
-        $rows[] = (array(__('Hiring funnel', 'wp-job-portal'), __('Applications', 'wp-job-portal')));
+        $rows[] = (array(__('Hiring Funnel', 'wp-job-portal'), __('Applications', 'wp-job-portal')));
         foreach ($funnel['steps'] as $step) {
             $rows[] = (array($step['label'], $step['count']));
         }
@@ -708,7 +733,7 @@ class WPJOBPORTAL_Dashboard_Service {
             'job' => __('Jobs', 'wp-job-portal'),
             'resume' => __('Resumes', 'wp-job-portal'),
             'company' => __('Companies', 'wp-job-portal'),
-            'member' => __('New members', 'wp-job-portal'),
+            'member' => __('New Members', 'wp-job-portal'),
         );
     }
 

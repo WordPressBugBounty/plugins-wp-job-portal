@@ -145,7 +145,7 @@ $wpjobportal_look_hide = $wpjobportal_look_active ? 'display:none' : '';
                             $wpjobportal_design_offer = apply_filters('wpjobportal_design_switch', array());
                             if (is_array($wpjobportal_design_offer) && !empty($wpjobportal_design_offer['label'])) {
                                 /* translators: %s: design name, e.g. Elegant Design or Standard design */
-                                echo esc_html(sprintf(__('Customize: %s', 'wp-job-portal'), $wpjobportal_look_active ? $wpjobportal_design_offer['label'] : __('Standard design', 'wp-job-portal')));
+                                echo esc_html(sprintf(__('Customize: %s', 'wp-job-portal'), $wpjobportal_look_active ? $wpjobportal_design_offer['label'] : __('Standard Design', 'wp-job-portal')));
                             } else {
                                 echo esc_html(__('Customize', 'wp-job-portal'));
                             }
@@ -209,7 +209,7 @@ $wpjobportal_look_hide = $wpjobportal_look_active ? 'display:none' : '';
                         <div class="wpjp-theme-group-title wpjp-theme-group-title-actions">
                             <?php echo esc_html(__('Colors', 'wp-job-portal')); ?>
                             <button type="button" class="button button-small wpjp-font-size-reset" id="wpjpResetElegant">
-                                <?php echo esc_html(__('Reset to Elegant defaults', 'wp-job-portal')); ?>
+                                <?php echo esc_html(__('Reset to Elegant Defaults', 'wp-job-portal')); ?>
                             </button>
                         </div>
                         <?php foreach ($wpjobportal_ed_colors as $wpjobportal_ed_key => $wpjobportal_ed_label) {
@@ -318,7 +318,7 @@ $wpjobportal_look_hide = $wpjobportal_look_active ? 'display:none' : '';
                         }
                         ?>
                         <button type="button" class="button button-small wpjp-font-size-reset" id="wpjpResetFontSizes">
-                            <?php echo esc_html(__('Reset to defaults', 'wp-job-portal')); ?>
+                            <?php echo esc_html(__('Reset to Defaults', 'wp-job-portal')); ?>
                         </button>
                     </div>
                     <div class="color_portion" style="<?php echo esc_attr($wpjobportal_look_hide); ?>">

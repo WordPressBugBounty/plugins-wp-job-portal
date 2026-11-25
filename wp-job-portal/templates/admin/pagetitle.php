@@ -19,8 +19,27 @@ if ($wpjobportal_module) {
 			WPJOBPORTAL_Admin_List_UI::top_bar(WPJOBPORTAL_Admin_List_UI::menu_crumbs());
 		}
 	}
+	// 2026-11-19: these screens get the new title row (title as in the menu, a summary line under
+	// it, the main action on the right) instead of their 2.7 heading.
+	$wpjobportal_new_titles = array(
+		'stats' => array(__('Stats', 'wp-job-portal'), __('Totals and recent activity on your job board.', 'wp-job-portal')),
+		'translations' => array(__('Translations', 'wp-job-portal'), __('Install or update the plugin in your site\'s languages.', 'wp-job-portal')),
+		'licences' => array(__('Licences and Add-Ons', 'wp-job-portal'), __('Activate add-ons and keep them up to date.', 'wp-job-portal')),
+		'modeguide' => array(__('How Modes Work', 'wp-job-portal'), __('What each site mode switches on, and when to use it.', 'wp-job-portal'), array('label' => __('Choose Mode', 'wp-job-portal'), 'url' => admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=quickstart'), 'tone' => 'pri')),
+		'zywrap' => array(__('AI Settings', 'wp-job-portal'), __('Choose the AI engine and what it may write for you.', 'wp-job-portal')),
+		'playground' => array(__('Playground', 'wp-job-portal'), __('Try the AI writer here before you use it in the forms.', 'wp-job-portal')),
+		'zywraplogs' => array(__('AI logs', 'wp-job-portal'), __('Every AI request: when, what for, and the result.', 'wp-job-portal')),
+		'hook_reference' => array(__('Hooks & Filters', 'wp-job-portal'), __('Places where developers can change what the plugin does.', 'wp-job-portal')),
+		'importdata' => array(__('Import', 'wp-job-portal'), __('Bring jobs, companies and resumes over from another job plugin.', 'wp-job-portal')),
+		'importresult' => array(__('Import report', 'wp-job-portal'), __('What the last import brought over.', 'wp-job-portal')),
+	);
+	if ($wpjobportal_shell && isset($wpjobportal_new_titles[$wpjobportal_layouts])) {
+		$wpjobportal_t = $wpjobportal_new_titles[$wpjobportal_layouts];
+		WPJOBPORTAL_Admin_List_UI::title_row($wpjobportal_t[0], $wpjobportal_t[1], array(), isset($wpjobportal_t[2]) ? $wpjobportal_t[2] : array());
+		$wpjobportal_layouts_done = true;
+	}
 	$wpjobportal_html.= '<div id="wpjobportal-head">';
-		switch ($wpjobportal_layouts) {
+		switch (!empty($wpjobportal_layouts_done) ? '' : $wpjobportal_layouts) {
 			case 'controlpanel':
 				$wpjobportal_html.='<h1 class="wpjobportal-head-text">'. esc_html(__('Dashboard', 'wp-job-portal')).'</h1>
 	        			<a class="wpjobportal-add-link orange-bg button" href="admin.php?page=wpjobportal_job&wpjobportallt=formjob" title="'. esc_attr(__('Add Job','wp-job-portal')).'">
@@ -336,10 +355,10 @@ if ($wpjobportal_module) {
 					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('AI Content Generation', 'wp-job-portal')).'</h1>';
 			break;
 			case 'zywrap':
-					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('AI settings', 'wp-job-portal')).'</h1>';
+					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('AI Settings', 'wp-job-portal')).'</h1>';
 			break;
 			case 'modeguide':
-					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('How WP Job Portal modes work', 'wp-job-portal')).'</h1>
+					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('How WP Job Portal Modes Work', 'wp-job-portal')).'</h1>
 	        			<a class="wpjobportal-add-link button" href="'.esc_url_raw(admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=quickstart')).'" title="'. esc_attr(__('Change Mode','wp-job-portal')).'">
 	        				'. esc_html(__('Change Mode','wp-job-portal')).'
 	        			</a>';
@@ -348,7 +367,7 @@ if ($wpjobportal_module) {
 					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('Translations', 'wp-job-portal')).'</h1>';
 			break;
 			case 'licences':
-					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('Licences and add-ons', 'wp-job-portal')).'</h1>';
+					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('Licences and Add-Ons', 'wp-job-portal')).'</h1>';
 			break;
 			case 'zywraplogs':
 					$wpjobportal_html .='<h1 class="wpjobportal-head-text">'. esc_html(__('Zywrap Logs', 'wp-job-portal')).'</h1>';
@@ -358,7 +377,9 @@ if ($wpjobportal_module) {
 			break;
 		}
 	$wpjobportal_html.=  '</div>';
-	echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
+	if (empty($wpjobportal_layouts_done)) {
+		echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
+	}
 	// The approval queues are tabs of Approvals (design 4): the queue screen stays, the tabs sit above it.
 	$wpjobportal_queue_tabs = array('jobapprovalque' => 'jobs', 'companyque' => 'companies', 'resumeque' => 'resumes', 'departmentque' => 'departments', 'coverletterque' => 'coverletters', 'folder-que' => 'folders', 'messageque' => 'messages');
 	if (isset($wpjobportal_queue_tabs[$wpjobportal_layouts]) && class_exists('WPJOBPORTAL_Admin_List_UI')) {

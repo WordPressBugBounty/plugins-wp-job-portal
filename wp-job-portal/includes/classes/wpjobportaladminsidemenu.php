@@ -15,6 +15,22 @@ $wpjobportal_counts = WPJOBPORTAL_Admin_Menu_Service::counts();
 $wpjobportal_counts['updates'] = WPJOBPORTAL_Admin_Menu_Service::update_count();
 $wpjobportal_groups = WPJOBPORTAL_Admin_Menu_Service::groups();
 
+// Frame A: Website, Setup and System start folded; the admin's own choice is kept in
+// a cookie (read here, so the menu is drawn folded or open without a jump). The group
+// that holds the current page is always open.
+$wpjobportal_folded_cookie = WPJOBPORTALrequest::cookie('wpjobportaladmin_menu_folded');
+if ($wpjobportal_folded_cookie === null) {
+    $wpjobportal_folded = array('website', 'setup', 'system');
+} else {
+    $wpjobportal_folded = array_filter(array_map('sanitize_key', explode('.', (string) $wpjobportal_folded_cookie)));
+}
+$wpjobportal_current_group = '';
+foreach ($wpjobportal_sections as $wpjobportal_s) {
+    if ($wpjobportal_s['id'] === $wpjobportal_current['section'] && isset($wpjobportal_s['group'])) {
+        $wpjobportal_current_group = $wpjobportal_s['group'];
+    }
+}
+
 wp_register_script('wpjobportal-menu-handle', '', array(), WPJOBPORTAL_VERSION, false);
 wp_enqueue_script('wpjobportal-menu-handle');
 
@@ -31,17 +47,7 @@ if ($wpjobportal_menu_cookie !== '1') {
 ?>
 <?php
 $wpjobportal_mode_label = class_exists('WPJOBPORTAL_Product_Mode_Service') ? WPJOBPORTAL_Product_Mode_Service::get_label() : '';
-$wpjobportal_create = array(
-    array(__('New job', 'wp-job-portal'), 'wpjobportal_job&wpjobportallt=formjob', 'job'),
-    array(__('New company', 'wp-job-portal'), 'wpjobportal_company&wpjobportallt=formcompany', 'co'),
-);
-if (in_array('departments', (array) wpjobportal::$_active_addons, true)) {
-    $wpjobportal_create[] = array(__('New department', 'wp-job-portal'), 'wpjobportal_departments&wpjobportallt=formdepartment', 'co');
-}
-// No "New resume": resumes are created by job seekers; the admin form has no way to choose one (it would belong to the admin). As in 2.7, admins edit resumes only.
-if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_exists('WPJOBPORTAL_Feature_Tiers') || WPJOBPORTAL_Feature_Tiers::job_alert_admin_tools())) {
-    $wpjobportal_create[] = array(__('New job alert', 'wp-job-portal'), 'wpjobportal_jobalert&wpjobportallt=formjobalert', 'mail');
-}
+// Frame A: the "+" create menu, the bell and the search are at the top right of the page (WPJOBPORTAL_Admin_Menu_Service::top_search()).
 ?>
 <div class="wjpm-brand">
     <a class="wjpm-mark" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal')); ?>" aria-label="<?php echo esc_attr(__('WP Job Portal dashboard', 'wp-job-portal')); ?>">
@@ -55,22 +61,6 @@ if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_
     </span>
     <button type="button" class="wjpm-burger wjpm-toggle" aria-label="<?php echo esc_attr(__('Show or hide the menu', 'wp-job-portal')); ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
-<div class="wjpm-top">
-    <div class="wjpm-search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="wjpm-q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="wjpm-results" aria-label="<?php echo esc_attr(__('Search pages, jobs, companies, resumes and people (Ctrl K)', 'wp-job-portal')); ?>" placeholder="<?php echo esc_attr(__('Search…', 'wp-job-portal')); ?>">
-        <kbd>Ctrl K</kbd>
-        <div class="wjpm-pop" id="wjpm-results" role="listbox" hidden></div>
-    </div>
-    <details class="wjpm-new">
-        <summary aria-label="<?php echo esc_attr(__('Create new', 'wp-job-portal')); ?>" title="<?php echo esc_attr(__('Create new', 'wp-job-portal')); ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-        <div class="wjpm-pop" role="menu">
-            <?php foreach ($wpjobportal_create as $wpjobportal_c) : ?>
-                <a role="menuitem" href="<?php echo esc_url(admin_url('admin.php?page=' . $wpjobportal_c[1])); ?>"><?php echo WPJOBPORTAL_Admin_Menu_Service::icon($wpjobportal_c[2]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup ?><?php echo esc_html($wpjobportal_c[0]); ?></a>
-            <?php endforeach; ?>
-        </div>
-    </details>
-</div>
 <nav class="wjpm" aria-label="<?php echo esc_attr(__('WP Job Portal', 'wp-job-portal')); ?>">
 <?php foreach ($wpjobportal_groups as $wpjobportal_group_id => $wpjobportal_group_label) :
     $wpjobportal_in_group = array_filter($wpjobportal_sections, function ($section) use ($wpjobportal_group_id) {
@@ -79,8 +69,13 @@ if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_
     if (empty($wpjobportal_in_group)) {
         continue;
     } ?>
-    <div class="wjpm-grp">
-        <h6><?php echo esc_html($wpjobportal_group_label); ?></h6>
+    <?php
+    $wpjobportal_is_folded = in_array($wpjobportal_group_id, $wpjobportal_folded, true) && $wpjobportal_group_id !== $wpjobportal_current_group;
+    $wpjobportal_group_body = 'wjpm-grp-' . sanitize_html_class($wpjobportal_group_id);
+    ?>
+    <div class="wjpm-grp<?php echo $wpjobportal_is_folded ? ' wjpm-folded' : ''; ?>" data-group="<?php echo esc_attr($wpjobportal_group_id); ?>">
+        <h6><button type="button" class="wjpm-gtoggle" aria-expanded="<?php echo $wpjobportal_is_folded ? 'false' : 'true'; ?>" aria-controls="<?php echo esc_attr($wpjobportal_group_body); ?>"><span><?php echo esc_html($wpjobportal_group_label); ?></span><?php echo WPJOBPORTAL_Admin_Menu_Service::icon('chev'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup ?></button></h6>
+        <div class="wjpm-gbody" id="<?php echo esc_attr($wpjobportal_group_body); ?>">
         <?php foreach ($wpjobportal_in_group as $wpjobportal_section) :
             $wpjobportal_is_current = $wpjobportal_section['id'] === $wpjobportal_current['section'];
             $wpjobportal_subs = array();
@@ -110,11 +105,10 @@ if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_
                     <span class="wjpm-ibox"><?php echo WPJOBPORTAL_Admin_Menu_Service::icon($wpjobportal_section['icon']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup from the service ?></span>
                     <span class="wjpm-lbl"><?php echo esc_html($wpjobportal_section['label']); ?></span>
                     <span class="wjpm-end">
-                        <?php if (!empty($wpjobportal_section['tag'])) : ?><span class="wjpm-tag"><?php echo esc_html($wpjobportal_section['tag']); ?></span><?php endif; ?>
                         <?php if ($wpjobportal_fresh_key !== '' && !empty($wpjobportal_counts[$wpjobportal_fresh_key])) : ?>
-                            <span class="wjpm-new" title="<?php echo esc_attr(__('Applications in the last 7 days', 'wp-job-portal')); ?>"><i></i><?php echo esc_html(sprintf(/* translators: %d: number of new applications */ __('%d new', 'wp-job-portal'), $wpjobportal_counts[$wpjobportal_fresh_key])); ?></span>
-                        <?php elseif ($wpjobportal_count_key !== '' && isset($wpjobportal_counts[$wpjobportal_count_key]) && (!in_array($wpjobportal_count_key, array('approvals', 'updates'), true) || $wpjobportal_counts[$wpjobportal_count_key] > 0)) : ?>
-                            <span class="wjpm-cnt<?php echo in_array($wpjobportal_count_key, array('approvals', 'updates'), true) ? ' wjpm-due' : ''; ?>"><?php echo esc_html(number_format_i18n($wpjobportal_counts[$wpjobportal_count_key])); ?></span>
+                            <span class="wjpm-new" title="<?php echo esc_attr(sprintf(/* translators: %s: number of applications */ _n('%s application not opened yet', '%s applications not opened yet', $wpjobportal_counts[$wpjobportal_fresh_key], 'wp-job-portal'), number_format_i18n($wpjobportal_counts[$wpjobportal_fresh_key]))); ?>"><i></i><?php echo esc_html(sprintf(/* translators: %s: number of applications not opened yet */ __('%s new', 'wp-job-portal'), number_format_i18n($wpjobportal_counts[$wpjobportal_fresh_key]))); ?></span>
+                        <?php elseif ($wpjobportal_count_key !== '' && isset($wpjobportal_counts[$wpjobportal_count_key]) && $wpjobportal_counts[$wpjobportal_count_key] > 0) : ?>
+                            <span class="wjpm-cnt wjpm-due"><?php echo esc_html(number_format_i18n($wpjobportal_counts[$wpjobportal_count_key])); ?></span>
                         <?php endif; ?>
                     </span>
                 </a>
@@ -141,6 +135,7 @@ if (in_array('jobalert', (array) wpjobportal::$_active_addons, true) && (!class_
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
+        </div>
     </div>
 <?php endforeach; ?>
 <?php
@@ -165,9 +160,9 @@ if ($wpjobportal_legacy_links !== '') : ?>
             <?php echo WPJOBPORTAL_Admin_Menu_Service::icon('collapse'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup ?>
             <span class="wjpm-lbl"><?php echo esc_html(__('Collapse', 'wp-job-portal')); ?></span>
         </button>
-        <a class="<?php echo ($wpjobportal_controller === 'wpjobportal' && $wpjobportal_layout === 'help') ? 'cur' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal&wpjobportallt=help')); ?>" title="<?php echo esc_attr(__('Help & docs', 'wp-job-portal')); ?>">
+        <a class="<?php echo ($wpjobportal_controller === 'wpjobportal' && $wpjobportal_layout === 'help') ? 'cur' : ''; ?>" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal&wpjobportallt=help')); ?>" title="<?php echo esc_attr(__('Help & Docs', 'wp-job-portal')); ?>">
             <?php echo WPJOBPORTAL_Admin_Menu_Service::icon('help'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup ?>
-            <span class="wjpm-lbl"><?php echo esc_html(__('Help & docs', 'wp-job-portal')); ?></span>
+            <span class="wjpm-lbl"><?php echo esc_html(__('Help & Docs', 'wp-job-portal')); ?></span>
         </a>
         <span class="wjpm-ver"><?php echo esc_html(sprintf(/* translators: %s: version */ __('Version %s', 'wp-job-portal'), WPJOBPORTAL_VERSION)); ?></span>
     </div>
@@ -188,7 +183,7 @@ foreach ($wpjobportal_sections as $wpjobportal_section) {
         }
     }
 }
-$wpjobportal_jump[] = array('t' => __('Help & docs', 'wp-job-portal'), 'p' => '', 'u' => admin_url('admin.php?page=wpjobportal&wpjobportallt=help'));
+$wpjobportal_jump[] = array('t' => __('Help & Docs', 'wp-job-portal'), 'p' => '', 'u' => admin_url('admin.php?page=wpjobportal&wpjobportallt=help'));
 $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode($wpjobportal_jump) . ';
     window.wpjobportalMenuText = ' . wp_json_encode(array('none' => __('Nothing matches', 'wp-job-portal'), 'pages' => __('Pages', 'wp-job-portal'), 'searching' => __('Searching jobs and people…', 'wp-job-portal'))) . ';
     window.wpjobportalMenuSearch = ' . wp_json_encode(array('url' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('wpjobportal_admin_search'))) . ';
@@ -196,6 +191,14 @@ $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode(
         var pageWrapper = $("#wpjobportaladmin-wrapper");
         $(".wjpm-toggle").on("click", function (e) {
             e.preventDefault();
+            // Phones (2026-11-20): the menu starts closed and the burger opens it, without
+            // touching the desktop wide/narrow choice.
+            if (window.matchMedia && window.matchMedia("(max-width: 782px)").matches) {
+                var open = !pageWrapper.hasClass("wjpm-m-open");
+                pageWrapper.toggleClass("wjpm-m-open", open);
+                $(".wjpm-burger").attr("aria-expanded", open ? "true" : "false");
+                return;
+            }
             var wide = !pageWrapper.hasClass("menu-collasped-active");
             pageWrapper.toggleClass("menu-collasped-active", wide);
             document.cookie = "wpjobportaladmin_menu_mini=" + (wide ? "0" : "1") + "; expires=Sat, 01 Jan 2050 00:00:00 UTC; path=/";
@@ -226,8 +229,7 @@ $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode(
             $res.prop("hidden", false); $q.attr("aria-expanded", "true");
             place();
         }
-        // The menu clips what sticks out of it, so the list is fixed to the
-        // window, under the search box, and may run over the page.
+        // The list is fixed to the window, under the search box (top right of the page).
         function place() {
             if ($res.prop("hidden")) { return; }
             var box = $q.closest(".wjpm-search")[0].getBoundingClientRect(), vw = document.documentElement.clientWidth;
@@ -235,7 +237,7 @@ $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode(
             var left = document.dir === "rtl" ? box.right + 1 - width : box.left - 1;
             $res.css({ top: box.bottom + 6, left: Math.max(8, Math.min(left, vw - width - 8)), width: width });
         }
-        $(window).on("resize", place); $("#wpjobportaladmin-leftmenu").on("scroll", place);
+        $(window).on("resize scroll", place);
         function draw() {
             var text = $q.val().trim(), words = text.toLowerCase().split(/\s+/).filter(Boolean);
             clearTimeout(timer);
@@ -269,12 +271,14 @@ $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode(
                 $q.val(""); draw(); $q.blur();
             }
         }).on("blur", function () { setTimeout(function () { $res.prop("hidden", true); }, 150); });
+        // "/" jumps to the search (Ctrl K belongs to the WordPress command palette).
         $(document).on("keydown", function (e) {
-            if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
-                e.preventDefault();
-                if (!pageWrapper.hasClass("menu-collasped-active")) { pageWrapper.addClass("menu-collasped-active"); }
-                $q.trigger("focus");
-            }
+            if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) { return; }
+            var t = e.target, tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+            if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) { return; }
+            if (!$q.length) { return; }
+            e.preventDefault();
+            $q.trigger("focus");
         });
         $(document).on("click", function (e) {
             if (!$(e.target).closest(".wjpm-new").length) { $(".wjpm-new").removeAttr("open"); }
@@ -284,14 +288,49 @@ $wpjobportal_menu_js_script = 'window.wpjobportalMenuPages = ' . wp_json_encode(
             if (e.key === "Escape" && $(".wjpl-bell[open]").length) { $(".wjpl-bell").removeAttr("open").children("summary").trigger("focus"); }
         });
 
-        // Full screen: hide the WordPress menu (kept for this browser).
-        function focusMode(on) {
-            $("body").toggleClass("wjpm-focus", on);
-            $(".wjpl-focusbtn").attr("aria-pressed", on ? "true" : "false");
-            try { window.localStorage.setItem("wpjobportal_focus", on ? "1" : "0"); } catch (err) {}
+        // Frame A: the WordPress menu is always shown. Undo the old full-screen mode for
+        // anyone who had switched it on.
+        $("body").removeClass("wjpm-focus");
+        try { window.localStorage.removeItem("wpjobportal_focus"); } catch (err) {}
+
+        // Folding groups (Website, Setup, System start folded); the choice is kept in a cookie.
+        $(".wjpm .wjpm-gtoggle").on("click", function () {
+            var $grp = $(this).closest(".wjpm-grp"), folded = !$grp.hasClass("wjpm-folded");
+            $grp.toggleClass("wjpm-folded", folded);
+            $(this).attr("aria-expanded", folded ? "false" : "true");
+            var list = $(".wjpm .wjpm-grp.wjpm-folded").map(function () { return $(this).data("group"); }).get();
+            document.cookie = "wpjobportaladmin_menu_folded=" + encodeURIComponent(list.join(".")) + "; expires=Sat, 01 Jan 2050 00:00:00 UTC; path=/; SameSite=Lax";
+        });
+
+        var $bell = $(".wjpf-topsearch .wjpl-bell");
+
+        // Notices printed above the page by WordPress and other plugins go into the bell.
+        // WordPress update notices are left out (the black bar shows them); the
+        // plugin email warning stays on the page as a slim red line at the top.
+        var $body = $("#wpbody-content"), $data = $("#wpjobportaladmin-data");
+        if ($data.length) {
+            $body.children(".update-nag").hide();
+            $body.children(".wpjobportal-mail-notice").prependTo($data);
+            // The plugin flash message after a save, delete or publish ("Job type has been saved")
+            // answers what the admin just did: it stays on the page, at the top of the content.
+            $body.children(".frontend").addClass("wjpl-flash").prependTo($data);
+            var $notices = $body.children(".notice, .updated, .error").not(".inline, .hidden, .update-nag, .wpjobportal-mail-notice, .frontend");
+            if ($notices.length && $bell.length) {
+                var $box = $bell.find(".wjpl-bell-notices");
+                $box.find(".wjpl-bell-nlist").append($notices);
+                $box.prop("hidden", false);
+                $bell.find("[data-empty]").prop("hidden", true);
+                var n = (parseInt($bell.data("count"), 10) || 0) + $notices.length, $sum = $bell.children("summary");
+                var $n = $sum.find(".wjpl-bell-n");
+                if (!$n.length) { $n = $("<span class=\"wjpl-bell-n\" aria-hidden=\"true\"></span>").appendTo($sum); }
+                $n.text(n > 99 ? "99+" : String(n));
+                $sum.attr("aria-label", $bell.data("label") + " (" + n + ")");
+            }
+        } else {
+            // No content area to move them into: show the notices where WordPress printed them
+            // (the stylesheet hides them there on plugin pages, so they do not flash full width first).
+            $("body").addClass("wjpl-notices-free");
         }
-        $(document).on("click", ".wjpl-focusbtn", function () { focusMode(!$("body").hasClass("wjpm-focus")); });
-        try { if (window.localStorage.getItem("wpjobportal_focus") === "1") { focusMode(true); } } catch (err) {}
     });
 ';
 wp_add_inline_script('wpjobportal-menu-handle', $wpjobportal_menu_js_script);

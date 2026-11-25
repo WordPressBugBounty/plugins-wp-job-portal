@@ -80,7 +80,7 @@ $wpjobportal_initials = function ($wpjobportal_name) {
 
                 <div id="wjp-header" class="wjp-hello">
                     <div class="wjp-header-title">
-                        <span class="wjp-hello-date"><?php echo esc_html(date_i18n('l, j F')); ?></span>
+                        <span class="wjp-hello-date"><?php /* 2026-11-19: the site's date format (Settings › General), as on the lists */ echo esc_html(date_i18n('l') . ', ' . date_i18n(get_option('date_format'))); ?></span>
                         <h1 class="wjp-h2"><?php echo esc_html($wpjobportal_hello); ?></h1>
                         <?php $wpjobportal_att_total = (int) array_sum(array_column($wpjobportal_att['items'], 'count')); ?>
                         <?php if ($wpjobportal_att_total === 0) : ?>
@@ -88,7 +88,7 @@ $wpjobportal_initials = function ($wpjobportal_name) {
                         <?php else : $wpjobportal_urgent = $wpjobportal_att['items'][0]; ?>
                             <p class="wjp-hello-sub">
                                 <span class="wjp-hello-count"><?php /* translators: %s: number of items */ echo esc_html(sprintf(_n('%s item needs your attention', '%s items need your attention', $wpjobportal_att_total, 'wp-job-portal'), number_format_i18n($wpjobportal_att_total))); ?></span>
-                                <span class="wjp-hello-urgent"><?php echo esc_html__('Most urgent:', 'wp-job-portal'); ?> <a href="<?php echo esc_url($wpjobportal_urgent['url']); ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_urgent['count']) . ' ' . (function_exists('mb_strtolower') ? mb_strtolower($wpjobportal_urgent['label']) : strtolower($wpjobportal_urgent['label']))); ?> →</a></span>
+                                <span class="wjp-hello-urgent"><?php echo esc_html__('Most urgent:', 'wp-job-portal'); ?> <a href="<?php echo esc_url($wpjobportal_urgent['url']); ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_urgent['count']) . ' ' . (function_exists('mb_strtolower') ? mb_strtolower($wpjobportal_urgent['label']) : strtolower($wpjobportal_urgent['label']))); ?> <span class="wjp-go-arrow" aria-hidden="true">→</span></a></span>
                             </p>
                         <?php endif; ?>
                     </div>
@@ -153,7 +153,7 @@ $wpjobportal_initials = function ($wpjobportal_name) {
                                     </div>
 
                                     <div class="wjp-so-footer">
-                                        <button type="submit" name="wjp_reset_options" value="1" class="wjp-btn-sm wjp-btn-reset"><?php echo esc_html__('Reset To Defaults', 'wp-job-portal'); ?></button>
+                                        <button type="submit" name="wjp_reset_options" value="1" class="wjp-btn-sm wjp-btn-reset"><?php echo esc_html__('Reset to Defaults', 'wp-job-portal'); ?></button>
                                         <button type="submit" class="wjp-btn-sm wjp-btn-primary"><?php echo esc_html__('Apply Changes', 'wp-job-portal'); ?></button>
                                     </div>
                                </form>
@@ -174,7 +174,7 @@ $wpjobportal_initials = function ($wpjobportal_name) {
                 $wpjobportal_sec = array();
                 ob_start(); ?>
                                 <?php if (isset($wpjobportal_wjp_options['attention'])) : ob_start(); ?>
-                <section id="wjp-attention" aria-label="<?php echo esc_attr__('Needs your attention', 'wp-job-portal'); ?>">
+                <section id="wjp-attention" aria-label="<?php echo esc_attr__('Needs Your Attention', 'wp-job-portal'); ?>">
                     <?php if (empty($wpjobportal_att['items'])) : ?>
                     <div class="wjp-card wjp-att-none">
                         <?php if ((int) wpjobportal::$_db->get_var('SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobs`') === 0) : // W-20: a new site gets first steps ?>
@@ -188,7 +188,9 @@ $wpjobportal_initials = function ($wpjobportal_name) {
                         <?php endif; ?>
                     </div>
                     <?php else : ?>
-                        <div class="wjp-todo">
+                        <?php // Even rows: all cards in one row when they fit, else two rows of the same length (CSS). ?>
+                        <?php $wpjobportal_todo_n = max(1, min(6, count($wpjobportal_att['items']))); ?>
+                        <div class="wjp-todo" style="<?php echo esc_attr('--wjp-todo-n:' . $wpjobportal_todo_n . ';--wjp-todo-half:' . (int) ceil($wpjobportal_todo_n / 2)); ?>">
                             <?php foreach ($wpjobportal_att['items'] as $wpjobportal_item) : $wpjobportal_tone = isset($wpjobportal_item['tone']) ? $wpjobportal_item['tone'] : 'info'; ?>
                                 <a class="wjp-todo-card wjp-att-<?php echo esc_attr($wpjobportal_tone); ?>" href="<?php echo esc_url($wpjobportal_item['url']); ?>">
                                     <span class="wjp-todo-ico"><?php echo $wpjobportal_icon(isset($wpjobportal_item['icon']) ? $wpjobportal_item['icon'] : 'check'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG ?></span>
@@ -206,14 +208,14 @@ $wpjobportal_initials = function ($wpjobportal_name) {
                 <?php if (isset($wpjobportal_wjp_options['kpis'])) : ob_start();
                     ?>
                 <div class="wjp-kpis-head">
-                    <div class="wjp-h3" style="margin:0;"><?php echo esc_html__('Key numbers', 'wp-job-portal'); ?> <small><?php /* translators: %s: range, e.g. 30 days */ echo esc_html(sprintf(__('last %1$s, compared with the %1$s before', 'wp-job-portal'), WPJOBPORTAL_Dashboard_Service::ranges()[$wpjobportal_range])); ?></small></div>
+                    <div class="wjp-h3" style="margin:0;"><?php echo esc_html__('Key Numbers', 'wp-job-portal'); ?> <small><?php /* translators: %s: range, e.g. 30 days */ echo esc_html(sprintf(__('last %1$s, compared with the %1$s before', 'wp-job-portal'), WPJOBPORTAL_Dashboard_Service::ranges()[$wpjobportal_range])); ?></small></div>
                     <nav class="wjp-range" aria-label="<?php echo esc_attr__('Date range', 'wp-job-portal'); ?>">
                         <?php foreach (WPJOBPORTAL_Dashboard_Service::ranges() as $wpjobportal_r_days => $wpjobportal_r_label) : ?>
                             <a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal&range=' . $wpjobportal_r_days)); ?>"<?php echo $wpjobportal_r_days === $wpjobportal_range ? ' class="is-on" aria-current="true"' : ''; ?>><?php echo esc_html($wpjobportal_r_label); ?></a>
                         <?php endforeach; ?>
                     </nav>
                 </div>
-                <section id="wjp-kpis" aria-label="<?php echo esc_attr__('Key numbers', 'wp-job-portal'); ?>">
+                <section id="wjp-kpis" aria-label="<?php echo esc_attr__('Key Numbers', 'wp-job-portal'); ?>">
                     <?php foreach (WPJOBPORTAL_Dashboard_Service::kpis($wpjobportal_range) as $wpjobportal_kpi) :
                         list($wpjobportal_d_text, $wpjobportal_d_tone) = isset($wpjobportal_kpi['delta']) ? $wpjobportal_kpi['delta'] : WPJOBPORTAL_Dashboard_Service::delta($wpjobportal_kpi['value'], $wpjobportal_kpi['previous']);
                         $wpjobportal_val = isset($wpjobportal_kpi['display']) ? $wpjobportal_kpi['display'] : number_format_i18n($wpjobportal_kpi['value']);
@@ -312,7 +314,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                 <div id="wjp-new-charts" class="">
                     <?php if (isset($wpjobportal_wjp_options['jobs_by_status_chart'])) : ob_start(); ?>
                     <div class="wjp-chart-card">
-                        <div class="wjp-h3"><?php echo esc_html__('Jobs By Status', 'wp-job-portal'); ?></div>
+                        <div class="wjp-h3"><?php echo esc_html__('Jobs by Status', 'wp-job-portal'); ?></div>
                         <div class="wjp-chart-container"><div id="jobsStatusChart"></div></div>
                     </div>
                     <?php $wpjobportal_sec['jobs_by_status_chart'] = ob_get_clean(); endif; ?>
@@ -345,7 +347,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                                             <td><div class="wjp-who"><?php if (!empty($wpjobportal_sub->photo)) : ?><img class="wjp-logo" src="<?php echo esc_url(wp_upload_dir()['baseurl'] . '/' . WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('data_directory') . '/data/profile/profile_' . (int) $wpjobportal_sub->uid . '/profile/' . $wpjobportal_sub->photo); ?>" alt=""><?php else : echo $wpjobportal_initials($wpjobportal_sub_name); endif; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?><span><a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_user&wpjobportallt=userdetail&id=' . (int) $wpjobportal_sub->userid)); ?>"><?php echo esc_html($wpjobportal_sub_name !== '' ? $wpjobportal_sub_name : __('Member', 'wp-job-portal')); ?></a><small><?php /* translators: %s: time, e.g. 3 days */ echo esc_html(sprintf(__('%s ago', 'wp-job-portal'), human_time_diff(strtotime($wpjobportal_sub->created), current_time('timestamp')))); ?></small></span></div></td>
                                             <td><?php echo esc_html($wpjobportal_sub->package_name); ?></td>
                                             <td class="wjp-num"><?php echo esc_html($wpjobportal_sub_price); ?></td>
-                                            <td><?php if ($wpjobportal_sub_active) : ?><span class="wjp-pill wjp-pill-ok"><?php echo esc_html(!empty($wpjobportal_sub->enddate) ? sprintf(/* translators: %s: short date, e.g. 5 Nov 2026 */ __('Until %s', 'wp-job-portal'), date_i18n('j M Y', strtotime($wpjobportal_sub->enddate))) : __('Active', 'wp-job-portal')); ?></span><?php else : ?><span class="wjp-pill"><?php echo esc_html__('Ended', 'wp-job-portal'); ?></span><?php endif; ?></td>
+                                            <td><?php if ($wpjobportal_sub_active) : ?><span class="wjp-pill wjp-pill-ok"><?php echo esc_html(!empty($wpjobportal_sub->enddate) ? sprintf(/* translators: %s: date in the site's format */ __('Until %s', 'wp-job-portal'), date_i18n(get_option('date_format'), strtotime($wpjobportal_sub->enddate))) : __('Active', 'wp-job-portal')); ?></span><?php else : ?><span class="wjp-pill"><?php echo esc_html__('Ended', 'wp-job-portal'); ?></span><?php endif; ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     </tbody>
@@ -369,7 +371,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                                             $wpjobportal_pay_name = trim((isset($wpjobportal_payment->first_name) ? $wpjobportal_payment->first_name : '') . ' ' . (isset($wpjobportal_payment->last_name) ? $wpjobportal_payment->last_name : ''));
                                         } ?>
                                         <tr>
-                                            <td><div class="wjp-who"><?php echo $wpjobportal_initials($wpjobportal_pay_name !== '' ? $wpjobportal_pay_name : __('Guest', 'wp-job-portal')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?><span><b class="wjp-who-name"><?php echo esc_html($wpjobportal_pay_name !== '' ? $wpjobportal_pay_name : __('Name not given', 'wp-job-portal')); ?></b><small><?php echo esc_html(date_i18n('j M Y', strtotime($wpjobportal_payment->created))); ?><?php if (!empty($wpjobportal_payment->paymethod)) : ?> · <?php echo esc_html(ucfirst((string) $wpjobportal_payment->paymethod)); ?><?php endif; ?></small></span></div></td>
+                                            <td><div class="wjp-who"><?php echo $wpjobportal_initials($wpjobportal_pay_name !== '' ? $wpjobportal_pay_name : __('Guest', 'wp-job-portal')); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?><span><b class="wjp-who-name"><?php echo esc_html($wpjobportal_pay_name !== '' ? $wpjobportal_pay_name : __('Name not given', 'wp-job-portal')); ?></b><small><?php echo esc_html(date_i18n(get_option('date_format'), strtotime($wpjobportal_payment->created))); ?><?php if (!empty($wpjobportal_payment->paymethod)) : ?> · <?php echo esc_html(ucfirst((string) $wpjobportal_payment->paymethod)); ?><?php endif; ?></small></span></div></td>
                                             <td class="wjp-pay-for"><?php echo esc_html(wp_trim_words(wp_strip_all_tags((string) $wpjobportal_payment->description), 8)); ?></td>
                                             <td class="wjp-num"><b><?php echo esc_html(trim((string) $wpjobportal_payment->symbol) . number_format_i18n((float) $wpjobportal_payment->amount, 2)); ?></b></td>
                                         </tr>
@@ -444,22 +446,22 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
 <?php if (isset($wpjobportal_wjp_options['job_performance'])) : ob_start();
                     $wpjobportal_perf = WPJOBPORTAL_Dashboard_Service::job_performance(); ?>
                 <div id="wjp-job-performance" class="wjp-card">
-                    <div class="wjp-h3"><?php echo esc_html__('Job performance', 'wp-job-portal'); ?></div>
+                    <div class="wjp-h3"><?php echo esc_html__('Job Performance', 'wp-job-portal'); ?></div>
                     <?php if (empty($wpjobportal_perf['best'])) : ?>
                         <p class="wjp-att-empty"><?php echo esc_html__('No open jobs right now.', 'wp-job-portal'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_job&wpjobportallt=formjob')); ?>"><?php echo esc_html__('Add a job', 'wp-job-portal'); ?></a></p>
                     <?php else : ?>
                         <div class="wjp-table-wrapper">
                             <table class="wjp-table wjp-perf-table">
-                                <thead><tr><th><?php echo esc_html__('Open job', 'wp-job-portal'); ?></th><th class="wjp-num"><?php echo esc_html__('Views', 'wp-job-portal'); ?></th><th class="wjp-num"><?php echo esc_html__('Applications', 'wp-job-portal'); ?></th><th class="wjp-num" title="<?php echo esc_attr__('Applications per 100 views', 'wp-job-portal'); ?>"><?php echo esc_html__('Apply rate', 'wp-job-portal'); ?></th><th></th></tr></thead>
+                                <thead><tr><th><?php echo esc_html__('Open Job', 'wp-job-portal'); ?></th><th class="wjp-num"><?php echo esc_html__('Views', 'wp-job-portal'); ?></th><th class="wjp-num"><?php echo esc_html__('Applications', 'wp-job-portal'); ?></th><th class="wjp-num" title="<?php echo esc_attr__('Applications per 100 views', 'wp-job-portal'); ?>"><?php echo esc_html__('Apply Rate', 'wp-job-portal'); ?></th></tr></thead>
                                 <tbody>
                                 <?php foreach ($wpjobportal_perf['best'] as $wpjobportal_pj) :
                                     $wpjobportal_rate = (int) $wpjobportal_pj->hits > 0 ? round((int) $wpjobportal_pj->apps / (int) $wpjobportal_pj->hits * 100) . '%' : '—'; ?>
                                     <tr>
                                         <td class="wjp-job-title"><a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_job&wpjobportallt=formjob&wpjobportalid=' . (int) $wpjobportal_pj->id)); ?>"><?php echo esc_html($wpjobportal_pj->title); ?></a></td>
                                         <td class="wjp-num"><?php echo esc_html(number_format_i18n((int) $wpjobportal_pj->hits)); ?></td>
-                                        <td class="wjp-num"><?php echo esc_html(number_format_i18n((int) $wpjobportal_pj->apps)); ?></td>
+                                        <?php /* 2026-11-23 C34: the count opens the job's applicants (was a separate "Applications" link column). */ ?>
+                                        <td class="wjp-num"><a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=jobappliedresume&jobid=' . (int) $wpjobportal_pj->id)); ?>" title="<?php echo esc_attr__('View applicants', 'wp-job-portal'); ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_pj->apps)); ?></a></td>
                                         <td class="wjp-num"><?php echo esc_html($wpjobportal_rate); ?></td>
-                                        <td class="wjp-table-actions"><a href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_jobapply&wpjobportallt=jobappliedresume&jobid=' . (int) $wpjobportal_pj->id)); ?>"><?php echo esc_html__('Applications', 'wp-job-portal'); ?></a></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>
@@ -482,7 +484,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                     $wpjobportal_fun = WPJOBPORTAL_Dashboard_Service::funnel($wpjobportal_range);
                     $wpjobportal_fun_top = max(1, (int) $wpjobportal_fun['steps'][0]['count']); ?>
                 <div id="wjp-hiring-funnel" class="wjp-card">
-                    <div class="wjp-h3"><?php echo esc_html__('Hiring funnel', 'wp-job-portal'); ?></div>
+                    <div class="wjp-h3"><?php echo esc_html__('Hiring Funnel', 'wp-job-portal'); ?></div>
                     <p class="wjp-fun-sub"><?php /* translators: %s: range, e.g. 30 days */ echo esc_html(sprintf(__('Applications made in the last %s, by how far they got.', 'wp-job-portal'), WPJOBPORTAL_Dashboard_Service::ranges()[$wpjobportal_range])); ?></p>
                     <?php if ($wpjobportal_fun['total'] === 0) : ?>
                         <p class="wjp-att-empty"><?php echo esc_html__('No applications in this period.', 'wp-job-portal'); ?></p>
@@ -506,7 +508,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                     $wpjobportal_feed = WPJOBPORTAL_Dashboard_Service::activity_feed(); ?>
                 <div id="wjp-activity-feed" class="wjp-card">
                     <div class="wjp-card-header">
-                        <div class="wjp-h3" style="margin-bottom:0;"><?php echo esc_html__('Recent activity', 'wp-job-portal'); ?></div>
+                        <div class="wjp-h3" style="margin-bottom:0;"><?php echo esc_html__('Recent Activity', 'wp-job-portal'); ?></div>
                         <div class="wjp-feed-filter" role="group" aria-label="<?php echo esc_attr__('Show', 'wp-job-portal'); ?>">
                             <button type="button" class="is-on" data-type="" aria-pressed="true"><?php echo esc_html__('All', 'wp-job-portal'); ?></button>
                             <?php foreach (WPJOBPORTAL_Dashboard_Service::activity_types() as $wpjobportal_ft => $wpjobportal_fl) : ?>
@@ -543,7 +545,7 @@ echo esc_html(number_format_i18n(isset($wpjobportal_menu_counts['approvals_jobs'
                                 </div>
                             <?php endforeach; ?>
                         </div>
-                        <?php if (count($wpjobportal_feed) > 8) : ?><button type="button" class="wjp-feed-toggle" aria-expanded="false"><?php echo esc_html__('Show more', 'wp-job-portal'); ?></button><?php endif; ?>
+                        <?php if (count($wpjobportal_feed) > 8) : ?><button type="button" class="wjp-feed-toggle" aria-expanded="false"><?php echo esc_html__('Show More', 'wp-job-portal'); ?></button><?php endif; ?>
                     <?php endif; ?>
                 </div>
                 <?php $wpjobportal_sec['activity_feed'] = ob_get_clean(); endif; ?>
@@ -648,7 +650,7 @@ document.addEventListener('click', function (e) {
         var open = more.getAttribute('aria-expanded') !== 'true';
         more.closest('#wjp-activity-feed').classList.toggle('is-open', open);
         more.setAttribute('aria-expanded', open ? 'true' : 'false');
-        more.textContent = open ? '" . esc_js(__('Show less', 'wp-job-portal')) . "' : '" . esc_js(__('Show more', 'wp-job-portal')) . "';
+        more.textContent = open ? '" . esc_js(__('Show Less', 'wp-job-portal')) . "' : '" . esc_js(__('Show More', 'wp-job-portal')) . "';
         wjpFeedGroups(more.closest('#wjp-activity-feed'));
         return;
     }
@@ -663,7 +665,7 @@ document.addEventListener('click', function (e) {
     if (toggle) {
         toggle.hidden = type !== '';
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.textContent = '" . esc_js(__('Show more', 'wp-job-portal')) . "';
+        toggle.textContent = '" . esc_js(__('Show More', 'wp-job-portal')) . "';
     }
     wjpFeedGroups(card);
 });
@@ -703,13 +705,13 @@ $wpjobportal_data_values = isset( wpjobportal::$_data['top_categories']['data'] 
     : [];
 
 // Build rows for Google Charts
-$wpjobportal_colors = array('#3366CC', '#DC3912', '#FF9900', '#109618', '#990099', '#B77322', '#8B0707', '#AAAA11', '#316395', '#DD4477', '#3B3EAC', '#ADD042', '#9D98CA', '#ED3237', '#585570', '#4E5A62', '#5CC6D0');
+$wpjobportal_colors = array_fill(0, 17, '#4f46e5');
 $wpjobportal_rows = [];
 $wpjobportal_color_i = 0;
 if (!empty($wpjobportal_labels) && !empty($wpjobportal_data_values)) {
     foreach ($wpjobportal_labels as $wpjobportal_index => $wpjobportal_label) {
         $wpjobportal_value = isset($wpjobportal_data_values[$wpjobportal_index]) ? $wpjobportal_data_values[$wpjobportal_index] : 0;
-        $wpjobportal_rows[] = "['" . esc_html($wpjobportal_label) . "', " . intval($wpjobportal_value) . ", 'color: ".$wpjobportal_colors[$wpjobportal_color_i]."', " . intval($wpjobportal_value) . "]";
+        $wpjobportal_rows[] = "['" . esc_js($wpjobportal_label) . "', " . intval($wpjobportal_value) . ", 'color: ".$wpjobportal_colors[$wpjobportal_color_i]."', " . intval($wpjobportal_value) . "]";
         $wpjobportal_color_i++;
     }
 }
@@ -718,6 +720,8 @@ $wpjobportal_topCategories_js = "
 google.charts.load('current', {'packages':['corechart']});
 google.setOnLoadCallback(drawTopCategoriesChart);
 function drawTopCategoriesChart() {
+    // The section can be switched off in the dashboard options; then there is no box to draw in.
+    if (!document.getElementById('topCategoriesChart')) { return; }
 
     var data = google.visualization.arrayToDataTable([
         ['" . esc_html(__('Category', 'wp-job-portal')) . "', '" . esc_html(__('Jobs', 'wp-job-portal')) . "', { role: 'style' }, { role: 'annotation' }],
@@ -764,7 +768,7 @@ $wpjobportal_rows = [];
 if (!empty($wpjobportal_labels) && !empty($wpjobportal_data_values)) {
     foreach ($wpjobportal_labels as $wpjobportal_i => $wpjobportal_label) {
         $wpjobportal_value = intval($wpjobportal_data_values[$wpjobportal_i] ?? 0);
-        $wpjobportal_rows[] = "['" . esc_html($wpjobportal_label) . "', $wpjobportal_value]";
+        $wpjobportal_rows[] = "['" . esc_js($wpjobportal_label) . "', " . (int) $wpjobportal_value . "]";
     }
 }
 
@@ -773,6 +777,8 @@ google.charts.load('current', {packages:['corechart']});
 google.setOnLoadCallback(drawJobsStatusChart);
 
 function drawJobsStatusChart() {
+    // The section can be switched off in the dashboard options; then there is no box to draw in.
+    if (!document.getElementById('jobsStatusChart')) { return; }
 
     var data = google.visualization.arrayToDataTable([
         ['" . esc_html(__('Status', 'wp-job-portal')) . "', '" . esc_html(__('Count', 'wp-job-portal')) . "'],
@@ -853,6 +859,8 @@ google.charts.load('current', {packages:['corechart']});
 google.setOnLoadCallback(drawApplicationChart);
 
 function drawApplicationChart() {
+    // The section can be switched off in the dashboard options; then there is no box to draw in.
+    if (!document.getElementById('applicationChart')) { return; }
 
     var data = new google.visualization.DataTable();
     data.addColumn('" . $wpjobportal_x_column_type . "', '" . $wpjobportal_x_column_label . "');
@@ -866,16 +874,18 @@ function drawApplicationChart() {
     var options = {
         colors: ['#4f46e5', '#94a3b8', '#818cf8', '#334155', '#c7d2fe'],
         curveType: 'function',
-        legend: { position: 'bottom' },
+        legend: { position: 'none' }, // 2026-11-23 C34: the card header already shows the legend
         pointSize: 0,
         areaOpacity: 0.22,
         lineWidth: 2.5,
         height: 350,
         width: '100%',
         focusTarget: 'category',
-        chartArea: { width: '90%', top: 50 },
+        chartArea: { left: 44, right: 16, top: 24, bottom: 40 }, // C34: room for the first date label
         vAxis: { viewWindow: { min: 0 } }, // counts are never negative; the smoothed curve dipped below 0
         hAxis: {
+            slantedText: false, // C34: flat labels; Google skips some when space is short
+            maxAlternation: 1,
             // if date axis, format nicely; otherwise strings show as-is
             format: '" . ($wpjobportal_x_column_type === 'date' ? 'MMM yyyy' : '') . "'
         }

@@ -481,7 +481,7 @@
 
 #wjp-dashboard-wrapper table.wjp-table {
     width: 100%;
-    text-align: left;
+    text-align: start;
     font-size: var(--wjp-font-size-sm);
     border-collapse: collapse;
 }
@@ -667,7 +667,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 }
 
 #wjp-dashboard-wrapper div.wjp-item-aside-info {
-    text-align: right;
+    text-align: end;
 }
 
 #wjp-dashboard-wrapper p.wjp-date {
@@ -1287,7 +1287,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
     #wjp-dashboard-wrapper div.wjp-item-aside-info,
     #wjp-dashboard-wrapper .wjp-view-all-link {
         width: 100%;
-        text-align: left;
+        text-align: start;
         margin-top: 0.5rem;
     }
     #wjp-dashboard-wrapper .wjp-latest-members .wjp-view-all-link {
@@ -1410,7 +1410,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 #wjp-config-dashboard .wjp-tooltip-wrapper:hover .wjp-tooltip-icon { color: var(--wjp-color-primary); transform: scale(1.1); }
 #wjp-config-dashboard .wjp-tooltip-wrapper:hover::after, #wjp-config-dashboard .wjp-tooltip-wrapper:hover::before { opacity: 1; transform: translateY(-50%) translateX(0); transition-delay: 0.3s; }
 #wjp-config-dashboard .wjp-tooltip-wrapper::after, #wjp-config-dashboard .wjp-tooltip-wrapper::before { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-8px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
-#wjp-config-dashboard .wjp-tooltip-wrapper::after { content: attr(data-tooltip); padding: 8px 12px; background-color: var(--wjp-text-dark); color: var(--wjp-bg-light); border-radius: 6px; font-size: 0.8rem; z-index: 60; width: 200px; text-align: left; white-space: pre-wrap; }
+#wjp-config-dashboard .wjp-tooltip-wrapper::after { content: attr(data-tooltip); padding: 8px 12px; background-color: var(--wjp-text-dark); color: var(--wjp-bg-light); border-radius: 6px; font-size: 0.8rem; z-index: 60; width: 200px; text-align: start; white-space: pre-wrap; }
 #wjp-config-dashboard .wjp-tooltip-wrapper::before { content: ''; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 6px solid var(--wjp-text-dark); left: calc(100% + 4px); z-index: 61; }
 /* Toggle Switch */
 #wjp-config-dashboard .wjp-toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
@@ -1823,7 +1823,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 .wjp-mode-guide-table td {
   padding: 14px 16px;
   border-bottom: 1px solid var(--wjp-border-color);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 .wjp-mode-guide-table thead th {
@@ -2334,7 +2334,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 #wjp-dashboard-wrapper .wjp-sec > div.wjp-chart-card { padding: 1.5rem; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 1px 3px rgb(15 23 42 / .08); }
 #wjp-dashboard-wrapper .wjp-sec > div.wjp-chart-card .wjp-chart-container { padding: 0; border: 0; background: none; box-shadow: none; }
 /* W-20: job performance and hiring funnel. */
-#wjp-dashboard-wrapper .wjp-num { text-align: right; white-space: nowrap; }
+#wjp-dashboard-wrapper .wjp-num { text-align: end; white-space: nowrap; }
 #wjp-dashboard-wrapper .wjp-perf-none { margin-top: 16px; padding: 12px 14px; border-left: 4px solid #d97706; border-radius: 8px; background: #fffbeb; }
 #wjp-dashboard-wrapper .wjp-perf-none-title { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #78350f; }
 #wjp-dashboard-wrapper .wjp-perf-none ul { margin: 0; padding: 0; list-style: none; }
@@ -2347,8 +2347,8 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 #wjp-dashboard-wrapper .wjp-fun-l { font-size: 13.5px; color: #1e293b; }
 #wjp-dashboard-wrapper .wjp-fun-bar { height: 10px; border-radius: 999px; background: #eef2ff; overflow: hidden; }
 #wjp-dashboard-wrapper .wjp-fun-bar span { display: block; height: 100%; border-radius: 999px; background: #4f46e5; }
-#wjp-dashboard-wrapper .wjp-fun-n { font-size: 14px; color: #1e293b; text-align: right; }
-#wjp-dashboard-wrapper .wjp-fun-p { font-size: 12px; color: #64748b; text-align: right; }
+#wjp-dashboard-wrapper .wjp-fun-n { font-size: 14px; color: #1e293b; text-align: end; }
+#wjp-dashboard-wrapper .wjp-fun-p { font-size: 12px; color: #64748b; text-align: end; }
 #wjp-dashboard-wrapper .wjp-fun-foot { margin: 4px 0 0; font-size: 13px; color: #64748b; }
 /* W-20: one activity feed with type filters. */
 #wjp-dashboard-wrapper #wjp-activity-feed .wjp-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
@@ -2400,7 +2400,7 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 #wjp-dashboard-wrapper .wjp-kpi-d.wjp-kpi-up, #wjp-dashboard-wrapper .wjp-kpi-d.wjp-kpi-down { font-weight: 600; }
 /* Shortcuts: a compact row of buttons instead of five large tiles. */
 #wjp-dashboard-wrapper div#wjp-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 1px 3px rgb(15 23 42 / .08); }
-#wjp-dashboard-wrapper div#wjp-quick-actions a.wjp-action-card { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 0; height: 34px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: none; text-align: left; }
+#wjp-dashboard-wrapper div#wjp-quick-actions a.wjp-action-card { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 0; height: 34px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: none; text-align: start; }
 #wjp-dashboard-wrapper div#wjp-quick-actions a.wjp-action-card:hover { border-color: #c7d2fe; transform: none; }
 #wjp-dashboard-wrapper div#wjp-quick-actions .wjp-action-icon-wrapper { width: auto; height: auto; margin: 0; padding: 0; background: none !important; }
 #wjp-dashboard-wrapper div#wjp-quick-actions .wjp-action-icon-wrapper svg { width: 16px; height: 16px; }
@@ -2543,3 +2543,141 @@ td.wjp-table-actions a{color: var(--wjp-color-primary); }
 #wjp-config-dashboard .wjp-role-chip { background: #eef2ff; color: #4338ca; }
 #wjp-config-dashboard .wjp-changed-chip { background: #fef3c7; color: #92400e; }
 #wjp-config-dashboard:not(.wjp-show-addons) .is-pro-field, #wjp-config-dashboard:not(.wjp-show-addons) .is-pro-group { display: none !important; }
+
+/* 2026-11-19 (owner): one tab style on the Dashboard - the activity filter looks like the date-range
+   tabs; and the "needs attention" cards in even rows (all in one row when they fit, otherwise
+   two equal rows, one column on a phone). Layout otherwise unchanged. */
+#wjp-dashboard-wrapper nav.wjp-range,
+#wjp-dashboard-wrapper .wjp-feed-filter { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 8px; background: #e2e8f0; }
+#wjp-dashboard-wrapper nav.wjp-range a,
+#wjp-dashboard-wrapper .wjp-feed-filter button { padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: #475569; font-size: 13px; font-weight: 500; line-height: 1.3; text-decoration: none; cursor: pointer; }
+#wjp-dashboard-wrapper nav.wjp-range a.is-on,
+#wjp-dashboard-wrapper .wjp-feed-filter button.is-on { background: #fff; color: #1e293b; box-shadow: 0 1px 2px rgb(15 23 42 / .08); }
+#wjp-dashboard-wrapper nav.wjp-range a:focus-visible,
+#wjp-dashboard-wrapper .wjp-feed-filter button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
+#wjp-dashboard-wrapper .wjp-todo { grid-template-columns: repeat(var(--wjp-todo-n, 5), minmax(0, 1fr)); }
+@media (max-width: 1400px) {
+    #wjp-dashboard-wrapper .wjp-todo { grid-template-columns: repeat(var(--wjp-todo-half, 3), minmax(0, 1fr)); }
+}
+@media (max-width: 782px) {
+    #wjp-dashboard-wrapper .wjp-todo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 2026-11-19 (owner): the Dashboard in the same neutral greys as the redesigned lists and forms
+   (it used blue-tinted slate greys). Generated from the rules above; colours only, nothing moves. */
+#wjp-dashboard-wrapper { --wjp-text-dark: #1f2937; --wjp-text-medium: #4b5563; --wjp-text-light: #6b7280; --wjp-text-lighter: #9ca3af; --wjp-bg-body: #f9fafb; --wjp-bg-light: #f3f4f6; --wjp-bg-hover: #f9fafb; --wjp-border-color: #e5e7eb; --wjp-color-slate: #4b5563; --wjp-color-slate-bg: #e5e7eb; }
+#wjp-dashboard-wrapper a.wjp-btn-xs.wjp-btn-slate { color: #374151; }
+#wjp-dashboard-wrapper span.wjp-tag-slate { color: #374151; }
+#wjp-dashboard-wrapper div#wjp-quick-stats div.wjp-stat-item { background: #f9fafb; }
+#wjp-dashboard-wrapper div#wjp-header div.wjp-header-title .wjp-h2 { color: #1f2937; }
+#wjp-dashboard-wrapper div#wjp-header div.wjp-header-title p { color: #6b7280; }
+#wjp-dashboard-wrapper div#wjp-header a.wjp-btn-secondary { border: 1px solid #e5e7eb; color: #1f2937; }
+#wjp-dashboard-wrapper div.wjp-card, #wjp-dashboard-wrapper div#wjp-quick-actions a.wjp-action-card { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper span.wjp-tag, #wjp-dashboard-wrapper span.wjp-tag:is(.wjp-tag-sky, .wjp-tag-slate, .wjp-tag-emerald, .wjp-tag-blue) { background: #f3f4f6; color: #4b5563; }
+#wjp-dashboard-wrapper a.wjp-btn-xs.wjp-btn-indigo, #wjp-dashboard-wrapper div.wjp-card a.wjp-view-all-link { border: 1px solid #e5e7eb; color: #1f2937; }
+#wjp-dashboard-wrapper table.wjp-table thead { background: #f9fafb; }
+#wjp-dashboard-wrapper table.wjp-table th { border-bottom: 1px solid #e5e7eb; color: #6b7280; }
+#wjp-dashboard-wrapper nav.wjp-range { background: #e5e7eb; }
+#wjp-dashboard-wrapper nav.wjp-range a { color: #4b5563; }
+#wjp-dashboard-wrapper nav.wjp-range a.is-on { color: #1f2937; box-shadow: 0 1px 2px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper .wjp-att-empty { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-att-list li { background: #f9fafb; border-left: 4px solid #9ca3af; }
+#wjp-dashboard-wrapper .wjp-att-n { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-att-t { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-kpi { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper a.wjp-kpi:hover { box-shadow: 0 0 0 1px #c7d2fe, 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper .wjp-kpi-l { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-kpi-n { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-kpi-d small { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-kpi-flat { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-so-hint { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-so-arrange li { border: 1px solid #e5e7eb; }
+#wjp-dashboard-wrapper .wjp-so-grip { color: #9ca3af; }
+#wjp-dashboard-wrapper .wjp-so-name { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-so-move { border: 1px solid #e5e7eb; color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-sec > div.wjp-chart-card { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper .wjp-perf-none li span { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-perf-none li small { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-fun-sub { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-fun-l { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-fun-n { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-fun-p { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-fun-foot { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-feed-filter { background: #f3f4f6; }
+#wjp-dashboard-wrapper .wjp-feed-filter button { color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-feed-filter button.is-on { color: #1f2937; box-shadow: 0 1px 2px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper .wjp-feed li { border-top: 1px solid #f3f4f6; }
+#wjp-dashboard-wrapper .wjp-feed-type { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-feed li a { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-feed time { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-rev-main { border-bottom: 1px solid #f3f4f6; }
+#wjp-dashboard-wrapper .wjp-rev-list li { color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-rev-list b { color: #1f2937; }
+#wjp-dashboard-wrapper div#wjp-header.wjp-hello { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper div#wjp-header.wjp-hello div.wjp-header-title p { color: #4b5563; }
+#wjp-dashboard-wrapper a.wjp-todo-card { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); color: #1f2937; }
+#wjp-dashboard-wrapper a.wjp-todo-card:hover, #wjp-dashboard-wrapper a.wjp-todo-card:focus-visible { box-shadow: 0 0 0 1px #c7d2fe, 0 4px 10px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper .wjp-todo-text span { color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-todo-go { color: #9ca3af; }
+#wjp-dashboard-wrapper div#wjp-quick-actions { box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 1px 3px rgb(17 24 39 / .08); }
+#wjp-dashboard-wrapper div#wjp-quick-actions a.wjp-action-card { border: 1px solid #e5e7eb; }
+#wjp-dashboard-wrapper div#wjp-quick-actions p.wjp-action-title { color: #1f2937; }
+#wjp-dashboard-wrapper div#wjp-quick-actions p.wjp-action-subtitle { background: #f3f4f6; color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-feed-toggle { border: 1px solid #e5e7eb; color: #1f2937; }
+#wjp-dashboard-wrapper div#wjp-quick-stats div.wjp-stat-item { border-top: 1px solid #f3f4f6; }
+#wjp-dashboard-wrapper div#wjp-quick-stats p.wjp-stat-label { color: #4b5563; }
+#wjp-dashboard-wrapper div#wjp-quick-stats p.wjp-stat-value { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-apply-item, #wjp-dashboard-wrapper .wjp-list-item { border-top: 1px solid #f3f4f6 !important; }
+#wjp-dashboard-wrapper .wjp-name, #wjp-dashboard-wrapper .wjp-name a { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-subtext, #wjp-dashboard-wrapper .wjp-date, #wjp-dashboard-wrapper .wjp-timestamp { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-no-records { color: #6b7280; }
+#wjp-dashboard-wrapper div#wjp-header.wjp-hello { background: linear-gradient(115deg, #e0e7ff 0%, #eef2ff 38%, #f9fafb 72%, #fff 100%); }
+#wjp-dashboard-wrapper .wjp-hello-count { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-hello-urgent { color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-kpis-head small { color: #6b7280; }
+#wjp-dashboard-wrapper div#wjp-header.wjp-hello { background: radial-gradient(circle at 92% -20%, rgb(79 70 229 / .12) 0, rgb(79 70 229 / 0) 260px), linear-gradient(115deg, #e0e7ff 0%, #eef2ff 38%, #f9fafb 72%, #fff 100%); }
+#wjp-dashboard-wrapper #wjp-screen-options-menu { border: 1px solid #d1d5db; box-shadow: 0 24px 48px -12px rgb(17 24 39 / .28), 0 8px 16px -8px rgb(17 24 39 / .16); }
+#wjp-dashboard-wrapper #wjp-screen-options-menu .wjp-so-header { border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
+#wjp-dashboard-wrapper #wjp-screen-options-menu .wjp-so-title { color: #1f2937; }
+#wjp-dashboard-wrapper #wjp-screen-options-menu .wjp-so-footer { border-top: 1px solid #e5e7eb; background: #f9fafb; }
+#wjp-dashboard-wrapper .wjp-money-table td { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-who a { color: #1f2937; }
+#wjp-dashboard-wrapper .wjp-who small { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-pay-for { color: #4b5563 !important; }
+#wjp-dashboard-wrapper .wjp-pill { background: #f3f4f6; color: #4b5563; }
+#wjp-dashboard-wrapper .wjp-feed-day { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-feed-group li { border-top: 1px solid #f3f4f6; }
+#wjp-dashboard-wrapper a.wjp-feed-text b { color: #1f2937; }
+#wjp-dashboard-wrapper a.wjp-feed-text span { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-feed-group time { color: #9ca3af; }
+#wjp-dashboard-wrapper .wjp-kpi-d small { color: #4b5563; }
+#wjp-dashboard-wrapper nav.wjp-range, #wjp-dashboard-wrapper .wjp-feed-filter { background: #e5e7eb; }
+#wjp-dashboard-wrapper nav.wjp-range a, #wjp-dashboard-wrapper .wjp-feed-filter button { color: #4b5563; }
+#wjp-dashboard-wrapper nav.wjp-range a.is-on, #wjp-dashboard-wrapper .wjp-feed-filter button.is-on { color: #1f2937; box-shadow: 0 1px 2px rgb(17 24 39 / .08); }
+
+/* 2026-11-19 (owner): Dashboard buttons and tables like the lists. Green "Add new job" = the lists'
+   Add button (40px, #15803d, 8px corners); Export / Options = the lists' white buttons (40px,
+   #d1d5db border); table rows 13.5px with the lists' grey header. */
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn,
+#wjp-dashboard-wrapper .wjp-first-steps a.wjp-btn { height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; box-shadow: none; font-size: 14px; font-weight: 600; line-height: 1; gap: 8px; }
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn-primary,
+#wjp-dashboard-wrapper .wjp-first-steps a.wjp-btn-primary { background-color: #15803d; border: 1px solid #15803d; color: #ffffff; }
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn-primary:hover,
+#wjp-dashboard-wrapper .wjp-first-steps a.wjp-btn-primary:hover,
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn-primary:focus-visible { background-color: #166534; border-color: #166534; color: #ffffff; }
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn-secondary { background-color: #ffffff; border: 1px solid #d1d5db; color: #374151; font-weight: 500; }
+#wjp-dashboard-wrapper div#wjp-header .wjp-header-actions a.wjp-btn-secondary:hover { background-color: #f9fafb; border-color: #9ca3af; color: #111827; }
+#wjp-dashboard-wrapper .wjp-header-actions a.wjp-btn .wjp-btn-icon { width: 16px; height: 16px; }
+#wjp-dashboard-wrapper .wjp-table th { color: #6b7280; }
+#wjp-dashboard-wrapper .wjp-table td { padding-top: 13px; padding-bottom: 13px; font-size: 13.5px; }
+#wjp-dashboard-wrapper div.wjp-card.wjp-card-has-table { overflow: hidden; } /* Firefox < 121: stands in for div.wjp-card:has(> .wjp-table-wrapper) */
+
+/* 2026-11-23 Licences "Replace Key" row: an old rule (wpjobportaladmin_desktop.css, #wpjobportal-admin-wrapper
+   input[type="text"] { height: 55px !important; width: 100% !important }) made the key box 55px tall and full width,
+   and the button stretched with it. Same 40px height as the other admin forms, box back to its 420px. */
+#wpjobportal-admin-wrapper .wjp-licences .wjp-licences-keyrow { align-items: center; }
+#wpjobportal-admin-wrapper .wjp-licences .wjp-licences-keyrow input.wjp-licences-input { height: 40px !important; min-height: 40px; width: auto !important; max-width: 420px !important; }
+#wpjobportal-admin-wrapper .wjp-licences .wjp-licences-keyrow .wjp-licences-btn { height: 40px; min-height: 40px; }
+@media (max-width: 600px) {
+  #wpjobportal-admin-wrapper .wjp-licences .wjp-licences-keyrow input.wjp-licences-input { width: 100% !important; max-width: none !important; }
+}

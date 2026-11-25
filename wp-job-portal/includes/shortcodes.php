@@ -4,6 +4,30 @@ if (!defined('ABSPATH'))
 
 class WPJOBPORTALshortcodes {
 
+    /**
+     * A colour from a shortcode attribute, for the widget's inline CSS.
+     *
+     * Security (2.9.2): the colour attributes (titlecolor, backgroundcolor, bordercolor, datalabelcolor,
+     * datavaluecolor) were written into the CSS as they were, so anyone who may write a post could put
+     * any CSS on the page ("red;position:fixed;..."). Only a colour is kept: #hex, rgb()/rgba(),
+     * hsl()/hsla() with numbers, or a colour name; anything else becomes '' (the widget's own colour).
+     *
+     * @param mixed $wpjobportal_value Attribute value.
+     * @return string
+     */
+    private function cssColor($wpjobportal_value) {
+        $wpjobportal_value = trim((string) $wpjobportal_value);
+        if ($wpjobportal_value === '') {
+            return '';
+        }
+        if (preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $wpjobportal_value)
+            || preg_match('/^(?:rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,\/]+\)$/i', $wpjobportal_value)
+            || preg_match('/^[a-zA-Z]{3,30}$/', $wpjobportal_value)) {
+            return $wpjobportal_value;
+        }
+        return '';
+    }
+
     function __construct() {
 
         add_shortcode('wpjobportal_employer_controlpanel', array($this, 'show_employer_controlpanel'));
@@ -908,7 +932,7 @@ class WPJOBPORTALshortcodes {
                 return $wpjobportal_content;
             }
             $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('jobsearch')->getSearchJobs_Widget($wpjobportal_arr->title, $wpjobportal_arr->showtitle, $wpjobportal_arr->jobtitle, $wpjobportal_arr->category, $wpjobportal_arr->jobtype, $wpjobportal_arr->jobstatus, $wpjobportal_arr->salaryrange, $wpjobportal_arr->shift, $wpjobportal_arr->duration, $wpjobportal_arr->startpublishing, $wpjobportal_arr->stoppublishing, $wpjobportal_arr->company, $wpjobportal_arr->address, $wpjobportal_arr->columnperrow);
-            echo wp_kses($wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+            echo wp_kses((string) $wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
         }
         unset(wpjobportal::$_data['sanitized_args']);
         unset(wpjobportal::$_data['shortcode_options']);
@@ -996,15 +1020,15 @@ class WPJOBPORTALshortcodes {
                 $wpjobportal_separator = '';
 
                 $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->listModuleResumes($wpjobportal_layoutName, $wpjobportal_resumes, $wpjobportal_arr->noofresume, $wpjobportal_arr->applicationtitle, $wpjobportal_arr->name, $wpjobportal_arr->experience, $wpjobportal_arr->available, $wpjobportal_arr->gender, $wpjobportal_arr->nationality, $wpjobportal_arr->location, $wpjobportal_arr->category, $wpjobportal_arr->subcategory, $wpjobportal_arr->jobtype, $wpjobportal_arr->posted, $wpjobportal_separator, $wpjobportal_arr->moduleheight, $wpjobportal_arr->resumeheight, $wpjobportal_arr->topmargin, $wpjobportal_arr->leftmargin, $wpjobportal_arr->logowidth, $wpjobportal_arr->logoheight, $wpjobportal_arr->fieldcolumn, $wpjobportal_arr->listingstyle, $wpjobportal_arr->title, $wpjobportal_arr->showtitle, $speedTest, $sliding, $consecutivesliding, $slidingdirection, $wpjobportal_arr->resumephoto, $wpjobportal_arr->nofresumedesktop, $wpjobportal_arr->nofresumetablet, $wpjobportal_arr->boxstyle);
-                echo wp_kses($wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+                echo wp_kses((string) $wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
                 $wpjobportal_classname = $wpjobportal_layoutName;
 
-                $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
+                $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
                 $wpjobportal_color2 = $wpjobportal_arr->titleborderbottom;
-                $wpjobportal_color3 = $wpjobportal_arr->backgroundcolor;
-                $wpjobportal_color4 = $wpjobportal_arr->bordercolor;
-                $wpjobportal_color5 = $wpjobportal_arr->datalabelcolor;
-                $wpjobportal_color6 = $wpjobportal_arr->datavaluecolor;
+                $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+                $wpjobportal_color4 = $this->cssColor($wpjobportal_arr->bordercolor);
+                $wpjobportal_color5 = $this->cssColor($wpjobportal_arr->datalabelcolor);
+                $wpjobportal_color6 = $this->cssColor($wpjobportal_arr->datavaluecolor);
 
                 $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->perpareStyleSheet($wpjobportal_classname , $wpjobportal_color1 , $wpjobportal_color2 , $wpjobportal_color3 , $wpjobportal_color4 , $wpjobportal_color5 , $wpjobportal_color6 );
                 echo wp_kses($echo_style, WPJOBPORTAL_ALLOWED_TAGS);
@@ -1084,15 +1108,15 @@ class WPJOBPORTALshortcodes {
 
                 $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->listModuleCompanies($wpjobportal_layoutName, $wpjobportal_companies, $wpjobportal_arr->noofcompanies, $wpjobportal_arr->category, $wpjobportal_arr->posted, $wpjobportal_arr->listingstyle, $wpjobportal_theme, $wpjobportal_arr->location, $wpjobportal_arr->moduleheight, $wpjobportal_jobwidth, $wpjobportal_arr->companyheight, $wpjobportal_jobfloat, $wpjobportal_arr->topmargin, $wpjobportal_arr->leftmargin, $wpjobportal_arr->companylogo, $wpjobportal_arr->complogowidth, $wpjobportal_arr->complogoheight, $wpjobportal_arr->fieldcolumn, $wpjobportal_arr->listingstyle, $wpjobportal_arr->title, $wpjobportal_arr->showtitle, $speedTest, $sliding, $slidingdirection, $consecutivesliding, $wpjobportal_arr->nofcompanies, $wpjobportal_arr->nofcompaniesrowtab, $wpjobportal_arr->boxstyle);
 
-                echo wp_kses($wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+                echo wp_kses((string) $wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
                 $wpjobportal_classname = $wpjobportal_layoutName;
 
-                $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
+                $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
                 $wpjobportal_color2 = $wpjobportal_arr->titleborderbottom;
-                $wpjobportal_color3 = $wpjobportal_arr->backgroundcolor;
-                $wpjobportal_color4 = $wpjobportal_arr->bordercolor;
-                $wpjobportal_color5 = $wpjobportal_arr->datalabelcolor;
-                $wpjobportal_color6 = $wpjobportal_arr->datavaluecolor;
+                $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+                $wpjobportal_color4 = $this->cssColor($wpjobportal_arr->bordercolor);
+                $wpjobportal_color5 = $this->cssColor($wpjobportal_arr->datalabelcolor);
+                $wpjobportal_color6 = $this->cssColor($wpjobportal_arr->datavaluecolor);
 
                 $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->perpareStyleSheet($wpjobportal_classname , $wpjobportal_color1 , $wpjobportal_color2 , $wpjobportal_color3 , $wpjobportal_color4 , $wpjobportal_color5 , $wpjobportal_color6 );
                 echo wp_kses($echo_style, WPJOBPORTAL_ALLOWED_TAGS);
@@ -1139,8 +1163,17 @@ class WPJOBPORTALshortcodes {
                 $wpjobportal_content .= ob_get_clean();
                 return $wpjobportal_content;
             }
-            $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('resumesearch')->getSearchResume_Widget($wpjobportal_arr->title, $wpjobportal_arr->showtitle, $wpjobportal_arr->apptitle, $wpjobportal_arr->name, $wpjobportal_arr->natinality, $wpjobportal_arr->gender, $wpjobportal_arr->iamavailable, $wpjobportal_arr->category, $wpjobportal_arr->jobtype, $wpjobportal_arr->salaryrange, $wpjobportal_arr->heighesteducation, $wpjobportal_arr->columnperrow, $wpjobportal_arr->experience);
-            echo wp_kses($wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+            // Resume search is a Pro feature: without Pro its model does not exist, and the shortcode
+            // stopped the page with a fatal error (2.9.2).
+            if (in_array('resumesearch', wpjobportal::$_active_addons)) {
+                $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('resumesearch')->getSearchResume_Widget(
+                    // 2.9.2: in the order Pro's getSearchResume_Widget() takes them. They were passed shifted
+                    // (title as the first switch, category as the number of columns), so the switches did
+                    // not match their names and a non-numeric category stopped the page with a fatal error.
+                    $wpjobportal_arr->apptitle, $wpjobportal_arr->name, $wpjobportal_arr->natinality, $wpjobportal_arr->gender,
+                    $wpjobportal_arr->category, $wpjobportal_arr->jobtype, $wpjobportal_arr->salaryrange, $wpjobportal_arr->columnperrow);
+                echo wp_kses((string) $wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+            }
         }
 
         $wpjobportal_content .= ob_get_clean();
@@ -1183,9 +1216,9 @@ class WPJOBPORTALshortcodes {
             }
             $wpjobportal_classname = 'category' . uniqid();
 
-            $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-            $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-            $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+            $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+            $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+            $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
             $wpjobportal_categories = WPJOBPORTALincluder::getJSModel('job')->getJobsBycategory_Widget($wpjobportal_arr->showallcats, $wpjobportal_arr->haverecords, $wpjobportal_arr->maximumrecords);
 
@@ -1235,9 +1268,9 @@ class WPJOBPORTALshortcodes {
                 return $wpjobportal_content;
             }
             $wpjobportal_classname = 'jobtype' . uniqid();
-            $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-            $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-            $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+            $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+            $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+            $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
             $types = WPJOBPORTALincluder::getJSModel('job')->getJobsByTypes_Widget($wpjobportal_arr->showallcats, $wpjobportal_arr->haverecords, $wpjobportal_arr->maximumrecords);
 
@@ -1286,7 +1319,7 @@ class WPJOBPORTALshortcodes {
             }
             $wpjobportal_jobs = WPJOBPORTALincluder::getJSModel('job')->getNewestJobsForMap_Widget($wpjobportal_arr->numberofjobs);
             $wpjobportal_html = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->listModuleJobsForMap($wpjobportal_jobs, $wpjobportal_arr->title, $wpjobportal_arr->showtitle, $wpjobportal_arr->company, $wpjobportal_arr->category, $wpjobportal_arr->moduleheight, $wpjobportal_arr->mapzoom);
-            echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
+            echo wp_kses((string) $wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
         }
 
         $wpjobportal_content .= ob_get_clean();
@@ -1332,11 +1365,11 @@ class WPJOBPORTALshortcodes {
             $wpjobportal_classname = 'stats' . uniqid();
             $wpjobportal_data = WPJOBPORTALincluder::getJSModel('common')->getJobsStats_Widget($wpjobportal_classname, $wpjobportal_arr->title, $wpjobportal_arr->showtitle, $wpjobportal_arr->employer, $wpjobportal_arr->jobseeker, $wpjobportal_arr->jobs, $wpjobportal_arr->companies, $wpjobportal_arr->activejobs, $wpjobportal_arr->resumes, $wpjobportal_arr->todaystats);
             $wpjobportal_modules_html = WPJOBPORTALincluder::getJSModel('common')->listModuleJobsStats($wpjobportal_classname, $wpjobportal_arr->title, $wpjobportal_arr->showtitle, $wpjobportal_arr->employer, $wpjobportal_arr->jobseeker, $wpjobportal_arr->jobs, $wpjobportal_arr->companies, $wpjobportal_arr->activejobs, $wpjobportal_arr->resumes, $wpjobportal_arr->todaystats,$wpjobportal_data);
-            echo wp_kses($wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
+            echo wp_kses((string) $wpjobportal_modules_html, WPJOBPORTAL_ALLOWED_TAGS);
 
-            $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-            $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-            $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+            $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+            $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+            $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
             $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->prepareStyleForStats($wpjobportal_classname, $wpjobportal_color1, $wpjobportal_color2, $wpjobportal_color3);
             echo wp_kses($echo_style, WPJOBPORTAL_ALLOWED_TAGS);
@@ -1389,9 +1422,9 @@ class WPJOBPORTALshortcodes {
 
                 echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
 
-                $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-                $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-                $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+                $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+                $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+                $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
                 $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->prepareStyleForBlocks($wpjobportal_classname, $wpjobportal_color1, $wpjobportal_color2, $wpjobportal_color3);
 
@@ -1449,9 +1482,9 @@ class WPJOBPORTALshortcodes {
 
                 echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
 
-                $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-                $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-                $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+                $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+                $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+                $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
                 $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->prepareStyleForBlocks($wpjobportal_classname, $wpjobportal_color1, $wpjobportal_color2, $wpjobportal_color3);
 
@@ -1508,9 +1541,9 @@ class WPJOBPORTALshortcodes {
 
                 echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
 
-                $wpjobportal_color1 = $wpjobportal_arr->titlecolor;
-                $wpjobportal_color2 = $wpjobportal_arr->backgroundcolor;
-                $wpjobportal_color3 = $wpjobportal_arr->bordercolor;
+                $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
+                $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->backgroundcolor);
+                $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->bordercolor);
 
                 $echo_style = WPJOBPORTALincluder::getJSModel('wpjobportalwidgets')->prepareStyleForBlocks($wpjobportal_classname, $wpjobportal_color1, $wpjobportal_color2, $wpjobportal_color3);
 

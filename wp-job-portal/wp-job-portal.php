@@ -5,7 +5,7 @@
   * Plugin URI: https://wpjobportal.com/
   * Description: WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations.
   * Author: WP Job Portal
-  * Version: 2.9.1
+  * Version: 2.9.2
   * Requires at least: 6.2
   * Requires PHP: 7.4
   * Text Domain: wp-job-portal
@@ -39,9 +39,14 @@ if (!defined('ABSPATH'))
  *      WPJOBPORTAL_Admin_Form_UI, the application status model and the other
  *      2.8.0 services the suites call directly. A suite built for 2.8.0 on a
  *      2.7 Core would stop with a fatal error instead of waiting.
+ *   3  (2.9.2) the admin redesign helpers the suites' admin screens call:
+ *      WPJOBPORTAL_Admin_Jobs_List_UI and the new WPJOBPORTAL_Admin_List_UI /
+ *      WPJOBPORTAL_Admin_Form_UI methods (field_detail, form_top, initials,
+ *      site_date). Pro 1.1.2, Recruit Suite 1.1.1 and Marketplace Suite 1.1.4
+ *      need it; on a 2.9.1 Core they wait instead of stopping with a fatal error.
  */
 if (!defined('WPJOBPORTAL_PROVIDER_API')) {
-    define('WPJOBPORTAL_PROVIDER_API', 2);
+    define('WPJOBPORTAL_PROVIDER_API', 3);
 }
 
 class wpjobportal {
@@ -156,7 +161,7 @@ class wpjobportal {
         self::$_data = array();
         self::$_error_flag = null;
         self::$_error_flag_message = null;
-        self::$_currentversion = '291';
+        self::$_currentversion = '292';
         self::$_addon_query = array('select'=>'','join'=>'','where'=>'');
         self::$_common = WPJOBPORTALincluder::getJSModel('common');
         self::$_config = WPJOBPORTALincluder::getJSModel('configuration');
@@ -268,6 +273,7 @@ class wpjobportal {
         //PDF Change
         //add_action('template_redirect', array($this, 'pdf'), 5); // Only for the pdf in wordpress
         add_action('admin_init', array($this, 'wpjobportal_activation_redirect'));//for post installation screens
+        add_action('admin_init', array($this, 'wpjobportal_incomplete_screen_redirect'));// C2/C3 (2026-11-23)
         add_action('wpjobportal_cronjobs_action', array($this,'wpjobportal_cronjobs'));
         add_action('reset_wpjobportal_aadon_query', array($this,'reset_wpjobportal_aadon_query') );
         $wpjobportal_theme_chk = 0;
@@ -419,6 +425,36 @@ class wpjobportal {
         }
     }
 
+    /**
+     * 2026-11-23 (C2/C3): two screens that need a choice in the URL, opened without it (typed URL, old bookmark).
+     * Cities without a country showed "No cities yet" under a header counting every city -> the Countries list.
+     * Forms & Fields without a form fell back to Company with no tab marked -> the Job form, as the menu opens it.
+     * Plain screen views only: never AJAX, form posts or task links.
+     */
+    function wpjobportal_incomplete_screen_redirect() {
+        if (wp_doing_ajax() || wp_doing_cron() || !isset($_SERVER['REQUEST_METHOD']) || 'GET' !== $_SERVER['REQUEST_METHOD']) {
+            return;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only routing of a screen view.
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+        if ('wpjobportal_city' !== $page && 'wpjobportal_fieldordering' !== $page) {
+            return;
+        }
+        if (isset($_GET['task']) || isset($_GET['action']) || !current_user_can('wpjobportal')) {
+            return;
+        }
+        $layout = isset($_GET['wpjobportallt']) ? sanitize_key(wp_unslash($_GET['wpjobportallt'])) : '';
+        if ('wpjobportal_city' === $page && ('' === $layout || 'cities' === $layout) && empty($_GET['countryid'])) {
+            wp_safe_redirect(admin_url('admin.php?page=wpjobportal_country'));
+            exit;
+        }
+        if ('wpjobportal_fieldordering' === $page && ('' === $layout || 'fieldsordering' === $layout) && empty($_GET['ff'])) {
+            wp_safe_redirect(admin_url('admin.php?page=wpjobportal_fieldordering&ff=2'));
+            exit;
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    }
+
     function wpjobportal_activation_redirect(){
         // admin_init also runs for admin-ajax.php, so a visitor's AJAX request (or a
         // bulk activation) used the flag up and the owner never saw the setup wizard.
@@ -514,6 +550,7 @@ class wpjobportal {
         require_once 'includes/services/class-wpjobportal-color.php';
         require_once 'includes/services/class-wpjobportal-admin-list-ui.php';
         require_once 'includes/services/class-wpjobportal-admin-lookup-ui.php';
+        require_once 'includes/services/class-wpjobportal-admin-jobs-list-ui.php';
         require_once 'includes/services/class-wpjobportal-admin-form-ui.php';
         if (is_admin()) {
             WPJOBPORTAL_Admin_Menu_Service::register();
@@ -639,7 +676,7 @@ class wpjobportal {
             $wpjobportal_class_prefix = 'wjportal';
         }
         $wpjobportal_nonce_value = wp_create_nonce("wp-job-portal-nonce");
-        wp_localize_script('wpjobportal-commonjs', 'common', array('ajaxurl' => esc_url_raw(admin_url('admin-ajax.php')),'js_nonce'=>$wpjobportal_nonce_value,'insufficient_credits' => esc_html(__('You have insufficient credits, you can not perform this action','wp-job-portal')),'theme_chk_prefix'=> $wpjobportal_class_prefix,'theme_chk_number'=>wpjobportal::$wpjobportal_theme_chk,'theme_chk_flag'=>wpjobportal::$wpjobportal_theme_chk_flag, 'theme_image' => WPJOBPORTAL_IMAGE,'terms_conditions' => esc_html(__('Please Accept Terms And Conditions So You Can Proceed','wp-job-portal')) ,'company_feature_text' => esc_html(__('Are You Sure You Want To Feature this Company?','wp-job-portal')),'job_feature_text' => esc_html(__('Are You Sure You Want To Feature this Job?','wp-job-portal')),'resume_feature_text' => esc_html(__('Are You Sure You Want To Feature this Resume?','wp-job-portal')),'email_format_error' => esc_html(__('Email is not of correct Format','wp-job-portal'))));
+        wp_localize_script('wpjobportal-commonjs', 'common', array('ajaxurl' => esc_url_raw(admin_url('admin-ajax.php')),'js_nonce'=>$wpjobportal_nonce_value,'insufficient_credits' => esc_html(__('You have insufficient credits, you can not perform this action','wp-job-portal')),'theme_chk_prefix'=> $wpjobportal_class_prefix,'theme_chk_number'=>wpjobportal::$wpjobportal_theme_chk,'theme_chk_flag'=>wpjobportal::$wpjobportal_theme_chk_flag, 'theme_image' => WPJOBPORTAL_IMAGE,'terms_conditions' => esc_html(__('Please accept the terms and conditions to continue.','wp-job-portal')) ,'company_feature_text' => esc_html(__('Are You Sure You Want To Feature this Company?','wp-job-portal')),'job_feature_text' => esc_html(__('Are You Sure You Want To Feature this Job?','wp-job-portal')),'resume_feature_text' => esc_html(__('Are You Sure You Want To Feature this Resume?','wp-job-portal')),'email_format_error' => esc_html(__('Email is not of correct Format','wp-job-portal'))));
 
         wp_enqueue_script( 'wpjobportal-formvalidator', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/jquery.form-validator.js', array(), wpjobportal_asset_version('includes/js/jquery.form-validator.js'), false );
         wp_enqueue_script(
@@ -1068,10 +1105,6 @@ class wpjobportal {
             // If is ta
             if (isset($wpjobportal_args['viewtype'])) { // resume list or grid view
                 $_redirect .= '/vt-' . $wpjobportal_args['viewtype'];
-            }
-            // If is jsscid
-            if (isset($wpjobportal_args['jsscid'])) {
-                $_redirect .= '/sc-' . $wpjobportal_args['jsscid'];
             }
             // If is category
             if (isset($wpjobportal_args['category'])) {
@@ -1633,7 +1666,7 @@ function wpjobportal_asset_version($wpjobportal_relative_path, $wpjobportal_base
             return (string) $wpjobportal_mtime;
         }
     }
-    return '2.9.1';
+    return '2.9.2';
 }
 
 /**
@@ -1682,7 +1715,7 @@ function wpjobportal_register_plugin_styles(){
     }
     // vars are defined to support job hub and job manager with minimum changes to plugin code.
     $wpjobportal_nonce_value = wp_create_nonce("wp-job-portal-nonce");
-    wp_localize_script('wpjobportal-commonjs', 'common', array('ajaxurl' => esc_url_raw(admin_url('admin-ajax.php')),'js_nonce'=>$wpjobportal_nonce_value,'insufficient_credits' => esc_html(__('You have insufficient credits, you can not perform this action','wp-job-portal')),'theme_chk_prefix'=> $wpjobportal_class_prefix,'theme_chk_number'=>wpjobportal::$wpjobportal_theme_chk,'theme_chk_flag'=>wpjobportal::$wpjobportal_theme_chk_flag, 'theme_image' => WPJOBPORTAL_IMAGE,'terms_conditions' => esc_html(__('Please Accept Terms And Conditions So You Can Proceed','wp-job-portal')) ,'company_feature_text' => esc_html(__('Are You Sure You Want To Feature this Company?','wp-job-portal')),'job_feature_text' => esc_html(__('Are You Sure You Want To Feature this Job?','wp-job-portal')),'resume_feature_text' => esc_html(__('Are You Sure You Want To Feature this Resume?','wp-job-portal')),'email_format_error' => esc_html(__('Email is not of correct Format','wp-job-portal'))));
+    wp_localize_script('wpjobportal-commonjs', 'common', array('ajaxurl' => esc_url_raw(admin_url('admin-ajax.php')),'js_nonce'=>$wpjobportal_nonce_value,'insufficient_credits' => esc_html(__('You have insufficient credits, you can not perform this action','wp-job-portal')),'theme_chk_prefix'=> $wpjobportal_class_prefix,'theme_chk_number'=>wpjobportal::$wpjobportal_theme_chk,'theme_chk_flag'=>wpjobportal::$wpjobportal_theme_chk_flag, 'theme_image' => WPJOBPORTAL_IMAGE,'terms_conditions' => esc_html(__('Please accept the terms and conditions to continue.','wp-job-portal')) ,'company_feature_text' => esc_html(__('Are You Sure You Want To Feature this Company?','wp-job-portal')),'job_feature_text' => esc_html(__('Are You Sure You Want To Feature this Job?','wp-job-portal')),'resume_feature_text' => esc_html(__('Are You Sure You Want To Feature this Resume?','wp-job-portal')),'email_format_error' => esc_html(__('Email is not of correct Format','wp-job-portal'))));
     //wp_localize_script('wpjobportal-commonjs', 'common', array('ajaxurl' => esc_url_raw(admin_url('admin-ajax.php')),'js_nonce'=>$wpjobportal_nonce_value ,'insufficient_credits' => esc_html(__('You have insufficient credits, you can not perform this action','wp-job-portal')),'theme_chk_prefix'=> $wpjobportal_class_prefix,'theme_chk_number'=>wpjobportal::$wpjobportal_theme_chk,'pluginurl'=>WPJOBPORTAL_PLUGIN_URL,'cityajaxurl' => admin_url("admin.php?page=wpjobportal_city&action=wpjobportaltask&task=getaddressdatabycityname"),'theme_chk_flag'=>wpjobportal::$wpjobportal_theme_chk_flag, 'theme_image' => WPJOBPORTAL_IMAGE,'terms_conditions' => esc_html(__('Please Accept Terms And Conditions So You Can Proceed','wp-job-portal') )));
     // Shared Release 3 design tokens and low-specificity component contract.
     /*
@@ -1860,6 +1893,45 @@ function wpjobportal_admin_register_plugin_styles() {
 add_action( 'admin_enqueue_scripts', 'wpjobportal_admin_register_plugin_styles' );
 
 /**
+ * Browser tab title = the page's own heading (2026-11-20).
+ *
+ * Many screens share one page slug (Licences, Shortcodes and Help are all
+ * page=wpjobportal; every add/edit form shares its list's slug), so the title
+ * from add_submenu_page() named the wrong page ("Dashboard", "Configurations").
+ * The visible h1 is the true name; Recruit and Payments rebuild their header by
+ * script, so this runs again once the page has loaded.
+ */
+function wpjobportal_admin_sync_browser_title() {
+    $wpjobportal_page = sanitize_key((string) WPJOBPORTALrequest::getVar('page', 'get', ''));
+    if (strpos($wpjobportal_page, 'wpjobportal') !== 0) {
+        return;
+    }
+    $wpjobportal_layout = sanitize_key((string) WPJOBPORTALrequest::getVar('wpjobportallt', 'get', ''));
+    if ($wpjobportal_page === 'wpjobportal' && in_array($wpjobportal_layout, array('', 'controlpanel'), true)) {
+        return; // the Dashboard's h1 is a greeting; keep "Dashboard"
+    }
+    // WordPress's own admin title pattern, so it reads the same in every language.
+    $wpjobportal_format = html_entity_decode(sprintf(__('%1$s &lsaquo; %2$s &#8212; WordPress'), '%s', get_bloginfo('name')), ENT_QUOTES, 'UTF-8'); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain, WordPress.WP.I18n.MissingTranslatorsComment -- core string on purpose
+    wp_register_script('wpjobportal-admin-title', false, array(), WPJOBPORTAL_VERSION, true);
+    wp_enqueue_script('wpjobportal-admin-title');
+    wp_add_inline_script('wpjobportal-admin-title', '(function () {
+    var format = ' . wp_json_encode($wpjobportal_format) . ';
+    function sync() {
+        var list = document.querySelectorAll("#wpbody-content h1");
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].getClientRects().length) { continue; }
+            var text = (list[i].textContent || "").replace(/\\s+/g, " ").trim();
+            if (text) { document.title = format.replace("%s", function () { return text; }); }
+            return;
+        }
+    }
+    sync();
+    window.addEventListener("load", function () { sync(); setTimeout(sync, 400); });
+})();');
+}
+add_action('admin_enqueue_scripts', 'wpjobportal_admin_sync_browser_title');
+
+/**
  * Whether the admin screen being loaded is one built on the redesigned layout:
  * Dashboard, Configurations, Translations, Licences and the Mode guide.
  *
@@ -1891,6 +1963,37 @@ function wpjobportal_head_request_var($wpjobportal_name) {
     return $wpjobportal_value;
 }
 
+/**
+ * Security (2.9.2): whether the page head may describe this job or resume.
+ * The head tags (keywords, tags, Open Graph, the JobPosting JSON-LD) were
+ * printed for any id in the address, so a pending, rejected or expired job,
+ * or a private resume's keywords and tags, could be read from <head> even
+ * though the page itself refused to show them. The same rule as the view
+ * pages: an administrator, the job's employer, otherwise a live approved job
+ * (and visitors only where they may view jobs); a resume as can_view_resume().
+ */
+function wpjobportal_head_may_describe($wpjobportal_type, $wpjobportal_id) {
+    $wpjobportal_id = absint($wpjobportal_id);
+    if ($wpjobportal_id < 1) {
+        return false;
+    }
+    if (current_user_can('manage_options')) {
+        return true;
+    }
+    if ($wpjobportal_type === 'resume') {
+        return WPJOBPORTAL_Authorization_Service::can_view_resume($wpjobportal_id);
+    }
+    $wpjobportal_job_model = WPJOBPORTALincluder::getJSModel('job');
+    $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');
+    if ($wpjobportal_user->isemployer() && $wpjobportal_job_model->getIfJobOwner($wpjobportal_id)) {
+        return true;
+    }
+    if ($wpjobportal_user->isguest() && wpjobportal::$_config->getConfigurationByConfigName('visitorview_emp_viewjob') != 1) {
+        return false;
+    }
+    return $wpjobportal_job_model->getJobsExpiryStatus($wpjobportal_id) && !$wpjobportal_job_model->getJobPay($wpjobportal_id);
+}
+
 add_action( 'wp_head', 'wpjobportal_add_wpjobportal_meta_tags' , 10 );
 function wpjobportal_add_wpjobportal_meta_tags(){
 
@@ -1898,7 +2001,7 @@ function wpjobportal_add_wpjobportal_meta_tags(){
     if($wpjobportal_layout == 'viewjob' || $wpjobportal_layout == 'viewresume'){
         $wpjobportal_upid = wpjobportal_head_request_var('wpjobportalid');
         $wpjobportal_id  = WPJOBPORTALincluder::getJSModel('common')->parseID($wpjobportal_upid);
-        if(is_numeric($wpjobportal_id) && $wpjobportal_id > 0){
+        if(is_numeric($wpjobportal_id) && $wpjobportal_id > 0 && wpjobportal_head_may_describe($wpjobportal_layout == 'viewjob' ? 'job' : 'resume', $wpjobportal_id)){
             if($wpjobportal_layout == 'viewjob'){
                 $query = "SELECT job.tags,job.metakeywords
                     FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
@@ -1940,6 +2043,9 @@ function wpjobportal_socialmedia_metatags(){
     if($wpjobportal_layout == 'viewjob'){
         // The id may be a slug ending in the id (pretty URLs and SEO links).
         $wpjobportal_jobid = wpjobportal::$_common->parseID(wpjobportal_head_request_var('wpjobportalid'));
+        if (!wpjobportal_head_may_describe('job', $wpjobportal_jobid)) {
+            return;
+        }
         $wpjobportal_job = WPJOBPORTALincluder::getJSTable('job');
         $wpjobportal_job->load($wpjobportal_jobid);
         if( $wpjobportal_job->id ){
@@ -1974,6 +2080,9 @@ function wpjobportal_job_posting_structured(){
     if($wpjobportal_layout == 'viewjob'){
         $wpjobportal_jobid = wpjobportal_head_request_var('wpjobportalid');
         $wpjobportal_jobid = wpjobportal::$_common->parseID($wpjobportal_jobid);
+        if (!wpjobportal_head_may_describe('job', $wpjobportal_jobid)) {
+            return;
+        }
         $wpjobportal_job = WPJOBPORTALincluder::getJSModel('job')->jobDataStructuredPost($wpjobportal_jobid);
         if(isset($wpjobportal_job->title) && isset($wpjobportal_job->id)){
             $wpjobportal_job_json = WPJOBPORTALincluder::getJSModel('job')->jobDataStructuredPostJSON($wpjobportal_job);

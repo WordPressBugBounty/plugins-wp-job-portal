@@ -78,101 +78,83 @@ class WPJOBPORTALMessages {
                 $wpjobportal_msg['message'] = esc_html(__('Invalid request', 'wp-job-portal'));
                 $wpjobportal_msg['status'] = 'error';
                 break;
+            /*
+             * 2026-11-19: short, plain messages ("Job type saved.", "3 jobs published.") instead of
+             * "Job Type has been successfully saved"; the name in sentence case, a count when more
+             * than one item was changed.
+             */
             case WPJOBPORTAL_SAVED:
-                $wpjobportal_msg2 = esc_html(__('has been successfully saved', 'wp-job-portal'));
-                if ($wpjobportal_msg1)
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
+                if ($wpjobportal_msg1) {
+                    /* translators: %s: what was saved, e.g. Job type */
+                    $wpjobportal_msg['message'] = esc_html(sprintf(__('%s saved.', 'wp-job-portal'), self::sentenceName($wpjobportal_msg1)));
+                }
                 break;
             case WPJOBPORTAL_SAVE_ERROR:
                 $wpjobportal_msg['status'] = "error";
-                $wpjobportal_msg2 = esc_html(__('has not been saved', 'wp-job-portal'));
-                if ($wpjobportal_msg1)
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
+                if ($wpjobportal_msg1) {
+                    /* translators: %s: what could not be saved, e.g. Job type */
+                    $wpjobportal_msg['message'] = esc_html(sprintf(__('%s could not be saved.', 'wp-job-portal'), self::sentenceName($wpjobportal_msg1)));
+                }
                 break;
             case WPJOBPORTAL_CITY_NO_COUNTRY:
                 $wpjobportal_msg['status'] = "error";
                 $wpjobportal_msg['message'] = esc_html(__('The city has not been saved: no country was chosen. Open Countries, then the Cities of that country, and add the city there.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_DELETED:
-                $wpjobportal_msg2 = esc_html(__('has been successfully deleted', 'wp-job-portal'));
-                if ($wpjobportal_msg1)
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
+                if ($wpjobportal_msg1) {
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'deleted', false);
+                }
                 break;
             case WPJOBPORTAL_NOT_EXIST:
                 $wpjobportal_msg['status'] = "error";
-                $wpjobportal_msg['message'] = esc_html(__('Record Not Found', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('Not found. It may have been deleted already.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_DELETE_ERROR:
                 $wpjobportal_msg['status'] = "error";
-                $wpjobportal_msg2 = esc_html(__('has not been deleted', 'wp-job-portal'));
                 if ($wpjobportal_msg1) {
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
-                    if (WPJOBPORTALMessages::$wpjobportal_counter) {
-                        if(WPJOBPORTALMessages::$wpjobportal_counter > 1){
-                            $wpjobportal_msg['message'] = WPJOBPORTALMessages::$wpjobportal_counter . ' ' . $wpjobportal_msg['message'];
-                        }
-                    }
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'not_deleted', true);
                 }
                 break;
             case WPJOBPORTAL_PUBLISHED:
-                $wpjobportal_msg2 = esc_html(__('has been successfully published', 'wp-job-portal'));
                 if ($wpjobportal_msg1) {
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
-                    if (WPJOBPORTALMessages::$wpjobportal_counter) {
-                        if(WPJOBPORTALMessages::$wpjobportal_counter > 1){
-                            $wpjobportal_msg['message'] = WPJOBPORTALMessages::$wpjobportal_counter . ' ' . $wpjobportal_msg['message'];
-                        }
-                    }
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'published', false);
                 }
                 break;
             case WPJOBPORTAL_VERIFIED:
-                $wpjobportal_msg['message'] = esc_html(__('transaction has been successfully verified', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('Transaction verified.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_UN_VERIFIED:
-                $wpjobportal_msg['message'] = esc_html(__('transaction has been successfully un-verified', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('Transaction marked as not verified.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_VERIFIED_ERROR:
-                $wpjobportal_msg['message'] = esc_html(__('transaction has not been successfully verified', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('The transaction could not be verified.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_NOTENOUGHCREDITS:
                 $this->notEnoughCredits();
                 break;
             case WPJOBPORTAL_UN_VERIFIED_ERROR:
-                $wpjobportal_msg['message'] = esc_html(__('transaction has not been successfully un-verified', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('The transaction could not be marked as not verified.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_PUBLISH_ERROR:
                 $wpjobportal_msg['status'] = "error";
-                $wpjobportal_msg2 = esc_html(__('has not been published', 'wp-job-portal'));
                 if ($wpjobportal_msg1) {
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
-                    if (WPJOBPORTALMessages::$wpjobportal_counter) {
-                            $wpjobportal_msg['message'] = WPJOBPORTALMessages::$wpjobportal_counter . ' ' . $wpjobportal_msg['message'];
-                    }
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'not_published', true);
                 }
                 break;
             case WPJOBPORTAL_UN_PUBLISHED:
-                $wpjobportal_msg2 = esc_html(__('has been successfully unpublished', 'wp-job-portal'));
+                // (2.8 had a mistyped class name here, WPJOBPORTemALMessages: a fatal error when several were unpublished.)
                 if ($wpjobportal_msg1) {
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
-                    if (WPJOBPORTALMessages::$wpjobportal_counter) {
-                        if(WPJOBPORTemALMessages::$wpjobportal_counter > 1){
-                            $wpjobportal_msg['message'] = WPJOBPORTALMessages::$wpjobportal_counter . ' ' . $wpjobportal_msg['message'];
-                        }
-                    }
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'unpublished', false);
                 }
                 break;
             case WPJOBPORTAL_UN_PUBLISH_ERROR:
                 $wpjobportal_msg['status'] = "error";
-                $wpjobportal_msg2 = esc_html(__('has not been unpublished', 'wp-job-portal'));
                 if ($wpjobportal_msg1) {
-                    $wpjobportal_msg['message'] = $wpjobportal_msg1 . ' ' . $wpjobportal_msg2;
-                    if (WPJOBPORTALMessages::$wpjobportal_counter) {
-                            $wpjobportal_msg['message'] = WPJOBPORTALMessages::$wpjobportal_counter . ' ' . $wpjobportal_msg['message'];
-                    }
+                    $wpjobportal_msg['message'] = self::doneMessage($wpjobportal_msg1, 'not_unpublished', true);
                 }
                 break;
             case WPJOBPORTAL_REQUIRED:
-                $wpjobportal_msg['message'] = esc_html(__('Fields has been successfully required', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('Fields are now required.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_REQUIRED_ERROR:
                 $wpjobportal_msg['status'] = "error";
@@ -186,7 +168,7 @@ class WPJOBPORTALMessages {
                 }
                 break;
             case WPJOBPORTAL_NOT_REQUIRED:
-                $wpjobportal_msg['message'] = esc_html(__('Fields has been successfully not required', 'wp-job-portal'));
+                $wpjobportal_msg['message'] = esc_html(__('Fields are now optional.', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_NOT_REQUIRED_ERROR:
                 $wpjobportal_msg['status'] = "error";
@@ -336,6 +318,83 @@ class WPJOBPORTALMessages {
             ';
             echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
         }
+    /** "Highest Education" → "Highest education" (the first letter stays as it is). */
+    static function sentenceName($wpjobportal_name) {
+        $wpjobportal_name = trim(wp_strip_all_tags(html_entity_decode((string) $wpjobportal_name, ENT_QUOTES)));
+        if ($wpjobportal_name === '') {
+            return '';
+        }
+        // Sentence case only in English, where the names are Title Case ("Job Type" -> "Job type").
+        // Other languages keep the translated name as it is: German capitalises every noun, and
+        // most translations are already in the case the sentence needs.
+        $wpjobportal_locale = function_exists('determine_locale') ? determine_locale() : get_locale();
+        if (strpos((string) $wpjobportal_locale, 'en') !== 0) {
+            return $wpjobportal_name;
+        }
+        $wpjobportal_first = function_exists('mb_substr') ? mb_substr($wpjobportal_name, 0, 1) : substr($wpjobportal_name, 0, 1);
+        $wpjobportal_rest = function_exists('mb_substr') ? mb_substr($wpjobportal_name, 1) : substr($wpjobportal_name, 1);
+        return $wpjobportal_first . (function_exists('mb_strtolower') ? mb_strtolower($wpjobportal_rest) : strtolower($wpjobportal_rest));
+    }
+
+    /**
+     * "Job type deleted." / "Job type: 3 deleted." - a whole sentence per action, so that every
+     * language can put the words in its own order (the action is not a separate fragment). The
+     * count is shown when more than one item was changed, or for a failure whenever it is known.
+     *
+     * @param string $wpjobportal_name     What was changed, e.g. Job type.
+     * @param string $wpjobportal_action   deleted, not_deleted, published, not_published, unpublished, not_unpublished.
+     * @param bool   $wpjobportal_is_error True for the not_* actions.
+     * @return string Escaped message.
+     */
+    static function doneMessage($wpjobportal_name, $wpjobportal_action, $wpjobportal_is_error) {
+        $wpjobportal_n = (int) WPJOBPORTALMessages::$wpjobportal_counter;
+        $wpjobportal_name = self::sentenceName($wpjobportal_name);
+        $wpjobportal_count = ($wpjobportal_n > 1 || ($wpjobportal_is_error && $wpjobportal_n > 0));
+        switch ($wpjobportal_action) {
+            case 'not_deleted':
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s could not be deleted.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s could not be deleted.', 'wp-job-portal');
+                break;
+            case 'published':
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s published.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s published.', 'wp-job-portal');
+                break;
+            case 'not_published':
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s could not be published.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s could not be published.', 'wp-job-portal');
+                break;
+            case 'unpublished':
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s unpublished.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s unpublished.', 'wp-job-portal');
+                break;
+            case 'not_unpublished':
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s could not be unpublished.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s could not be unpublished.', 'wp-job-portal');
+                break;
+            case 'deleted':
+            default:
+                /* translators: 1: what, e.g. Job type, 2: how many */
+                $wpjobportal_count_text = __('%1$s: %2$s deleted.', 'wp-job-portal');
+                /* translators: %s: what, e.g. Job type */
+                $wpjobportal_text = __('%s deleted.', 'wp-job-portal');
+                break;
+        }
+        if ($wpjobportal_count) {
+            return esc_html(sprintf($wpjobportal_count_text, $wpjobportal_name, number_format_i18n($wpjobportal_n)));
+        }
+        return esc_html(sprintf($wpjobportal_text, $wpjobportal_name));
+    }
+
     static function getEntityName($wpjobportal_entity) {
         $wpjobportal_name = "";
         $wpjobportal_entity = wpjobportalphplib::wpJP_strtolower($wpjobportal_entity);
@@ -440,10 +499,9 @@ class WPJOBPORTALMessages {
             case WPJOBPORTAL_RESUMESEARCH:$wpjobportal_name = esc_html(__('Resume Search', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_RECORD:
-                $wpjobportal_name = esc_html(__('record', 'wp-job-portal')).'('. esc_html(__('s','wp-job-portal')) .')';
-                break;
             case 'record':
-                $wpjobportal_name = esc_html(__('record', 'wp-job-portal')).'('. esc_html(__('s','wp-job-portal')) .')';
+                // 2026-11-19: was "record(s)".
+                $wpjobportal_name = esc_html(__('Item', 'wp-job-portal'));
                 break;
             case WPJOBPORTAL_SLUG:
                     $wpjobportal_name = esc_html(__('Slug', 'wp-job-portal')).'('. esc_html(__('s','wp-job-portal')) .')';

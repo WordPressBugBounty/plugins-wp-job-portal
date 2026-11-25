@@ -123,13 +123,50 @@ function wpjobportal_get_registration_shortcode_context() {
     return $wpjobportal_context;
 }
 
+/**
+ * Security (2.9.2): the WordPress role a self-registered account gets. The
+ * settings offer every role for "Employer/Job seeker default group", so an
+ * administrator role picked there by mistake would have made every sign-up an
+ * administrator. A role that can manage the site falls back to subscriber.
+ *
+ * @param string $wpjobportal_role Role slug from the settings.
+ * @return string
+ */
+function wpjobportal_safe_registration_role($wpjobportal_role) {
+    $wpjobportal_role = sanitize_key((string) $wpjobportal_role);
+    $wpjobportal_role_object = $wpjobportal_role !== '' ? get_role($wpjobportal_role) : null;
+    if (!$wpjobportal_role_object) {
+        return 'subscriber';
+    }
+    foreach (array('manage_options', 'edit_users', 'promote_users', 'create_users', 'delete_users', 'edit_plugins', 'activate_plugins', 'install_plugins', 'edit_themes', 'switch_themes', 'unfiltered_html', 'edit_others_posts', 'wpjobportal') as $wpjobportal_cap) {
+        if ($wpjobportal_role_object->has_cap($wpjobportal_cap)) {
+            return 'subscriber';
+        }
+    }
+    return $wpjobportal_role;
+}
+
 function wpjobportal_get_registration_role() {
     $wpjobportal_context = wpjobportal_get_registration_shortcode_context();
+    // Security (2.9.2): an employer account only where the site has an employer
+    // area (disable_employer) and lets people register as employers
+    // (showemployerlink). The portal's own registration form took jobs_role=1
+    // from the visitor as it was, so anyone could register as an employer on a
+    // site that does not allow it (Careers mode turns employer sign-up off and
+    // auto-approves jobs). The other two registration paths already applied this.
+    $wpjobportal_employer_area = wpjobportal::$_config->getConfigurationByConfigName('disable_employer') != 0;
+    $wpjobportal_employer_signup = wpjobportal::$_config->getConfigurationByConfigName('showemployerlink') != 0;
     if (!empty($wpjobportal_context['lock_role'])) {
-        return (int) $wpjobportal_context['role'];
+        // A role set by the site's own (signed) registration shortcode.
+        $wpjobportal_locked = (int) $wpjobportal_context['role'];
+        return ($wpjobportal_locked === 1 && !$wpjobportal_employer_area) ? 2 : $wpjobportal_locked;
     }
 
-    return wpjobportal::wpjobportal_sanitizeData(WPJOBPORTALrequest::getVar('jobs_role', 'post', ''));
+    $wpjobportal_role = wpjobportal::wpjobportal_sanitizeData(WPJOBPORTALrequest::getVar('jobs_role', 'post', ''));
+    if ((int) $wpjobportal_role === 1 && (!$wpjobportal_employer_area || !$wpjobportal_employer_signup)) {
+        return 2;
+    }
+    return $wpjobportal_role;
 }
 
 // Welcome mail for a user registered through the portal form (the password was chosen on the form, so no
@@ -275,7 +312,10 @@ function wpjobportal_registration_save($wpjobportal_user_id) {
     $wpjobportal_jobs_register_nonce = WPJOBPORTALrequest::getVar('wpjobportal_jobs_register_nonce','post','');
     if ($wpjobportal_jobs_role != '' && $wpjobportal_jobs_register_nonce != '' && !wp_verify_nonce($wpjobportal_jobs_register_nonce, 'wpjobportal-jobs-register-nonce') ) {
         $wpjobportal_role = wpjobportal_get_registration_role();
-        $wpjobportal_user_email = sanitize_email(WPJOBPORTALrequest::getVar('wpjobportal_user_email'));
+        // Security (2.9.2): the portal e-mail is the new account's own WordPress
+        // e-mail, not a value from the request.
+        $wpjobportal_new_wp_user = get_userdata($wpjobportal_user_id);
+        $wpjobportal_user_email = $wpjobportal_new_wp_user ? sanitize_email($wpjobportal_new_wp_user->user_email) : '';
         if (is_numeric($wpjobportal_role)) {
             $wpjobportal_empflag  = wpjobportal::$_config->getConfigurationByConfigName('disable_employer');
             $wpjobportal_allow_reg_as_emp  = wpjobportal::$_config->getConfigurationByConfigName('showemployerlink');
@@ -285,11 +325,11 @@ function wpjobportal_registration_save($wpjobportal_user_id) {
             if ($wpjobportal_role == 1) {
                 update_user_meta($wpjobportal_user_id, 'jobs_role', 'employer');
                 $wpjobportal_employer_defaultgroup = wpjobportal::$_config->getConfigurationByConfigName('employer_defaultgroup');
-                wp_update_user(array('ID' => $wpjobportal_user_id, 'role' => $wpjobportal_employer_defaultgroup));
+                wp_update_user(array('ID' => $wpjobportal_user_id, 'role' => wpjobportal_safe_registration_role($wpjobportal_employer_defaultgroup)));
             } elseif ($wpjobportal_role == 2) {
                 update_user_meta($wpjobportal_user_id, 'jobs_role', 'jobseeker');
                 $wpjobportal_jobseeker_defaultgroup = wpjobportal::$_config->getConfigurationByConfigName('jobseeker_defaultgroup');
-                wp_update_user(array('ID' => $wpjobportal_user_id, 'role' => $wpjobportal_jobseeker_defaultgroup));
+                wp_update_user(array('ID' => $wpjobportal_user_id, 'role' => wpjobportal_safe_registration_role($wpjobportal_jobseeker_defaultgroup)));
             }
             $wpjobportal_jobs_notfromourform = WPJOBPORTALrequest::getVar('jobs_notfromourform','post','');
             if ( $wpjobportal_jobs_notfromourform == 1) {
@@ -485,11 +525,11 @@ function wpjobportal_add_new_member() {
                     if ($wpjobportal_role == 1) {
                         update_user_meta($wpjobportal_new_user_id, 'jobs_role', 'employer');
                         $wpjobportal_employer_defaultgroup = wpjobportal::$_config->getConfigurationByConfigName('employer_defaultgroup');
-                        wp_update_user(array('ID' => $wpjobportal_new_user_id, 'role' => $wpjobportal_employer_defaultgroup));
+                        wp_update_user(array('ID' => $wpjobportal_new_user_id, 'role' => wpjobportal_safe_registration_role($wpjobportal_employer_defaultgroup)));
                     } elseif ($wpjobportal_role == 2) {
                         update_user_meta($wpjobportal_new_user_id, 'jobs_role', 'jobseeker');
                         $wpjobportal_jobseeker_defaultgroup = wpjobportal::$_config->getConfigurationByConfigName('jobseeker_defaultgroup');
-                        wp_update_user(array('ID' => $wpjobportal_new_user_id, 'role' => $wpjobportal_jobseeker_defaultgroup));
+                        wp_update_user(array('ID' => $wpjobportal_new_user_id, 'role' => wpjobportal_safe_registration_role($wpjobportal_jobseeker_defaultgroup)));
                     }
                 }
 
@@ -1331,7 +1371,6 @@ function wpjobportal_execute_download_process_for_languagefiles($locale, $extens
     $wp_filesystem = wpjobportal::wpjobportal_filesystem();
 
     $textdomain = 'wp-job-portal';
-    //$cdn_base   = 'https://dev83.joomshine.com/2026/wp/jp252/wp-content/uploads/download-languages/';
     $cdn_base   = 'https://d2cx1dgksy1tik.cloudfront.net/';
 
     $target_dir = WPJOBPORTAL_PLUGIN_PATH . 'languages/';

@@ -111,6 +111,12 @@ class WPJOBPORTAL_Resume_File_Store {
                 self::write($d . '/index.html', '');
             }
         }
+        // Never the data folder itself (or the folder above it): public files - company
+        // logos, photos - live below it, and a deny-all rule there blocks them all.
+        $wpjobportal_norm_dir = untrailingslashit(wp_normalize_path($dir));
+        if (in_array($wpjobportal_norm_dir, array(wp_normalize_path($root), wp_normalize_path($root . '/data')), true)) {
+            return;
+        }
         if (is_dir($dir) && strpos($dir, $root) === 0) {
             if (!is_file($dir . '/.htaccess')) {
                 self::write($dir . '/.htaccess', "# WP Job Portal: these files are handed out by the plugin's download route only\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n");
@@ -150,11 +156,35 @@ class WPJOBPORTAL_Resume_File_Store {
      * random names in the background. A site that never opens its dashboard,
      * or whose update fails, would otherwise keep its old CV addresses.
      */
+    /**
+     * Delete the deny-all .htaccess / web.config that protect_folders() may have
+     * written into the data folder (or its parent) before 2.9.2. Only files whose
+     * content is exactly what this plugin writes are removed.
+     */
+    private static function unblock_data_root() {
+        $upload = wp_upload_dir();
+        $root = untrailingslashit(trailingslashit($upload['basedir']) . wpjobportal::$_config->getConfigurationByConfigName('data_directory'));
+        $htaccess = "# WP Job Portal: these files are handed out by the plugin's download route only\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n";
+        $webconfig = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <security>\n      <authorization>\n        <remove users=\"*\" roles=\"\" verbs=\"\" />\n        <add accessType=\"Deny\" users=\"*\" />\n      </authorization>\n    </security>\n  </system.webServer>\n</configuration>\n";
+        foreach (array($root, $root . '/data') as $dir) {
+            foreach (array('.htaccess' => $htaccess, 'web.config' => $webconfig) as $name => $content) {
+                $file = $dir . '/' . $name;
+                if (is_file($file) && (string) @file_get_contents($file) === $content) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file
+                    wp_delete_file($file);
+                }
+            }
+        }
+    }
+
     public static function after_update() {
         if (get_option(self::VERSION_OPTION) === wpjobportal::$_currentversion) {
             return;
         }
         $until = microtime(true) + 5;
+        // 2.9.2: a profile custom-field upload used to land in the data folder itself and
+        // give it a deny-all rule, which blocked every logo and photo below it on Apache.
+        // Remove that rule where it is exactly the one this plugin wrote.
+        self::unblock_data_root();
         // A blank index in every existing folder (comp_1/, comp_1/logo/, photo/ ...),
         // not only the ones a new upload reaches, so none can be listed
         foreach (self::all_data_folders() as $dir) {

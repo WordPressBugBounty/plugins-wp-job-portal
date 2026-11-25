@@ -112,136 +112,105 @@ if (!defined('ABSPATH')) die('Restricted Access');
 $wpjobportal_yesno = array((object) array('id' => 1, 'text' => esc_html(__('Yes', 'wp-job-portal')))
                     , (object) array('id' => 0, 'text' => esc_html(__('No', 'wp-job-portal'))));
 ?>
-<div id="wpjobportaladmin-wrapper" class="wpjobportal-post-installation-wrp">
-    <!-- content -->
-    <div class="wpjobportal-post-installation">
-        <div class="wpjobportal-post-menu">
-            <div class="wpjobportal-post-installation-logowrp">
-                <img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/postinstallation/quickstrt_logo.png" />
-            </div>
-            <?php $wpjobportal_setup_active = 'sample'; include __DIR__ . '/setup-steps.php'; ?>
-        </div>
-        <div class="wpjobportal-post-data">
-            <div class="wpjobportal-post-heading-wrp">
-                <h1 class="wpjobportal-post-heading">
-                    <?php echo esc_html(__('Sample Data','wp-job-portal'));?>
-                </h1>
-                <div class="wpjobportal-post-head-rightbtns-wrp">
-                    <span class="wpjobportal-post-head-pagestep">
-                        <?php echo esc_html(__('Step 3 of 4','wp-job-portal')); ?>
-                    </span>
-                    <a class="wpjobportal-post-head-closebtn" href="admin.php?page=wpjobportal" title="<?php echo esc_attr(__('Close','wp-job-portal'));?>">
-                        <?php echo esc_html__('Exit setup', 'wp-job-portal'); ?>
-                    </a>
-                </div>
-            </div>
-            <form id="wpjobportal-form-ins" class="wpjobportal-form" method="post" action="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_postinstallation&task=savesampledata")); ?>">
-                <div class="wpjobportal-post-data-row">
-                    <div class="wpjobportal-post-tit">
-                        <?php echo esc_html(__('Insert Sample Data','wp-job-portal')); ?>
-                    </div>
-                    <div class="wpjobportal-post-val">
-                        <?php echo wp_kses(WPJOBPORTALformfield::select('sampledata', $wpjobportal_yesno,1,'',array('class' => 'inputbox','onchange' => 'showHideUserForm()')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                        <div class="wpjobportal-post-smpledata-infowrp">
-                            <img alt="<?php echo esc_attr(__('Info Icon','wp-job-portal')); ?>" src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>includes/images/postinstallation/info-icon.png" />
-                            <?php echo esc_html(__('Import demo data to populate your site with example companies, jobs, resumes, and applications.','wp-job-portal')); ?>
+<?php
+// Sample data needs an owner for each role; see WPJOBPORTAL_Sample_Data_Service.
+// The first entry is a prompt, not a choice, so it posts nothing.
+$wpjobportal_owner_lists = array();
+foreach (array('employer' => WPJOBPORTAL_Sample_Data_Service::ROLE_EMPLOYER, 'jobseeker' => WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER) as $wpjobportal_owner_key => $wpjobportal_owner_role) {
+    $wpjobportal_owner_list = WPJOBPORTAL_Sample_Data_Service::owner_candidates($wpjobportal_owner_role);
+    $wpjobportal_owner_list[0] = (object) array('id' => '', 'text' => __('Choose a user', 'wp-job-portal'));
+    $wpjobportal_owner_lists[$wpjobportal_owner_key] = $wpjobportal_owner_list;
+}
+$wpjobportal_owner_notice = isset(wpjobportal::$_data['sample_owner_notice']) ? wpjobportal::$_data['sample_owner_notice'] : null;
+$wpjobportal_owners = array(
+    'employer_id' => array(
+        __('Sample Employer', 'wp-job-portal'),
+        WPJOBPORTALformfield::select('employer_id', $wpjobportal_owner_lists['employer'], WPJOBPORTAL_Sample_Data_Service::default_owner(WPJOBPORTAL_Sample_Data_Service::ROLE_EMPLOYER) ?: '', '', array('class' => 'inputbox wpjobportal-userselect')),
+        __('Owns the sample companies and jobs, and sees them in the employer dashboard. A new user added on the WordPress Users screen appears here when you come back to this tab.', 'wp-job-portal'),
+    ),
+    'jobseeker_id' => array(
+        __('Sample Job Seeker', 'wp-job-portal'),
+        WPJOBPORTALformfield::select('jobseeker_id', $wpjobportal_owner_lists['jobseeker'], WPJOBPORTAL_Sample_Data_Service::default_owner(WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER) ?: '', '', array('class' => 'inputbox wpjobportal-userselect')),
+        __('Owns the sample resumes and applications, and sees them in the job seeker dashboard. Choose a different user from the employer; one account cannot be both.', 'wp-job-portal'),
+    ),
+);
+$wpjobportal_setup_title = __('Sample Data', 'wp-job-portal');
+$wpjobportal_setup_count = __('Step 3 of 4', 'wp-job-portal');
+$wpjobportal_setup_summary = __('Choose who owns the sample data: an employer and a job seeker. Add a user first if you need one, or choose No to skip it.', 'wp-job-portal');
+$wpjobportal_setup_active = 'sample';
+$wpjobportal_new_tab = '<span class="screen-reader-text">' . esc_html__('(opens in a new tab)', 'wp-job-portal') . '</span>';
+?>
+<div id="wpjobportaladmin-wrapper" class="wjsu">
+    <div class="wjsu-layout">
+        <?php include __DIR__ . '/setup-steps.php'; ?>
+        <div class="wjsu-main">
+            <?php include __DIR__ . '/setup-head.php'; ?>
+            <form id="wpjobportal-form-ins" class="wpjobportal-form wjsu-form" method="post" action="<?php echo esc_url_raw(admin_url("admin.php?page=wpjobportal_postinstallation&task=savesampledata")); ?>">
+                <div id="wpjp-sample-owner-error" class="wjsu-error" role="alert"<?php echo empty($wpjobportal_owner_notice['text']) ? ' hidden' : ''; ?>><?php echo empty($wpjobportal_owner_notice['text']) ? '' : esc_html($wpjobportal_owner_notice['text']); ?></div>
+                <section class="wjsu-card">
+                    <h2><?php echo esc_html__('Sample Data', 'wp-job-portal'); ?></h2>
+                    <div class="wjsu-row">
+                        <label class="wjsu-label" for="sampledata"><?php echo esc_html__('Insert Sample Data', 'wp-job-portal'); ?></label>
+                        <div class="wjsu-field">
+                            <?php echo wp_kses(WPJOBPORTALformfield::select('sampledata', $wpjobportal_yesno, 1, '', array('class' => 'inputbox', 'onchange' => 'showHideUserForm()')), WPJOBPORTAL_ALLOWED_TAGS); ?>
+                            <p class="wjsu-help"><?php echo esc_html__('Adds example companies, jobs, resumes and applications so you can see the site working. Remove them any time from Site Mode & Setup.', 'wp-job-portal'); ?></p>
                         </div>
                     </div>
-                </div>
-
-                <?php
-                // Sample data needs an owner for each role; see
-                // WPJOBPORTAL_Sample_Data_Service. The first entry is a prompt,
-                // not a choice, so it posts nothing.
-                $wpjobportal_owner_lists = array();
-                foreach (array('employer' => WPJOBPORTAL_Sample_Data_Service::ROLE_EMPLOYER, 'jobseeker' => WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER) as $wpjobportal_owner_key => $wpjobportal_owner_role) {
-                    $wpjobportal_owner_list = WPJOBPORTAL_Sample_Data_Service::owner_candidates($wpjobportal_owner_role);
-                    $wpjobportal_owner_list[0] = (object) array('id' => '', 'text' => __('Choose a user', 'wp-job-portal'));
-                    $wpjobportal_owner_lists[$wpjobportal_owner_key] = $wpjobportal_owner_list;
-                }
-                $wpjobportal_owner_notice = isset(wpjobportal::$_data['sample_owner_notice']) ? wpjobportal::$_data['sample_owner_notice'] : null;
-                ?>
-                <div id="wpjp-sample-owner-error" class="wpjobportal-post-owner-error" role="alert"<?php echo empty($wpjobportal_owner_notice['text']) ? ' hidden' : ''; ?>><?php echo empty($wpjobportal_owner_notice['text']) ? '' : esc_html($wpjobportal_owner_notice['text']); ?></div>
-
-                <div class="wpjobportal-post-data-row wpjobportal-post-show-default-user-form">
-                    <div class="wpjobportal-post-tit">
-                        <?php echo esc_html(__('Sample Employer','wp-job-portal')); ?>
-                    </div>
-                    <div class="wpjobportal-post-val wpjobportal-post-val-user-list">
-                        <?php echo wp_kses(WPJOBPORTALformfield::select('employer_id', $wpjobportal_owner_lists['employer'], WPJOBPORTAL_Sample_Data_Service::default_owner(WPJOBPORTAL_Sample_Data_Service::ROLE_EMPLOYER) ?: '', '', array('class' => 'inputbox wpjobportal-userselect')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                        <a target="_blank" rel="noopener" class="wpjobportal-post-create-user-btn" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php echo esc_html(__('Add new user','wp-job-portal')); ?><span aria-hidden="true">&#8599;</span><span class="screen-reader-text"><?php echo esc_html(__('(opens in a new tab)','wp-job-portal')); ?></span></a>
-                        <div class="wpjobportal-post-help-text">
-                            <?php echo esc_html(__('Owns the sample companies and jobs, and sees them in the employer dashboard. A new user added on the WordPress Users screen appears here when you come back to this tab.','wp-job-portal'));?>
+                    <?php foreach ($wpjobportal_owners as $wpjobportal_owner_id => $wpjobportal_owner) : ?>
+                        <div class="wjsu-row wpjobportal-post-show-default-user-form">
+                            <label class="wjsu-label" for="<?php echo esc_attr($wpjobportal_owner_id); ?>"><?php echo esc_html($wpjobportal_owner[0]); ?></label>
+                            <div class="wjsu-field">
+                                <div class="wjsu-inline">
+                                    <?php echo wp_kses($wpjobportal_owner[1], WPJOBPORTAL_ALLOWED_TAGS); ?>
+                                    <a class="wjsu-btn wjsu-btn-sec" target="_blank" rel="noopener" href="<?php echo esc_url(admin_url('user-new.php')); ?>"><?php echo esc_html__('Add New User', 'wp-job-portal'); ?><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/></svg><?php echo wp_kses_post($wpjobportal_new_tab); ?></a>
+                                </div>
+                                <p class="wjsu-help"><?php echo esc_html($wpjobportal_owner[2]); ?></p>
+                            </div>
                         </div>
-                    </div>
-                </div>
+                    <?php endforeach; ?>
+                    <div id="wpjp-sample-owner-summary" class="wjsu-owner-summary wpjobportal-post-show-default-user-form" role="status" hidden><span></span></div>
+                </section>
 
-                <div class="wpjobportal-post-data-row wpjobportal-post-show-default-user-form">
-                    <div class="wpjobportal-post-tit">
-                        <?php echo esc_html(__('Sample Job Seeker','wp-job-portal')); ?>
-                    </div>
-                    <div class="wpjobportal-post-val wpjobportal-post-val-user-list">
-                        <?php echo wp_kses(WPJOBPORTALformfield::select('jobseeker_id', $wpjobportal_owner_lists['jobseeker'], WPJOBPORTAL_Sample_Data_Service::default_owner(WPJOBPORTAL_Sample_Data_Service::ROLE_JOBSEEKER) ?: '', '', array('class' => 'inputbox wpjobportal-userselect')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                        <a target="_blank" rel="noopener" class="wpjobportal-post-create-user-btn" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php echo esc_html(__('Add new user','wp-job-portal')); ?><span aria-hidden="true">&#8599;</span><span class="screen-reader-text"><?php echo esc_html(__('(opens in a new tab)','wp-job-portal')); ?></span></a>
-                        <div class="wpjobportal-post-help-text">
-                            <?php echo esc_html(__('Owns the sample resumes and applications, and sees them in the job seeker dashboard. Choose a different user from the employer; one account cannot be both.','wp-job-portal'));?>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="wpjp-sample-owner-summary" class="wpjobportal-post-owner-summary wpjobportal-post-show-default-user-form" role="status" hidden><span></span></div>
-
-                <?php if(wpjobportal::$wpjobportal_theme_chk == 0){ ?>
-                    <h2 class="wpjobportal-post-heading">
-                        <?php echo esc_html(__('Menu','wp-job-portal'));?>
-                    </h2>
-                    <div class="wpjobportal-post-data-row">
-                        <div class="wpjobportal-post-tit">
-                            <?php echo esc_html(__('Job Seeker Menu','wp-job-portal')); ?>
-                        </div>
-                        <div class="wpjobportal-post-val">
-                            <?php echo wp_kses(WPJOBPORTALformfield::select('jsmenu', $wpjobportal_yesno,1,'',array('class' => 'inputbox')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                        </div>
-                    </div>
+                <?php if (wpjobportal::$wpjobportal_theme_chk == 0) : ?>
                     <?php $wpjobportal_multiple_employers = get_option('wpjobportal_multiple_employers', 1); ?>
-                    <?php if($wpjobportal_multiple_employers == 1){?>
-                        <div class="wpjobportal-post-data-row">
-                            <div class="wpjobportal-post-tit">
-                                <?php echo esc_html(__('Employer Menu','wp-job-portal')); ?>
+                    <section class="wjsu-card">
+                        <h2><?php echo esc_html__('Menus', 'wp-job-portal'); ?></h2>
+                        <div class="wjsu-row">
+                            <label class="wjsu-label" for="jsmenu"><?php echo esc_html__('Job Seeker Menu', 'wp-job-portal'); ?></label>
+                            <div class="wjsu-field"><?php echo wp_kses(WPJOBPORTALformfield::select('jsmenu', $wpjobportal_yesno, 1, '', array('class' => 'inputbox')), WPJOBPORTAL_ALLOWED_TAGS); ?></div>
+                        </div>
+                        <?php if ($wpjobportal_multiple_employers == 1) : ?>
+                            <div class="wjsu-row">
+                                <label class="wjsu-label" for="empmenu"><?php echo esc_html__('Employer Menu', 'wp-job-portal'); ?></label>
+                                <div class="wjsu-field"><?php echo wp_kses(WPJOBPORTALformfield::select('empmenu', $wpjobportal_yesno, 1, '', array('class' => 'inputbox')), WPJOBPORTAL_ALLOWED_TAGS); ?></div>
                             </div>
-                            <div class="wpjobportal-post-val">
-                                <?php echo wp_kses(WPJOBPORTALformfield::select('empmenu', $wpjobportal_yesno,1,'',array('class' => 'inputbox')),WPJOBPORTAL_ALLOWED_TAGS); ?>
+                        <?php else : ?>
+                            <div class="wjsu-row">
+                                <label class="wjsu-label" for="job_listing_menu"><?php echo esc_html__('Jobs Listing Menu', 'wp-job-portal'); ?></label>
+                                <div class="wjsu-field"><?php echo wp_kses(WPJOBPORTALformfield::select('job_listing_menu', $wpjobportal_yesno, 1, '', array('class' => 'inputbox')), WPJOBPORTAL_ALLOWED_TAGS); ?></div>
+                            </div>
+                        <?php endif; ?>
+                    </section>
+                <?php elseif (wpjobportal::$wpjobportal_theme_chk != 1) : ?>
+                    <section class="wjsu-card">
+                        <h2><?php echo esc_html__('Theme Pages', 'wp-job-portal'); ?></h2>
+                        <div class="wjsu-row">
+                            <label class="wjsu-label" for="temp_data"><?php echo esc_html__('Job Hub Sample Data', 'wp-job-portal'); ?></label>
+                            <div class="wjsu-field">
+                                <?php echo wp_kses(WPJOBPORTALformfield::select('temp_data', $wpjobportal_yesno, 1, '', array('class' => 'inputbox')), WPJOBPORTAL_ALLOWED_TAGS); ?>
+                                <p class="wjsu-help"><?php echo esc_html__('Yes creates and publishes the pages and menus of the job manager template.', 'wp-job-portal'); ?></p>
                             </div>
                         </div>
-                    <?php }else{ ?>
-                        <div class="wpjobportal-post-data-row">
-                            <div class="wpjobportal-post-tit">
-                                <?php echo esc_html(__('Jobs Listing Menu','wp-job-portal')); ?>
-                            </div>
-                            <div class="wpjobportal-post-val">
-                                <?php echo wp_kses(WPJOBPORTALformfield::select('job_listing_menu', $wpjobportal_yesno,1,'',array('class' => 'inputbox')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                            </div>
-                        </div>
-                    <?php } ?>
-                <?php  } elseif(wpjobportal::$wpjobportal_theme_chk != 1){ ?>
-                        <div class="pic-config temp-demo-data">
-                            <div class="wpjobportal-post-tit">
-                                <?php     echo esc_html(__('Job Hub Sample Data','wp-job-portal')); ?>
-                            </div>
-                            <div class="wpjobportal-post-val">
-                                <?php echo wp_kses(WPJOBPORTALformfield::select('temp_data', $wpjobportal_yesno,1,'',array('class' => 'inputbox')),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                            </div>
-                            <div class="desc"><?php echo esc_html(__('if yes is selected then pages and menus of job manager template will be created and published.','wp-job-portal'));?>. </div>
-                        </div>
-                <?php } ?>
-                <div class="wpjobportal-post-action-btn" style="text-align: center;">
-                    <a class="next-step wpjobportal-post-act-btn" href="javascript:void();" onclick="wpjpSampleNext();"  title="<?php echo esc_attr(__('Next','wp-job-portal')); ?>" style="float: none;">
-                        <?php echo esc_html(__('Next Step','wp-job-portal')); ?>
-                    </a>
+                    </section>
+                <?php endif; ?>
+
+                <div class="wjsu-foot">
+                    <a class="wjsu-btn wjsu-btn-sec" href="<?php echo esc_url(admin_url('admin.php?page=wpjobportal_postinstallation&wpjobportallt=stepone')); ?>"><?php echo esc_html__('Back', 'wp-job-portal'); ?></a>
+                    <button type="button" class="wjsu-btn wjsu-btn-pri" onclick="wpjpSampleNext();"><?php echo esc_html__('Next', 'wp-job-portal'); ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                 </div>
-                <?php echo wp_kses(WPJOBPORTALformfield::hidden('form_request', 'wpjobportal'),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                <?php echo wp_kses(WPJOBPORTALformfield::hidden('step', 3),WPJOBPORTAL_ALLOWED_TAGS); ?>
-                <?php echo wp_kses(WPJOBPORTALformfield::hidden('_wpnonce', esc_html(wp_create_nonce('wpjobportal_postinstallation_nonce'))),WPJOBPORTAL_ALLOWED_TAGS); ?>
+                <?php echo wp_kses(WPJOBPORTALformfield::hidden('form_request', 'wpjobportal'), WPJOBPORTAL_ALLOWED_TAGS); ?>
+                <?php echo wp_kses(WPJOBPORTALformfield::hidden('step', 3), WPJOBPORTAL_ALLOWED_TAGS); ?>
+                <?php echo wp_kses(WPJOBPORTALformfield::hidden('_wpnonce', esc_html(wp_create_nonce('wpjobportal_postinstallation_nonce'))), WPJOBPORTAL_ALLOWED_TAGS); ?>
             </form>
         </div>
     </div>
