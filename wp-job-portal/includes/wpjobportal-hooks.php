@@ -310,8 +310,16 @@ add_action('user_register', 'wpjobportal_registration_save', 10, 1);
 function wpjobportal_registration_save($wpjobportal_user_id) {
     $wpjobportal_jobs_role = wpjobportal_get_registration_role();
     $wpjobportal_jobs_register_nonce = WPJOBPORTALrequest::getVar('wpjobportal_jobs_register_nonce','post','');
-    if ($wpjobportal_jobs_role != '' && $wpjobportal_jobs_register_nonce != '' && !wp_verify_nonce($wpjobportal_jobs_register_nonce, 'wpjobportal-jobs-register-nonce') ) {
-        $wpjobportal_role = wpjobportal_get_registration_role();
+    // Security (2.9.3): the portal's own form posts a valid nonce, and its handler
+    // (wpjobportal_add_new_member) stores the portal account itself. Every other
+    // sign-up form, such as wp-login.php's with the role field added above, posts
+    // none. The test was the wrong way round: the role chosen on wp-login.php was
+    // dropped, and only a request with a made-up nonce had it applied, with any
+    // number as the portal role. Now: not from the portal's form, a real role
+    // (employer or job seeker), and only while the portal's sign-up is open.
+    $wpjobportal_from_portal_form = $wpjobportal_jobs_register_nonce != '' && wp_verify_nonce($wpjobportal_jobs_register_nonce, 'wpjobportal-jobs-register-nonce');
+    if (!$wpjobportal_from_portal_form && in_array((int) $wpjobportal_jobs_role, array(1, 2), true) && WPJOBPORTAL_Registration_Policy::is_open()) {
+        $wpjobportal_role = (int) wpjobportal_get_registration_role();
         // Security (2.9.2): the portal e-mail is the new account's own WordPress
         // e-mail, not a value from the request.
         $wpjobportal_new_wp_user = get_userdata($wpjobportal_user_id);
@@ -372,14 +380,16 @@ function wpjobportal_add_new_member() {
         $wpjobportal_user_email = sanitize_email(WPJOBPORTALrequest::getVar('wpjobportal_user_email'));
         $wpjobportal_user_first = sanitize_text_field(WPJOBPORTALrequest::getVar("wpjobportal_user_first"));
         $wpjobportal_user_last = sanitize_text_field(WPJOBPORTALrequest::getVar("wpjobportal_user_last"));
-        $wpjobportal_user_pass = wpjobportal::wpjobportal_sanitizeData(WPJOBPORTALrequest::getVar("wpjobportal_user_pass") );
+        // 2.9.3: the password is taken as posted, the way WordPress's own login reads it ($_POST['pwd'], slashes
+        // included). Cleaned like text, a password with ' " \ < %41 or two spaces was saved changed and never worked to log in.
+        $wpjobportal_user_pass = (isset($_POST['wpjobportal_user_pass']) && is_string($_POST['wpjobportal_user_pass'])) ? $_POST['wpjobportal_user_pass'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- a password is not text
         if(WPJOBPORTALrequest::hasFile('photo')){
             $wpjobportal_photo_file = WPJOBPORTALrequest::file('photo');
             $wpjobportal_photo = $wpjobportal_photo_file ? $wpjobportal_photo_file['name'] : '';
         }else{
             $wpjobportal_photo = '';
         }
-        $pass_confirm = wpjobportal::wpjobportal_sanitizeData(WPJOBPORTALrequest::getVar("wpjobportal_user_pass_confirm") );
+        $pass_confirm = (isset($_POST['wpjobportal_user_pass_confirm']) && is_string($_POST['wpjobportal_user_pass_confirm'])) ? $_POST['wpjobportal_user_pass_confirm'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- as above
 
         // this is required for username checks
 

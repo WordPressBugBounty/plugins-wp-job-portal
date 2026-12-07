@@ -1780,7 +1780,8 @@ class WPJOBPORTALCommonModel {
         if ($wpjobportal_slug !== '') {
             $wpjobportal_by_slug = $this->getPageTitleBySlug($wpjobportal_slug);
             if ($wpjobportal_by_slug !== '') {
-                return $wpjobportal_by_slug;
+                // 2.9.3: WordPress prints a pre_get_document_title value as it is, so it is escaped here
+                return esc_html($wpjobportal_by_slug);
             }
         }
         // making sure our layout is being opened & making sure proper values are set
@@ -1788,7 +1789,7 @@ class WPJOBPORTALCommonModel {
             // get page title for current page
             $page_title = $this->getWPJobPortalDocumentTitleByPage($wpjobportal_module, $wpjobportal_layout);
             if($page_title != ''){
-                $title = $page_title;
+                $title = esc_html($page_title);
             }
         }
         return $title;
@@ -1876,7 +1877,10 @@ class WPJOBPORTALCommonModel {
                         $wpjobportal_companyid = WPJOBPORTALrequest::getVar('wpjobportalid');
                         $wpjobportal_companyid = wpjobportal::$_common->parseID($wpjobportal_companyid);
                     }
-                    if(is_numeric($wpjobportal_companyid) && $wpjobportal_companyid > 0){
+                    // Security (2.9.3): only a record this visitor may open names the page. The id from the
+                    // address was used as it was, so a refused page still showed the hidden company's
+                    // name in the browser tab on block themes (the same rule as the head tags in 2.9.2).
+                    if(is_numeric($wpjobportal_companyid) && $wpjobportal_companyid > 0 && wpjobportal_head_may_describe('company', $wpjobportal_companyid)){
                         // below code is only here until the interface is not built properly
                         $wpjobportal_company_title_options = get_option('wpjobportal_company_document_title_settings');
                         if(!empty($wpjobportal_company_title_options)){
@@ -1892,7 +1896,7 @@ class WPJOBPORTALCommonModel {
                         $wpjobportal_jobid = WPJOBPORTALrequest::getVar('wpjobportalid');
                         $wpjobportal_jobid = wpjobportal::$_common->parseID($wpjobportal_jobid);
                     }
-                    if(is_numeric($wpjobportal_jobid) && $wpjobportal_jobid > 0){
+                    if(is_numeric($wpjobportal_jobid) && $wpjobportal_jobid > 0 && wpjobportal_head_may_describe('job', $wpjobportal_jobid)){
                         // below code is only here until the interface is not built properly
                         $wpjobportal_job_title_options = get_option('wpjobportal_job_document_title_settings');
                         if(!empty($wpjobportal_job_title_options)){
@@ -1908,7 +1912,7 @@ class WPJOBPORTALCommonModel {
                         $wpjobportal_resumeid = WPJOBPORTALrequest::getVar('wpjobportalid');
                         $wpjobportal_resumeid = wpjobportal::$_common->parseID($wpjobportal_resumeid);
                     }
-                    if(is_numeric($wpjobportal_resumeid) && $wpjobportal_resumeid > 0){
+                    if(is_numeric($wpjobportal_resumeid) && $wpjobportal_resumeid > 0 && wpjobportal_head_may_describe('resume', $wpjobportal_resumeid)){
                         // below code is only here until the interface is not built properly
                         $wpjobportal_resume_title_options = get_option('wpjobportal_resume_document_title_settings');
                         if(!empty($wpjobportal_resume_title_options)){

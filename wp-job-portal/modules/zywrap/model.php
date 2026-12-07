@@ -2008,12 +2008,17 @@ class WPJOBPORTALzywrapModel {
         if ($wpjobportal_jobid <= 0) {
             return '';
         }
-        $wpjobportal_query = "SELECT title, description, status, uid FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` WHERE id = " . $wpjobportal_jobid;
+        $wpjobportal_query = "SELECT title, description, status, uid, startpublishing, stoppublishing FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` WHERE id = " . $wpjobportal_jobid;
         $wpjobportal_job = wpjobportaldb::get_row($wpjobportal_query);
         if (!$wpjobportal_job) {
             return '';
         }
-        if (!current_user_can('manage_options') && (int) $wpjobportal_job->status !== 1
+        // Security (2.9.3): like the job page, only a live job (approved, started, not expired) or your own.
+        $wpjobportal_today = date_i18n('Y-m-d');
+        $wpjobportal_live = (int) $wpjobportal_job->status === 1
+                && substr((string) $wpjobportal_job->startpublishing, 0, 10) <= $wpjobportal_today
+                && substr((string) $wpjobportal_job->stoppublishing, 0, 10) >= $wpjobportal_today;
+        if (!current_user_can('manage_options') && !$wpjobportal_live
                 && (int) $wpjobportal_job->uid !== (int) WPJOBPORTALincluder::getObjectClass('user')->uid()) {
             return '';
         }

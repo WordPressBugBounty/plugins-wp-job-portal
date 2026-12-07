@@ -388,7 +388,10 @@ final class WPJOBPORTAL_Feature_rssfeedback {
         $this->append_feed_row($description, __('Category', 'wp-job-portal'), isset($result->cat_title) ? $result->cat_title : '');
         $this->append_feed_row($description, __('Total Experience', 'wp-job-portal'), WPJOBPORTALincluder::getJSModel('common')->getTotalExp($result->id));
 
-        if ((int) $this->get_config_value($config_array, 'rss_resume_email', 0) == 1) {
+        // Security (2.9.3): the e-mail is a contact detail, so it follows the same rule as the resume page
+        // (Resume Contact Detail setting, paid unlocks, the employer's applicants).
+        if ((int) $this->get_config_value($config_array, 'rss_resume_email', 0) == 1
+            && !empty($result->id) && WPJOBPORTAL_Authorization_Service::can_access_resume((int) $result->id, false)) {
             $this->append_feed_row($description, __('Email Address', 'wp-job-portal'), isset($result->email_address) ? $result->email_address : '');
         }
 

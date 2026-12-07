@@ -197,7 +197,8 @@ class WPJOBPORTALEmployerModel {
          $wpjobportal_html = "['" . esc_html(__('Dates', 'wp-job-portal')) . "'";
          ///Days Section In Graph
           foreach (wpjobportal::$_data['jobtype'] as $wpjobportal_key ) {
-            $wpjobportal_html .= ",'". wpjobportal::wpjobportal_getVariableValue($wpjobportal_key->title)."'";
+            // 2.9.3: a JS string, not text in quotes: a job type named "Driver's job" broke the chart's script
+            $wpjobportal_html .= "," . wp_json_encode((string) wpjobportal::wpjobportal_getVariableValue($wpjobportal_key->title), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
             $wpjobportal_jobtype[] = $wpjobportal_key->id;
         }
         $query = "SELECT count(jobapply.id) AS job,MONTH(jobapply.apply_date) AS MONTH, YEAR(jobapply.apply_date) AS YEAR ,type.id AS jobtype

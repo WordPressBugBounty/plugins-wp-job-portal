@@ -3,7 +3,7 @@ Contributors: wpjobportal
 Tags: job board, careers, recruitment, job listing, jobs
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 2.9.2
+Stable tag: 2.9.3
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -197,6 +197,20 @@ Through the Patchstack Vulnerability Disclosure Program, whose team validates an
 
 == Changelog ==
 
+= 2.9.3 =
+A security and fix release. All sites should update.
+
+* Fixed: the Elementor editor did not open on pages that show the job list.
+* Fixed: job links led to "page not found" when the Jobs page is the site's home page.
+* Fixed: the admin job form's "with attachments" e-mail choice jumped back to the first option.
+* Fixed: the WordPress Updates menu link shows only to users who may update WordPress.
+* Fixed: deleting a section of a resume (address, education, employer, language) in the resume builder did nothing.
+* Fixed: Reset on the job list filters brought back the searched city (shown as a number).
+* Fixed: the City field of the Job Search block did not work on block themes.
+* Fixed: a password with some special characters, chosen at registration, did not work for logging in.
+* Fixed: an apostrophe in a category or job type name broke the category popup and the dashboard chart.
+* Security: important fixes. Please update.
+
 = 2.9.2 =
 A brand-new admin and important security fixes. All sites should update.
 
@@ -263,5 +277,5 @@ Older versions are listed in changelog.txt in the plugin folder.
 
 == Upgrade Notice ==
 
-= 2.9.2 =
-Important security update and a brand-new admin. Back up your site, update WP Job Portal first, then Pro and the suites.
+= 2.9.3 =
+Important security update. Please update WP Job Portal now.

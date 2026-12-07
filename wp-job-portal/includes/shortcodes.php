@@ -2065,6 +2065,8 @@ function wpjobportal_jobsearch_block(){
 }
 
 function wpjobportal_jobsearch_block_widgets($attributes, $wpjobportal_content){
+    /* 2.9.3: block themes render blocks before wp_head; without this the block's scripts printed before jQuery (City field never started). */
+    wp_enqueue_script('jquery');
     $wpjobportal_defaults = array(
         'wpjobportalpageid' => '0',
         'title' => esc_html(__('Job Search','wp-job-portal')),

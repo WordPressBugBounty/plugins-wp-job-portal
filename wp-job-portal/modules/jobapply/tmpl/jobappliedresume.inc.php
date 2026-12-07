@@ -31,7 +31,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             jQuery('input#jobseekerid').val(jobseekerid);
             jQuery('input#jobid').val(jobid);
             if(null != themecall){
-                jQuery('.'+common.theme_chk_prefix+'-popup-heading').html(name);
+                jQuery('.'+common.theme_chk_prefix+'-popup-heading').text(name); /* 2.9.3: as text (the candidate's name) */
                 jQuery('div#'+common.theme_chk_prefix+'-popup-background').show();
                 jQuery('div.'+common.theme_chk_prefix+'-popup-wrp').slideDown('slow');
                 jQuery('div.'+common.theme_chk_prefix+'-sendmessage-modal-data-wrp').show();
@@ -40,7 +40,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
                     closePopupJobManager();
                 });
             }else{
-                jQuery('span.wjportal-popup-title2').html(name);
+                jQuery('span.wjportal-popup-title2').text(name); /* 2.9.3: as text (the candidate's name) */
                 jQuery('div#wjportal-popup-background').first().show();
                 jQuery('div#popup-main-outer.sendmessage').show();
                 jQuery('div#popup-main.sendmessage').slideDown('slow');

@@ -25,7 +25,7 @@ class WPJOBPORTALrequest {
                     if($editor_data == null){
                         $wpjobportal_value = wpjobportal::wpjobportal_sanitizeData(wp_unslash($_POST[$wpjobportal_variable_name]));
                     }else{
-                        $wpjobportal_value = filter_var(wp_unslash($_POST[$wpjobportal_variable_name]),FILTER_DEFAULT);
+                        $wpjobportal_value = wpjobportal::wpjobportal_no_controls(filter_var(wp_unslash($_POST[$wpjobportal_variable_name]),FILTER_DEFAULT));
                     }
                 }
             } elseif (get_query_var($wpjobportal_variable_name)) {
@@ -44,7 +44,7 @@ class WPJOBPORTALrequest {
                             if($editor_data == null){
                                 $wpjobportal_value = wpjobportal::wpjobportal_sanitizeData(wp_unslash($_POST[$wpjobportal_variable_name]));
                             }else{
-                                $wpjobportal_value = filter_var(wp_unslash($_POST[$wpjobportal_variable_name]),FILTER_DEFAULT);
+                                $wpjobportal_value = wpjobportal::wpjobportal_no_controls(filter_var(wp_unslash($_POST[$wpjobportal_variable_name]),FILTER_DEFAULT));
                             }
                         }
                     break;
@@ -303,6 +303,7 @@ class WPJOBPORTALrequest {
         if (!is_string($wpjobportal_value)) {
             return $wpjobportal_value;
         }
+        $wpjobportal_value = wpjobportal::wpjobportal_no_controls($wpjobportal_value);
 
         if (in_array($wpjobportal_key, self::htmlFields(), true)) {
             return wp_kses_post($wpjobportal_value);

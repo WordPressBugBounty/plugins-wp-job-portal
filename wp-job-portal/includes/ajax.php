@@ -15,7 +15,24 @@ class WPJOBPORTALajax {
         // Security (2.9.2): Social Login is removed, with its wpjobportal_loginwith_ajax handler.
     }
 
+    /**
+     * Security (2.9.3, Patchstack): these answers are read by the plugin's scripts, never opened as
+     * pages. Many are HTML inside wp_json_encode(), which turns every " into \", so in a text/html
+     * response an attribute's quotes no longer hold: a space in a request value that the answer
+     * echoes (even an esc_attr()'d one) starts a new attribute, e.g. "autofocus onfocus=...", and a
+     * link from another site that opens the address runs it. As text/plain, with nosniff, the
+     * browser shows such a response as text. The scripts read it exactly as before: jQuery passes
+     * a text/plain answer to the callback as the same string it passed for text/html.
+     */
+    private function sendNotAPageHeaders() {
+        if (!headers_sent()) {
+            header('Content-Type: text/plain; charset=' . get_option('blog_charset'));
+            send_nosniff_header();
+        }
+    }
+
     function ajaxhandler() {
+        $this->sendNotAPageHeaders();
         // Who may call each task. Visitors reach this handler too (wp_ajax_nopriv), so
         // anything that needs an account or the admin is listed apart and checked here
         // before the model runs, on top of each task's own nonce.
@@ -87,6 +104,7 @@ class WPJOBPORTALajax {
     }
 
     function ajaxhandlerpopup() {
+        $this->sendNotAPageHeaders();
         $wpjobportal_task = preg_replace('/[^A-Za-z0-9_]/', '', (string) WPJOBPORTALrequest::getVar('task'));
         $wpjobportal_allowed = array('featured_company','featured_job','featured_resume','view_company_contact_detail','view_resume_contact_detail','resume_save_search','add_department','add_job','copy_job','add_company','add_resume','add_job_alert','job_apply');
         if (!in_array($wpjobportal_task, $wpjobportal_allowed, true)) {
@@ -99,6 +117,7 @@ class WPJOBPORTALajax {
     }
 
     function ajaxhandlerpopupaction() {
+        $this->sendNotAPageHeaders();
         $wpjobportal_task = preg_replace('/[^A-Za-z0-9_]/', '', (string) WPJOBPORTALrequest::getVar('task'));
         $wpjobportal_allowed = array('featured_company','featured_job','featured_resume','copy_job');
         if (!in_array($wpjobportal_task, $wpjobportal_allowed, true)) {

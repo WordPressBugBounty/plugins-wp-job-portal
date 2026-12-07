@@ -99,9 +99,9 @@ final class WPJOBPORTAL_Feature_tag {
         for ($i = 0; $i < count($array); $i++) {
             $with_spaces = wpjobportal::tagfillin($array[$i]);
             if (wpjobportal::$wpjobportal_theme_chk == 1) {
-                $anchor .= '<a class="wpj-jp-tag" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'tags'=>$with_spaces))) . '">' . wpjobportal::wpjobportal_getVariableValue( $array[$i]) . '</a>';
+                $anchor .= '<a class="wpj-jp-tag" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'tags'=>$with_spaces))) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue( $array[$i])) . '</a>';
             } else {
-                $anchor .= '<a class="wpjobportal_tags_a wjportal-tags-item" href="' . wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'tags'=>$with_spaces)) . '">' . wpjobportal::wpjobportal_getVariableValue($array[$i]) . '</a>';
+                $anchor .= '<a class="wpjobportal_tags_a wjportal-tags-item" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'tags'=>$with_spaces))) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue($array[$i])) . '</a>';
             }
         }
         return $anchor;

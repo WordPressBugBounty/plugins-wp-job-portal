@@ -1451,6 +1451,10 @@ class WPJOBPORTALjobModel {
        if (empty($wpjobportal_data))
             return false;
         $wpjobportal_data = $this->limitJobDataToForm($wpjobportal_data, 'member');
+        // Security (2.9.3): job tags are cleaned like resume tags (no quotes, < > or control characters).
+        if (isset($wpjobportal_data['tags']) && is_string($wpjobportal_data['tags'])) {
+            $wpjobportal_data['tags'] = WPJOBPORTALincluder::getJSModel('resume')->sanitizeResumeTags($wpjobportal_data['tags']);
+        }
         $wpjobportal_isnew  = isset($wpjobportal_data['id']) && ((int)$wpjobportal_data['id']) ? 0 : 1;
         $wpjobportal_user =WPJOBPORTALincluder::getObjectClass('user');
         $wpjobportal_row = WPJOBPORTALincluder::getJSTable('job');

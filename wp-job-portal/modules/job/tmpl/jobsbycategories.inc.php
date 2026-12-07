@@ -43,7 +43,7 @@ if(wpjobportal::$wpjobportal_theme_chk == 1){
             var page_id = '". wpjobportal::wpjobportal_getPageid()."';
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'category', task: 'getsubcategorypopup', category: category, page_id:page_id, '_wpnonce':'". esc_attr(wp_create_nonce("get-subcategory-popup"))."'}, function (data) {
                 if (data) {
-                    jQuery('div.'+common.theme_chk_prefix+'-popup-wrp div.'+common.theme_chk_prefix+'-popup-cnt-wrp h1.'+common.theme_chk_prefix+'-popup-heading').html(categorytitle);
+                    jQuery('div.'+common.theme_chk_prefix+'-popup-wrp div.'+common.theme_chk_prefix+'-popup-cnt-wrp h1.'+common.theme_chk_prefix+'-popup-heading').text(categorytitle);
                     jQuery('div#'+common.theme_chk_prefix+'-popup-background').show();
                     jQuery('div.'+common.theme_chk_prefix+'-popup-wrp div.'+common.theme_chk_prefix+'-popup-cnt-wrp div.'+common.theme_chk_prefix+'-popup-contentarea').html(data);
                     jQuery('div.'+common.theme_chk_prefix+'-popup-wrp').show();
@@ -100,7 +100,7 @@ if(wpjobportal::$wpjobportal_theme_chk == 1){
             var page_id = '". wpjobportal::wpjobportal_getPageid()."';
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'category', task: 'getsubcategorypopup', category: category, page_id:page_id, '_wpnonce':'". esc_attr(wp_create_nonce("get-subcategory-popup"))."'}, function (data) {
                 if (data) {
-                    jQuery('div#wjportal-listpopup div.wjportal-popup-title span.wjportal-popup-title2').html(categorytitle);
+                    jQuery('div#wjportal-listpopup div.wjportal-popup-title span.wjportal-popup-title2').text(categorytitle);
                     jQuery('div#wjportal-popup-background').show();
                     jQuery('div#wjportal-listpopup div.wjportal-popup-contentarea').html(data);
                     jQuery('div#wjportal-listpopup').show();

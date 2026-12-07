@@ -14,7 +14,7 @@ if (!defined('ABSPATH'))
 		<?php echo esc_html($wpjobportal_data->first_name) . ' ' . esc_html($wpjobportal_data->last_name); ?>
 	</td>
 	<td class="wpjobportal-text-left">
-		<?php echo wp_kses($wpjobportal_data->description, WPJOBPORTAL_ALLOWED_TAGS); ?>
+		<?php /* Security (2.9.3): rows store HTML built earlier; control characters out before kses. */ echo wp_kses(wpjobportal::wpjobportal_no_controls((string) $wpjobportal_data->description), WPJOBPORTAL_ALLOWED_TAGS); ?>
 	</td>
 	<td>
 		<?php echo esc_html(wpjobportalphplib::wpJP_ucwords($wpjobportal_data->referencefor)); ?>

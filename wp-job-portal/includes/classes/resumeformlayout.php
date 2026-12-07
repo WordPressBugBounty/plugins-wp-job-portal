@@ -290,7 +290,7 @@ class WPJOBPORTALResumeFormlayout {
             }
             if (!empty($wpjobportal_extraattr)){
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val){
-                    $wpjobportal_data .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $wpjobportal_data .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             }
                 $wpjobportal_data .= ' />
@@ -340,7 +340,7 @@ class WPJOBPORTALResumeFormlayout {
             $wpjobportal_data .=        ' type="text" name="' . $wpjobportal_name . '" id="' . $wpjobportal_fieldName . '" value = "' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_fieldValue).'"' ;
             if (!empty($wpjobportal_extraattr)){
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val){
-                    $wpjobportal_data .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $wpjobportal_data .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             }
                 $wpjobportal_data .= ' />

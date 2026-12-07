@@ -876,23 +876,54 @@ class WPJOBPORTALFieldorderingModel {
         return;
     }
 
-    function makeDependentComboFiledForResume($wpjobportal_val,$childfield,$type,$wpjobportal_section,$wpjobportal_sectionid,$wpjobportal_themecall){
-
-        $query = "SELECT field,depandant_field,userfieldparams,fieldtitle, required FROM `".wpjobportal::$_db->prefix."wj_portal_fieldsordering` WHERE field = '".esc_sql($childfield)."'";
+    /*
+     * The dependent drop-downs: a choice in the parent field fills the child field's list.
+     *
+     * Security (2.9.3, Patchstack): this module holds the one implementation. The customfield
+     * module had a second copy that any visitor could call, and it built the <select> from the
+     * request's field name unchecked, so "child" could bring its own attributes (autofocus
+     * onfocus=...). Here the name must be a real field: it is looked up, and from then on the
+     * stored name is used; an unknown name gets an empty answer. The values printed into the
+     * onchange handler keep to the characters their real values use, and selectResume() and
+     * select() escape every attribute.
+     */
+    private function getDependentFieldByName($childfield) {
+        $childfield = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $childfield);
+        if ($childfield === '') {
+            return null;
+        }
+        $query = "SELECT field,depandant_field,userfieldparams,fieldtitle,required FROM `".wpjobportal::$_db->prefix."wj_portal_fieldsordering` WHERE field = '".esc_sql($childfield)."'";
         $wpjobportal_data = wpjobportal::$_db->get_row($query);
-        $wpjobportal_decoded_data = json_decode($wpjobportal_data->userfieldparams);
-        $wpjobportal_comboOptions = array();
-        $wpjobportal_themeclass=($wpjobportal_themecall)?getJobManagerThemeClass('select'):"";
+        return empty($wpjobportal_data) ? null : $wpjobportal_data;
+    }
 
-        $flag = 0;
-        foreach ($wpjobportal_decoded_data as $wpjobportal_key => $wpjobportal_value) {
-            if($wpjobportal_key==$wpjobportal_val){
-               for ($wpjobportal_i=0; $wpjobportal_i <count($wpjobportal_value) ; $wpjobportal_i++) {
-                   $wpjobportal_comboOptions[] = (object)array('id' => $wpjobportal_value[$wpjobportal_i], 'text' => $wpjobportal_value[$wpjobportal_i]);
-                   $flag = 1;
-               }
+    private function getDependentComboOptions($wpjobportal_data, $wpjobportal_val) {
+        $wpjobportal_comboOptions = array();
+        $wpjobportal_decoded_data = json_decode((string) $wpjobportal_data->userfieldparams);
+        if (is_array($wpjobportal_decoded_data) || is_object($wpjobportal_decoded_data)) {
+            foreach ($wpjobportal_decoded_data as $wpjobportal_key => $wpjobportal_value) {
+                if ($wpjobportal_key == $wpjobportal_val && is_array($wpjobportal_value)) {
+                    foreach ($wpjobportal_value as $wpjobportal_option) {
+                        $wpjobportal_comboOptions[] = (object)array('id' => $wpjobportal_option, 'text' => $wpjobportal_option);
+                    }
+                }
             }
         }
+        return $wpjobportal_comboOptions;
+    }
+
+    function makeDependentComboFiledForResume($wpjobportal_val,$childfield,$type,$wpjobportal_section,$wpjobportal_sectionid,$wpjobportal_themecall){
+        $wpjobportal_data = $this->getDependentFieldByName($childfield);
+        if ($wpjobportal_data === null) {
+            return '';
+        }
+        $childfield = $wpjobportal_data->field;
+        $type = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $type);
+        $wpjobportal_section = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $wpjobportal_section);
+        $wpjobportal_sectionid = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) $wpjobportal_sectionid);
+        $wpjobportal_comboOptions = $this->getDependentComboOptions($wpjobportal_data, $wpjobportal_val);
+        $flag = empty($wpjobportal_comboOptions) ? 0 : 1;
+        $wpjobportal_themeclass=($wpjobportal_themecall && function_exists('getJobManagerThemeClass'))?getJobManagerThemeClass('select'):"";
         if($wpjobportal_themecall == 1){
             $wpjobportal_theme_string = ' ,'.$wpjobportal_themecall;
         }else{
@@ -913,6 +944,10 @@ class WPJOBPORTALFieldorderingModel {
             $wpjobportal_extraattr['onchange']=$wpjobportal_jsFunction;
         }
         // handleformresume
+        // These two were never set here, so PHP warned on every dependent drop-down. The block
+        // still does not run: a field built by AJAX is never a hidden section copy.
+        $wpjobportal_ishidden = false;
+        $wpjobportal_required = $wpjobportal_data->required;
         if($wpjobportal_section AND $wpjobportal_section != 1){
             if($wpjobportal_ishidden){
                 if ($wpjobportal_required == 1) {
@@ -932,10 +967,10 @@ class WPJOBPORTALFieldorderingModel {
             die( 'Security check Failed' );
         }
         $wpjobportal_val = WPJOBPORTALrequest::getVar('fvalue');
-        $childfield = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) WPJOBPORTALrequest::getVar('child')); // Security: a field name, printed into HTML.
+        $childfield = WPJOBPORTALrequest::getVar('child'); // Security: checked against the stored fields in makeDependentComboFiledForResume().
         $wpjobportal_section = WPJOBPORTALrequest::getVar('section');
         $wpjobportal_sectionid = WPJOBPORTALrequest::getVar('sectionid');
-        $type = WPJOBPORTALrequest::getVar('type');
+        $type = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) WPJOBPORTALrequest::getVar('type'));
         $wpjobportal_themecall = WPJOBPORTALrequest::getVar('themecall'); $wpjobportal_themecall = ($wpjobportal_themecall === null || $wpjobportal_themecall === '') ? $wpjobportal_themecall : (string) absint($wpjobportal_themecall); // Security: printed into an onchange handler.
         switch ($type) {
             case 1: //select type dependent combo
@@ -952,7 +987,12 @@ class WPJOBPORTALFieldorderingModel {
             die( 'Security check Failed' );
         }
         $wpjobportal_val = WPJOBPORTALrequest::getVar('fvalue');
-        $childfield = preg_replace('/[^A-Za-z0-9_\-]/', '', (string) WPJOBPORTALrequest::getVar('child')); // Security: a field name, printed into HTML.
+        // Security: the child must be a real field; from here on its stored name is used.
+        $wpjobportal_data = $this->getDependentFieldByName(WPJOBPORTALrequest::getVar('child'));
+        if ($wpjobportal_data === null) {
+            return '';
+        }
+        $childfield = $wpjobportal_data->field;
         $wpjobportal_themecall = WPJOBPORTALrequest::getVar('themecall'); $wpjobportal_themecall = ($wpjobportal_themecall === null || $wpjobportal_themecall === '') ? $wpjobportal_themecall : (string) absint($wpjobportal_themecall); // Security: printed into an onchange handler.
         $wpjobportal_themeclass="";
         if($wpjobportal_themecall){
@@ -963,21 +1003,8 @@ class WPJOBPORTALFieldorderingModel {
         }else{
             $wpjobportal_theme_string = '';
         }
-        $query = "SELECT userfieldparams, fieldtitle, required, depandant_field,field  FROM `".wpjobportal::$_db->prefix."wj_portal_fieldsordering` WHERE field = '".esc_sql($childfield)."'";
-        $wpjobportal_data = wpjobportal::$_db->get_row($query);
-        $wpjobportal_decoded_data = json_decode($wpjobportal_data->userfieldparams);
-        $wpjobportal_comboOptions = array();
-        $flag = 0;
-        if(!empty($wpjobportal_decoded_data) && $wpjobportal_decoded_data != ''){
-            foreach ($wpjobportal_decoded_data as $wpjobportal_key => $wpjobportal_value) {
-                if($wpjobportal_key==$wpjobportal_val){
-                   for ($wpjobportal_i=0; $wpjobportal_i <count($wpjobportal_value) ; $wpjobportal_i++) {
-                       $wpjobportal_comboOptions[] = (object)array('id' => $wpjobportal_value[$wpjobportal_i], 'text' => $wpjobportal_value[$wpjobportal_i]);
-                       $flag = 1;
-                   }
-                }
-            }
-        }
+        $wpjobportal_comboOptions = $this->getDependentComboOptions($wpjobportal_data, $wpjobportal_val);
+        $flag = empty($wpjobportal_comboOptions) ? 0 : 1;
         $wpjobportal_textvar =  ($flag == 1) ?  esc_html(__('Select', 'wp-job-portal')).' '.$wpjobportal_data->fieldtitle : '';
         $wpjobportal_required = '';
         if($wpjobportal_data->required == 1){

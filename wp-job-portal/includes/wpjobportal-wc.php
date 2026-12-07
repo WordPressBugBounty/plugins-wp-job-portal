@@ -793,6 +793,20 @@ function wpjobportal_perlisting_reverse_order($order_id) {
             continue;
         }
         $t = $types[$wpjobportal_actionname];
+        /*
+         * 2.9.3: only what this order paid for. A line the completion refused
+         * (somebody else's record, or one already paid for by another order)
+         * has no invoice from this order, and a refund of it still unpublished
+         * or unfeatured that record. Every grant writes this invoice, so it is
+         * the proof, for orders from before this version too.
+         */
+        $wpjobportal_paid = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(id) FROM `" . $wpdb->prefix . "wj_portal_invoices` WHERE type = %s AND recordid = %d AND payer_transactionumber = %s AND status = 1",
+            $t['type'], $wpjobportal_moduleid, (string) $order->get_id()
+        ));
+        if ($wpjobportal_paid < 1) {
+            continue;
+        }
         $table = $wpdb->prefix . 'wj_portal_' . $t['table'];
         if ($t['kind'] === 'listing') {
             $wpdb->update($table, array('status' => 3), array('id' => $wpjobportal_moduleid), array('%d'), array('%d'));

@@ -458,7 +458,8 @@ class WPJOBPORTAL_Admin_Menu_Service {
             array('id' => 'licences', 'group' => 'overview', 'label' => __('Licences', 'wp-job-portal'), 'icon' => 'key', 'count' => 'updates', 'subs' => array(
                 array('label' => __('Licences and Add-Ons', 'wp-job-portal'), 'url' => 'wpjobportal&wpjobportallt=licences',
                     'match' => array(array('page' => 'wpjobportal', 'lt' => array('licences')))),
-                array('label' => __('WordPress Updates', 'wp-job-portal'), 'href' => admin_url('update-core.php'), 'match' => array()),
+                // 2.9.3: only for a user who may open WordPress Updates (update_core); others got "not allowed".
+                array('label' => __('WordPress Updates', 'wp-job-portal'), 'href' => admin_url('update-core.php'), 'match' => array(), 'show' => current_user_can('update_core')),
             )),
 
             array('id' => 'jobs', 'group' => 'hiring', 'label' => __('Jobs', 'wp-job-portal'), 'icon' => 'job', 'subs' => array(

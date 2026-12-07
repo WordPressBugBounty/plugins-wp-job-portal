@@ -1702,7 +1702,7 @@ class WPJOBPORTALResumeModel {
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON resume.job_category = cat.id
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON resume.jobtype = jobtype.id
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_countries` AS nationality ON nationality.id=resume.nationality
-                WHERE resume.status = 1 AND resume.uid <> 0 "; // Audit 40: no visitor resumes in the resume widgets and shortcodes
+                WHERE resume.status = 1 AND resume.uid <> 0 AND resume.searchable = 1 AND resume.quick_apply <> 1 "; // Audit 40: no visitor resumes in the resume widgets and shortcodes; Security (2.9.3): nor hidden or quick-apply ones
         $query .= $wpjobportal_inquery;
         if ($wpjobportal_noofresumes != -1 && is_numeric($wpjobportal_noofresumes))
             $query .=" LIMIT " . absint($wpjobportal_noofresumes);
@@ -1879,26 +1879,32 @@ class WPJOBPORTALResumeModel {
             die( 'Security check Failed' );
         }
         $wpjobportal_section = WPJOBPORTALrequest::getVar('section');
+        // Security (2.9.3): one of the four section names; the answer prints it back.
+        if (!in_array($wpjobportal_section, array('languages', 'employers', 'institutes', 'addresses'), true)) {
+            $wpjobportal_section = '';
+        }
         $wpjobportal_data = WPJOBPORTALrequest::get('post');
         $wpjobportal_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
         $wpjobportal_data['uid'] = $wpjobportal_uid;
         $wpjobportal_resumeid = $wpjobportal_data['resumeid'];
         $wpjobportal_row = null;
+        // 2.9.3: the table classes are plural (includes/tables/resumeaddresses.php, ...); the
+        // singular names ended every call in a fatal error, for the owner too.
         switch ($wpjobportal_section) {
             case 'languages':
-                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumelanguage');
+                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumelanguages');
                 break;
             // case 'references':
             //     $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumereference');
             //     break;
             case 'employers':
-                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeemployer');
+                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeemployers');
                 break;
             case 'institutes':
-                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeinstitute');
+                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeinstitutes');
                 break;
             case 'addresses':
-                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeaddress');
+                $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeaddresses');
                 break;
         }
         $wpjobportal_msg = esc_html(__('Section has been deleted', 'wp-job-portal'));
@@ -1916,6 +1922,10 @@ class WPJOBPORTALResumeModel {
                 $wpjobportal_msg = esc_html(__('Error deleting section', 'wp-job-portal'));
                 $wpjobportal_result = 0;
             }
+        } else {
+            // 2.9.3: someone else's resume: nothing is deleted, so don't answer "deleted".
+            $wpjobportal_msg = esc_html(__('Error deleting section', 'wp-job-portal'));
+            $wpjobportal_result = 0;
         }
         $canadd = $this->canAddMoreSection($wpjobportal_uid, $wpjobportal_resumeid, $wpjobportal_section);
         $anchor = '<a class="add" data-section="' . esc_attr($wpjobportal_section) . '"> + ' . esc_html(__('Add New', 'wp-job-portal')) . ' ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_section) . '</a>';
@@ -3218,6 +3228,11 @@ class WPJOBPORTALResumeModel {
             return false;
         if (!is_numeric($wpjobportal_uid))
             return false;
+        // Security (2.9.3): an unlock row opens the resume for this employer from then on, so only a
+        // resume the employer may already open (published, or applied to their job) can be unlocked.
+        if ((int) $wpjobportal_resumeid > 0 && !WPJOBPORTAL_Authorization_Service::can_view_resume((int) $wpjobportal_resumeid)) {
+            return false;
+        }
         $wpjobportal_curdate = gmdate('Y-m-d H:i:s');
         $wpjobportal_row = WPJOBPORTALincluder::getJSTable('employerviewresume');
         $wpjobportal_data = array();
@@ -3229,7 +3244,7 @@ class WPJOBPORTALResumeModel {
                 $wpjobportal_packageid = WPJOBPORTALrequest::getVar('wpjobportal_packageid');
                 # Package Filter's
                 $wpjobportal_package = apply_filters('wpjobportal_addons_userpackages_perfeaturemodule',false,$wpjobportal_packageid,'remresumecontactdetail',$wpjobportal_uid);
-                if($wpjobportal_package && !$wpjobportal_package->expired && ($wpjobportal_package->resumecontactdetail==-1 || $wpjobportal_package->resumecontactdetail)){ //-1 = unlimited
+                if($wpjobportal_package && !$wpjobportal_package->expired && ($wpjobportal_package->resumecontactdetail==-1 || (isset($wpjobportal_package->remresumecontactdetail) && $wpjobportal_package->remresumecontactdetail > 0))){ //-1 = unlimited; Security (2.9.3): unlocks left, not the package total
                     #Data For Featured Company Member
                     $wpjobportal_data['uid'] = $wpjobportal_uid;
                     $wpjobportal_data['resumeid'] = $wpjobportal_resumeid;
@@ -4252,7 +4267,7 @@ class WPJOBPORTALResumeModel {
             LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city ON city.id = (SELECT address_city FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeaddresses` WHERE resumeid = resume.id LIMIT 1)
             LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_states` AS state ON state.id = city.stateid
             LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_countries` AS country ON country.id = city.countryid
-            WHERE resume.status = 1 AND resume.uid <> 0 "; // Audit 40: no visitor resumes in the page builder widget
+            WHERE resume.status = 1 AND resume.uid <> 0 AND resume.searchable = 1 AND resume.quick_apply <> 1 "; // Audit 40: no visitor resumes in the page builder widget; Security (2.9.3): nor hidden or quick-apply ones
         $query.= " ORDER BY created DESC ";
         //$query.=" LIMIT 4 " ;
         if(is_numeric($wpjobportal_no_of_resumes)){

@@ -31,7 +31,7 @@ $wpjobportal_gender = array(
             jQuery('.wjpl div#popup-main-outer, .wjpl div#full_background').appendTo(wpjobportalPopupHost);
         });
         function sendMessageToCandidate(resumeid, jobseekerid, jobid, name, employerid) {
-            jQuery('span#popup_title.message').html(name);
+            jQuery('span#popup_title.message').text(name); /* 2.9.3: as text (the candidate's name) */
             jQuery('input#resumeid').val(resumeid);
             jQuery('input#jobseekerid').val(jobseekerid);
             jQuery('input#employerid').val(employerid);

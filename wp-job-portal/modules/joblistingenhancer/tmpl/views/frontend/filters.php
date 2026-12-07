@@ -409,7 +409,10 @@ wp_register_style('wpjobportal-job-filters', esc_url(WPJOBPORTAL_PLUGIN_URL) . '
 // jQuery in the body, after the head's scripts that need it (common.js, Chosen, the city search,
 // the form validator), so they all failed with "jQuery is not defined". Before the head, enqueue:
 // WordPress prints jQuery first. After it (classic themes) or in an AJAX/REST render, print as before.
-if (!did_action('wp_head') && !wp_doing_ajax() && !(defined('REST_REQUEST') && REST_REQUEST)) {
+// 2026-11-30: in wp-admin, enqueue too. The Elementor editor calls wp_head() and then renders the page
+// content into its own data; printing there put jQuery inside that data and marked it printed, so the
+// editor page never loaded jQuery and stayed blank ("jQuery is not defined").
+if ((!did_action('wp_head') || is_admin()) && !wp_doing_ajax() && !(defined('REST_REQUEST') && REST_REQUEST)) {
     wp_enqueue_script('wpjobportal-job-filters');
     wp_enqueue_style('wpjobportal-job-filters');
 } else {

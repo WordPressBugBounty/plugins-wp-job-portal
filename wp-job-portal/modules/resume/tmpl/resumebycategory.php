@@ -89,7 +89,7 @@ if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_modul
 		                            }
 		                            if ($wpjobportal_subcount >= $wpjobportal_subcategory_limit) {
 		                                $wpjobportal_html .= '  <div class="wjportal-by-category-item-btn-wrp">
-		                                                <a href="#" class="wjportal-by-category-item-btn" onclick="getPopupAjax(\'' . esc_attr($wpjobportal_jobsByCategories->aliasid) . '\', \'' . esc_attr(wpjobportal::wpjobportal_getVariableValue($wpjobportal_jobsByCategories->cat_title)) . '\');">' . __('Show More', 'wp-job-portal') . '</a>
+		                                                <a href="#" class="wjportal-by-category-item-btn" onclick="getPopupAjax(\'' . esc_js($wpjobportal_jobsByCategories->aliasid) . '\', \'' . esc_js(wpjobportal::wpjobportal_getVariableValue($wpjobportal_jobsByCategories->cat_title)) . '\');">' . __('Show More', 'wp-job-portal') . '</a>
 		                                            </div>';
 		                            }
 		                            $wpjobportal_html .= '</div>';

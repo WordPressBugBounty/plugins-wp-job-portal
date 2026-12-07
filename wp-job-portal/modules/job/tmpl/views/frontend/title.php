@@ -291,7 +291,7 @@ switch ($wpjobportal_layout) {
                                 switch ($wpjobportal_fields->field) {
                                     case 'department':
                                         if(in_array('departments', wpjobportal::$_active_addons)){
-                                            echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), $wpjobportal_job->departmentname), WPJOBPORTAL_ALLOWED_TAGS);
+                                            echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), esc_html($wpjobportal_job->departmentname)), WPJOBPORTAL_ALLOWED_TAGS);
                                         }
                                     break;
                                     case 'jobstatus':
@@ -315,7 +315,7 @@ switch ($wpjobportal_layout) {
                                         echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), $wpjobportal_noofjobs), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
                                     case 'duration':
-                                        echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), $wpjobportal_job->duration), WPJOBPORTAL_ALLOWED_TAGS);
+                                        echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), esc_html($wpjobportal_job->duration)), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
                                     case 'careerlevel':
                                         echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->careerleveltitle)), WPJOBPORTAL_ALLOWED_TAGS);
@@ -326,7 +326,7 @@ switch ($wpjobportal_layout) {
                                     break;
                                     case 'heighesteducation':
                                         echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), $wpjobportal_job->educationtitle), WPJOBPORTAL_ALLOWED_TAGS);
-                                        echo wp_kses(wpjobportal_getDataRow(esc_html(__('Degree Title', 'wp-job-portal')), $wpjobportal_job->degreetitle), WPJOBPORTAL_ALLOWED_TAGS);
+                                        echo wp_kses(wpjobportal_getDataRow(esc_html(__('Degree Title', 'wp-job-portal')), esc_html($wpjobportal_job->degreetitle)), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
                                     case 'startpublishing':
                                         echo wp_kses(wpjobportal_getDataRow(esc_html(__('Posted', 'wp-job-portal')), date_i18n($wpjobportal_dateformat, strtotime($wpjobportal_job->startpublishing))), WPJOBPORTAL_ALLOWED_TAGS);

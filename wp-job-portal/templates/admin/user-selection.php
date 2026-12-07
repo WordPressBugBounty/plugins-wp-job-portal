@@ -105,7 +105,7 @@ if(isset(wpjobportal::$wpjobportal_data['admin_form_company']) && wpjobportal::$
                     var id = jQuery(this).attr('data-id');
                     var name = jQuery(this).attr('data-name');
                     var email = jQuery(this).attr('data-email');
-                    jQuery('#username-div').html(name);
+                    jQuery('#username-div').text(name); /* 2.9.3: as text; the name comes from data-name, which the browser decodes, so a name typed as &lt;tag&gt; became a tag */
                     jQuery('#contactemail').val(email);
                     ";
                     if(isset($wpjobportal_args['selectors']['id'])){

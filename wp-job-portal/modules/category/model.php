@@ -482,7 +482,7 @@ class WPJOBPORTALCategoryModel {
                 $wpjobportal_html .= '  <div data-id="' . $cat->aliasid . '" class="'.esc_attr($wpjobportal_prefix).'by-category-wrp" style="width:calc(50% - 0.5rem);">
                                 <a href="' . esc_url($wpjobportal_link) . '">
                                 <div class="'.esc_attr($wpjobportal_prefix).'by-category-item">
-                                    <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . wpjobportal::wpjobportal_getVariableValue($cat->cat_title) . '</span>';
+                                    <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($cat->cat_title)) . '</span>';
                         if ($wpjobportal_resume == 1) {
                             if($wpjobportal_config_array['categories_numberofresumes'] == 1){
                                 $wpjobportal_html .= '<span class="'.esc_attr($wpjobportal_prefix).'by-category-item-number">(' . esc_html($cat->totaljobs) . ')</span>';
@@ -507,7 +507,7 @@ class WPJOBPORTALCategoryModel {
                         $wpjobportal_html .= '  <div class="'.esc_attr($wpjobportal_prefix).'by-category-wrp" style="width:100%;">
                                         <a href="' . esc_url($wpjobportal_link) . '">
                                         <div class="'.esc_attr($wpjobportal_prefix).'by-category-item">
-                                            <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_sub_cat->cat_title) . '</span>';
+                                            <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_sub_cat->cat_title)) . '</span>';
                         if ($wpjobportal_resume == 1) {
                             if($wpjobportal_config_array['categories_numberofresumes'] == 1){
                                 $wpjobportal_html .= '<span class="'.esc_attr($wpjobportal_prefix).'by-category-item-number">(' . $wpjobportal_sub_cat->totaljobs . ')</span>';
@@ -524,7 +524,7 @@ class WPJOBPORTALCategoryModel {
                     }
                     if ($wpjobportal_subcount >= $wpjobportal_subcategory_limit) {
                         $wpjobportal_html .= '  <div class="'.esc_attr($wpjobportal_prefix).'by-category-item-btn">
-                                        <a href="#" class="'.esc_attr($wpjobportal_prefix).'wjportal-by-category-item-btn-wrp" onclick="getPopupAjax(\'' . $cat->aliasid . '\', \'' . wpjobportal::wpjobportal_getVariableValue($cat->cat_title) . '\');">' . esc_html(__('Show More', 'wp-job-portal')) . '</a>
+                                        <a href="#" class="'.esc_attr($wpjobportal_prefix).'wjportal-by-category-item-btn-wrp" onclick="getPopupAjax(\'' . esc_js($cat->aliasid) . '\', \'' . esc_js(wpjobportal::wpjobportal_getVariableValue($cat->cat_title)) . '\');">' . esc_html(__('Show More', 'wp-job-portal')) . '</a>
                                     </div>';
                     }
                     $wpjobportal_html .= '</div>';
@@ -545,7 +545,8 @@ class WPJOBPORTALCategoryModel {
             }
             $wpjobportal_html .= '<ul class="'.esc_attr($wpjobportal_prefix).'popup-navigation">';
             foreach($parentsarray AS $pcatid => $pcattitle){
-                $wpjobportal_html .= '<li onclick="getPopupAjax('.$pcatid.',\''.wpjobportal::wpjobportal_getVariableValue($pcattitle).'\');">'.wpjobportal::wpjobportal_getVariableValue($pcattitle).'</li>';
+                // 2.9.3: esc_js in the handler (a category named "Children's care" broke it), esc_html in the text
+                $wpjobportal_html .= '<li onclick="getPopupAjax('.(int) $pcatid.',\''.esc_js(wpjobportal::wpjobportal_getVariableValue($pcattitle)).'\');">'.esc_html(wpjobportal::wpjobportal_getVariableValue($pcattitle)).'</li>';
             }
             $wpjobportal_html .= '</ul>';
         }

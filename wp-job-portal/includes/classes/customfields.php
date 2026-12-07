@@ -549,10 +549,11 @@ class WPJOBPORTALcustomfields {
         }
         //END handleformresume
 
-        $wpjobportal_selectfield = '<select name="' . $wpjobportal_name . '" id="' . $wpjobportal_id . '" ';
+        // Security (2.9.3, Patchstack): every attribute value escaped, as WPJOBPORTALformfield::select() does.
+        $wpjobportal_selectfield = '<select name="' . esc_attr($wpjobportal_name) . '" id="' . esc_attr($wpjobportal_id) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val) {
-                $wpjobportal_selectfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_selectfield .= ' ' . $wpjobportal_key . '="' . esc_attr($wpjobportal_val) . '"';
             }
         if($wpjobportal_disabled)
             $wpjobportal_selectfield .= ' disabled>';
@@ -564,9 +565,9 @@ class WPJOBPORTALcustomfields {
         if (!empty($list))
             foreach ($list AS $record) {
                 if ((is_array($wpjobportal_defaultvalue) && in_array($record->id, $wpjobportal_defaultvalue)) || $wpjobportal_defaultvalue == $record->id)
-                    $wpjobportal_selectfield .= '<option selected="selected" value="' . $record->id . '">' . wpjobportal::wpjobportal_getVariableValue($record->text) . '</option>';
+                    $wpjobportal_selectfield .= '<option selected="selected" value="' . esc_attr($record->id) . '">' . wpjobportal::wpjobportal_getVariableValue($record->text) . '</option>';
                 else
-                    $wpjobportal_selectfield .= '<option value="' . $record->id . '">' . wpjobportal::wpjobportal_getVariableValue($record->text) . '</option>';
+                    $wpjobportal_selectfield .= '<option value="' . esc_attr($record->id) . '">' . wpjobportal::wpjobportal_getVariableValue($record->text) . '</option>';
             }
 
         $wpjobportal_selectfield .= '</select>';
@@ -617,7 +618,7 @@ class WPJOBPORTALcustomfields {
             }
             if (!empty($wpjobportal_extraattr))
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val) {
-                    $radiobutton .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $radiobutton .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             $radiobutton .= '/><label id="for' . $wpjobportal_id . '" class="cf_radiobtn" for="' . $wpjobportal_id . $wpjobportal_count . '">' . $wpjobportal_label . '</label>';
             $radiobutton .= '</span>';
@@ -656,7 +657,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_checkbox .= ' checked="checked"';
             if (!empty($wpjobportal_extraattr))
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val) {
-                    $wpjobportal_checkbox .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $wpjobportal_checkbox .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             $wpjobportal_checkbox .= '/><label id="for' . $wpjobportal_id . '" for="' . $wpjobportal_id . $wpjobportal_count . '">' . $wpjobportal_label . '</label>';
             $wpjobportal_count++;
@@ -685,7 +686,7 @@ class WPJOBPORTALcustomfields {
         $wpjobportal_textarea = '<textarea name="' . $wpjobportal_name . '" id="' . $wpjobportal_id . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textarea .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textarea .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textarea .= ' >' . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '</textarea>';
         return $wpjobportal_textarea;
     }
@@ -712,7 +713,7 @@ class WPJOBPORTALcustomfields {
         $wpjobportal_textfield = '<input type="text" name="' . $wpjobportal_name . '" id="' . $wpjobportal_id . '" value="' . htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }
@@ -766,7 +767,7 @@ class WPJOBPORTALcustomfields {
         $wpjobportal_textfield = '<input type="email" name="' . $wpjobportal_name . '" id="' . $wpjobportal_id . '" value="' . wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }

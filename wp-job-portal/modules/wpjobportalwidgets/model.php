@@ -271,7 +271,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 $wpjobportal_contentswrapperend = '</div>';
             }
 
-            return $wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend);
         }
     }
 
@@ -710,7 +710,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 $wpjobportal_contentswrapperend = '</div>';
             }
 
-            return $wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend);
         }
     }
 
@@ -750,7 +750,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             </div>
         ';
 
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function listModuleLocation($wpjobportal_jobs, $wpjobportal_classname, $wpjobportal_showtitle, $title, $columnperrow, $locationfor){
@@ -790,7 +790,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             </div>
         ';
 
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function prepareStyleForStats($wpjobportal_classname, $wpjobportal_color1, $wpjobportal_color2, $wpjobportal_color3){
@@ -1002,7 +1002,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                     */
                   ';
                   wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script );
-                  return $wpjobportal_html;
+                  return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
             }elseif ($wpjobportal_mappingservice == "osm") {
                 wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
                 wp_enqueue_script( 'wpjobportal-inline-handle' );
@@ -1084,7 +1084,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                         }';
                         wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script );
                     // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
-             return $wpjobportal_html;
+             return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
           }
         }
     }
@@ -1195,7 +1195,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 
                 $wpjobportal_contentswrapperend = '</div>';
             /*}*/
-            return $wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend);
         }
     }
 
@@ -1290,7 +1290,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 
                 $wpjobportal_contentswrapperend = '</div>';
             /*} */
-            return $wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend);
         }else{
             $wpjobportal_html = '<div id="tp_heading">
                         <span id="tp_headingtext">
@@ -1299,7 +1299,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                 <span id="tp_headingtext_right"></span>
                         </span>
                     </div>';
-            return $wpjobportal_html;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
         }
     }
 
@@ -1382,7 +1382,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 }
                  $wpjobportal_contentswrapperend = '</div>';
             /*}*/
-            return $wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_contentswrapperstart . $wpjobportal_contents . $wpjobportal_contentswrapperend);
         }else{
             $wpjobportal_html = '<div id="tp_heading">
                         <span id="tp_headingtext">
@@ -1391,7 +1391,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                 <span id="tp_headingtext_right"></span>
                         </span>
                     </div>';
-            return $wpjobportal_html;
+            return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
         }
     }
 
@@ -1578,7 +1578,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 jQuery("#salarytype").change();
             ';
             wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script );
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function getMessagekey(){
@@ -1637,7 +1637,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             ';
         }
         $wpjobportal_html .= '</div>';
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function wpjobportalRenderSingleJob($wpjobportal_job, $wpjobportal_layout, $wpjobportal_show_title, $wpjobportal_show_company, $wpjobportal_show_location, $wpjobportal_show_jobtype, $wpjobportal_show_salary, $wpjobportal_show_stoppublishing, $wpjobportal_show_careerlevel, $wpjobportal_show_posted, $wpjobportal_show_category, $wpjobportal_show_logo, $wpjobportal_logo_width, $wpjobportal_logo_height, $wpjobportal_labels_for_values, $wpjobportal_field_order, $wpjobportal_company_url, $wpjobportal_job_url, $wpjobportal_logo,$elemntor_call, $wpjobportal_show_view_single_job_button = false) {
@@ -1921,7 +1921,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 
         $wpjobportal_html .= '</div>';
 
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function wpjobportalRenderSingleResume($wpjobportal_resume, $wpjobportal_layout, $wpjobportal_show_title, $wpjobportal_show_photo, $wpjobportal_show_name, $wpjobportal_show_category, $wpjobportal_show_jobtype, $wpjobportal_show_experience, $wpjobportal_show_available, $wpjobportal_show_gender, $wpjobportal_show_nationality, $wpjobportal_show_location, $wpjobportal_show_posted, $wpjobportal_photo_width, $wpjobportal_photo_height, $wpjobportal_labels_for_values, $wpjobportal_field_order, $wpjobportal_resume_url, $wpjobportal_photo, $elemntor_call, $wpjobportal_show_view_resume_button = 'no') {
@@ -2138,7 +2138,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 
         $wpjobportal_html .= '</div>'; // End wrapper
 
-        return $wpjobportal_html;
+        return WPJOBPORTAL_Output_Guard::inert($wpjobportal_html);
     }
 
     function widgetRenderCompanyList($wpjobportal_companies, $wpjobportal_show_comapny_name, $wpjobportal_show_category, $wpjobportal_show_location, $wpjobportal_show_posted, $wpjobportal_show_logo, $wpjobportal_logo_width, $wpjobportal_logo_height, $wpjobportal_labels_for_values, $wpjobportal_field_order, $wpjobportal_show_view_company_button, $wpjobportal_show_no_of_jobs) {

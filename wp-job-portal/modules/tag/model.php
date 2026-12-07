@@ -184,6 +184,8 @@ class WPJOBPORTALTagModel {
     }
 
     function storeTokenInputTag($tagname) {
+        // Security (2.9.3): a typed tag is cleaned like resume tags (no quotes, < > or control characters).
+        $tagname = WPJOBPORTALincluder::getJSModel('resume')->sanitizeResumeTags(is_string($tagname) ? str_replace(',', ' ', $tagname) : '');
         if (empty($tagname))
             return 2;
         $user = WPJOBPORTALincluder::getObjectClass('user');
@@ -252,7 +254,7 @@ class WPJOBPORTALTagModel {
             $anchor = '';
             for ($i = 0; $i < count($array); $i++) {
                 $with_spaces = wpjobportal::tagfillin($array[$i]);
-                $anchor .= '<a class="wpj-jp-tag" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces))) . '" title="' . wpjobportal::wpjobportal_getVariableValue( $array[$i]) . '">' . wpjobportal::wpjobportal_getVariableValue( $array[$i]) . '</a>';
+                $anchor .= '<a class="wpj-jp-tag" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces))) . '" title="' . esc_attr(wpjobportal::wpjobportal_getVariableValue( $array[$i])) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue( $array[$i])) . '</a>';
             }
         } else {
             $anchor = '<div id="jsresume-tags-wrapper" class="wjportal-resume-section-wrp">';
@@ -260,7 +262,7 @@ class WPJOBPORTALTagModel {
             $anchor .= '<div class="tags-wrapper-border wjportal-tags-wrp">';
             for ($i = 0; $i < count($array); $i++) {
                 $with_spaces = wpjobportal::tagfillin($array[$i]);
-                $anchor .= '<a class="wpjobportal_tags_a wjportal-tags wjportal-tags-item" href="' . wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces)) . '" title="' . wpjobportal::wpjobportal_getVariableValue($array[$i]) . '">' . wpjobportal::wpjobportal_getVariableValue($array[$i]) . '</a>';
+                $anchor .= '<a class="wpjobportal_tags_a wjportal-tags wjportal-tags-item" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces))) . '" title="' . esc_attr(wpjobportal::wpjobportal_getVariableValue($array[$i])) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue($array[$i])) . '</a>';
             }
             $anchor .= '</div>';
             $anchor .= '</div>';

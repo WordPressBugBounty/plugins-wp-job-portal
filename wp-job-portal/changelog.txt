@@ -2,6 +2,20 @@
 
 == Changelog ==
 
+= 2.9.3 =
+A security and fix release. All sites should update.
+
+* Fixed: the Elementor editor did not open on pages that show the job list.
+* Fixed: job links led to "page not found" when the Jobs page is the site's home page.
+* Fixed: the admin job form's "with attachments" e-mail choice jumped back to the first option.
+* Fixed: the WordPress Updates menu link shows only to users who may update WordPress.
+* Fixed: deleting a section of a resume (address, education, employer, language) in the resume builder did nothing.
+* Fixed: Reset on the job list filters brought back the searched city (shown as a number).
+* Fixed: the City field of the Job Search block did not work on block themes.
+* Fixed: a password with some special characters, chosen at registration, did not work for logging in.
+* Fixed: an apostrophe in a category or job type name broke the category popup and the dashboard chart.
+* Security: important fixes. Please update.
+
 = 2.9.2 =
 A brand-new admin and important security fixes. All sites should update.
 

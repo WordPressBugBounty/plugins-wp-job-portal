@@ -647,9 +647,9 @@ class WPJOBPORTALactivitylogModel {
 
                 $wpjobportal_path1 = "?page=wpjobportal_job&wpjobportallt=formjob&wpjobportalid=$wpjobportal_data[0]";
                 $wpjobportal_path2 = "?page=wpjobportal_resume&wpjobportallt=formresume&wpjobportalid=$wpjobportal_data[2]";
-                $wpjobportal_html = " ( <a href=" . esc_url($wpjobportal_path1) . " target='".esc_attr($wpjobportal_target)."''><strong>" . $wpjobportal_data[1] . "</strong></a> ) ";
+                $wpjobportal_html = " ( <a href=" . esc_url($wpjobportal_path1) . " target='".esc_attr($wpjobportal_target)."''><strong>" . esc_html($wpjobportal_data[1]) . "</strong></a> ) ";
                 $wpjobportal_html .= esc_html(__('With Resume', 'wp-job-portal'));
-                $wpjobportal_html .= " ( <a href=" . esc_url($wpjobportal_path2) . " target='".esc_attr($wpjobportal_target)."''><strong>" . $wpjobportal_data[3] . "</strong></a> ) ";
+                $wpjobportal_html .= " ( <a href=" . esc_url($wpjobportal_path2) . " target='".esc_attr($wpjobportal_target)."''><strong>" . esc_html($wpjobportal_data[3]) . "</strong></a> ) ";
                 break;
             default:
                 return false;
@@ -798,7 +798,7 @@ class WPJOBPORTALactivitylogModel {
         $wpjobportal_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
         $wpjobportal_username = $this->getNameFromUid($wpjobportal_uid);
         $wpjobportal_path2 = esc_url_raw(admin_url('admin.php?page=wpjobportal_user&wpjobportallt=userdetail&id='.esc_attr($wpjobportal_uid)));
-        $wpjobportal_html2 = "<a href=" . $wpjobportal_path2 . " target='".esc_attr($wpjobportal_target)."''><strong>" . $wpjobportal_username . "</strong></a>";
+        $wpjobportal_html2 = "<a href=" . esc_url($wpjobportal_path2) . " target='".esc_attr($wpjobportal_target)."''><strong>" . esc_html($wpjobportal_username) . "</strong></a>";
         $wpjobportal_entityaction = esc_html(__("Deleted a", "wp-job-portal"));
         $wpjobportal_result = array();
         $wpjobportal_result[0] = $wpjobportal_name;

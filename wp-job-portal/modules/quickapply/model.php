@@ -241,6 +241,23 @@ class WPJOBPORTALquickapplyModel {
             return false;
         }
 
+        // Security (2.9.3, map F2): quick apply ran whenever the form posted quickapply=1, also when
+        // the administrator had switched it off for visitors or for members. It is allowed only when
+        // its switch is on for this user, and a member gets one application per job, as with the
+        // regular form. Both checks come before a resume is stored.
+        $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');
+        $wpjobportal_switch = $wpjobportal_user->isguest() ? 'quick_apply_for_visitor' : 'quick_apply_for_user';
+        if ((int) wpjobportal::$_config->getConfigurationByConfigName($wpjobportal_switch) !== 1) {
+            WPJOBPORTALMessages::setLayoutMessage(__('Failed while performing this action', 'wp-job-portal'), 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+            return false;
+        }
+        if (!$wpjobportal_user->isguest()
+            && !WPJOBPORTALincluder::getJSModel('jobapply')->checkAlreadyAppliedJob(WPJOBPORTALrequest::getVar('jobid'), $wpjobportal_user->uid())
+        ) {
+            WPJOBPORTALMessages::setLayoutMessage(__('You have already applied on this job.', 'wp-job-portal'), 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+            return false;
+        }
+
         if(!$this->captchaValidate()){
             WPJOBPORTALMessages::setLayoutMessage(__('Incorrect Captcha code', 'wp-job-portal'), 'error',WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
             return false;

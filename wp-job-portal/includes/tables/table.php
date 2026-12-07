@@ -116,6 +116,9 @@ class WPJOBPORTALtable {
             foreach (array_keys($this->columns) as $wpjobportal_col) {
                 if (!is_string($wpjobportal_col) || !preg_match('/^[A-Za-z0-9_]+$/', $wpjobportal_col)) {
                     unset($this->columns[$wpjobportal_col]);
+                } else {
+                    // Security (2.9.3): no control characters in stored text, whatever path filled it.
+                    $this->columns[$wpjobportal_col] = wpjobportal::wpjobportal_no_controls($this->columns[$wpjobportal_col]);
                 }
             }
         }

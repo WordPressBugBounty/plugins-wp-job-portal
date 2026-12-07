@@ -368,7 +368,14 @@ class WPJOBPORTALJobAlertModel {
             $wpjobportal_ids = wpjobportal::$_db->get_col(wpjobportal::$_db->prepare(
                 "SELECT id FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobalertsetting` WHERE contactemail = %s", $wpjobportal_email
             ));
+            // Security (2.9.3): at most one of these e-mails per address every 15 minutes, so the form
+            // cannot be used to flood a subscriber. The answer on screen stays the same.
+            $wpjobportal_throttle = 'wpjp_unsub_mail_' . md5(strtolower($wpjobportal_email));
+            if (!empty($wpjobportal_ids) && get_transient($wpjobportal_throttle)) {
+                $wpjobportal_ids = array();
+            }
             if (!empty($wpjobportal_ids) && class_exists('WPJOBPORTAL_Alert_Unsubscribe')) {
+                set_transient($wpjobportal_throttle, 1, 15 * MINUTE_IN_SECONDS);
                 $wpjobportal_links = array();
                 foreach ($wpjobportal_ids as $wpjobportal_aid) {
                     $wpjobportal_links[] = WPJOBPORTAL_Alert_Unsubscribe::url((int) $wpjobportal_aid, $wpjobportal_email);

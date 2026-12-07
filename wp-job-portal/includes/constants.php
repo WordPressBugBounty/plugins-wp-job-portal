@@ -49,7 +49,7 @@ if (!defined('WPJOBPORTAL_FILE_TYPE_ERROR')) {
     define('WPJOBPORTAL_PACKAGE_ALREADY_PURCHASED', 'WPJOBPORTAL_PACKAGE_ALREADY_PURCHASED');
     define('WPJOBPORTAL_PLUGIN_PATH', plugin_dir_path( __DIR__ ));
     define('WPJOBPORTAL_PLUGIN_URL', plugin_dir_url( __DIR__ ));
-    define('WPJOBPORTAL_VERSION', '2.9.2');
+    define('WPJOBPORTAL_VERSION', '2.9.3');
 
     define('WPJOBPORTAL_COMPANY',1);
     define('WPJOBPORTAL_JOB',2);
@@ -392,11 +392,9 @@ if (!defined('WPJOBPORTAL_FILE_TYPE_ERROR')) {
             'class' => array(),
             'style' => array(),
         ),
-        'script'     => array(
-            'type' => array(),
-            'class' => array(),
-            'style' => array(),
-        ),
+        // Security (2.9.3): no 'script'. No plugin code prints a script through this list (scripts
+        // are printed directly), and with it allowed, any text that became "<script>" before or
+        // inside wp_kses() ran ("< script>", "<" + a control character). Now kses removes it.
         'br'     => array(
             'style' => array(),),
         'hr'     => array(

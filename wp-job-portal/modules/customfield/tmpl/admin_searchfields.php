@@ -63,7 +63,7 @@
                     jQuery('select#search_user').val(search_user);
                     jQuery('select#search_visitor').val(search_visitor);
                     jQuery('input#id').val(id);
-                    jQuery('span#popup_title').html(title_string);
+                    jQuery('span#popup_title').text(title_string); /* 2.9.3: as text */
                     jQuery('div#full_background').css('display', 'block');
                     jQuery('div#popup_main').slideDown('slow');
                 }

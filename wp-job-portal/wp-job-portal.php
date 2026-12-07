@@ -5,7 +5,7 @@
   * Plugin URI: https://wpjobportal.com/
   * Description: WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations.
   * Author: WP Job Portal
-  * Version: 2.9.2
+  * Version: 2.9.3
   * Requires at least: 6.2
   * Requires PHP: 7.4
   * Text Domain: wp-job-portal
@@ -161,7 +161,7 @@ class wpjobportal {
         self::$_data = array();
         self::$_error_flag = null;
         self::$_error_flag_message = null;
-        self::$_currentversion = '292';
+        self::$_currentversion = '293';
         self::$_addon_query = array('select'=>'','join'=>'','where'=>'');
         self::$_common = WPJOBPORTALincluder::getJSModel('common');
         self::$_config = WPJOBPORTALincluder::getJSModel('configuration');
@@ -324,7 +324,7 @@ class wpjobportal {
     function wpjobportalgetdocumenttitle($title){
         $custom_title = WPJOBPORTALincluder::getJSModel('common')->getWPJobPortalDocumentTitleByPage();
         if($custom_title != '' ){
-            return $custom_title;
+            return esc_html($custom_title); // 2.9.3: printed in <title> as it is returned
         }
         return $title;
     }
@@ -598,6 +598,8 @@ class wpjobportal {
         WPJOBPORTAL_Resume_File_Store::register();
         require_once 'includes/services/class-wpjobportal-role-urls.php';
         WPJOBPORTAL_Role_Urls::register();
+        require_once 'includes/services/class-wpjobportal-output-guard.php';
+        WPJOBPORTAL_Output_Guard::register();
         include_once 'includes/shortcodes.php';
         include_once 'includes/paramregister.php';
         include_once 'includes/breadcrumbs.php';
@@ -741,19 +743,19 @@ class wpjobportal {
         if(wpjobportal::$_pageid != ''){
             return wpjobportal::$_pageid;
         }else{
-            $wpjobportal_pageid = WPJOBPORTALrequest::getVar('page_id','GET');
+            $wpjobportal_pageid = absint(WPJOBPORTALrequest::getVar('page_id','GET')); // Security (2.9.3): a page id is a number
             if($wpjobportal_pageid){
                 return $wpjobportal_pageid;
             }else{ // in case of categories popup
                 $wpjobportal_module = WPJOBPORTALrequest::getVar('wpjobportalme');
                 if($wpjobportal_module == 'category'){
-                    $wpjobportal_pageid = WPJOBPORTALrequest::getVar('page_id','POST');
+                    $wpjobportal_pageid = absint(WPJOBPORTALrequest::getVar('page_id','POST'));
                     if($wpjobportal_pageid)
                         return $wpjobportal_pageid;
                 }
 
                 // to fetch page id from post in case of form submission & payment hooks
-                $wpjobportal_pageid = WPJOBPORTALrequest::getVar('wpjobportalpageid');
+                $wpjobportal_pageid = absint(WPJOBPORTALrequest::getVar('wpjobportalpageid'));
                 if($wpjobportal_pageid){
                     return $wpjobportal_pageid;
                 }
@@ -885,10 +887,25 @@ class wpjobportal {
             return $wpjobportal_data;
         }
         if(is_array($wpjobportal_data)){
-            return map_deep( $wpjobportal_data, 'sanitize_text_field' );
+            return map_deep( $wpjobportal_data, function ($wpjobportal_v) { return sanitize_text_field(wpjobportal::wpjobportal_no_controls($wpjobportal_v)); } );
         }else{
-            return sanitize_text_field( $wpjobportal_data );
+            return sanitize_text_field( wpjobportal::wpjobportal_no_controls($wpjobportal_data) );
         }
+    }
+
+    /**
+     * Security (2.9.3): control characters (other than tab, new line, return) become a space.
+     *
+     * sanitize_text_field() keeps a vertical tab or form feed after "<", which browsers show as text,
+     * but wp_kses() deletes them before anything else, so "<" VT "script>" came out of
+     * wp_kses(..., WPJOBPORTAL_ALLOWED_TAGS) as a working <script>. As a space it stays text.
+     * One byte for one byte, so serialized lengths stay right.
+     *
+     * @param mixed $wpjobportal_value
+     * @return mixed
+     */
+    static function wpjobportal_no_controls($wpjobportal_value) {
+        return is_string($wpjobportal_value) ? preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', ' ', $wpjobportal_value) : $wpjobportal_value;
     }
 
     /**
@@ -957,7 +974,7 @@ class wpjobportal {
             $wpjobportal_pageid = $wpjobportal_args['wpjobportalpageid'];
         }else{
             // if no page id in $wpjobportal_args then check GET POST and wpjobportal::$_data['satized_args']
-            $wpjobportal_pageid = WPJOBPORTALrequest::getVar('wpjobportalpageid');
+            $wpjobportal_pageid = absint(WPJOBPORTALrequest::getVar('wpjobportalpageid'));
             // to check current wordpress object post/page id
             if(empty($wpjobportal_pageid)){
                 $wpjobportal_pageid = get_queried_object_id(); // current pageid
@@ -1666,7 +1683,7 @@ function wpjobportal_asset_version($wpjobportal_relative_path, $wpjobportal_base
             return (string) $wpjobportal_mtime;
         }
     }
-    return '2.9.2';
+    return '2.9.3';
 }
 
 /**
@@ -1971,6 +1988,9 @@ function wpjobportal_head_request_var($wpjobportal_name) {
  * though the page itself refused to show them. The same rule as the view
  * pages: an administrator, the job's employer, otherwise a live approved job
  * (and visitors only where they may view jobs); a resume as can_view_resume().
+ * 2.9.3: also the document title, and companies: the company's employer,
+ * otherwise an approved company (visitors and users without a portal role only
+ * where they may view companies), as the company page.
  */
 function wpjobportal_head_may_describe($wpjobportal_type, $wpjobportal_id) {
     $wpjobportal_id = absint($wpjobportal_id);
@@ -1981,7 +2001,36 @@ function wpjobportal_head_may_describe($wpjobportal_type, $wpjobportal_id) {
         return true;
     }
     if ($wpjobportal_type === 'resume') {
-        return WPJOBPORTAL_Authorization_Service::can_view_resume($wpjobportal_id);
+        // 2.9.3: the resume page's own steps (resume controller, viewresume), not only
+        // can_view_resume(), which lets anyone open a published resume: visitors and
+        // users without a portal role only where visitors may view resumes, a job
+        // seeker only their own, everyone else only an approved resume.
+        $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');
+        $wpjobportal_extension = (bool) apply_filters('wpjobportal_authorization_resume', false, $wpjobportal_id, get_current_user_id());
+        if (!(($wpjobportal_user->isemployer() && wpjobportal::$_config->getConfigurationByConfigName('disable_employer') == 1)
+            || wpjobportal::$_config->getConfigurationByConfigName('visitorview_emp_viewresume') == 1
+            || $wpjobportal_user->isjobseeker() || $wpjobportal_extension)) {
+            return false;
+        }
+        if (!WPJOBPORTAL_Authorization_Service::can_view_resume($wpjobportal_id)) {
+            return false;
+        }
+        $wpjobportal_resume_model = WPJOBPORTALincluder::getJSModel('resume');
+        if ($wpjobportal_user->isjobseeker()) {
+            return (bool) $wpjobportal_resume_model->getIfResumeOwner($wpjobportal_id);
+        }
+        return (bool) $wpjobportal_resume_model->getResumeExpiryStatus($wpjobportal_id);
+    }
+    if ($wpjobportal_type === 'company') {
+        $wpjobportal_company_model = WPJOBPORTALincluder::getJSModel('company');
+        $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');
+        if ($wpjobportal_user->isemployer() && $wpjobportal_company_model->getIfCompanyOwner($wpjobportal_id)) {
+            return true;
+        }
+        if (!$wpjobportal_user->isWPJOBPortalUser() && wpjobportal::$_config->getConfigurationByConfigName('visitorview_emp_viewcompany') != 1) {
+            return false;
+        }
+        return (bool) $wpjobportal_company_model->getCompanyExpiryStatus($wpjobportal_id);
     }
     $wpjobportal_job_model = WPJOBPORTALincluder::getJSModel('job');
     $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');

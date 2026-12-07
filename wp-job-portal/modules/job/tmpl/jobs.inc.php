@@ -47,6 +47,8 @@ if(isset(wpjobportal::$_data[2][$wpjobportal_mapfield]) && wpjobportal::$_data[2
            /*Indendation Code to clear Job Search*/
             jQuery('#reset-newest-jobfilter').click(function(){
                 jQuery('#jobtitle').removeAttr('value');
+                /* 2.9.3: Reset is a form reset; without this it put the searched city id back as a 'City: 98' chip. */
+                jQuery('.wpjobportal-job-listing-city-field').removeAttr('value');
                 jQuery('#jobtype').removeAttr('value');
                 jQuery('#jobtype').val('');
                 jQuery('#jobcategory').val('');

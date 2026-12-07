@@ -126,7 +126,7 @@ class WPJOBPORTALResumeViewlayout {
             foreach (wpjobportal::$_data[0]['file_section'] AS $file) {
                 //$file_id_string = WPJOBPORTALincluder::getJSModel('common')->encodeIdForDownload($file->id);
                 $wpjobportal_html .= '<a target="_blank" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'action'=>'wpjobportaltask', 'task'=>'getresumefiledownloadbyid', 'wpjobportalid'=>$file->id, 'wpjobportalpageid'=>WPJOBPORTALRequest::getVar('wpjobportalpageid'))),'wpjobportal_resume_nonce'.$file->id)) . '" class="file">
-                            <span class="wjportal-resume-attachment-filename">' . $file->filename . '</span>
+                            <span class="wjportal-resume-attachment-filename">' . esc_html($file->filename) . '</span>
                             <span class="wjportal-resume-attachment-file-ext"></span>
                             <img alt="" class="wjportal-resume-attachment-file-download" src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/resume/download.png" />
                         </a>';
@@ -185,7 +185,7 @@ class WPJOBPORTALResumeViewlayout {
                 foreach (wpjobportal::$_data[0]['employer_section'] AS $wpjobportal_employer) {
                     $wpjobportal_html .= '<div class="wjportal-resume-section-wrapper '.esc_attr($this->class_prefix).'-resumedetail-sec-data" data-section="employers" data-sectionid="' . $wpjobportal_employer->id . '">';
                     $wpjobportal_i = 0;
-                    $wpjobportal_value = $wpjobportal_employer->employer;
+                    $wpjobportal_value = esc_html($wpjobportal_employer->employer);
                     if( ($wpjobportal_employer->employer_from_date != '' && !strstr($wpjobportal_employer->employer_from_date, '1970')) && ($wpjobportal_employer->employer_to_date != '' && !strstr($wpjobportal_employer->employer_to_date, '1970')) ){
                         $wpjobportal_value .= '<span class="wpjp-resume-employer-dates">(' . date_i18n('M Y', strtotime($wpjobportal_employer->employer_from_date)) . ' - ' . date_i18n('M Y', strtotime($wpjobportal_employer->employer_to_date)) . ')</span>';
                     }
@@ -198,12 +198,12 @@ class WPJOBPORTALResumeViewlayout {
                         switch ($wpjobportal_field) {
                             case 'employer_position':
                                 $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                                $wpjobportal_value = $wpjobportal_employer->employer_position;
+                                $wpjobportal_value = esc_html($wpjobportal_employer->employer_position);
                                 $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                                 break;
                             case 'employer_city':
                                 $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                                $wpjobportal_value = wpjobportal::$_common->getLocationForView($wpjobportal_employer->cityname, '', '');
+                                $wpjobportal_value = esc_html(wpjobportal::$_common->getLocationForView($wpjobportal_employer->cityname, '', ''));
                                 $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                                 break;
                             /*EMPLOYEER STATUS IM AVAILABLE     */
@@ -247,12 +247,12 @@ class WPJOBPORTALResumeViewlayout {
                                 break;
                             case 'employer_phone':
                                 $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                                $wpjobportal_value = $wpjobportal_employer->employer_phone;
+                                $wpjobportal_value = esc_html($wpjobportal_employer->employer_phone);
                                 $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                                 break;
                             case 'employer_address':
                                 $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                                $wpjobportal_value = $wpjobportal_employer->employer_address;
+                                $wpjobportal_value = esc_html($wpjobportal_employer->employer_address);
                                 $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
 
                                 break;
@@ -288,7 +288,7 @@ class WPJOBPORTALResumeViewlayout {
                     $wpjobportal_html .= '<div class="wjportal-resume-section-wrapper '.esc_attr($this->class_prefix).'-resumedetail-sec-data" data-section="addresses" data-sectionid="' . $wpjobportal_address->id . '">';
                     $wpjobportal_i = 0;
                     $loc = 0;
-                    $wpjobportal_value = $wpjobportal_address->address;
+                    $wpjobportal_value = esc_html($wpjobportal_address->address);
                     if ($viewlayout == 0) {
                         $wpjobportal_value .= '<a class="edit" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/edit-resume.png" /></a>';
                         $wpjobportal_value .= '<a class="delete" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/delete-resume.png" /></a>';
@@ -301,7 +301,7 @@ class WPJOBPORTALResumeViewlayout {
                             case 'address_country':
                                 if ($loc == 0) {
                                     $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                                    $wpjobportal_value = wpjobportal::$_common->getLocationForView($wpjobportal_address->cityname, $wpjobportal_address->statename, $wpjobportal_address->countryname);
+                                    $wpjobportal_value = esc_html(wpjobportal::$_common->getLocationForView($wpjobportal_address->cityname, $wpjobportal_address->statename, $wpjobportal_address->countryname));
                                     $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                                     $loc++;
                                 }
@@ -350,20 +350,20 @@ class WPJOBPORTALResumeViewlayout {
                     case 'cell':
                         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true) {
                             $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                            $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->cell;
+                            $wpjobportal_value = esc_html(wpjobportal::$_data[0]['personal_section']->cell);
                             $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         }
                         break;
                     case 'first_name':// in case of admin view resume first name was not printing at all
                         // only first name field is required so making it visible in content area
                             $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                            $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->first_name;
+                            $wpjobportal_value = esc_html(wpjobportal::$_data[0]['personal_section']->first_name);
                             $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'last_name':// in case of admin view resume last name was not printing at all
                         // only last name field is required so making it visible in content area
                             $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                            $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->last_name;
+                            $wpjobportal_value = esc_html(wpjobportal::$_data[0]['personal_section']->last_name);
                             $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
 
@@ -372,7 +372,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->nationality;
+                        $wpjobportal_value = esc_html(wpjobportal::$_data[0]['personal_section']->nationality);
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'gender':
@@ -396,7 +396,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->categorytitle;
+                        $wpjobportal_value = esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_data[0]['personal_section']->categorytitle));
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'jobtype':
@@ -404,7 +404,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->jobtypetitle;
+                        $wpjobportal_value = esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_data[0]['personal_section']->jobtypetitle));
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'salaryfixed':
@@ -412,7 +412,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = isset(wpjobportal::$_data[0]['personal_section']->salaryfixed) ?wpjobportal::$_data[0]['personal_section']->salaryfixed : '';
+                        $wpjobportal_value = isset(wpjobportal::$_data[0]['personal_section']->salaryfixed) ? esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) : '';
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                         break;
                     case 'keywords':
@@ -420,7 +420,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = wpjobportal::$_data[0]['personal_section']->keywords;
+                        $wpjobportal_value = esc_html(wpjobportal::$_data[0]['personal_section']->keywords);
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'searchable':
@@ -592,7 +592,7 @@ class WPJOBPORTALResumeViewlayout {
             $wpjobportal_html .= '</span>';
         }
         if (isset(wpjobportal::$_data[2][1]['application_title'])) {
-            $wpjobportal_html .= '<div class="wjportal-resume-title">' . wpjobportal::$_data[0]['personal_section']->application_title . '</div>';
+            $wpjobportal_html .= '<div class="wjportal-resume-title">' . esc_html(wpjobportal::$_data[0]['personal_section']->application_title) . '</div>';
         }
         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin) {
             if (isset(wpjobportal::$_data[2][1]['jobtype'])) {
@@ -601,17 +601,17 @@ class WPJOBPORTALResumeViewlayout {
                 }
             }
             if (isset(wpjobportal::$_data[2][1]['email_address'])) {
-                $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/email.png" alt="'.esc_attr(__('Email','wp-job-portal')).'" title="'.esc_attr(__('Email','wp-job-portal')).'" />' . wpjobportal::$_data[0]['personal_section']->email_address . '</div>';
+                $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/email.png" alt="'.esc_attr(__('Email','wp-job-portal')).'" title="'.esc_attr(__('Email','wp-job-portal')).'" />' . esc_html(wpjobportal::$_data[0]['personal_section']->email_address) . '</div>';
             }
 
             if (isset(wpjobportal::$_data[2][1]['salaryfixed'])) {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->salaryfixed)){
-                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . wpjobportal::$_data[0]['personal_section']->salaryfixed . '</div>';
+                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) . '</div>';
                 }
             }
             if (isset(wpjobportal::$_data[2][1]['cell'])) {
                     if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->cell)){
-                        $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/number.png" alt="'.esc_attr(__('number','wp-job-portal')).'" title="'.esc_html(__('number','wp-job-portal')).'" />'  . wpjobportal::$_data[0]['personal_section']->cell . '</div>';
+                        $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/number.png" alt="'.esc_attr(__('number','wp-job-portal')).'" title="'.esc_html(__('number','wp-job-portal')).'" />'  . esc_html(wpjobportal::$_data[0]['personal_section']->cell) . '</div>';
                     }
             }
 
@@ -619,7 +619,7 @@ class WPJOBPORTALResumeViewlayout {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->address)){
                     $wpjobportal_address = isset(wpjobportal::$_data[0]['address_section'][0]) ?  wpjobportal::$_data[0]['address_section'][0]->address : '';
                     $wpjobportal_country = isset(wpjobportal::$_data[0]['address_section'][0]) ? wpjobportal::$_data[0]['address_section'][0]->countryname : '';
-                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/location.png" alt="'.esc_attr(__('Location','wp-job-portal')).'" title="'.esc_attr(__('Location','wp-job-portal')).'"/>' . $wpjobportal_address.','.$wpjobportal_country . '</div>';
+                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/location.png" alt="'.esc_attr(__('Location','wp-job-portal')).'" title="'.esc_attr(__('Location','wp-job-portal')).'"/>' . esc_html($wpjobportal_address.','.$wpjobportal_country) . '</div>';
                 }
             }
 
@@ -743,19 +743,19 @@ class WPJOBPORTALResumeViewlayout {
             }
         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin) {
             if (isset(wpjobportal::$_data[2][1]['email_address'])) {
-                $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-email-address"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/email.png" alt="'.esc_attr(__('Email','wp-job-portal')).'" title="'.esc_attr(__('Email','wp-job-portal')).'" />' . wpjobportal::$_data[0]['personal_section']->email_address . '</div>';
+                $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-email-address"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/email.png" alt="'.esc_attr(__('Email','wp-job-portal')).'" title="'.esc_attr(__('Email','wp-job-portal')).'" />' . esc_html(wpjobportal::$_data[0]['personal_section']->email_address) . '</div>';
             }
         }
 
             if (isset(wpjobportal::$_data[2][1]['salaryfixed'])) {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->salaryfixed)){
-                    $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-salary"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . wpjobportal::$_data[0]['personal_section']->salaryfixed . '</div>';
+                    $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-salary"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) . '</div>';
                 }
             }
         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin) {
             if (isset(wpjobportal::$_data[2][1]['cell'])) {
                     if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->cell)){
-                        $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-cell "><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/number.png" alt="'.esc_attr(__('number','wp-job-portal')).'" title="'.esc_html(__('number','wp-job-portal')).'" />'  . wpjobportal::$_data[0]['personal_section']->cell . '</div>';
+                        $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-cell "><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/number.png" alt="'.esc_attr(__('number','wp-job-portal')).'" title="'.esc_html(__('number','wp-job-portal')).'" />'  . esc_html(wpjobportal::$_data[0]['personal_section']->cell) . '</div>';
                     }
             }
 
@@ -763,7 +763,7 @@ class WPJOBPORTALResumeViewlayout {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->address)){
                     $wpjobportal_address = isset(wpjobportal::$_data[0]['address_section'][0]) ?  wpjobportal::$_data[0]['address_section'][0]->address : '';
                     $wpjobportal_country = isset(wpjobportal::$_data[0]['address_section'][0]) ? wpjobportal::$_data[0]['address_section'][0]->countryname : '';
-                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/location.png" alt="'.esc_attr(__('Location','wp-job-portal')).'" title="'.esc_attr(__('Location','wp-job-portal')).'"/>' . $wpjobportal_address.','.$wpjobportal_country . '</div>';
+                    $wpjobportal_html .= '<div class="wjportal-resume-info"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/location.png" alt="'.esc_attr(__('Location','wp-job-portal')).'" title="'.esc_attr(__('Location','wp-job-portal')).'"/>' . esc_html($wpjobportal_address.','.$wpjobportal_country) . '</div>';
                 }
             }
         }
@@ -895,7 +895,7 @@ class WPJOBPORTALResumeViewlayout {
         if(null != $wpjobportal_themecall){
             for ($wpjobportal_i = 0; $wpjobportal_i < count($wpjobportal_array); $wpjobportal_i++) {
                 $with_spaces = wpjobportal::tagfillin($wpjobportal_array[$wpjobportal_i]);
-                $anchor .= '<a title="tags" class="'.esc_attr($this->class_prefix).'-tag" href="' . wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces)) . '"><i class="fas fa-tags tag" aria-hidden="true"></i>' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_array[$wpjobportal_i]) . '</a>';
+                $anchor .= '<a title="tags" class="'.esc_attr($this->class_prefix).'-tag" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces))) . '"><i class="fas fa-tags tag" aria-hidden="true"></i>' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_array[$wpjobportal_i])) . '</a>';
             }
         }else{
             $anchor .= '<div id="jsresume-tags-wrapper">';
@@ -903,7 +903,7 @@ class WPJOBPORTALResumeViewlayout {
             $anchor .= '<div class="tags-wrapper-border">';
             for ($wpjobportal_i = 0; $wpjobportal_i < count($wpjobportal_array); $wpjobportal_i++) {
                 $with_spaces = wpjobportal::tagfillin($wpjobportal_array[$wpjobportal_i]);
-                $anchor .= '<a class="wpjobportal_tags_a" href="' . wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces)) . '">' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_array[$wpjobportal_i]) . '</a>';
+                $anchor .= '<a class="wpjobportal_tags_a" href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'tags'=>$with_spaces))) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_array[$wpjobportal_i])) . '</a>';
             }
             $anchor .= '</div>';
             $anchor .= '</div>';

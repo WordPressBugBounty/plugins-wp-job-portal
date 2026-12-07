@@ -101,6 +101,12 @@ class WPJOBPORTAL_Role_Urls {
             return;
         }
         $rest = $args['wpjobportallt'] === 'controlpanel' ? '/' : substr($path, strlen($from));
+        // On the site's home page a layout's address carries the Home Page Prefix (wpjp-job/...), exactly as
+        // wpjobportal_makeUrl() builds it. Without it, a job opened from an employer's My Jobs (employer/job/...)
+        // when the Jobs page is the home page went to /job/..., which is not a page: 404.
+        if ($rest !== '/' && $to === untrailingslashit(site_url())) {
+            $rest = '/' . WPJOBPORTALincluder::getJSModel('configuration')->getConfigValue('home_slug_prefix') . ltrim($rest, '/');
+        }
         wp_safe_redirect($to . $rest . ($query !== '' ? '?' . $query : ''), 301);
         exit;
     }

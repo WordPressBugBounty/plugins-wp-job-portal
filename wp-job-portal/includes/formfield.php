@@ -197,13 +197,15 @@ class WPJOBPORTALformfield {
      * Create the form text field
      */
 
+    // 2.9.3: every extra attribute's value is escaped here (esc_attr leaves entities a caller already made
+    // alone). A custom field's placeholder with a " in it ended the attribute and broke the field.
     static function text($wpjobportal_name, $wpjobportal_value, $wpjobportal_extraattr = array(),$wpjobportal_over_limit = 0) {
         $wpjobportal_extraattr = self::prepareControlAttributes($wpjobportal_name, $wpjobportal_extraattr, 'wpjp-ds-control', 'text');
         $wpjobportal_textfield = '<input type="text" name="' . $wpjobportal_name . '" id="' . $wpjobportal_name . '"
         value="' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         if($wpjobportal_over_limit == 0){
             $wpjobportal_textfield .= ' maxlength="255" ';
         }
@@ -218,7 +220,7 @@ class WPJOBPORTALformfield {
         value="' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }
@@ -232,7 +234,7 @@ class WPJOBPORTALformfield {
         $wpjobportal_textfield = '<input type="password" name="' . $wpjobportal_name . '" id="' . $wpjobportal_name . '" value="' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }
@@ -246,7 +248,7 @@ class WPJOBPORTALformfield {
         $wpjobportal_textarea = '<textarea name="' . $wpjobportal_name . '" id="' . $wpjobportal_name . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textarea .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textarea .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         // Escaped like every other control here. Unescaped, a front-end form (shortcode output, which
         // wptexturize runs over and does not skip <textarea>) turned "cloud" into “cloud” on every save,
         // and a stored </textarea> ended the field early. Entities already in the value (saves store & as
@@ -276,7 +278,7 @@ class WPJOBPORTALformfield {
         
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= " " . $wpjobportal_key . "='" . $wpjobportal_val . "'";
+                $wpjobportal_textfield .= " " . $wpjobportal_key . "='" . esc_attr((string) $wpjobportal_val) . "'";
         $wpjobportal_textfield .= " />";
         return $wpjobportal_textfield;
     }
@@ -290,7 +292,7 @@ class WPJOBPORTALformfield {
         $wpjobportal_textfield = '<input type="submit" name="' . $wpjobportal_name . '" id="' . $wpjobportal_name . '" value="' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }
@@ -304,7 +306,7 @@ class WPJOBPORTALformfield {
         $wpjobportal_textfield = '<input type="button" name="' . $wpjobportal_name . '" id="' . $wpjobportal_name . '" value="' .  wpjobportalphplib::wpJP_htmlspecialchars($wpjobportal_value) . '" ';
         if (!empty($wpjobportal_extraattr))
             foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val)
-                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                $wpjobportal_textfield .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
         $wpjobportal_textfield .= ' />';
         return $wpjobportal_textfield;
     }
@@ -386,7 +388,7 @@ class WPJOBPORTALformfield {
 
             if (!empty($wpjobportal_extraattr))
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val) {
-                    $radiobutton .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $radiobutton .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             $radiobutton .= '/><label id="for' . $wpjobportal_name . '" for="' . $wpjobportal_name . $wpjobportal_count . '">' . $wpjobportal_label . '</label>';
             $radiobutton .= '</span>';
@@ -410,7 +412,7 @@ class WPJOBPORTALformfield {
                 $wpjobportal_checkbox .= ' checked="checked"';
             if (!empty($wpjobportal_extraattr))
                 foreach ($wpjobportal_extraattr AS $wpjobportal_key => $wpjobportal_val) {
-                    $wpjobportal_checkbox .= ' ' . $wpjobportal_key . '="' . $wpjobportal_val . '"';
+                    $wpjobportal_checkbox .= ' ' . $wpjobportal_key . '="' . esc_attr((string) $wpjobportal_val) . '"';
                 }
             $wpjobportal_checkbox .= '/><label id="for' . $wpjobportal_name . '" for="' . $wpjobportal_name . $wpjobportal_count . '">' . $wpjobportal_label . '</label>';
             $wpjobportal_checkbox .= '</span>';

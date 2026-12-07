@@ -52,7 +52,7 @@ switch ($wpjobportal_layout) {
                 }
                 if (!empty(wpjobportal::$_data['filter']['city_not_found'])) { // W-17
                     /* translators: %s: the city as typed */
-                    $wpjobportal_html .= '<p class="wjportal-filter-city-note">' . esc_html(sprintf(__('No jobs in a city called "%s". Try picking a city from the list.', 'wp-job-portal'), wpjobportal::$_data['filter']['city_not_found'])) . '</p>';
+                    $wpjobportal_html .= '<p class="wjportal-filter-city-note">' . WPJOBPORTAL_Output_Guard::inert(esc_html(sprintf(__('No jobs in a city called "%s". Try picking a city from the list.', 'wp-job-portal'), wpjobportal::$_data['filter']['city_not_found']))) . '</p>';
                 }
                 // Hide job title filter based on shortcode option
                 if($wpjobportal_show_top_filter_category == 1 && empty(wpjobportal::$_data['shortcode_option_hide_filter_job_category'])){ // if this value is set means hide this option is set in shortcode

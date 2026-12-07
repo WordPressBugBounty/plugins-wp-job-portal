@@ -99,13 +99,17 @@ class WPJOBPORTAL_Authorization_Service {
             return self::deny('custom_field', 'object_not_found', $record_denial);
         }
 
+        // $manages: the user owns the record or manages it for the owner (an add-on's team
+        // member). Anyone else reaches the file only through the record's public page.
         $allowed = false;
+        $manages = false;
         if (current_user_can('manage_options')) {
-            $allowed = true;
+            $allowed = $manages = true;
         } elseif ($upload_for === 'resume') {
             $allowed = self::can_access_resume(absint($entity_id), false);
+            $manages = $allowed && self::is_own_resume(absint($entity_id), $entity);
         } elseif ($upload_for === 'user') {
-            $allowed = self::current_internal_user_id() === absint($entity_id);
+            $allowed = $manages = self::current_internal_user_id() === absint($entity_id);
         } else {
             $owner_id = isset($entity->uid) ? absint($entity->uid) : 0;
             $allowed = $owner_id > 0 && $owner_id === self::current_internal_user_id();
@@ -117,6 +121,7 @@ class WPJOBPORTAL_Authorization_Service {
                 absint($entity_id),
                 get_current_user_id()
             );
+            $manages = $allowed;
 
             // Published company and currently published job attachments are
             // intentionally public because their links are rendered on the
@@ -136,7 +141,73 @@ class WPJOBPORTAL_Authorization_Service {
             return self::deny('custom_field', 'file_not_referenced', $record_denial);
         }
 
+        // Security (2.9.3, map F1): the file is handed out only where its field is shown. The pages
+        // hide a field from visitors (isvisitorpublished = 0) or from signed-in users (published = 0),
+        // but the file was handed out to anyone who could open the record and knew the file's name.
+        // The owner, those who manage the record for the owner, and the administrator still get it.
+        if (!$manages
+            && !self::custom_file_field_is_visible($upload_for, isset($entity->params) ? $entity->params : '', $file_name)
+        ) {
+            return self::deny('custom_field', 'field_hidden', $record_denial);
+        }
+
         return true;
+    }
+
+    /**
+     * Whether the resume is the current user's own: their account's, or a visitor's
+     * resume from this session while they apply (see can_access_resume()).
+     *
+     * @param int    $resume_id
+     * @param object $entity    Row from get_custom_file_entity().
+     * @return bool
+     */
+    private static function is_own_resume($resume_id, $entity) {
+        $internal_user_id = self::current_internal_user_id();
+        if ($internal_user_id > 0 && isset($entity->uid) && absint($entity->uid) === $internal_user_id) {
+            return true;
+        }
+        return isset($_SESSION['wp-wpjobportal']['resumeid'])
+            && absint($_SESSION['wp-wpjobportal']['resumeid']) === $resume_id;
+    }
+
+    /**
+     * Whether a field that holds this file is shown to the current user, by the rule the
+     * pages use: a signed-in portal user sees fields with published = 1, anyone else
+     * (visitors, and WordPress users without a portal role) fields with isvisitorpublished = 1.
+     * A file whose field no longer exists is not shown to anyone but the owner and the admin.
+     *
+     * @param string $upload_for company, job, resume or user.
+     * @param string $params     The record's saved custom-field values (JSON, keyed by field).
+     * @param string $file_name  Cleaned basename.
+     * @return bool
+     */
+    private static function custom_file_field_is_visible($upload_for, $params, $file_name) {
+        $fieldfor = array('company' => 1, 'job' => 2, 'resume' => 3, 'user' => 4);
+        if (!isset($fieldfor[$upload_for]) || !is_string($params) || $params === '') {
+            return false;
+        }
+        $decoded = json_decode($params, true);
+        if (!is_array($decoded)) {
+            return false;
+        }
+        $column = self::current_internal_user_id() > 0 ? 'published' : 'isvisitorpublished';
+        foreach ($decoded as $field => $value) {
+            if (!is_string($field) || $field === '' || !self::array_contains_filename(array($value), $file_name)) {
+                continue;
+            }
+            $visible = wpjobportaldb::get_var(wpjobportal::$_db->prepare(
+                "SELECT `" . $column . "`
+                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_fieldsordering`
+                 WHERE field = %s AND fieldfor = %d",
+                $field,
+                $fieldfor[$upload_for]
+            ));
+            if ($visible !== null && (int) $visible === 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

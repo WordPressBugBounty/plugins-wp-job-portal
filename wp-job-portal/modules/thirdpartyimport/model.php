@@ -1514,64 +1514,34 @@ class WPJOBPORTALthirdpartyimportModel {
     }
 
     function getCityId($city){
-        $city_name = $wpjobportal_state_name = $wpjobportal_country_name = "";
-        $city_arr = explode(",",$city);
-        $city_name = $city_arr[0];
-        if(count($city_arr) == 2){
-            $wpjobportal_country_name = $city_arr[1];
+        // Security (2.9.3): the location comes from the other plugin's posts (any front-end job submitter), so every
+        // value is bound with prepare(). The city part used to go into the SQL as typed ("x' OR '1'='1, US" matched).
+        $wpjobportal_parts = array_map('trim', explode(",", (string) $city));
+        $city_name = strtolower($wpjobportal_parts[0]);
+        $wpjobportal_state_name = (count($wpjobportal_parts) == 3) ? strtolower($wpjobportal_parts[1]) : "";
+        $wpjobportal_country_name = (count($wpjobportal_parts) == 2) ? strtolower($wpjobportal_parts[1]) : ((count($wpjobportal_parts) == 3) ? strtolower($wpjobportal_parts[2]) : "");
+        if ($wpjobportal_country_name === "" || $city_name === "") {
+            return;
         }
-        if(count($city_arr) == 3){
-            $wpjobportal_state_name = $city_arr[1];
-            $wpjobportal_country_name = $city_arr[2];
+        $db = wpjobportal::$_db;
+        $jpcountry = wpjobportaldb::get_row($db->prepare("SELECT country.id FROM `" . $db->prefix . "wj_portal_countries` AS country
+            WHERE LOWER(country.name) = %s OR LOWER(country.shortCountry) = %s", $wpjobportal_country_name, $wpjobportal_country_name));
+        if (!$jpcountry) {
+            return;
         }
-        if($wpjobportal_country_name){
-            $query = "SELECT country.id
-                        FROM `" . wpjobportal::$_db->prefix . "wj_portal_countries` AS country
-                        WHERE LOWER(country.name) = '".strtolower(trim(esc_sql($wpjobportal_country_name)))."' OR LOWER(country.shortCountry) = '".strtolower(esc_sql($wpjobportal_country_name))."';";
-                        //echo "<br>".$query;
-            $jpcountry = wpjobportaldb::get_row($query);
-            if($jpcountry){
-                if($wpjobportal_state_name){
-                    $query = "SELECT state.id
-                                FROM `" . wpjobportal::$_db->prefix . "wj_portal_states` AS state
-                                WHERE LOWER(state.name) = '".strtolower(trim(esc_sql($wpjobportal_state_name)))."' OR LOWER(state.shortRegion) = '".strtolower(esc_sql($wpjobportal_state_name))."'
-                                AND state.countryid = ".$jpcountry->id.";";
-                                //echo "<br>".$query;
-                    $jpstate = wpjobportaldb::get_row($query);
-                    if($jpstate){
-                        $query = "SELECT city.id
-                                    FROM `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city
-                                    WHERE (LOWER(city.name) = '".strtolower(trim(esc_sql($city_name)))."' OR LOWER(city.localname) = '".strtolower(trim(esc_sql($city_name)))."' OR LOWER(city.internationalname) = '".strtolower(trim($city_name))."')
-                                    AND city.countryid = ".$jpcountry->id."
-                                    AND city.stateid = ".$jpstate->id." ;";
-                                    //echo "<br>".$query;
-                        $jpcity = wpjobportaldb::get_row($query);
-                        if($jpcity)
-                            return $jpcity->id;
-                    }else{
-                        $query = "SELECT city.id
-                                    FROM `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city
-                                    WHERE (LOWER(city.name) = '".strtolower(trim($city_name))."' OR LOWER(city.localname) = '".strtolower(trim(esc_sql($city_name)))."' OR LOWER(city.internationalname) = '".strtolower(trim(esc_sql($city_name)))."')
-                                    AND city.countryid = ".$jpcountry->id.";";
-                                    //echo "<br>".$query;
-                        $jpcity = wpjobportaldb::get_row($query);
-                        if($jpcity)
-                            return $jpcity->id;
-                    }
-                }else{
-                        $query = "SELECT city.id
-                                    FROM `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city
-                                    WHERE (LOWER(city.name) = '".strtolower(trim($city_name))."' OR LOWER(city.localname) = '".strtolower(trim(esc_sql($city_name)))."' OR LOWER(city.internationalname) = '".strtolower(trim(esc_sql($city_name)))."')
-                                    AND city.countryid = ".$jpcountry->id.";";
-                                    //echo "<br>".$query;
-                        $jpcity = wpjobportaldb::get_row($query);
-                        if($jpcity)
-                            return $jpcity->id;
-                }
+        $wpjobportal_city_match = "(LOWER(city.name) = %s OR LOWER(city.localname) = %s OR LOWER(city.internationalname) = %s) AND city.countryid = %d";
+        if ($wpjobportal_state_name !== "") {
+            $jpstate = wpjobportaldb::get_row($db->prepare("SELECT state.id FROM `" . $db->prefix . "wj_portal_states` AS state
+                WHERE (LOWER(state.name) = %s OR LOWER(state.shortRegion) = %s) AND state.countryid = %d", $wpjobportal_state_name, $wpjobportal_state_name, $jpcountry->id));
+            if ($jpstate) {
+                $jpcity = wpjobportaldb::get_row($db->prepare("SELECT city.id FROM `" . $db->prefix . "wj_portal_cities` AS city
+                    WHERE " . $wpjobportal_city_match . " AND city.stateid = %d", $city_name, $city_name, $city_name, $jpcountry->id, $jpstate->id));
+                return $jpcity ? $jpcity->id : null;
             }
         }
-        return;
-
+        $jpcity = wpjobportaldb::get_row($db->prepare("SELECT city.id FROM `" . $db->prefix . "wj_portal_cities` AS city
+            WHERE " . $wpjobportal_city_match, $city_name, $city_name, $city_name, $jpcountry->id));
+        return $jpcity ? $jpcity->id : null;
     }
     function getSalaryDuration($duration){
         if($duration == ''){

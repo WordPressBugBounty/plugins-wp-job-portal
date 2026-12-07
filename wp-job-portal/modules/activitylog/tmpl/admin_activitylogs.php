@@ -103,7 +103,7 @@ $wpjobportal_icon = 'M12 8v4l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z';
                     $wpjobportal_time = strtotime((string) $wpjobportal_row->created);
                     $ui::row_open('activity_' . (int) $wpjobportal_row->id, (int) $wpjobportal_row->id, '');
                     ?>
-                    <td class="wjjl-c-job wjjl-log-desc"><?php echo wp_kses((string) $wpjobportal_row->description, WPJOBPORTAL_ALLOWED_TAGS); ?></td>
+                    <td class="wjjl-c-job wjjl-log-desc"><?php /* Security (2.9.3): rows store HTML built earlier; control characters out before kses. */ echo wp_kses(wpjobportal::wpjobportal_no_controls((string) $wpjobportal_row->description), WPJOBPORTAL_ALLOWED_TAGS); ?></td>
                     <td class="wjjl-c-role" data-label="<?php echo esc_attr__('Type', 'wp-job-portal'); ?>"><span class="wjjl-pill wjjl-p-muted"><?php echo esc_html($wpjobportal_type_label($wpjobportal_row->referencefor)); ?></span></td>
                     <?php
                     if ($wpjobportal_name !== '' && (int) $wpjobportal_row->uid) {
