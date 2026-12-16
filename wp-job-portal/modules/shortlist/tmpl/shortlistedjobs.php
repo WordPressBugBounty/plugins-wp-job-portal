@@ -2,7 +2,9 @@
 if (!defined('ABSPATH'))
     die('Restricted Access');
 ?>
-<div class="wjportal-main-up-wrapper">
+<?php // 2.9.3 Standard (owner yes, 7 Dec 2026): wjportal-savedjobs-std = the 2px primary line under the head, like My Resumes Std.
+// 2.9.4 (owner A, 7 Dec 2026): + wjportal-joblist-std, so the Saved Jobs card is the same card as Newest Jobs / Job Search. ?>
+<div class="wjportal-main-up-wrapper wjportal-listpage<?php echo (!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) ? ' wjportal-savedjobs-std wjportal-joblist-std' : ''; ?>">
 <div id="wjportal-popup-background"></div>
 <div id="wjportal-listpopup" class="wjportal-popup-wrp">
     <div class="wjportal-popup-cnt">
@@ -15,13 +17,17 @@ if (!defined('ABSPATH'))
 </div>
     <div class="wjportal-main-wrapper wjportal-clearfix">
         <div class="wjportal-page-header">
-            <?php
+            <div class="wjportal-page-header-cnt"><?php
+                WPJOBPORTALincluder::getTemplate('templates/page-head-extras', array('wpjobportal_part' => 'back')); // 2.9.3 one page head, both designs (owner A, 1 Dec)
                 WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module'=>'job','wpjobportal_layout'=> 'shortListedJob'));
-                if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'job'))){
+                if (wpjobportal::$_error_flag == null) { WPJOBPORTALincluder::getTemplate('templates/page-head-extras', array('wpjobportal_part' => 'sub', 'wpjobportal_sub' => sprintf(_n('%s saved job', '%s saved jobs', (int) (isset(wpjobportal::$_data['total']) ? wpjobportal::$_data['total'] : 0), 'wp-job-portal'), number_format_i18n((int) (isset(wpjobportal::$_data['total']) ? wpjobportal::$_data['total'] : 0))))); }
+             ?></div><?php
+                if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_hold_messages' => 1, 'wpjobportal_module' => 'job'))){
                     return;
                 }
              ?>
         </div>
+        <?php WPJOBPORTALMessages::printHeldLayoutMessage(); // 2.9.4 Standard: messages under the heading line ?>
         <?php
 if (wpjobportal::$_error_flag == null) {
     $wpjobportal_labelflag = true;
@@ -53,7 +59,8 @@ if (wpjobportal::$_error_flag == null) {
                     ?>
                     <?php
                 } else {
-                    WPJOBPORTALlayout::getNoRecordFound();
+                    // 2.9.3 (owner A, 7 Dec 2026): title + one line + one button, like My Applied Jobs and the billing pages.
+                    echo wp_kses(WPJOBPORTALlayout::emptyState(array('title' => __('No Saved Jobs Yet', 'wp-job-portal'), 'description' => __('Jobs you save show here.', 'wp-job-portal'), 'actions' => array(array('text' => __('Newest Jobs', 'wp-job-portal'), 'link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'newestjobs')))))), WPJOBPORTAL_ALLOWED_TAGS);
                 }
             ?>
         </div>

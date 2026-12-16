@@ -60,6 +60,9 @@ class WPJOBPORTALuploads {
             if($this->custom_field_upload == 0){
                 if($this->uploadfor == 'company'){
                     $wpjobportal_path = $wpjobportal_path . '/employer/comp_'.$this->companyid.'/logo';
+                }elseif($this->uploadfor == 'companycover'){
+                    // 2.9.3: company cover image, next to the logo folder.
+                    $wpjobportal_path = $wpjobportal_path . '/employer/comp_'.$this->companyid.'/cover';
                 }elseif($this->uploadfor == 'resumephoto'){
                     $wpjobportal_path = $wpjobportal_path . '/jobseeker/resume_'.$this->resumeid.'/photo';
                 }elseif($this->uploadfor == 'resumefiles'){
@@ -121,6 +124,21 @@ class WPJOBPORTALuploads {
      *
      * @return int 1 = acceptable, 5 = too big, 6 = not an allowed image type.
      */
+    /**
+     * 2.9.3: whether a file was sent under $field but PHP refused it as too big
+     * (upload_max_filesize or the form's MAX_FILE_SIZE). PHP then reports size 0, so the
+     * size checks never ran and the file was dropped with no message.
+     *
+     * @return bool
+     */
+    function isOverServerLimit($wpjobportal_field) {
+        $file = $this->uploadedFile($wpjobportal_field);
+        if (empty($file) || empty($file['name'])) {
+            return false;
+        }
+        return in_array((int) $file['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true);
+    }
+
     function checkImageUpload($wpjobportal_field, $wpjobportal_size_config = '') {
         $file = $this->uploadedFile($wpjobportal_field);
         if (empty($file) || empty($file['name'])) {
@@ -135,6 +153,14 @@ class WPJOBPORTALuploads {
         $filetyperesult = wp_check_filetype($file['name']);
         if (empty($filetyperesult['ext']) || empty($filetyperesult['type'])) {
             return 6;
+        }
+        // 2.9.3: also check the file's real content, as wp_handle_upload() will. A text file named
+        // "x.png" passed the name check, the current image was removed, and then the upload was refused.
+        if (!empty($file['tmp_name']) && is_file($file['tmp_name'])) {
+            $wpjobportal_real = wp_check_filetype_and_ext($file['tmp_name'], $file['name']);
+            if (empty($wpjobportal_real['ext']) || empty($wpjobportal_real['type'])) {
+                return 6;
+            }
         }
         $wpjobportal_image_file_types = wpjobportal::$_config->getConfigurationByConfigName('image_file_type');
         return WPJOBPORTAL_File_Policy_Service::is_extension_allowed($filetyperesult['ext'], $wpjobportal_image_file_types) ? 1 : 6;
@@ -165,7 +191,7 @@ class WPJOBPORTALuploads {
         global $wp_filesystem;
         $wp_filesystem = wpjobportal::wpjobportal_filesystem();
         if($wpjobportal_uploadfilesize > $file_size){
-            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('File size is greater then allowed file size', 'wp-job-portal')), 'error',$wpjobportal_key);
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('File size is greater than allowed file size', 'wp-job-portal')), 'error',$wpjobportal_key);
             $return = 5;
         }else{
             $filetyperesult = wp_check_filetype($file['name']);
@@ -252,6 +278,65 @@ class WPJOBPORTALuploads {
   */
 
 
+        return $return;
+    }
+
+    /**
+     * 2.9.3: upload the company cover image (field "cover").
+     * Same checks as the logo: size limit company_logofilezize, image types from image_file_type.
+     *
+     * @return int 1 = stored, 5 = too big or type not allowed, 6 = unknown type.
+     */
+    function uploadCompanyCover($wpjobportal_id){
+        if(!is_numeric($wpjobportal_id)){
+            return false;
+        }
+        $file = $this->uploadedFile('cover');
+        if (empty($file) || empty($file['name'])) {
+            return false;
+        }
+        $file_size = wpjobportal::$_config->getConfigurationByConfigName('company_logofilezize');
+        if (!function_exists('wp_handle_upload')) {
+            do_action('wpjobportal_load_wp_file');
+        }
+        $this->companyid = $wpjobportal_id;
+        $this->uploadfor = 'companycover';
+        $this->custom_field_upload = 0;
+        add_filter( 'upload_dir', array($this,'wpjobportal_upload_dir'));
+        $filename = '';
+        $return = 1;
+        $wpjobportal_uploadfilesize = $file['size'] / 1024; //kb
+        $wpjobportal_key = WPJOBPORTALincluder::getJSModel('company')->getMessagekey();
+        if($wpjobportal_uploadfilesize > $file_size){
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('File size is greater than allowed file size', 'wp-job-portal')), 'error',$wpjobportal_key);
+            $return = 5;
+        }else{
+            $filetyperesult = wp_check_filetype($file['name']);
+            if(!empty($filetyperesult['ext']) && !empty($filetyperesult['type'])){
+                $wpjobportal_image_file_types = wpjobportal::$_config->getConfigurationByConfigName('image_file_type');
+                if(WPJOBPORTAL_File_Policy_Service::is_extension_allowed($filetyperesult['ext'], $wpjobportal_image_file_types)){
+                    $wpjobportal_result = wp_handle_upload($file, array('test_form' => false));
+                    if ( $wpjobportal_result && ! isset( $wpjobportal_result['error'] ) ) {
+                        $filename = wpjobportalphplib::wpJP_basename( $wpjobportal_result['file'] );
+                        do_action('wpjobportal_file_uploaded', $wpjobportal_result['file'], 'company_cover', $wpjobportal_id);
+                    } else {
+                        WPJOBPORTALMessages::setLayoutMessage($wpjobportal_result['error'], 'error', $wpjobportal_key);
+                        $return = 6;
+                    }
+                }else{
+                    $return = 5;
+                }
+            }else{
+                $return = 6;
+            }
+        }
+        remove_filter( 'upload_dir', array($this,'wpjobportal_upload_dir'));
+        if($return == 1 && $filename != ''){
+            wpjobportal::$_db->query(wpjobportal::$_db->prepare(
+                "UPDATE `".wpjobportal::$_db->prefix."wj_portal_companies` SET coverfilename = %s WHERE id = %d",
+                $filename, (int) $wpjobportal_id
+            ));
+        }
         return $return;
     }
 
@@ -379,7 +464,7 @@ class WPJOBPORTALuploads {
         }
         $filesize = $file['size'] / 1024;
         if( $filesize > $wpjobportal_allowed_size ){
-            return array('error'=>esc_html(__('File size is greater then allowed file size', 'wp-job-portal')));
+            return array('error'=>esc_html(__('File size is greater than allowed file size', 'wp-job-portal')));
         }
         if (!function_exists('wp_handle_upload')) {
             do_action('wpjobportal_load_wp_file');
@@ -814,7 +899,7 @@ class WPJOBPORTALuploads {
         global $wp_filesystem;
         $wp_filesystem = wpjobportal::wpjobportal_filesystem();
         if($wpjobportal_uploadfilesize > $file_size){
-            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('File size is greater then allowed file size', 'wp-job-portal')), 'error',$wpjobportal_key);
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('File size is greater than allowed file size', 'wp-job-portal')), 'error',$wpjobportal_key);
             $return = 5;
         }else{
             $filetyperesult = wp_check_filetype($file['name']);

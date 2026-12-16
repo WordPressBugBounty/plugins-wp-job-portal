@@ -193,6 +193,11 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
         if (!is_user_logged_in()) {
             return self::deny('ajax', $task, 'ajax', 'capability');
         }
+        // Security (2.9.4, recheck 15 Dec 2026): a portal account the admin disabled no longer acts on
+        // applications (e-mails, folders, notes, status, resume details), whatever links it still has.
+        if (!current_user_can('manage_options') && WPJOBPORTALincluder::getObjectClass('user')->isdisabled()) {
+            return self::deny('ajax', $task, 'ajax', 'disabled');
+        }
         if (!self::ownership_is_allowed($policies[$task]['ownership'])) {
             return self::deny('ajax', $task, 'ajax', 'object_ownership');
         }
@@ -272,8 +277,12 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
         if ($application_id < 1) {
             return false;
         }
+        // Security (2.9.4, recheck 15 Dec 2026): only a sent application (status 1), the ones in the
+        // applicant lists; a withdrawn (4) or unpaid (3) one only for an administrator.
+        $check_user = $wp_user_id ? absint($wp_user_id) : get_current_user_id();
         $query = wpjobportal::$_db->prepare(
-            'SELECT jobid FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE id = %d',
+            'SELECT jobid FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE id = %d'
+            . (user_can($check_user, 'manage_options') ? '' : ' AND status = 1'),
             $application_id
         );
         $job_id = absint(wpjobportaldb::get_var($query));
@@ -293,8 +302,10 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
         if ($resume_id < 1 || $job_id < 1) {
             return false;
         }
+        // Security (2.9.4, Patchstack 14 Dec 2026): a withdrawn (4) or unpaid (3) application is not
+        // in the employer's applicant list; only a sent one (1) lets them e-mail or file the applicant.
         $query = wpjobportal::$_db->prepare(
-            'SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE cvid = %d AND jobid = %d',
+            'SELECT COUNT(id) FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobapply` WHERE cvid = %d AND jobid = %d AND status = 1',
             $resume_id,
             $job_id
         );

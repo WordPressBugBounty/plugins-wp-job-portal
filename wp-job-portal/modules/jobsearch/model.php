@@ -43,10 +43,35 @@ class WPJOBPORTALjobSearchModel {
                 $wpjobportal_field_width = round((100 - $button_style) / $wpjobportal_field_columns, 2);
             }
         }
+        // 2.9.4 (12 Dec): Horizontal with up to three fields is a search bar in one row: the fields
+        // share the width and the buttons take the room their text needs (style.css,
+        // wjportal-form-one-row), so no fixed widths are printed. Before, the fields took
+        // (75% / Columns per Row) each - with the default 1 column every field sat on a line of its
+        // own - and the fixed 25% split two buttons too narrow and put "Search Job" on two lines.
+        // Columns per Row still lays out four or more fields.
+        $wpjobportal_rendered_fields = 0;
+        foreach (array($wpjobportal_fieldtitle, $wpjobportal_category, $wpjobportal_jobtype, $wpjobportal_jobstatus, $duration, $wpjobportal_company, $wpjobportal_address) as $wpjobportal_shown) {
+            if ($wpjobportal_shown == 1) {
+                $wpjobportal_rendered_fields++;
+            }
+        }
+        $wpjobportal_one_row = ($wpjobportal_layout === 'horizontal' && $wpjobportal_visible_field_count <= 3 && $wpjobportal_rendered_fields <= 3);
+        if ($wpjobportal_one_row) {
+            $wpjobportal_field_width = '';
+            $button_style = '';
+        }
         if(!function_exists('wpjobportal_renderCurrentFieldJP')){
+            // Defined the same way in getAISearchJobs_Widget(); keep the two alike.
             function wpjobportal_renderCurrentFieldJP($title_str, $wpjobportal_field_html, $wpjobportal_field_width) {
-                $current_html = '<div class="wjportal-form-row " style="width:' . esc_attr($wpjobportal_field_width) . '%;">
-                    <div class="wjportal-form-tit">' . esc_html($title_str) . '</div>
+                // 2.9.4 (12 Dec): no width in a one-row form, and no empty label box when labels are
+                // off - it still took its margin and gap, so the fields sat lower than the buttons.
+                $wpjobportal_width_attr = ($wpjobportal_field_width !== '') ? ' style="width:' . esc_attr($wpjobportal_field_width) . '%;"' : '';
+                $current_html = '<div class="wjportal-form-row "' . $wpjobportal_width_attr . '>';
+                if ($title_str !== '') {
+                    $current_html .= '
+                    <div class="wjportal-form-tit">' . esc_html($title_str) . '</div>';
+                }
+                $current_html .= '
                     <div class="wjportal-form-val">' . wp_kses($wpjobportal_field_html, WPJOBPORTAL_ALLOWED_TAGS) . '</div>
                 </div>';
                 return $current_html;
@@ -55,6 +80,9 @@ class WPJOBPORTALjobSearchModel {
 
 
         $wpjobportal_layout_class = $wpjobportal_layout == 'horizontal' ? 'wjportal-form-horizontal' : 'wjportal-form-vertical';
+        if ($wpjobportal_one_row) {
+            $wpjobportal_layout_class .= ' wjportal-form-one-row';
+        }
 
         $wpjobportal_html = '<div id="wpjobportal_mod_wrapper" class="wjportal-search-mod wjportal-form-mod ' . esc_attr($wpjobportal_layout_class) . '">';
 
@@ -84,9 +112,10 @@ class WPJOBPORTALjobSearchModel {
             if($wpjobportal_show_labels == 1){
                 $title = esc_html(__('Job Category', 'wp-job-portal'));
             }
-            if($wpjobportal_show_placeholders == 1){
-                $placeholder = esc_html(__('Select Job Category', 'wp-job-portal'));
-            }
+            // 2.9.4 (12 Dec): a list always starts with its empty "Select ..." choice. With placeholders off
+            // (the [wpjobportal_searchjob] shortcode's default) it had none, so the browser chose the first
+            // entry and every search was also limited to the first category, type, status and company.
+            $placeholder = esc_html(__('Select Job Category', 'wp-job-portal'));
             $wpjobportal_value = WPJOBPORTALformfield::select('category[]', WPJOBPORTALincluder::getJSModel('category')->getCategoriesForCombo(), isset(wpjobportal::$_data['filter']['category']) ? wpjobportal::$_data['filter']['category'] : '', $placeholder, array('class' => 'inputbox'.' '.$wpjobportal_field_custom_class));
             $wpjobportal_html .= wpjobportal_renderCurrentFieldJP($title, $wpjobportal_value, $wpjobportal_field_width);
         }
@@ -97,9 +126,7 @@ class WPJOBPORTALjobSearchModel {
             if($wpjobportal_show_labels == 1){
                 $title = esc_html(__('Job Type', 'wp-job-portal'));
             }
-            if($wpjobportal_show_placeholders == 1){
-                $placeholder = esc_html(__('Select Job Type', 'wp-job-portal'));
-            }
+            $placeholder = esc_html(__('Select Job Type', 'wp-job-portal')); // 2.9.4: always, as for Job Category
             $wpjobportal_value = WPJOBPORTALformfield::select('jobtype[]', WPJOBPORTALincluder::getJSModel('jobtype')->getJobTypeForCombo(), isset(wpjobportal::$_data['filter']['jobtype']) ? wpjobportal::$_data['filter']['jobtype'] : '', $placeholder, array('class' => 'inputbox'.' '.$wpjobportal_field_custom_class));
             $wpjobportal_html .= wpjobportal_renderCurrentFieldJP($title, $wpjobportal_value, $wpjobportal_field_width);
         }
@@ -110,9 +137,7 @@ class WPJOBPORTALjobSearchModel {
             if($wpjobportal_show_labels == 1){
                 $title = esc_html(__('Job Status', 'wp-job-portal'));
             }
-            if($wpjobportal_show_placeholders == 1){
-                $placeholder = esc_html(__('Select Job Status', 'wp-job-portal'));
-            }
+            $placeholder = esc_html(__('Select Job Status', 'wp-job-portal')); // 2.9.4: always, as for Job Category
             $wpjobportal_value = WPJOBPORTALformfield::select('jobstatus[]', WPJOBPORTALincluder::getJSModel('jobstatus')->getJobStatusForCombo(true), isset(wpjobportal::$_data['filter']['jobstatus']) ? wpjobportal::$_data['filter']['jobstatus'] : '', $placeholder, array('class' => 'inputbox'.' '.$wpjobportal_field_custom_class));
             $wpjobportal_html .= wpjobportal_renderCurrentFieldJP($title, $wpjobportal_value, $wpjobportal_field_width);
         }
@@ -136,9 +161,7 @@ class WPJOBPORTALjobSearchModel {
             if($wpjobportal_show_labels == 1){
                 $title = esc_html(__('Company', 'wp-job-portal'));
             }
-            if($wpjobportal_show_placeholders == 1){
-                $placeholder = esc_html(__('Select Company', 'wp-job-portal'));
-            }
+            $placeholder = esc_html(__('Select Company', 'wp-job-portal')); // 2.9.4: always, as for Job Category
             $wpjobportal_value = WPJOBPORTALformfield::select('company[]', WPJOBPORTALincluder::getJSModel('company')->getCompaniesForCombo(), isset(wpjobportal::$_data['filter']['company']) ? wpjobportal::$_data['filter']['company'] : '', $placeholder, array('class' => 'inputbox'.' '.$wpjobportal_field_custom_class));
             $wpjobportal_html .= wpjobportal_renderCurrentFieldJP($title, $wpjobportal_value, $wpjobportal_field_width);
         }
@@ -182,7 +205,8 @@ class WPJOBPORTALjobSearchModel {
         $wpjobportal_search_label = $use_icons_for_buttons ? ' <i class="fa fa-search"></i> ' : esc_html(__('Search Job', 'wp-job-portal'));
         $adv_label = $use_icons_for_buttons ? ' <i class="fa fa-cogs"></i> ' : esc_html(__('Advanced Search', 'wp-job-portal'));
 
-        $wpjobportal_html .= '<div class="wjportal-form-btn-row '.esc_attr($button_wrap_class).' " style="width:' . $button_style . '%;"> ';
+        $wpjobportal_btn_width_attr = ($button_style !== '') ? ' style="width:' . esc_attr($button_style) . '%;"' : ''; // 2.9.4: none in a one-row form
+        $wpjobportal_html .= '<div class="wjportal-form-btn-row '.esc_attr($button_wrap_class).' "' . $wpjobportal_btn_width_attr . '> ';
                 if($wpjobportal_show_labels == 1){
                     $wpjobportal_html .='    <div class="wjportal-form-tit">&nbsp;</div>';
                 }
@@ -234,18 +258,35 @@ class WPJOBPORTALjobSearchModel {
             $button_wrap_class = $wpjobportal_show_adv_button ? '' : 'wpjobportal-search-btn-full-width';// to handle button widths ( mainly for horizental style and advnce search diasble case for less then four fields)
             $wpjobportal_field_width = round((100 - $button_style) , 2);
         }
+        // 2.9.4 (12 Dec): one field, so Horizontal is a one-row search bar (see getSearchJobs_Widget()).
+        $wpjobportal_one_row = ($wpjobportal_layout === 'horizontal');
+        if ($wpjobportal_one_row) {
+            $wpjobportal_field_width = '';
+            $button_style = '';
+        }
         if(!function_exists('wpjobportal_renderCurrentFieldJP')){
+            // Defined the same way in getSearchJobs_Widget(); keep the two alike.
             function wpjobportal_renderCurrentFieldJP($title_str, $wpjobportal_field_html, $wpjobportal_field_width) {
-                $current_html = '<div class="wjportal-form-row " style="width:' . esc_attr($wpjobportal_field_width) . '%;">
-                                    <div class="wjportal-form-tit">' . esc_html($title_str) . '</div>
-                                    <div class="wjportal-form-val">' . wp_kses($wpjobportal_field_html, WPJOBPORTAL_ALLOWED_TAGS) . '</div>
-                                </div>';
+                // 2.9.4 (12 Dec): no width in a one-row form, and no empty label box when labels are
+                // off - it still took its margin and gap, so the fields sat lower than the buttons.
+                $wpjobportal_width_attr = ($wpjobportal_field_width !== '') ? ' style="width:' . esc_attr($wpjobportal_field_width) . '%;"' : '';
+                $current_html = '<div class="wjportal-form-row "' . $wpjobportal_width_attr . '>';
+                if ($title_str !== '') {
+                    $current_html .= '
+                    <div class="wjportal-form-tit">' . esc_html($title_str) . '</div>';
+                }
+                $current_html .= '
+                    <div class="wjportal-form-val">' . wp_kses($wpjobportal_field_html, WPJOBPORTAL_ALLOWED_TAGS) . '</div>
+                </div>';
                 return $current_html;
             }
         }
 
 
         $wpjobportal_layout_class = $wpjobportal_layout == 'horizontal' ? 'wjportal-form-horizontal' : 'wjportal-form-vertical';
+        if ($wpjobportal_one_row) {
+            $wpjobportal_layout_class .= ' wjportal-form-one-row';
+        }
 
         $wpjobportal_html = '<div id="wpjobportal_mod_wrapper" class="wjportal-search-mod wjportal-form-mod ' . esc_attr($wpjobportal_layout_class) . '">';
 
@@ -270,7 +311,8 @@ class WPJOBPORTALjobSearchModel {
         $wpjobportal_search_label = $use_icons_for_buttons ? ' <i class="fa fa-search"></i> ' : esc_html(__('Search Job', 'wp-job-portal'));
         $adv_label = $use_icons_for_buttons ? ' <i class="fa fa-cogs"></i> ' : esc_html(__('Advanced Search', 'wp-job-portal'));
 
-        $wpjobportal_html .= '<div class="wjportal-form-btn-row '.esc_attr($button_wrap_class).' " style="width:' . $button_style . '%;"> ';
+        $wpjobportal_btn_width_attr = ($button_style !== '') ? ' style="width:' . esc_attr($button_style) . '%;"' : ''; // 2.9.4: none in a one-row form
+        $wpjobportal_html .= '<div class="wjportal-form-btn-row '.esc_attr($button_wrap_class).' "' . $wpjobportal_btn_width_attr . '> ';
                 if($wpjobportal_show_labels == 1){
                     $wpjobportal_html .='    <div class="wjportal-form-tit">&nbsp;</div>';
                 }
@@ -388,6 +430,17 @@ class WPJOBPORTALjobSearchModel {
      */
     function hasSavableJobSearch() {
         return !empty($this->getCurrentJobSearchCriteria());
+    }
+
+    /**
+     * 2.9.3 (owner, 7 Dec 2026): true only when this request ran a job search (criteria in memory, not the cookie), so the
+     * results page can say "Search Results" while a plain Newest Jobs visit keeps its own name.
+     *
+     * @return bool
+     */
+    function isJobSearchInRequest() {
+        $wpjobportal_source = (isset(wpjobportal::$_search['jobs']) && is_array(wpjobportal::$_search['jobs'])) ? wpjobportal::$_search['jobs'] : array();
+        return !empty($this->cleanJobSearchCriteria($wpjobportal_source));
     }
 
     /**

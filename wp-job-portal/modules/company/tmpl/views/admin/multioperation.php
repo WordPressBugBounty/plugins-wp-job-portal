@@ -32,7 +32,7 @@ if (!defined('ABSPATH'))
     			            	<span class="wpjobportal-sort-field">
     			            		'.WPJOBPORTALformfield::select('sorting', $wpjobportal_categoryarray, wpjobportal::$_data['combosort'], '', array('class' => 'inputbox', 'onchange' => 'changeCombo();')).'
 			            		</span>
-    			            	<a class="wpjobportal-sort-icon sort-icon" href="#" data-image1="'.$wpjobportal_image1.'" data-image2="'. $wpjobportal_image2.'" data-sortby="'. wpjobportal::$_data['sortby'].'">
+    			            	<a class="wpjobportal-sort-icon sort-icon" href="#" data-image1="'.esc_attr($wpjobportal_image1).'" data-image2="'. esc_attr($wpjobportal_image2).'" data-sortby="'. esc_attr(wpjobportal::$_data['sortby']).'">
     			            		<img alt="'.esc_attr__('Change sort order', 'wp-job-portal').'" id="sortingimage" src="'. $wpjobportal_image.'" alt="'.esc_attr(__('Sort','wp-job-portal')).'">
 			            		</a>
     			        	</div>

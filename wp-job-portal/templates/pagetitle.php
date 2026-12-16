@@ -14,14 +14,30 @@
 		$wpjobportal_show_wpjobportal_page_title  = wpjobportal::$_config->getConfigurationByConfigName('show_wpjobportal_page_title');
 		// A caller may leave out the heading or the trail (the registration
 		// shortcodes' show_title / show_header); every other page passes neither.
+		/*
+		 * 2.9.4 (owner A, 9 Dec 2026): in Standard the trail stands above the heading. A page whose head
+		 * already asked (back link / form back link) is skipped inside getBreadcrumbs().
+		 */
+		// The dashboards (layout employer_cp) are where the trail starts: no "Dashboard / Control Panel" above their own heading.
+		$wpjobportal_pt_is_dash = (isset($wpjobportal_layout) && $wpjobportal_layout === 'employer_cp');
+		if (!WPJOBPORTALincluder::renderingOverride() && empty($wpjobportal_hide_breadcrumbs) && !$wpjobportal_pt_is_dash) {
+			echo WPJOBPORTALbreadcrumbs::getBreadcrumbs(true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside getBreadcrumbs()
+		} elseif ($wpjobportal_pt_is_dash) {
+			WPJOBPORTALbreadcrumbs::$wpjobportal_head_done = true; // and none under it either
+		}
 		if($wpjobportal_show_wpjobportal_page_title == 1 && empty($wpjobportal_hide_heading)){
 			echo '<h1 class="wjportal-page-heading">';
 				switch ($wpjobportal_layout) {
 					case 'company':
+						// 2.9.3: the company's name is the page heading in both designs
+						// (Standard printed "Company Detail"). The label stays when the
+						// name is switched off in the settings.
+						if (isset($wpjobportal_data->name) && isset($wpjobportal_config_array['comp_name']) && $wpjobportal_config_array['comp_name'] == 1) {
+							echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_data->name));
+						} else {
+							echo esc_html(__('Company Detail', 'wp-job-portal'));
+						}
 						if(WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()){
-                          if (isset($wpjobportal_data->name) && $wpjobportal_config_array['comp_name'] == 1) {
-						 		echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_data->name));
-				            }
 			                $wpjobportal_curdate = date_i18n('Y-m-d');
 			                $wpjobportal_featuredexpiry = date_i18n('Y-m-d', strtotime((string) $wpjobportal_data->endfeatureddate));
 			    			if ($wpjobportal_data->isfeaturedcompany == 1 && $wpjobportal_featuredexpiry >= $wpjobportal_curdate) { ?>
@@ -33,9 +49,7 @@
 								</span>
 								<?php
 							}
-						}else{
-                          echo esc_html(__('Company Detail', 'wp-job-portal'));
-                        }
+						}
 			        break;
 					case 'mycompany':
 				 		echo esc_html(__('My Companies', 'wp-job-portal'));
@@ -51,7 +65,8 @@
 						//echo '<a class="wjportal-header-btn" href='. esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'addjob'))).'>'. esc_html(__('Post a Job', 'wp-job-portal')).'</a>';
 					break;
 					case 'appliedres':
-					 	echo esc_html(__('Job Applied Resume', 'wp-job-portal'));
+						// 2.9.3 "Applicants" in both designs (Elegant board 9b; Standard owner 2 Dec).
+					 	echo esc_html(__('Applicants', 'wp-job-portal')); // 2.9.3 (owner, 2 Dec): Standard too (was "Job Applied Resume")
 					break;
 					case 'jobdetail':
 						/*
@@ -67,10 +82,15 @@
 						 * the theme sets at display size - carries the title once,
 						 * not twice.
 						 */
-						if (empty($wpjobportal_job) || !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+						// 2.9.3: the job title is the page heading in both designs (better for
+						// search engines than "Job Detail"); the label stays when no job is passed.
+						if (empty($wpjobportal_job)) {
 							echo esc_html(__('Job Detail','wp-job-portal'));
 						} else {
 							echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->title));
+							if (!empty($wpjobportal_new_badge)) {
+								echo ' <span class="wpjp-badge-new">' . esc_html__('New', 'wp-job-portal') . '</span>';
+							}
 							$wpjobportal_curdate = date_i18n('Y-m-d');
 							$wpjobportal_featuredexpiry = date_i18n('Y-m-d', strtotime((string) $wpjobportal_job->endfeatureddate));
 							if ($wpjobportal_job->isfeaturedjob == 1 && $wpjobportal_featuredexpiry >= $wpjobportal_curdate &&WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
@@ -88,6 +108,12 @@
 					break;
 					case 'newestjob':
 						echo esc_html(__('Newest Jobs', 'wp-job-portal'));
+					break;
+					case 'jobsearchresults': // 2.9.3 (owner, 7 Dec 2026): the job list after a search
+						echo esc_html(__('Search Results', 'wp-job-portal'));
+					break;
+					case 'jobsavedsearch': // 2.9.4 §12.173 (owner B): a saved search opened from Saved Searches - its own name
+						echo esc_html((isset($wpjobportal_ss_name) && $wpjobportal_ss_name !== '') ? $wpjobportal_ss_name : __('Search Results', 'wp-job-portal'));
 					break;
 					case 'jobsearch':
 						echo esc_html(__('Search Job', 'wp-job-portal'));
@@ -145,7 +171,7 @@
 						echo esc_html(__('Department Detail', 'wp-job-portal'));
 					break;
 					case 'mydepartment':
-						echo esc_html(__('Departments', 'wp-job-portal'));
+						echo esc_html(__('My Departments', 'wp-job-portal')); // 2.9.3 owner 2 Dec: like My Jobs / My Companies (was "Departments")
 					break;
 					case 'jobbycatagory':
 						echo esc_html(__('Jobs By Categories', 'wp-job-portal'));
@@ -169,9 +195,20 @@
 						   dollar sign with nothing between them. Said only when there
 						   is a figure to say. */
 						$wpjobportal_pricetext = (string) $wpjobportal_priceDepartmentlist;
-						$wpjobportal_pricepart = preg_match('/\d/', $wpjobportal_pricetext)
+						$wpjobportal_pricepart = preg_match('/\\d/', $wpjobportal_pricetext)
 							? ' : ' . $wpjobportal_pricetext : '';
-						echo esc_html(__('Pay per listing price to publish your', 'wp-job-portal').' '. wpjobportal::wpjobportal_getVariableValue($wpjobportal_name) . $wpjobportal_pricepart);
+						if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() || wpjobportal::$wpjobportal_theme_chk != 1) {
+							// 2.9.3 Elegant (owner A, 3 Dec): short heading, the price on the line under it (printed after </h1>).
+							// Standard too (owner A, 3 Dec: pay pages like Elegant, Standard look).
+							/* translators: %s: what is paid for, e.g. Department */
+							echo esc_html(sprintf(__('Pay For %s', 'wp-job-portal'), wpjobportal::wpjobportal_getVariableValue($wpjobportal_name)));
+							if (preg_match('/\\d/', $wpjobportal_pricetext)) {
+								/* translators: %s: price, e.g. 10 $ */
+								$wpjobportal_pt_sub = sprintf(__('Price to publish: %s', 'wp-job-portal'), $wpjobportal_pricetext);
+							}
+						} else {
+							echo esc_html(__('Pay per listing price to publish your', 'wp-job-portal').' '. wpjobportal::wpjobportal_getVariableValue($wpjobportal_name) . $wpjobportal_pricepart);
+						}
 						break;
 					case 'coverletterperlisting':
 						/* The price is appended as " : <price>", and when the site has
@@ -180,9 +217,20 @@
 						   dollar sign with nothing between them. Said only when there
 						   is a figure to say. */
 						$wpjobportal_pricetext = (string) $wpjobportal_priceCoverletterlist;
-						$wpjobportal_pricepart = preg_match('/\d/', $wpjobportal_pricetext)
+						$wpjobportal_pricepart = preg_match('/\\d/', $wpjobportal_pricetext)
 							? ' : ' . $wpjobportal_pricetext : '';
-						echo esc_html(__('Pay per listing price to publish your', 'wp-job-portal').' '. wpjobportal::wpjobportal_getVariableValue($wpjobportal_name) . $wpjobportal_pricepart);
+						if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() || wpjobportal::$wpjobportal_theme_chk != 1) {
+							// 2.9.3 Elegant (owner A, 3 Dec): short heading, the price on the line under it (printed after </h1>).
+							// Standard too (owner A, 3 Dec: pay pages like Elegant, Standard look).
+							/* translators: %s: what is paid for, e.g. Department */
+							echo esc_html(sprintf(__('Pay For %s', 'wp-job-portal'), wpjobportal::wpjobportal_getVariableValue($wpjobportal_name)));
+							if (preg_match('/\\d/', $wpjobportal_pricetext)) {
+								/* translators: %s: price, e.g. 10 $ */
+								$wpjobportal_pt_sub = sprintf(__('Price to publish: %s', 'wp-job-portal'), $wpjobportal_pricetext);
+							}
+						} else {
+							echo esc_html(__('Pay per listing price to publish your', 'wp-job-portal').' '. wpjobportal::wpjobportal_getVariableValue($wpjobportal_name) . $wpjobportal_pricepart);
+						}
 						break;
 					case 'viewresume':
 						echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_name));
@@ -256,7 +304,7 @@
 						echo esc_html(__('Edit Profile', 'wp-job-portal'));
 						break;
 					case 'folderressume':
-						echo esc_html(__('Folder Resume', 'wp-job-portal'));
+						echo esc_html(__('Folder Resumes', 'wp-job-portal'));
 						break;
 					case 'jobcities':
 						echo esc_html(__('Jobs By Cities', 'wp-job-portal'));
@@ -272,6 +320,10 @@
 						break;
 				}
 			echo '</h1>';
+			// 2.9.4 (owner, 8 Dec 2026): Standard pay pages drop this line - the card already says "Price 12$". Elegant keeps it.
+			if (!empty($wpjobportal_pt_sub) && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+				echo '<p class="wjportal-page-sub">' . esc_html($wpjobportal_pt_sub) . '</p>';
+			}
 		}
 		/*
 		 * Elegant Design's own page templates draw their breadcrumbs

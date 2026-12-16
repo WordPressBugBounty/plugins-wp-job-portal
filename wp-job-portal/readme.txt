@@ -3,7 +3,7 @@ Contributors: wpjobportal
 Tags: job board, careers, recruitment, job listing, jobs
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 2.9.3
+Stable tag: 2.9.4
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -197,6 +197,21 @@ Through the Patchstack Vulnerability Disclosure Program, whose team validates an
 
 == Changelog ==
 
+= 2.9.4 =
+A major update with a fully redesigned front end.
+
+* New: Two front-end designs, Standard and Elegant (Elegant needs WP Job Portal Pro 1.1.3), selectable in Settings.
+* New: Redesigned Employer and Job Seeker dashboards.
+* New: Apply with an existing resume or Quick Apply; screening answers are saved with the application.
+* New: Company cover image, short job form option, Urgent job tag and breadcrumb navigation.
+* Improved: Mobile-friendly layouts and keyboard-accessible popups on every page.
+* Improved: SEO and social sharing for job and company pages, including Google Jobs data.
+* Improved: Job alerts, saved searches and the Add Job form.
+* Improved: The Job Search widget's Horizontal layout is a one-line search bar.
+* Fixed: The Search Job form and widget limited results to the first category, job type and company.
+* Fixed: Duplicate guest applications, resume form issues and many smaller bugs.
+* Security: important fixes. Please update.
+
 = 2.9.3 =
 A security and fix release. All sites should update.
 
@@ -276,6 +291,9 @@ The add-ons become four premium products, and twelve are now free.
 Older versions are listed in changelog.txt in the plugin folder.
 
 == Upgrade Notice ==
+
+= 2.9.4 =
+New front-end designs and dashboards, and important security fixes. Please update. Using Elegant Design? Also update WP Job Portal Pro to 1.1.3.
 
 = 2.9.3 =
 Important security update. Please update WP Job Portal now.

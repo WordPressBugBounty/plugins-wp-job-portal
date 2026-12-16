@@ -111,8 +111,10 @@ foreach ($wpjobportal_fields AS $wpjobportal_field) {
             $wpjobportal_content = wpjobportal::$_wpjpcustomfield->formCustomFieldsForSearch($wpjobportal_field, $wpjobportal_i, 'f_jobsearch');
             break;
     }
-    // remove description from job search page ???? only new fields that i added seem problematic.
-    //$wpjobportal_field->description ='';
+    // 2.9.4 (audit J4): the field help is written for Add Job ("Check if this job is urgently hiring"), so the
+    // search form shows none. A clone, so the shared field object keeps its help for other forms.
+    $wpjobportal_field = clone $wpjobportal_field;
+    $wpjobportal_field->description = '';
 
     if (!empty($wpjobportal_content)) {
         $wpjobportal_formfields[] = array(

@@ -103,7 +103,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                     $wpjobportal_class = 'none';
                 }?>
                 <div class="wjportal-form-image-wrp" style="display:<?php echo esc_attr($wpjobportal_class); ?> ;">
-                    <img class="rs_photo wjportal-form-image" src="<?php echo esc_url($wpjobportal_path); ?>" id="rs_photo" />
+                    <img class="rs_photo wjportal-form-image"<?php if (!empty($wpjobportal_path)) { echo ' src="' . esc_url($wpjobportal_path) . '"'; } // 2.9.4 (audit E8): no src="" without a logo ?> id="rs_photo" alt="" />
                     <img id="wjportal-form-delete-image" src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL);?>includes/images/no.png" alt="<?php echo esc_attr(__('cross','wp-job-portal')); ?>">
                 </div>
                 <?php
@@ -114,7 +114,84 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                 ?>
 
             </div>
+            <?php
+            // 2.9.3: cover image, shown as a banner at the top of the company page.
+            $wpjobportal_cover_url = '';
+            if (!empty($wpjobportal_company->id) && !empty($wpjobportal_company->coverfilename)) {
+                $wpjobportal_cover_url = WPJOBPORTALincluder::getJSModel('company')->getCoverUrl($wpjobportal_company->id, $wpjobportal_company->coverfilename);
+            }
+            ?>
+            <div class="wjportal-form-upload wjportal-form-cover-upload">
+                <label class="wjportal-form-cover-title" id="wjportal-cover-label" for="cover"><?php echo esc_html(__('Cover Image','wp-job-portal')); ?></label>
+                <div class="wjportal-form-upload-btn-wrp">
+                    <span class="wjportal-form-upload-btn">
+                        <?php echo esc_html(__('Upload Image','wp-job-portal')); ?>
+                        <?php // wpjp-own-label: keep this field's own label/help (the logo row's label is not this field's name). ?>
+                        <input id="cover" name="cover" type="file" accept="image/*" class="wpjp-own-label" aria-labelledby="wjportal-cover-label" aria-describedby="wjportal-cover-types wjportal-cover-size wjportal-cover-help wjportal-cover-error">
+                    </span>
+                </div>
+                <div class="wjportal-form-cover-preview" style="display: <?php echo ($wpjobportal_cover_url != '') ? 'block' : 'none'; ?>;">
+                    <img src="<?php echo esc_url($wpjobportal_cover_url); ?>" alt="<?php echo esc_attr(__('Cover Image','wp-job-portal')); ?>" />
+                    <span class="wjportal-form-cover-filename" style="display: none;"></span>
+                    <?php if ($wpjobportal_cover_url != '') { ?>
+                        <label class="wjportal-form-cover-remove"><input type="checkbox" name="company_cover_deleted" value="1" class="wpjp-own-label" aria-labelledby="wjportal-cover-remove-label"> <span id="wjportal-cover-remove-label"><?php echo esc_html(__('Remove cover image','wp-job-portal')); ?></span></label>
+                    <?php } ?>
+                </div>
+                <div class="wjportal-form-cover-error" id="wjportal-cover-error" role="alert"></div>
                 <?php
+                $wpjobportal_coverformat = wpjobportal::$_config->getConfigValue('image_file_type');
+                $wpjobportal_covermaxsize = wpjobportal::$_config->getConfigValue('company_logofilezize');
+                ?>
+                <div class="wjportal-form-help-txt" id="wjportal-cover-types"><?php echo esc_html($wpjobportal_coverformat); ?></div>
+                <div class="wjportal-form-help-txt" id="wjportal-cover-size"><?php echo esc_html(__('Maximum','wp-job-portal')).' '.esc_html($wpjobportal_covermaxsize).' Kb'; ?></div>
+                <div class="wjportal-form-help-txt" id="wjportal-cover-help"><?php echo esc_html(__('Wide image, at least 1200 x 300 px. Without one, a band in the site colour is shown.','wp-job-portal')); ?></div>
+            </div>
+            <?php
+            // 2.9.3: preview + file name when a cover is picked, with the same type/size checks as the logo
+            // (shown as text under the field, not an alert). One script for the site and admin company forms.
+            wp_register_script('wpjobportal-cover-preview', '', array(), WPJOBPORTAL_VERSION, true);
+            wp_enqueue_script('wpjobportal-cover-preview');
+            wp_add_inline_script('wpjobportal-cover-preview', "(function(){
+                var maxKb = " . (int) $wpjobportal_covermaxsize . ";
+                var types = " . wp_json_encode(array_values(array_filter(array_map(function ($wpjobportal_ext) { return strtolower(trim(trim($wpjobportal_ext), '.')); }, explode(',', (string) $wpjobportal_coverformat))))) . ";
+                var msgType = " . wp_json_encode(__('This file type is not allowed', 'wp-job-portal')) . ";
+                var msgSize = " . wp_json_encode(__('File size is greater then allowed file size', 'wp-job-portal')) . ";
+                var savedSrc = new WeakMap();
+                document.addEventListener('change', function (e) {
+                    var input = e.target;
+                    if (!input || input.id !== 'cover' || !input.files) { return; }
+                    var box = input.closest('.wjportal-form-cover-upload');
+                    if (!box) { return; }
+                    var preview = box.querySelector('.wjportal-form-cover-preview');
+                    var img = preview ? preview.querySelector('img') : null;
+                    var name = box.querySelector('.wjportal-form-cover-filename');
+                    var error = box.querySelector('.wjportal-form-cover-error');
+                    error.textContent = '';
+                    if (img && !savedSrc.has(img)) { savedSrc.set(img, img.getAttribute('src') || ''); }
+                    var file = input.files[0];
+                    if (!file) { return; }
+                    var ext = file.name.split('.').pop().toLowerCase();
+                    var problem = '';
+                    if (types.length && types.indexOf(ext) === -1) { problem = msgType; }
+                    else if (maxKb > 0 && file.size / 1024 > maxKb) { problem = msgSize; }
+                    if (problem) {
+                        input.value = '';
+                        error.textContent = problem;
+                        // Back to the saved cover (or nothing): the refused file will not be sent.
+                        if (img) { img.setAttribute('src', savedSrc.get(img)); }
+                        if (preview && img && !img.getAttribute('src')) { preview.style.display = 'none'; }
+                        if (name) { name.textContent = ''; name.style.display = 'none'; }
+                        return;
+                    }
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        if (img) { img.src = ev.target.result; }
+                        if (name) { name.textContent = file.name; name.style.display = 'block'; }
+                        if (preview) { preview.style.display = 'block'; }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            })();");
                 $wpjobportal_content = ob_get_clean();
         break;
         case 'facebook_link':

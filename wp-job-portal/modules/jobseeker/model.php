@@ -32,8 +32,8 @@ class WPJOBPORTALJobseekerModel {
 
         $query = "SELECT resume.id as resumeid ,count(*) as resumeno
                     FROM " . wpjobportal::$_db->prefix . "wj_portal_resume AS resume
-                    WHERE `uid`=" . (int) ($wpjobportal_uid)."
-                    GROUP BY resume.id  ORDER BY resume.id ASC LIMIT 0,1 ";// ASC to change to same resume shown in my resume listing in case of missing mutlti resume addon
+                    WHERE `uid`=" . (int) ($wpjobportal_uid)." AND (resume.quick_apply IS NULL OR resume.quick_apply <> 1)
+                    GROUP BY resume.id  ORDER BY resume.id ASC LIMIT 0,1 ";// 2.9.4 (audit F2): quick apply copies are not the seeker's resumes// ASC to change to same resume shown in my resume listing in case of missing mutlti resume addon
         wpjobportal::$_data[0]['resume']['info'] = wpjobportaldb::get_results($query);
     }
 
@@ -45,8 +45,8 @@ class WPJOBPORTALJobseekerModel {
             return false;
         $query = "SELECT resume.id as resumeid, resume.application_title as application_title
                     FROM " . wpjobportal::$_db->prefix . "wj_portal_resume AS resume
-                    WHERE `uid`='".esc_sql($wpjobportal_uid)."'
-                    ORDER BY resume.id ASC ";
+                    WHERE `uid`='".esc_sql($wpjobportal_uid)."' AND (resume.quick_apply IS NULL OR resume.quick_apply <> 1)
+                    ORDER BY resume.id ASC ";// 2.9.4 (audit F2): skip quick apply copies
         wpjobportal::$wpjobportal_data['resume_info_menu'] = wpjobportaldb::get_row($query);
      }
 
@@ -55,7 +55,7 @@ class WPJOBPORTALJobseekerModel {
         CONCAT(job.alias,'-',job.id) AS jobaliasid,job.noofjobs,job.endfeatureddate,
         job.isfeaturedjob,job.status,job.startpublishing,job.stoppublishing,cat.cat_title,company.id AS companyid,company.name AS companyname,company.logofilename, jobtype.title AS jobtypetitle,job.id AS id,
         job.params,CONCAT(company.alias,'-',company.id) AS companyaliasid,LOWER(jobtype.title) AS jobtypetit,
-        job.salarymax,job.salarymin,job.salarytype,job.description,srtype.title AS srangetypetitle,jobtype.color AS jobtypecolor
+        job.salarymax,job.salarymin,job.salarytype,job.description,srtype.title AS srangetypetitle,jobtype.color AS jobtypecolor,job.is_urgent
         FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
         ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
         LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON cat.id = job.jobcategory
@@ -133,7 +133,7 @@ class WPJOBPORTALJobseekerModel {
             'totalapplied' => 0,
         );
 
-        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid = " . (int) ($wpjobportal_uid) . " AND status = 1";
+        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid = " . (int) ($wpjobportal_uid) . " AND status = 1 AND (quick_apply IS NULL OR quick_apply <> 1)";// 2.9.4 (audit F2)
         $wpjobportal_stats['totalresume'] = (int) wpjobportal::$_db->get_var($query);
         if (!in_array('multiresume', wpjobportal::$_active_addons) && $wpjobportal_stats['totalresume'] > 1) {
             $wpjobportal_stats['totalresume'] = 1;
@@ -166,7 +166,7 @@ class WPJOBPORTALJobseekerModel {
         wpjobportal::$_data['totaljobs'] = wpjobportal::$_db->get_var($query);
         $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_companies`";
         wpjobportal::$_data['totalcompanies'] = wpjobportal::$_db->get_var($query);
-        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` where uid = " . (int) ($wpjobportal_uid)." AND status = 1";
+        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` where uid = " . (int) ($wpjobportal_uid)." AND status = 1 AND (quick_apply IS NULL OR quick_apply <> 1)";// 2.9.4 (audit F2)
         wpjobportal::$_data['totalresume'] = wpjobportal::$_db->get_var($query);
         if(!in_array('multiresume', wpjobportal::$_active_addons) && wpjobportal::$_data['totalresume'] > 1){
             wpjobportal::$_data['totalresume'] = 1;
@@ -206,7 +206,7 @@ class WPJOBPORTALJobseekerModel {
         if(!is_numeric($wpjobportal_uid))
             return false;
         $query="SELECT application_title as tite FROM `".wpjobportal::$_db->prefix."wj_portal_resume`
-        WHERE `uid`=" . (int) ($wpjobportal_uid)." ORDER BY ID DESC LIMIT 0,1";
+        WHERE `uid`=" . (int) ($wpjobportal_uid)." AND (quick_apply IS NULL OR quick_apply <> 1) ORDER BY ID DESC LIMIT 0,1";// 2.9.4 (audit F2): the newest quick apply copy has no title
         $wpjobportal_data=wpjobportaldb::get_var($query);
         wpjobportal::$_data['application_title'] = $wpjobportal_data;
     }
@@ -366,6 +366,176 @@ class WPJOBPORTALJobseekerModel {
         // W-4: the widget lists only unfinished resumes, so it must know "none unfinished" from "none at all"
         wpjobportal::$_data['jobseeker_data']['has_resume'] = !empty($wpjobportal_results);
 
+    }
+
+    /**
+     * 2.9.3 Job Seeker Dashboard, board 6a (owner yes, 4 Dec 2026): the numbers the new dashboard shows that the old
+     * one did not have. Read-only, always scoped to this seeker. Uses the data the controller already loaded
+     * (latestjobs, jobtype/datachart, jobseeker_data) where it can.
+     *
+     * @param int $wpjobportal_uid portal user id
+     * @return array
+     */
+    function getDashboardOverview($wpjobportal_uid) {
+        $out = array('apps' => array(), 'apps_total' => 0, 'apps_hired' => 0, 'apps_waiting' => 0, 'interviewing' => array(), 'offers' => array(), 'new_jobs' => array(),
+            'newest' => array(), 'types' => array(), 'months' => array(), 'resume' => null, 'resume_pct' => null, 'resume_missing' => array(), 'match_on' => false);
+        $wpjobportal_uid = (int) $wpjobportal_uid;
+        if ($wpjobportal_uid < 1) {
+            // 2.9.4 visitor dashboard (Elegant): only the public parts - the newest jobs and new jobs by month.
+            foreach ((isset(wpjobportal::$_data['latestjobs']) ? (array) wpjobportal::$_data['latestjobs'] : array()) as $j) {
+                $j->dash_applied = false;
+                $out['newest'][] = $j;
+            }
+            $this->fillDashboardMonths($out);
+            return $out;
+        }
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $hasStatus = class_exists('WPJOBPORTAL_Application_Status');
+
+        // Applications: all of this seeker's (withdrawn ones too, as My Applied Jobs lists them), newest first.
+        $out['apps_total'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}jobapply` WHERE uid = %d", $wpjobportal_uid));
+        $rows = (array) $db->get_results($db->prepare(
+            "SELECT ja.id AS applyid, ja.apply_date, ja.action_status, ja.status AS applystatus, job.id AS jobid, job.title AS jobtitle, job.is_urgent,
+                CONCAT(job.alias, '-', job.id) AS jobaliasid, company.id AS companyid, company.name AS companyname, company.logofilename
+             FROM `{$p}jobapply` AS ja
+             JOIN `{$p}jobs` AS job ON job.id = ja.jobid
+             LEFT JOIN `{$p}companies` AS company ON company.id = job.companyid
+             WHERE ja.uid = %d ORDER BY ja.apply_date DESC, ja.id DESC LIMIT 200", $wpjobportal_uid));
+        foreach ($rows as $i => $r) {
+            $withdrawn = $hasStatus && (int) $r->applystatus === WPJOBPORTAL_Application_Status::APPLY_WITHDRAWN;
+            $key = $withdrawn ? 'withdrawn' : ($hasStatus ? WPJOBPORTAL_Application_Status::public_key($r->action_status, WPJOBPORTAL_Application_Status::stage_slug((int) $r->applyid)) : 'submitted');
+            $r->stagekey = $key;
+            if ($withdrawn) {
+                $r->stage = __('Withdrawn', 'wp-job-portal');
+            } else {
+                $labels = $hasStatus ? WPJOBPORTAL_Application_Status::public_labels() : array();
+                $r->stage = isset($labels[$key]) ? $labels[$key] : __('Submitted', 'wp-job-portal');
+            }
+            $r->applied = $r->apply_date ? date_i18n(wpjobportal::wpjobportal_dateFormat(), strtotime($r->apply_date)) : '';
+            if ($key === 'interviewing') {
+                $out['interviewing'][] = $r;
+            } elseif ($key === 'offer') {
+                $out['offers'][] = $r;
+            } elseif ($key === 'hired') {
+                $out['apps_hired']++; // 2.9.4 (owner, 9 Dec 2026): the Applied Jobs tile no longer says "Waiting for replies" after a hire
+            } elseif ($key === 'submitted' || $key === 'review') {
+                $out['apps_waiting']++;
+            }
+            if ($i < 5) {
+                $out['apps'][] = $r;
+            }
+        }
+
+        // New jobs in the site's "new" window (the same count as the old Newest Jobs box).
+        $days = (int) wpjobportal::$_config->getConfigurationByConfigName('newdays');
+        if ($days < 1) {
+            $days = 7;
+        }
+        $out['new_jobs'] = (array) $db->get_results($db->prepare(
+            "SELECT id, title FROM `{$p}jobs` WHERE status = 1 AND DATE(created) >= DATE(%s)
+                AND startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND stoppublishing >= CURDATE() ORDER BY created DESC LIMIT 20",
+            gmdate('Y-m-d', strtotime(gmdate('Y-m-d') . ' -' . $days . ' days'))));
+
+        // Newest jobs (the old block's list) + whether this seeker already applied.
+        $newest = isset(wpjobportal::$_data['latestjobs']) ? (array) wpjobportal::$_data['latestjobs'] : array();
+        $applied = array();
+        foreach ($rows as $r) {
+            $applied[(int) $r->jobid] = true;
+        }
+        foreach ($newest as $j) {
+            $j->dash_applied = isset($applied[(int) $j->jobid]);
+            $out['newest'][] = $j;
+        }
+        // Match label (Smart Matching, when the job list shows it too). The scorer needs columns the newest-jobs query
+        // does not load, so score copies with them added, then keep the newest-first order.
+        $out['match_on'] = false;
+        if (!empty($out['newest']) && in_array('smartmatching', wpjobportal::$_active_addons)
+            && !empty(wpjobportal::$_config->getConfigurationByConfigName('show_match_score_job_list'))) {
+            $ids = array_map('intval', wp_list_pluck($out['newest'], 'jobid'));
+            $extra = array();
+            foreach ((array) $db->get_results("SELECT id, jobcategory, jobtype, careerlevel, experience, tags FROM `{$p}jobs` WHERE id IN (" . implode(',', $ids) . ")") as $x) {
+                $extra[(int) $x->id] = $x;
+            }
+            $copies = array();
+            foreach ($out['newest'] as $j) {
+                $c = clone $j;
+                if (isset($extra[(int) $j->jobid])) {
+                    foreach (array('jobcategory', 'jobtype', 'careerlevel', 'experience', 'tags') as $f) {
+                        $c->$f = $extra[(int) $j->jobid]->$f;
+                    }
+                }
+                $copies[] = $c;
+            }
+            $scores = array();
+            foreach ((array) WPJOBPORTALincluder::getJSModel('smartmatching')->assignScoreToJobs($copies) as $c) {
+                if (isset($c->match_score)) {
+                    $scores[(int) $c->jobid] = (int) round($c->match_score);
+                }
+            }
+            if (!empty($scores)) {
+                $out['match_on'] = true;
+                foreach ($out['newest'] as $j) {
+                    $j->dash_match = isset($scores[(int) $j->jobid]) ? $scores[(int) $j->jobid] : null;
+                }
+            }
+        }
+        // Saved (shortlisted) already?
+        if (!empty($out['newest']) && in_array('shortlist', wpjobportal::$_active_addons)) {
+            $ids = array_map('intval', wp_list_pluck($out['newest'], 'jobid'));
+            $saved = array_map('intval', (array) $db->get_col($db->prepare("SELECT jobid FROM `{$p}jobshortlist` WHERE uid = %d AND jobid IN (" . implode(',', $ids) . ")", $wpjobportal_uid)));
+            foreach ($out['newest'] as $j) {
+                $j->dash_saved = in_array((int) $j->jobid, $saved, true);
+            }
+        }
+
+        $this->fillDashboardMonths($out);
+
+        // Profile Status: the least complete resume when one is unfinished (the old Resume Status), else the first resume.
+        $res = $db->get_row($db->prepare(
+            "SELECT id, application_title, CONCAT(alias, '-', id) AS aliasid FROM `{$p}resume`
+             WHERE uid = %d AND (quick_apply IS NULL OR quick_apply <> 1) ORDER BY id ASC LIMIT 1", $wpjobportal_uid));
+        if (!empty(wpjobportal::$_data['jobseeker_data']['resumes'])) {
+            $u = wpjobportal::$_data['jobseeker_data']['resumes'][count(wpjobportal::$_data['jobseeker_data']['resumes']) - 1];
+            $res = (object) array('id' => (int) $u->id, 'application_title' => $u->applicationtitle, 'aliasid' => $u->resumealiasid);
+            $out['resume_pct'] = (int) round((float) $u->percentage);
+            if (!empty($u->resumestatus) && is_array($u->resumestatus)) {
+                foreach ($u->resumestatus as $sec) { // getResumePercentage(): one row per section + 'percentage'
+                    if (is_array($sec) && empty($sec['status']) && !empty($sec['name'])) {
+                        $out['resume_missing'][] = $sec['name'];
+                    }
+                }
+            }
+        } elseif ($res) {
+            $out['resume_pct'] = 100;
+        }
+        $out['resume'] = $res ? $res : null;
+        return $out;
+    }
+
+
+    /**
+     * Six months of new jobs by type (the old "Jobs By Types" chart's numbers) into $out['types'] and $out['months'].
+     * Shared by the job seeker dashboard and the 2.9.4 visitor dashboard.
+     *
+     * @param array $out getDashboardOverview() result, by reference
+     */
+    private function fillDashboardMonths(&$out) {
+        // Six months of new jobs by type (the old "Jobs By Types" chart's numbers, getGraphDataNew).
+        $types = isset(wpjobportal::$_data['jobtype']) ? array_slice((array) wpjobportal::$_data['jobtype'], 0, 3) : array();
+        foreach ($types as $t) {
+            $out['types'][] = array('id' => (int) $t->id, 'title' => wpjobportal::wpjobportal_getVariableValue($t->title));
+        }
+        for ($i = 5; $i >= 0; $i--) {
+            $ts = strtotime(wp_date('Y-m-01') . " -{$i} month");
+            $y = gmdate('Y', $ts);
+            $m = gmdate('m', $ts);
+            $vals = array();
+            foreach ($out['types'] as $t) {
+                $vals[] = isset(wpjobportal::$_data['datachart'][$t['id']][$y][$m]) ? (int) wpjobportal::$_data['datachart'][$t['id']][$y][$m] : 0;
+            }
+            $out['months'][] = array('label' => date_i18n('M', $ts) . '-' . gmdate('y', $ts), 'values' => $vals, 'total' => array_sum($vals));
+        }
     }
 
 }

@@ -8,12 +8,28 @@
 switch ($wpjobportal_filter) {
     case 'resume':
     ?>
+        <?php
+        // 2.9.3 Elegant My Resumes (board 7): a "Sort By" label and the order in words beside the arrow.
+        // Printed in Elegant only and shown only on that page (CSS); other lists that share this filter look as before.
+        $wpjobportal_rs_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+        $wpjobportal_rs_dir = '';
+        if ($wpjobportal_rs_eleg) {
+            $wpjobportal_rs_on = isset(wpjobportal::$_data['combosort']) ? (string) wpjobportal::$_data['combosort'] : '';
+            $wpjobportal_rs_asc = (isset(wpjobportal::$_data['sortby']) && wpjobportal::$_data['sortby'] == 1);
+            if ($wpjobportal_rs_on === '' || $wpjobportal_rs_on === '6') {
+                $wpjobportal_rs_dir = $wpjobportal_rs_asc ? __('Oldest First', 'wp-job-portal') : __('Newest First', 'wp-job-portal');
+            } else {
+                $wpjobportal_rs_dir = $wpjobportal_rs_asc ? __('Ascending', 'wp-job-portal') : __('Descending', 'wp-job-portal');
+            }
+        }
+        ?>
         <div id="resume-list-navebar" class="wjportal-filter-wrp">
             <div class="wjportal-filter">
+                <?php if ($wpjobportal_rs_eleg) { ?><label class="wjportal-resume-sort-label" for="sorting"><?php echo esc_html(__('Sort By', 'wp-job-portal')); ?></label><?php } ?>
                 <?php echo wp_kses(WPJOBPORTALformfield::select('sorting', $wpjobportal_sortbylist, isset(wpjobportal::$_data['combosort']) ? wpjobportal::$_data['combosort'] : null,esc_html(__("Default",'wp-job-portal')),array('aria-label'=>esc_attr__('Sort by', 'wp-job-portal'),'onchange'=>'changeCombo()')), WPJOBPORTAL_ALLOWED_TAGS); ?>
             </div>
         <div class="wjportal-filter-image">
-            <a class="sort-icon" href="#" data-image1="<?php echo esc_attr($wpjobportal_image1); ?>" data-image2="<?php echo esc_attr($wpjobportal_image2); ?>" data-sortby="<?php echo esc_attr(wpjobportal::$_data['sortby']); ?>"><img alt="<?php echo esc_attr__('Change sort order', 'wp-job-portal'); ?>" id="sortingimage" src="<?php echo esc_url($wpjobportal_image); ?>" /></a>
+            <a class="sort-icon" href="#" data-image1="<?php echo esc_attr($wpjobportal_image1); ?>" data-image2="<?php echo esc_attr($wpjobportal_image2); ?>" data-sortby="<?php echo esc_attr(wpjobportal::$_data['sortby']); ?>"><img alt="<?php echo esc_attr__('Change sort order', 'wp-job-portal'); ?>" id="sortingimage" src="<?php echo esc_url($wpjobportal_image); ?>" /><?php if ($wpjobportal_rs_dir !== '') { ?><span class="wjportal-resume-sort-dir"><?php echo esc_html($wpjobportal_rs_dir); ?></span><?php } ?></a>
         </div>
     </div>
         <?php

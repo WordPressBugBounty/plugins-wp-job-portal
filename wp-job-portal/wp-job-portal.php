@@ -5,7 +5,7 @@
   * Plugin URI: https://wpjobportal.com/
   * Description: WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations.
   * Author: WP Job Portal
-  * Version: 2.9.3
+  * Version: 2.9.4
   * Requires at least: 6.2
   * Requires PHP: 7.4
   * Text Domain: wp-job-portal
@@ -44,9 +44,16 @@ if (!defined('ABSPATH'))
  *      WPJOBPORTAL_Admin_Form_UI methods (field_detail, form_top, initials,
  *      site_date). Pro 1.1.2, Recruit Suite 1.1.1 and Marketplace Suite 1.1.4
  *      need it; on a 2.9.1 Core they wait instead of stopping with a fatal error.
+ *   4  (2.9.4) the front-end redesign helpers the suites' templates call:
+ *      WPJOBPORTALMessages::printHeldLayoutMessage(), WPJOBPORTALbreadcrumbs::getPageBack(),
+ *      wpjobportal::wpjobportal_dateFormat(), getCompanyInitials(),
+ *      isSignedInWithoutEmployerRole() and the shared templates (page-head-extras,
+ *      Elegant and Standard form and card layouts). Pro 1.1.3, Recruit Suite 1.1.2 and
+ *      Marketplace Suite 1.1.5 need it; on a 2.9.3 Core they wait instead of
+ *      stopping with a fatal error.
  */
 if (!defined('WPJOBPORTAL_PROVIDER_API')) {
-    define('WPJOBPORTAL_PROVIDER_API', 3);
+    define('WPJOBPORTAL_PROVIDER_API', 4);
 }
 
 class wpjobportal {
@@ -161,7 +168,7 @@ class wpjobportal {
         self::$_data = array();
         self::$_error_flag = null;
         self::$_error_flag_message = null;
-        self::$_currentversion = '293';
+        self::$_currentversion = '294';
         self::$_addon_query = array('select'=>'','join'=>'','where'=>'');
         self::$_common = WPJOBPORTALincluder::getJSModel('common');
         self::$_config = WPJOBPORTALincluder::getJSModel('configuration');
@@ -192,6 +199,8 @@ class wpjobportal {
         }
         // A front-end redirect, so it is registered outside the admin block.
         add_action('template_redirect', array('WPJOBPORTAL_Migration_Service', 'redirect_renamed_page'), 9);
+        // 2.9.4: columns this build needs, added where an earlier test build left them out (before the form handler, init 10).
+        add_action('init', array('WPJOBPORTAL_Migration_Service', 'ensure_build_columns'), 1);
         if (is_admin()) {
             add_action('admin_init', array('WPJOBPORTAL_Migration_Service', 'maybe_run_current'), 1);
             add_action('admin_init', function () {
@@ -205,6 +214,8 @@ class wpjobportal {
             add_action('admin_init', array('WPJOBPORTAL_Notification_Queue_Service', 'maybe_recover'), 20);
             add_action('admin_post_wpjobportal_storage_engine_action', array('WPJOBPORTAL_Storage_Engine_Service', 'handle_admin_action'));
             add_action('wp_ajax_wpjobportal_notification_queue_action', array('WPJOBPORTAL_Notification_Queue_Service', 'handle_ajax_action'));
+            // 2.9.4: the Elegant job list's Grid / List choice, kept on the signed-in user's account.
+            add_action('wp_ajax_wpjobportal_job_list_view', function () { WPJOBPORTALincluder::getJSModel('job')->saveJobListViewAjax(); });
             add_action('admin_notices', array('WPJOBPORTAL_Migration_Service', 'render_admin_notice'));
             // Whatever the licence check had to say while a plugin was being
             // activated, said on a screen instead of into the activation's
@@ -293,6 +304,12 @@ class wpjobportal {
         add_action('admin_init', array($this,'jsjp_handle_delete_cookies'));
         add_action('init', array($this,'jsjp_handle_search_form_data'));
         add_action('init', array($this, 'wpjobportal_recover_job_alert_schedule'), 50);
+        // 2.9.4 §12.169 (owner yes, both designs, 8 Dec 2026): front-end editors wrote in WordPress's Georgia/Times
+        // (wp-content.css inside the editor frame). The editor now takes the font and colour of the plugin page it sits in.
+        if (!is_admin()) {
+            add_filter('tiny_mce_before_init', array($this, 'wpjobportal_editor_site_font'));
+            add_filter('teeny_mce_before_init', array($this, 'wpjobportal_editor_site_font'));
+        }
         add_action( 'jsjp_delete_expire_session_data', array($this , 'jsjp_delete_expire_session_data') );
         if( !wp_next_scheduled( 'jsjp_delete_expire_session_data' ) ) {
             // Schedule the event
@@ -366,6 +383,21 @@ class wpjobportal {
      * registered a real worker for the event. This avoids creating an orphaned
      * cron event from a stale active-state option.
      */
+    /**
+     * 2.9.4 §12.169: TinyMCE runs in its own frame with WordPress's serif content style, so the site CSS cannot reach the
+     * text. On init, copy the font family and colour of the plugin wrapper around the editor into the editor body
+     * (15px / 1.6, the size of the View Cover Letter text). Editors outside plugin markup are left alone.
+     * WordPress prints a value starting with "function(" as raw JavaScript (_WP_Editors::_parse_init).
+     */
+    function wpjobportal_editor_site_font($wpjobportal_init) {
+        $wpjobportal_cb = 'function(ed){try{var el=ed.getElement(),w=(el&&el.closest)?el.closest("[class*=wjportal]"):null;if(!w){return;}var s=window.getComputedStyle(w),b=ed.getBody();if(!b){return;}b.style.fontFamily=s.fontFamily;b.style.fontSize="15px";b.style.lineHeight="1.6";b.style.color=s.color;}catch(e){}}';
+        if (!empty($wpjobportal_init['init_instance_callback']) && is_string($wpjobportal_init['init_instance_callback'])) {
+            $wpjobportal_cb = 'function(ed){(' . $wpjobportal_init['init_instance_callback'] . ')(ed);(' . $wpjobportal_cb . ')(ed);}';
+        }
+        $wpjobportal_init['init_instance_callback'] = $wpjobportal_cb;
+        return $wpjobportal_init;
+    }
+
     function wpjobportal_recover_job_alert_schedule() {
         if (!in_array('jobalert', (array) self::$_active_addons, true)) {
             return;
@@ -669,6 +701,10 @@ class wpjobportal {
          */
         wp_enqueue_script( 'wpjobportal-commonjs', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/common.js', array(), wpjobportal_asset_version('includes/js/common.js'), false );
         wp_enqueue_script( 'wpjobportal-res-tables', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/responsivetable.js', array(), wpjobportal_asset_version('includes/js/responsivetable.js'), false );
+        // 2.9.3 Standard design: one keyboard behaviour for every frontend popup (focus in, Escape, focus back).
+        if (!is_admin() && wpjobportal::$wpjobportal_theme_chk == 0 && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+            wp_enqueue_script('wpjobportal-std-popup', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/wpjobportal-std-popup.js', array(), wpjobportal_asset_version('includes/js/wpjobportal-std-popup.js'), true);
+        }
         wp_enqueue_script('jquery-ui-accordion');
          wp_enqueue_style('wpjobportal-tokeninput', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/tokeninput.css', array(), wpjobportal_asset_version('includes/css/tokeninput.css'));
         wp_enqueue_style('wpjobportal-fontawesome', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/font-awesome.css', array(), wpjobportal_asset_version('includes/css/font-awesome.css'));
@@ -1430,6 +1466,20 @@ class wpjobportal {
         wpjobportal::$_db->query('DELETE  FROM '.wpjobportal::$_db->prefix.'wj_portal_jswjsessiondata WHERE sessionexpire < "'. time() .'"');
     }
 
+    /**
+     * 2.9.4 (owner, 9 Dec 2026): the one date format for every date the plugin shows - the "Date Format" setting
+     * (Configurations), so a page never mixes "12/09/2026", "9 Dec" and "December 9, 2026". Falls back to WordPress's.
+     */
+    static function wpjobportal_dateFormat() {
+        $wpjobportal_df = '';
+        if (is_array(self::$_configuration) && !empty(self::$_configuration['date_format'])) {
+            $wpjobportal_df = (string) self::$_configuration['date_format'];
+        } elseif (class_exists('WPJOBPORTALincluder')) {
+            $wpjobportal_df = (string) WPJOBPORTALincluder::getJSModel('configuration')->getConfigValue('date_format');
+        }
+        return $wpjobportal_df !== '' ? $wpjobportal_df : (string) get_option('date_format');
+    }
+
     static function wpjobportal_getVariableValue($wpjobportal_text_string, $wpjobportal_domain = 'wp-job-portal'){
         if(empty($wpjobportal_text_string)){
             return $wpjobportal_text_string;
@@ -1683,7 +1733,7 @@ function wpjobportal_asset_version($wpjobportal_relative_path, $wpjobportal_base
             return (string) $wpjobportal_mtime;
         }
     }
-    return '2.9.3';
+    return '2.9.4';
 }
 
 /**
@@ -2086,9 +2136,107 @@ function wpjobportal_add_wpjobportal_meta_tags(){
 }
 
 
+/**
+ * 2.9.4 (audit S1): the address Google should treat as a plugin page's own. All plugin screens live on one
+ * WordPress page, so WordPress (and SEO plugins) named that page - the dashboard - as the canonical address of
+ * every job, company and list, which asks Google to drop them. A job or company points to its own address;
+ * any other plugin screen to the address it was opened at (plugin query args kept, others dropped).
+ * Returns '' when the request is not a plugin screen.
+ */
+function wpjobportal_canonical_url() {
+    static $wpjobportal_cache = null;
+    if ($wpjobportal_cache !== null) {
+        return $wpjobportal_cache;
+    }
+    $wpjobportal_cache = '';
+    $wpjobportal_layout = wpjobportal_head_request_var('wpjobportallt');
+    if (empty($wpjobportal_layout) || !is_string($wpjobportal_layout)) {
+        return $wpjobportal_cache;
+    }
+    $wpjobportal_id = wpjobportal::$_common->parseID(wpjobportal_head_request_var('wpjobportalid'));
+    // 2.9.4 review: only a job or company the page itself may show gets its own (titled) address; the alias would
+    // otherwise name pending, expired or unapproved ones (the rule the other head tags follow since 2.9.2).
+    if ($wpjobportal_layout === 'viewjob' && is_numeric($wpjobportal_id) && $wpjobportal_id > 0 && wpjobportal_head_may_describe('job', $wpjobportal_id)) {
+        $wpjobportal_row = wpjobportaldb::get_row(wpjobportal::$_db->prepare("SELECT id, alias FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` WHERE id = %d", $wpjobportal_id));
+        if ($wpjobportal_row) {
+            $wpjobportal_cache = (string) WPJOBPORTALincluder::getJSModel('job')->getJobStructuredJobUrl($wpjobportal_row, (int) $wpjobportal_row->id);
+            return $wpjobportal_cache;
+        }
+    }
+    if ($wpjobportal_layout === 'viewcompany' && is_numeric($wpjobportal_id) && $wpjobportal_id > 0 && wpjobportal_head_may_describe('company', $wpjobportal_id)) {
+        $wpjobportal_row = wpjobportaldb::get_row(wpjobportal::$_db->prepare("SELECT id, alias FROM `" . wpjobportal::$_db->prefix . "wj_portal_companies` WHERE id = %d", $wpjobportal_id));
+        if ($wpjobportal_row) {
+            $wpjobportal_cache = (string) wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'company', 'wpjobportallt' => 'viewcompany',
+                'wpjobportalid' => ($wpjobportal_row->alias !== '' ? $wpjobportal_row->alias . '-' : '') . $wpjobportal_row->id, 'wpjobportalpageid' => wpjobportal::wpjobportal_getPageid()));
+            return $wpjobportal_cache;
+        }
+    }
+    $wpjobportal_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only the path and plugin args are kept, then esc_url_raw()
+    $wpjobportal_path = (string) wp_parse_url($wpjobportal_uri, PHP_URL_PATH);
+    $wpjobportal_home = wp_parse_url(home_url('/'));
+    if ($wpjobportal_path === '' || empty($wpjobportal_home['host'])) {
+        return $wpjobportal_cache;
+    }
+    $wpjobportal_url = $wpjobportal_home['scheme'] . '://' . $wpjobportal_home['host'] . (isset($wpjobportal_home['port']) ? ':' . $wpjobportal_home['port'] : '') . $wpjobportal_path;
+    $wpjobportal_args = array();
+    foreach (array('page_id', 'p', 'wpjobportalme', 'wpjobportallt', 'wpjobportalid', 'wpjobportalpageid') as $wpjobportal_key) {
+        $wpjobportal_v = isset($_GET[$wpjobportal_key]) ? sanitize_text_field(wp_unslash($_GET[$wpjobportal_key])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, for a link tag
+        if ($wpjobportal_v !== '') {
+            $wpjobportal_args[$wpjobportal_key] = $wpjobportal_v;
+        }
+    }
+    if (!empty($wpjobportal_args)) {
+        $wpjobportal_url = add_query_arg(array_map('rawurlencode', $wpjobportal_args), $wpjobportal_url);
+    }
+    $wpjobportal_cache = esc_url_raw($wpjobportal_url);
+    return $wpjobportal_cache;
+}
+function wpjobportal_filter_canonical($wpjobportal_url, $wpjobportal_post = null) {
+    // 2.9.4 review: get_canonical_url also runs for other posts (wp_get_canonical_url($post)); only the page being viewed changes.
+    if ($wpjobportal_post instanceof WP_Post && (int) $wpjobportal_post->ID !== (int) get_queried_object_id()) {
+        return $wpjobportal_url;
+    }
+    $wpjobportal_own = wpjobportal_canonical_url();
+    return $wpjobportal_own !== '' ? $wpjobportal_own : $wpjobportal_url;
+}
+add_filter('get_canonical_url', 'wpjobportal_filter_canonical', 20, 2);
+add_filter('wpseo_canonical', 'wpjobportal_filter_canonical', 20);
+add_filter('wpseo_opengraph_url', 'wpjobportal_filter_canonical', 20);
+add_filter('rank_math/frontend/canonical', 'wpjobportal_filter_canonical', 20);
+
 add_action("wp_head","wpjobportal_socialmedia_metatags");
 function wpjobportal_socialmedia_metatags(){
     $wpjobportal_layout = wpjobportal_head_request_var('wpjobportallt');
+    $wpjobportal_logo_url = function ($wpjobportal_companyid, $wpjobportal_file) {
+        if (empty($wpjobportal_file)) {
+            return '';
+        }
+        $wpjobportal_upload = wp_upload_dir();
+        $wpjobportal_dir = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('data_directory');
+        return $wpjobportal_upload['baseurl'] . '/' . $wpjobportal_dir . '/data/employer/comp_' . (int) $wpjobportal_companyid . '/logo/' . $wpjobportal_file;
+    };
+    // 2.9.4 (audit S4): shared tags for a link preview (Facebook, LinkedIn, WhatsApp, X).
+    $wpjobportal_share_tags = function ($title, $wpjobportal_description, $wpjobportal_image) {
+        $wpjobportal_description = trim(preg_replace('/\s+/', ' ', (string) $wpjobportal_description));
+        if (function_exists('mb_substr') && mb_strlen($wpjobportal_description) > 300) {
+            $wpjobportal_description = rtrim(mb_substr($wpjobportal_description, 0, 297)) . '...';
+        }
+        echo '<meta name="twitter:card" content="summary" />'."\n";
+        echo '<meta property="og:type" content="website" />'."\n";
+        echo '<meta name="twitter:title" property="og:title" content="'.esc_attr($title).'" />'."\n";
+        echo '<meta property="og:site_name" content="'.esc_attr(get_bloginfo('name')).'" />'."\n";
+        $wpjobportal_url = wpjobportal_canonical_url();
+        if ($wpjobportal_url !== '') {
+            echo '<meta property="og:url" content="'.esc_url($wpjobportal_url).'" />'."\n";
+        }
+        if ($wpjobportal_description !== '') {
+            echo '<meta name="twitter:description" property="og:description" content="'.esc_attr($wpjobportal_description).'" />'."\n";
+            echo '<meta name="description" content="'.esc_attr($wpjobportal_description).'"/>'."\n";
+        }
+        if ($wpjobportal_image !== '') {
+            echo '<meta name="twitter:image" property="og:image" content="'.esc_url($wpjobportal_image).'" />'."\n";
+        }
+    };
     if($wpjobportal_layout == 'viewjob'){
         // The id may be a slug ending in the id (pretty URLs and SEO links).
         $wpjobportal_jobid = wpjobportal::$_common->parseID(wpjobportal_head_request_var('wpjobportalid'));
@@ -2103,20 +2251,26 @@ function wpjobportal_socialmedia_metatags(){
             if(empty($wpjobportal_description)){
                 $wpjobportal_description = wpjobportalphplib::wpJP_strip_tags($wpjobportal_job->description);
             }
-            echo '<meta name= "twitter:card" content="summary" />'."\n";
-            echo '<meta property="og:type" content="place" />'."\n";
-            echo '<meta name="twitter:title" property="og:title" content="'.esc_html($title).'" />'."\n";
-            echo '<meta name="twitter:description" property="og:description" content="'.esc_html($wpjobportal_description).'" />'."\n";
+            $wpjobportal_logo = wpjobportaldb::get_var(wpjobportal::$_db->prepare("SELECT logofilename FROM `" . wpjobportal::$_db->prefix . "wj_portal_companies` WHERE id = %d", $wpjobportal_job->companyid));
+            $wpjobportal_share_tags($title, $wpjobportal_description, $wpjobportal_logo_url($wpjobportal_job->companyid, $wpjobportal_logo));
             if(!empty($wpjobportal_job->metakeywords)){
-                echo '<meta name="keywords" content="'.esc_html($wpjobportal_job->metakeywords).'"/>'."\n";
-            }
-            if(!empty($wpjobportal_description)){
-                echo '<meta name="description" content="'.esc_html($wpjobportal_description).'"/>'."\n";
+                echo '<meta name="keywords" content="'.esc_attr($wpjobportal_job->metakeywords).'"/>'."\n";
             }
             if(!empty($wpjobportal_job->latitude) && !empty($wpjobportal_job->longitude)){
-                echo '<meta property="place:location:latitude" content="'.esc_html($wpjobportal_job->latitude).'">'."\n";
-                echo '<meta property="place:location:longitude" content="'.esc_html($wpjobportal_job->longitude).'">'."\n";
+                echo '<meta property="place:location:latitude" content="'.esc_attr($wpjobportal_job->latitude).'">'."\n";
+                echo '<meta property="place:location:longitude" content="'.esc_attr($wpjobportal_job->longitude).'">'."\n";
             }
+        }
+    } elseif ($wpjobportal_layout == 'viewcompany') {
+        // 2.9.4 (audit S4): the company page had no preview tags. Same visibility rule as its page.
+        $wpjobportal_companyid = wpjobportal::$_common->parseID(wpjobportal_head_request_var('wpjobportalid'));
+        if (!wpjobportal_head_may_describe('company', $wpjobportal_companyid)) {
+            return;
+        }
+        $wpjobportal_company = wpjobportaldb::get_row(wpjobportal::$_db->prepare("SELECT id, name, description, metadescription, logofilename FROM `" . wpjobportal::$_db->prefix . "wj_portal_companies` WHERE id = %d", $wpjobportal_companyid));
+        if ($wpjobportal_company) {
+            $wpjobportal_description = !empty($wpjobportal_company->metadescription) ? $wpjobportal_company->metadescription : wpjobportalphplib::wpJP_strip_tags((string) $wpjobportal_company->description);
+            $wpjobportal_share_tags($wpjobportal_company->name, $wpjobportal_description, $wpjobportal_logo_url($wpjobportal_company->id, $wpjobportal_company->logofilename));
         }
     }
 }
@@ -2222,6 +2376,27 @@ function wpjobportal_elegant_design_path() {
 function wpjobportal_elegant_design_url() {
     return (string) apply_filters('wpjobportal_elegant_design_url', defined('ELEGANTDESIGN_PLUGIN_URL') ? ELEGANTDESIGN_PLUGIN_URL : '');
 }
+
+/**
+ * Is Elegant Design chosen while Pro is too old to style this Core's pages?
+ *
+ * 2.9.4 review (11 Dec 2026): the redesigned Elegant pages are styled by Pro 1.1.3's Elegant sheet;
+ * Pro 1.1.2 and older have none of those rules. A site that updated Core before Pro - or whose
+ * licence has lapsed, so Pro gets no more updates while Core does - showed the redesigned pages
+ * half styled (the dashboards as plain text). Until Pro is updated such a site gets the standard
+ * design, which Core styles itself, and the Design page says why.
+ *
+ * @return bool
+ */
+function wpjobportal_elegant_pro_outdated() {
+    return defined('WPJOBPORTAL_PRO_VERSION') && version_compare((string) WPJOBPORTAL_PRO_VERSION, '1.1.3', '<');
+}
+add_filter('wpjobportal_elegantdesign_provided', static function ($on) {
+    return wpjobportal_elegant_pro_outdated() ? false : $on;
+}, PHP_INT_MAX);
+add_filter('wpjobportal_look_provider', static function ($look) {
+    return wpjobportal_elegant_pro_outdated() ? array() : $look;
+}, PHP_INT_MAX);
 
 function wpjobportal_checkWPJPPluginInfo($wpjobportal_slug){
 
@@ -2557,7 +2732,9 @@ function wpjobportal_employercheckLinks($wpjobportal_name) {
             }
         }
     } else {
-        if ($wpjobportal_config_array["$wpjobportal_visname"] == 1)
+        // 2.9.4 review: isset as in the branches above; there is no visitor setting for every link
+        // (e.g. employerstatboxes, asked for by the new dashboard), which raised an undefined-key warning.
+        if (isset($wpjobportal_config_array["$wpjobportal_visname"]) && $wpjobportal_config_array["$wpjobportal_visname"] == 1)
             $wpjobportal_print = true;
     }
     return $wpjobportal_print;

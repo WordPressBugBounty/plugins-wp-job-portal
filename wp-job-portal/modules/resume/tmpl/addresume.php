@@ -1,8 +1,10 @@
 <?php
 if (!defined('ABSPATH'))
     die('Restricted Access');
+// 2.9.3 board 12: Elegant = cards + side card (built in includes/classes/resumeformlayout.php) + includes/js/wpjobportal-resumeform.js.
+$wpjobportal_rf_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
 ?>
-<div class="wjportal-main-up-wrapper">
+<div class="wjportal-main-up-wrapper<?php echo $wpjobportal_rf_eleg ? ' wjportal-jobform-eleg wjportal-resumeform-eleg' : (is_admin() ? '' : ' wjportal-jobform-std wjportal-resumeform-std'); ?>">
 <?php
 wpjobportal::$wpjobportal_data['resumeid'] = isset(wpjobportal::$wpjobportal_data['resumeid']) ? wpjobportal::$wpjobportal_data['resumeid'] : '';
 echo wp_kses(WPJOBPORTALformfield::hidden('resume_temp', wpjobportal::$wpjobportal_data['resumeid']),WPJOBPORTAL_ALLOWED_TAGS);
@@ -41,7 +43,13 @@ echo wp_kses(WPJOBPORTALformfield::hidden('resume_temp', wpjobportal::$wpjobport
         <div class="wjportal-page-header">
             <?php
                if (!is_admin()) {
+                   if (true) { // 2.9.3 head in both designs (owner A, 1 Dec)
+                       WPJOBPORTALincluder::getTemplate('templates/eleg-resume-head', array('wpjobportal_rf_part' => 'open'));
+                   }
                    WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'resume','wpjobportal_layout'=>'myresume','wpjobportal_msg'=> $wpjobportal_msg));
+                   if (true) { // 2.9.3 head in both designs (owner A, 1 Dec)
+                       WPJOBPORTALincluder::getTemplate('templates/eleg-resume-head', array('wpjobportal_rf_part' => 'close'));
+                   }
                }
                 if(in_array('credits', wpjobportal::$_active_addons) && wpjobportal::$_config->getConfigValue('submission_type') ==3 && isset(wpjobportal::$_data['package'])){
                     # Package Inclder
@@ -68,6 +76,9 @@ echo wp_kses(WPJOBPORTALformfield::hidden('resume_temp', wpjobportal::$wpjobport
         ?>
     </div>
     <div id="ajax-loader" style="display:none"><img src="<?php echo esc_url(WPJOBPORTAL_PLUGIN_URL); ?>/includes/images/loading.gif"></div>
-<?php
-?>
 </div>
+<?php
+if (!is_admin()) { // both designs (board 12)
+    WPJOBPORTALincluder::getTemplate('templates/eleg-resume-script');
+}
+?>

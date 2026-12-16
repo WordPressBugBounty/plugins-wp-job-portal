@@ -7,7 +7,19 @@ if (!defined('ABSPATH'))
 */
 ?>
 
-<div class="wjportal-company-wrp">
+<div class="wjportal-company-wrp wjportal-company-wrp-has-cover">
+    <?php
+    // 2.9.3: cover banner at the top of the company card (both designs).
+    // The company's cover image when it has one, otherwise a band in the site's main colour.
+    $wpjobportal_cover_url = '';
+    if (!empty(wpjobportal::$_data[0]->id) && !empty(wpjobportal::$_data[0]->coverfilename)) {
+        $wpjobportal_cover_url = WPJOBPORTALincluder::getJSModel('company')->getCoverUrl(wpjobportal::$_data[0]->id, wpjobportal::$_data[0]->coverfilename);
+    }
+    if ($wpjobportal_cover_url != '') { ?>
+        <div class="wjportal-company-cover wjportal-company-cover-image" style="background-image: url('<?php echo esc_url($wpjobportal_cover_url); ?>');" role="img" aria-label="<?php echo esc_attr(__('Cover Image','wp-job-portal')); ?>"></div>
+    <?php } else { ?>
+        <div class="wjportal-company-cover wjportal-company-cover-band" aria-hidden="true"></div>
+    <?php } ?>
     <div class="wjportal-companyinfo-left-wrap" >
         <?php
         if (isset(wpjobportal::$_data[2]['logo'])) { ?>
@@ -25,7 +37,10 @@ if (!defined('ABSPATH'))
         <?php
 
             $wpjobportal_data = wpjobportal::$_data[0];
-            if (isset($wpjobportal_data->name) && $wpjobportal_config_array['comp_name'] == 1) {
+            if (!empty(wpjobportal::$_data['wpjp_company_h1'])) {
+                // 2.9.3 Elegant (board 3): the page heading, moved here from above the card.
+                echo wpjobportal::$_data['wpjp_company_h1']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped by templates/pagetitle.php
+            } elseif (isset($wpjobportal_data->name) && $wpjobportal_config_array['comp_name'] == 1) {
                 echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_data->name));
             }// to show tag line when company name is hidden from configuration
             if(isset(wpjobportal::$_data[2]) && isset(wpjobportal::$_data[2]['tagline']) && wpjobportal::$_data[2]['tagline'] != '' && !empty($wpjobportal_data->tagline) ){
@@ -43,10 +58,22 @@ if (!defined('ABSPATH'))
         ?>
     </div>
     <div class="wjportal-companyinfo-right-wrap" >
+        <?php
+        // 2.9.3: Elegant "View N Open Jobs" button in the company header (board 3).
+        if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && !empty(wpjobportal::$_data[0]->id)) {
+            $wpjobportal_open_count = WPJOBPORTALincluder::getJSModel('job')->countOpenJobsByCompany(wpjobportal::$_data[0]->id);
+            if ($wpjobportal_open_count > 0) { ?>
+                <a class="wjportal-company-open-jobs-btn" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'company'=>wpjobportal::$_data[0]->alias . '-' . (int) wpjobportal::$_data[0]->id))); ?>"><?php echo esc_html(sprintf(_n('View %s Open Job', 'View %s Open Jobs', $wpjobportal_open_count, 'wp-job-portal'), number_format_i18n($wpjobportal_open_count))); ?></a>
+            <?php }
+        } ?>
         <div class="wjportal-companyinfo-social-links-wrapper" >
             <?php
             // Tester report: the button box printed empty (a white box) whenever there was
             // nothing to put in it; it is now printed only when it has content.
+            // 2.9.3: the payment popup (hidden until "Show Company Contact" is pressed) is caught on its own and
+            // printed after the social links box: inside the button box it made the box print even with no
+            // button in it (an empty white box), and it took the social icons' font size.
+            $wpjobportal_popup_html = '';
             ob_start();
                 if(in_array('credits', wpjobportal::$_active_addons)){
                     if(wpjobportal::$_config->getConfigValue('submission_type') == 2){
@@ -60,7 +87,9 @@ if (!defined('ABSPATH'))
                         $wpjobportal_companyname = wpjobportal::$_data[0]->name;
                         $wpjobportal_priceCompanytlist = wpjobportal::$_common->getFancyPrice($wpjobportal_price,$wpjobportal_currencyid,array('decimal_places'=>$wpjobportal_decimals));
                         //Apply Filter's
+                        ob_start();
                         do_action('wpjobportal_addons_perlisting_payment',$wpjobportal_paymentconfig,$wpjobportal_companyid,'listingpaypalCompanyView','job_viewcompanycontact_price_perlisting','listingCompanyViewstripe','companytitle',$wpjobportal_companyname,$wpjobportal_price,$wpjobportal_currencyid,'Department',wpjobportal::wpjobportal_getPageid());
+                        $wpjobportal_popup_html = trim(ob_get_clean());
                     }
                 }
                 do_action('wpjobportal_addons_company_contact_detail',wpjobportal::$_data[0],wpjobportal::$_data['companycontactdetail']);
@@ -101,10 +130,14 @@ if (!defined('ABSPATH'))
             ?>
         </div>
     </div>
+    <?php
+    if ($wpjobportal_popup_html !== '') {
+        echo $wpjobportal_popup_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already-escaped markup from the payment hook above.
+    } ?>
 </div>
 <?php
     /**
-     * @param Middle Section 
+     * @param Middle Section
      * Company Contact Body Detail
      **/
     WPJOBPORTALincluder::getTemplate('company/views/frontend/detail',array(

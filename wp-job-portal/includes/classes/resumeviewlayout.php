@@ -189,6 +189,10 @@ class WPJOBPORTALResumeViewlayout {
                     if( ($wpjobportal_employer->employer_from_date != '' && !strstr($wpjobportal_employer->employer_from_date, '1970')) && ($wpjobportal_employer->employer_to_date != '' && !strstr($wpjobportal_employer->employer_to_date, '1970')) ){
                         $wpjobportal_value .= '<span class="wpjp-resume-employer-dates">(' . date_i18n('M Y', strtotime($wpjobportal_employer->employer_from_date)) . ' - ' . date_i18n('M Y', strtotime($wpjobportal_employer->employer_to_date)) . ')</span>';
                     }
+                    // 2.9.4 (audit F5): a current job has no end date - "Nov 2023 - Present".
+                    elseif ($wpjobportal_employer->employer_current_status == 1 && $wpjobportal_employer->employer_from_date != '' && !strstr($wpjobportal_employer->employer_from_date, '1970')) {
+                        $wpjobportal_value .= '<span class="wpjp-resume-employer-dates">(' . esc_html(date_i18n('M Y', strtotime($wpjobportal_employer->employer_from_date))) . ' - ' . esc_html__('Present', 'wp-job-portal') . ')</span>';
+                    }
                     if ($viewlayout == 0) {
                         $wpjobportal_value .= '<a class="edit" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/edit-resume.png" /></a>';
                         $wpjobportal_value .= '<a class="delete" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/delete-resume.png" /></a>';
@@ -293,7 +297,33 @@ class WPJOBPORTALResumeViewlayout {
                         $wpjobportal_value .= '<a class="edit" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/edit-resume.png" /></a>';
                         $wpjobportal_value .= '<a class="delete" href="#"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/delete-resume.png" /></a>';
                     }
-                    $wpjobportal_html .= $this->getHeadingRowForView($wpjobportal_value,$wpjobportal_themecall);
+                    // 2.9.4 §12.162 (owner B, 8 Dec 2026): Standard view - one line per address: pin + street, city, state, country (like the
+                    // Personal Information rows). The street is left out when it only repeats the city (§12.161). Map and custom fields
+                    // still print below as rows.
+                    $wpjobportal_addr_line = ($viewlayout != 0 && null == $wpjobportal_themecall && !is_admin() && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1);
+                    if ($wpjobportal_addr_line) {
+                        $wpjobportal_addr_parts = array();
+                        $wpjobportal_addr_street = trim((string) $wpjobportal_address->address);
+                        $wpjobportal_addr_city = isset($wpjobportal_address->cityname) ? trim((string) $wpjobportal_address->cityname) : '';
+                        if ($wpjobportal_addr_street !== '' && strcasecmp($wpjobportal_addr_street, $wpjobportal_addr_city) !== 0) {
+                            $wpjobportal_addr_parts[] = $wpjobportal_addr_street;
+                        }
+                        $wpjobportal_addr_fields = wpjobportal::$_data[2][2];
+                        if (isset($wpjobportal_addr_fields['address_city']) || isset($wpjobportal_addr_fields['address_state']) || isset($wpjobportal_addr_fields['address_country'])) {
+                            $wpjobportal_addr_loc = trim((string) wpjobportal::$_common->getLocationForView($wpjobportal_address->cityname, $wpjobportal_address->statename, $wpjobportal_address->countryname));
+                            if ($wpjobportal_addr_loc !== '') {
+                                $wpjobportal_addr_parts[] = $wpjobportal_addr_loc;
+                            }
+                        } elseif ($wpjobportal_addr_street !== '' && empty($wpjobportal_addr_parts)) {
+                            $wpjobportal_addr_parts[] = $wpjobportal_addr_street;
+                        }
+                        if (!empty($wpjobportal_addr_parts)) {
+                            $wpjobportal_html .= '<div class="wjportal-resume-addr-line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg><span>' . esc_html(implode(', ', $wpjobportal_addr_parts)) . '</span></div>';
+                        }
+                        $loc = 1; // the line above already holds city / state / country
+                    } else {
+                        $wpjobportal_html .= $this->getHeadingRowForView($wpjobportal_value,$wpjobportal_themecall);
+                    }
                     foreach (wpjobportal::$_data[2][2] AS $wpjobportal_field => $wpjobportal_required) {
                         switch ($wpjobportal_field) {
                             case 'address_city':
@@ -346,6 +376,7 @@ class WPJOBPORTALResumeViewlayout {
             $wpjobportal_i = 0;
             $files_html ='';
             foreach (wpjobportal::$_data[2][1] AS $wpjobportal_field => $wpjobportal_required) {
+                $this->wpjp_row_field = (string) $wpjobportal_field; // 2.9.3: row class, see getRowForView()
                 switch ($wpjobportal_field) {
                     case 'cell':
                         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true) {
@@ -403,6 +434,10 @@ class WPJOBPORTALResumeViewlayout {
                         if($wpjobportal_is_qucik_apply == 1){ // dont print this field for quick apply resume
                             break;
                         }
+                        // 2.9.4 §12.161 (owner, 8 Dec 2026): Standard - the left card already shows the job type; not twice.
+                        if ((!is_admin() && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) && !empty($wpjobportal_personal->jobtypetitle)) {
+                            break;
+                        }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
                         $wpjobportal_value = esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_data[0]['personal_section']->jobtypetitle));
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
@@ -411,8 +446,16 @@ class WPJOBPORTALResumeViewlayout {
                         if($wpjobportal_is_qucik_apply == 1){ // dont print this field for quick apply resume
                             break;
                         }
+                        // §12.161: Standard - the left card already shows the desired salary; not twice.
+                        if ((!is_admin() && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) && !empty($wpjobportal_personal->salaryfixed)) {
+                            break;
+                        }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = isset(wpjobportal::$_data[0]['personal_section']->salaryfixed) ? esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) : '';
+                        $wpjobportal_value = isset(wpjobportal::$_data[0]['personal_section']->salaryfixed) ? esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) : ''; // Security (2.9.3) + 2.9.4 merge: escaped like the other fields
+                        // 2.9.3 (board 6): on the site a plain number is shown as money ("3,500 $", currency where the site puts it).
+                        if (!is_admin() && is_numeric(trim((string) $wpjobportal_value)) && (float) $wpjobportal_value > 0) {
+                            $wpjobportal_value = esc_html(wp_strip_all_tags(wpjobportal::$_common->getSalaryRangeView(2, trim((string) $wpjobportal_value), 0, wpjobportal::$_config->getConfigValue('job_currency'))));
+                        }
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall,1);
                         break;
                     case 'keywords':
@@ -428,7 +471,7 @@ class WPJOBPORTALResumeViewlayout {
                             break;
                         }
                         $wpjobportal_text = $this->getFieldTitleByField($wpjobportal_field);
-                        $wpjobportal_value = (wpjobportal::$_data[0]['personal_section']->searchable == 1) ? esc_html(__('Yes','wp-job-portal')) : esc_html(__('No','wp-job-portal'));
+                        $wpjobportal_value = (wpjobportal::$_data[0]['personal_section']->searchable == 1) ? '<span class="wjportal-resume-yes">' . esc_html(__('Yes','wp-job-portal')) . '</span>' : esc_html(__('No','wp-job-portal')); // 2.9.3: "Yes" can be coloured (board 6)
                         $wpjobportal_html .= $this->getRowForView($wpjobportal_text, $wpjobportal_value, $wpjobportal_i,$wpjobportal_themecall);
                         break;
                     case 'resumefiles':
@@ -457,6 +500,19 @@ class WPJOBPORTALResumeViewlayout {
             // printing quick apply message
             $wpjobportal_html .= $files_html;
             if($wpjobportal_is_qucik_apply == 1){
+                // 2.9.3: answers to the Quick Apply custom fields (Field Ordering > Quick Apply), kept in the resume params.
+                $wpjobportal_qa_fields = wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(5);
+                if (is_array($wpjobportal_qa_fields)) {
+                    foreach ($wpjobportal_qa_fields as $wpjobportal_qa_field) {
+                        if ((int) $wpjobportal_qa_field->isuserfield !== 1) {
+                            continue;
+                        }
+                        $wpjobportal_array = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_qa_field->field, 11, $wpjobportal_personal->params, 'resume', $wpjobportal_personal->id);
+                        if (is_array($wpjobportal_array)) {
+                            $wpjobportal_html .= $this->getRowForView($wpjobportal_array['title'], $wpjobportal_array['value'], $wpjobportal_i, $wpjobportal_themecall);
+                        }
+                    }
+                }
                 if ($wpjobportal_i % 2 != 0) { // close the div if one field is print and the function is finished;
                     $wpjobportal_html .= '</div>'; // closing div for the more option
                 }
@@ -664,7 +720,8 @@ class WPJOBPORTALResumeViewlayout {
         if(current_user_can('manage_options') || !WPJOBPORTALincluder::renderingOverride()){ // same question as getPersonalTopSection
             if($wpjobportal_is_qucik_apply == 0){ // hide photo which is not set in case of quick apply
                 if (isset(wpjobportal::$_data[2][1]['photo'])) {
-                    $wpjobportal_html .= '<div class="wjportal-resume-image">';
+                    // 2.9.3: marks a resume without its own photo, so a design can show a tile instead of the stock picture.
+                    $wpjobportal_html .= '<div class="wjportal-resume-image' . (wpjobportal::$_data[0]['personal_section']->photo == '' ? ' is-default-photo' : '') . '">';
                     $wpjobportal_img = WPJOBPORTALincluder::getJSModel('common')->getDefaultImage('jobseeker');
                     if (wpjobportal::$_data[0]['personal_section']->photo != '') {
                         $wpjobportal_wpdir = wp_upload_dir();
@@ -678,9 +735,32 @@ class WPJOBPORTALResumeViewlayout {
                         $wpjobportal_html .= '<span class="wjpl-resume-initials" aria-hidden="true">' . esc_html($wpjobportal_ini !== '' ? $wpjobportal_ini : '?') . '</span>';
                     } else {
                         $wpjobportal_html .= '<img alt="' . esc_attr__('Resume photo', 'wp-job-portal') . '" src="' . esc_url($wpjobportal_img) . '" />';
+                        // 2.9.3 Elegant View Resume (board 6): no photo -> the person's initials in the round tile (CSS).
+                        if (wpjobportal::$_data[0]['personal_section']->photo == '' && !empty(wpjobportal::$_data['wpjp_resume_heading_html'])) {
+                            $wpjobportal_rv_ps = wpjobportal::$_data[0]['personal_section'];
+                            $wpjobportal_rv_ini = '';
+                            foreach (array('first_name', 'last_name') as $wpjobportal_rv_part) {
+                                if (!empty($wpjobportal_rv_ps->$wpjobportal_rv_part)) {
+                                    $wpjobportal_rv_ini .= function_exists('mb_substr') ? mb_strtoupper(mb_substr(trim($wpjobportal_rv_ps->$wpjobportal_rv_part), 0, 1)) : strtoupper(substr(trim($wpjobportal_rv_ps->$wpjobportal_rv_part), 0, 1));
+                                }
+                            }
+                            if ($wpjobportal_rv_ini !== '') {
+                                $wpjobportal_html .= '<span class="wjportal-resume-initials" aria-hidden="true">' . esc_html($wpjobportal_rv_ini) . '</span>';
+                            }
+                        }
                     }
                     $wpjobportal_html .= '</div>';
                 }
+            } elseif (!empty(wpjobportal::$_data['wpjp_resume_heading_html'])) {
+                // 2.9.4 Elegant View Resume: a quick apply has no photo -> the initials tile, so the hero keeps its photo column filled.
+                $wpjobportal_qa_ps = wpjobportal::$_data[0]['personal_section'];
+                $wpjobportal_qa_ini = '';
+                foreach (array('first_name', 'last_name') as $wpjobportal_qa_part) {
+                    if (!empty($wpjobportal_qa_ps->$wpjobportal_qa_part)) {
+                        $wpjobportal_qa_ini .= function_exists('mb_substr') ? mb_strtoupper(mb_substr(trim($wpjobportal_qa_ps->$wpjobportal_qa_part), 0, 1)) : strtoupper(substr(trim($wpjobportal_qa_ps->$wpjobportal_qa_part), 0, 1));
+                    }
+                }
+                $wpjobportal_html .= '<div class="wjportal-resume-image is-default-photo"><span class="wjportal-resume-initials" aria-hidden="true">' . esc_html($wpjobportal_qa_ini !== '' ? $wpjobportal_qa_ini : '?') . '</span></div>';
             }
             // only hide photo section if unpublished
         }
@@ -733,8 +813,16 @@ class WPJOBPORTALResumeViewlayout {
 
             $wpjobportal_html .= '</span>';
         }
+        // 2.9.3 Elegant View Resume (board 6): name, resume title and the pills share one text column in the top card.
+        $wpjobportal_rv_hero = !empty(wpjobportal::$_data['wpjp_resume_heading_html']);
+        if ($wpjobportal_rv_hero) {
+            $wpjobportal_html .= '<div class="wjportal-resume-hero-text">' . wpjobportal::$_data['wpjp_resume_heading_html'];
+        }
         if (isset(wpjobportal::$_data[2][1]['application_title'])) {
             $wpjobportal_html .= '<div class="wjportal-resume-title">' . esc_html(wpjobportal::$_data[0]['personal_section']->application_title) . '</div>';
+        }
+        if ($wpjobportal_rv_hero) {
+            $wpjobportal_html .= '<div class="wjportal-resume-pills">';
         }
             if (isset(wpjobportal::$_data[2][1]['jobtype'])) {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->jobtypetitle)){
@@ -749,7 +837,12 @@ class WPJOBPORTALResumeViewlayout {
 
             if (isset(wpjobportal::$_data[2][1]['salaryfixed'])) {
                 if(isset(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_section']->salaryfixed)){
-                    $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-salary"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) . '</div>';
+                    $wpjobportal_html .= '<div class="wjportal-resume-info  wjportal-resume-info-salary"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__('salary','wp-job-portal')).'" title="'.esc_attr(__('salary','wp-job-portal')).'"/>'  . (
+                        // 2.9.3 (board 6): a plain number is shown as money ("3,500 $", currency where the site puts it).
+                        (!is_admin() && is_numeric(trim((string) wpjobportal::$_data[0]['personal_section']->salaryfixed)) && (float) wpjobportal::$_data[0]['personal_section']->salaryfixed > 0)
+                            ? esc_html(wp_strip_all_tags(wpjobportal::$_common->getSalaryRangeView(2, trim((string) wpjobportal::$_data[0]['personal_section']->salaryfixed), 0, wpjobportal::$_config->getConfigValue('job_currency'))))
+                            : esc_html(wpjobportal::$_data[0]['personal_section']->salaryfixed) // Security (2.9.3): a non-number is printed as text
+                    ) . '</div>';
                 }
             }
         if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin) {
@@ -768,6 +861,26 @@ class WPJOBPORTALResumeViewlayout {
             }
         }
 
+        if ($wpjobportal_rv_hero) {
+            $wpjobportal_rv_ps = wpjobportal::$_data[0]['personal_section'];
+            if (isset(wpjobportal::$_data[2][1]['job_category']) && !empty($wpjobportal_rv_ps->categorytitle)) {
+                $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-category">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_rv_ps->categorytitle)) . '</div>';
+            }
+            if (!empty(wpjobportal::$_data[0]['address_section'][0])) {
+                $wpjobportal_rv_ad = wpjobportal::$_data[0]['address_section'][0];
+                $wpjobportal_rv_loc = (string) wpjobportal::$_common->getLocationForView($wpjobportal_rv_ad->cityname, $wpjobportal_rv_ad->statename, $wpjobportal_rv_ad->countryname);
+                if (trim(wp_strip_all_tags($wpjobportal_rv_loc)) !== '') {
+                    $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-city">' . esc_html(wp_strip_all_tags($wpjobportal_rv_loc)) . '</div>';
+                }
+            }
+            if (in_array('advanceresumebuilder', wpjobportal::$_active_addons)) {
+                $wpjobportal_rv_exp = (string) WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_rv_ps->id);
+                if (trim($wpjobportal_rv_exp) !== '') {
+                    $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-experience">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_rv_exp)) . '</div>';
+                }
+            }
+            $wpjobportal_html .= '</div></div>'; // .wjportal-resume-pills, .wjportal-resume-hero-text
+        }
         $wpjobportal_html .= '</div>'; // close for the inner section
         // only show wrapper if any of the buttons is active
         $wpjobportal_extra_actions_html = '';
@@ -779,6 +892,14 @@ class WPJOBPORTALResumeViewlayout {
                     }
                 }
 
+                // 2.9.3: Elegant "Email Candidate" (opens the viewer's mail app). Only where the email itself
+                // may be shown, never to the resume's owner, and only when the email field is published.
+                if ($owner != 1 && !is_admin() && (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin)
+                    && isset(wpjobportal::$_data[2][1]['email_address'])
+                    && is_email(wpjobportal::$_data[0]['personal_section']->email_address)
+                    && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                    $wpjobportal_extra_actions_html .= '<a class="wjportal-resume-adv-act-btn wjportal-resume-email-candidate" href="' . esc_url('mailto:' . wpjobportal::$_data[0]['personal_section']->email_address) . '">' . esc_html__('Email Candidate', 'wp-job-portal') . '</a>';
+                }
                 if (wpjobportal::$wpjobportal_data['resumecontactdetail'] == true || $adminLogin) {
                     $wpjobportal_class = '';
                     //PDF + EXCEL HOOK
@@ -817,11 +938,20 @@ class WPJOBPORTALResumeViewlayout {
         return wpjobportal::wpjobportal_getVariableValue($wpjobportal_title);
     }
 
+    // 2.9.3: the field being printed by getPersonalSection(), so its row carries a class a design can target.
+    public $wpjp_row_field = '';
+
     function getRowForView($wpjobportal_text, $wpjobportal_value, &$wpjobportal_i,$wpjobportal_themecall=null,$full=0) {
         $wpjobportal_html = '';
         // 2026-11-23 C29: in the admin, an empty value shows a muted dash instead of nothing (the site is unchanged).
         if (is_admin() && !wp_doing_ajax() && trim(wp_strip_all_tags((string) $wpjobportal_value)) === '' && strpos((string) $wpjobportal_value, '<img') === false) {
             $wpjobportal_value = '<span class="wjpl-na">&mdash;</span>';
+        }
+        // 2.9.3: on the site, a field the job seeker left blank is not shown at all
+        // (it used to print its label with nothing after it: "Cell:", "Gender:").
+        // The row counter is left alone, so the two-per-row layout stays balanced.
+        if (!is_admin() && trim(wp_strip_all_tags((string) $wpjobportal_value)) === '' && !preg_match('/<(img|a|iframe|video)\b/i', (string) $wpjobportal_value)) {
+            return '';
         }
         if(null != $wpjobportal_themecall){
             if(1!=$full){
@@ -847,8 +977,8 @@ class WPJOBPORTALResumeViewlayout {
                         </div>';
             }
         }else{
-            $wpjobportal_html .= '<div class="wjportal-custom-field wjportal-resume-sec-data">
-                        <div class="wjportal-custom-field-tit wjportal-resume-sec-data-title">' . $wpjobportal_text . ':</div>
+            $wpjobportal_html .= '<div class="wjportal-custom-field wjportal-resume-sec-data' . ($this->wpjp_row_field !== '' ? ' wjportal-resume-sec-data-' . esc_attr($this->wpjp_row_field) : '') . '">
+                        <div class="wjportal-custom-field-tit wjportal-resume-sec-data-title">' . $wpjobportal_text . (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? '<span class="wjportal-resume-colon">:</span>' : ':') . '</div>
                         <div class="wjportal-custom-field-val wjportal-resume-sec-data-value">' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_value) . '</div>
                     </div>';
         }

@@ -103,6 +103,18 @@ class WPJOBPORTALlayout {
         echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
     }
 
+    /**
+     * 2.9.4 (audit E1, owner yes 7 Dec 2026): a page address whose screen is not installed on this site (an add-on
+     * screen such as Employer Purchase History without its add-on) said nothing at all - a blank page.
+     */
+    static function getPageNotAvailable() {
+        $wpjobportal_html = '<div class="wjportal-main-up-wrapper">' . self::emptyState(array(
+            'title' => __('This Page Is Not Available', 'wp-job-portal'),
+            'description' => __('This page belongs to a feature that is not installed on this site.', 'wp-job-portal'),
+        )) . '</div>';
+        echo wp_kses($wpjobportal_html, WPJOBPORTAL_ALLOWED_TAGS);
+    }
+
     static function getSystemOffline() {
         $offline_text = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('offline_text');
         $wpjobportal_html = '
@@ -200,6 +212,26 @@ class WPJOBPORTALlayout {
     }
 
     static function setMessageFor($for, $wpjobportal_link = null, $wpjobportal_linktext = null, $return = 0) {
+        // 2.9.4 (owner, 9 Dec 2026): site pages - a signed-in user of the other role is told what the page is for and gets a
+        // button to their own dashboard. Elegant: the dashboards' notice card. Standard (owner B, 9 Dec): Standard's own
+        // "not allowed" box, with that title, one grey line and the button (it said "Go Back To Home" or had no button).
+        if (in_array((string) $for, array('2', '3', '7'), true) && !is_admin() && wpjobportal::$wpjobportal_theme_chk != 1) {
+            // The signed-in user's real role decides (some callers, e.g. Pro cover letters, send message 2 to employers).
+            $wpjobportal_u = WPJOBPORTALincluder::getObjectClass('user');
+            $wpjobportal_role = $wpjobportal_u->isjobseeker() ? 'jobseeker' : ($wpjobportal_u->isemployer() ? 'employer' : ((string) $for === '2' ? 'jobseeker' : 'employer'));
+            if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                $wpjobportal_html = WPJOBPORTALlayout::getOtherRoleNotice($wpjobportal_role);
+                if ($return == 1) {
+                    return $wpjobportal_html;
+                }
+                echo wp_kses_post($wpjobportal_html);
+                return;
+            }
+            $wpjobportal_t = WPJOBPORTALlayout::getOtherRoleTexts($wpjobportal_role);
+            $wpjobportal_description = '<span class="wjportal-error-msg-title">' . esc_html($wpjobportal_t['title']) . '</span>'
+                . '<span class="wjportal-error-msg-sub">' . esc_html($wpjobportal_t['text']) . '</span>';
+            return WPJOBPORTALlayout::getUserNotAllowed($wpjobportal_description, $wpjobportal_t['url'], esc_html($wpjobportal_t['btn']), null, $return);
+        }
         $wpjobportal_image = null;
         $wpjobportal_description = '';
         $wpjobportal_login_register_link = 0;
@@ -247,6 +279,11 @@ class WPJOBPORTALlayout {
             case '18':
                 $wpjobportal_description = esc_html(__('Addon Page Not Found','wp-job-portal'));
                 break;
+            case '20': // A company team member (recruiter) on an employer-only page (3 Dec 2026)
+                // Owner A (3 Dec): a short title and one grey line, not one long bold sentence.
+                $wpjobportal_description = '<span class="wjportal-error-msg-title">' . esc_html(__('Company Admin Only', 'wp-job-portal')) . '</span>'
+                    . '<span class="wjportal-error-msg-sub">' . esc_html(__('Jobs and companies are added by your company admin.', 'wp-job-portal')) . '</span>';
+                break;
             case '19': // Paid posting is on hold while the site switches add-ons
                 $wpjobportal_description = esc_html(__('Adding new items is temporarily unavailable. Please try again later.', 'wp-job-portal'));
                 break;
@@ -255,6 +292,40 @@ class WPJOBPORTALlayout {
         if ($return == 1) {
             return $wpjobportal_html;
         }
+    }
+
+    /* 2.9.4: the notice card for a page of the other role ($wpjobportal_role = the signed-in user's role). Icon = CSS mask
+       (this html also goes through wp_kses_post, which drops inline svg). Same classes as the dashboards' notice. */
+    static function getOtherRoleTexts($wpjobportal_role) {
+        if ($wpjobportal_role === 'jobseeker') {
+            return array(
+                'title' => __('This Page Is For Employers', 'wp-job-portal'),
+                'text' => __('You are signed in as a job seeker. Your resumes, applications and job alerts are on the Job Seeker Dashboard.', 'wp-job-portal'),
+                'btn' => __('Go To Job Seeker Dashboard', 'wp-job-portal'),
+                'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'jobseeker', 'wpjobportallt' => 'controlpanel')),
+            );
+        }
+        return array(
+            'title' => __('This Page Is For Job Seekers', 'wp-job-portal'),
+            'text' => __('You are signed in as an employer. Your jobs, applicants and company tools are on the Employer Dashboard.', 'wp-job-portal'),
+            'btn' => __('Go To Employer Dashboard', 'wp-job-portal'),
+            'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'employer', 'wpjobportallt' => 'controlpanel')),
+        );
+    }
+
+    static function getOtherRoleNotice($wpjobportal_role) {
+        $wpjobportal_t = WPJOBPORTALlayout::getOtherRoleTexts($wpjobportal_role);
+        $wpjobportal_title = $wpjobportal_t['title'];
+        $wpjobportal_text = $wpjobportal_t['text'];
+        $wpjobportal_btn = $wpjobportal_t['btn'];
+        $wpjobportal_url = $wpjobportal_t['url'];
+        return '<div class="wjportal-main-up-wrapper wjportal-listpage wjportal-cpframe-eleg wjportal-dash-page-eleg wjportal-dash-page-other wjportal-other-role-page">'
+            . '<div class="wjportal-dash-other">'
+            . '<span class="wjportal-dash-other-icon is-mask" aria-hidden="true"></span>'
+            . '<h2 class="wjportal-dash-other-title">' . esc_html($wpjobportal_title) . '</h2>'
+            . '<p class="wjportal-dash-other-text">' . esc_html($wpjobportal_text) . '</p>'
+            . '<a class="wjportal-dash-other-btn" href="' . esc_url($wpjobportal_url) . '">' . esc_html($wpjobportal_btn) . '</a>'
+            . '</div></div>';
     }
 
     static function getUserNotAllowed($wpjobportal_description, $wpjobportal_link, $wpjobportal_linktext, $wpjobportal_image, $return = 0,$wpjobportal_login_register_link = 0) {

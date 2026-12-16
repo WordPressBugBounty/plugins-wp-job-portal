@@ -30,6 +30,10 @@ class WPJOBPORTALCompanyController {
                     return;
                 case 'mycompanies':
                     try {
+                        // 3 Dec 2026 (owner A): a company's recruiter (signed in, no employer role) gets a message, not the page.
+                        if (wpjobportal::$_common->isSignedInWithoutEmployerRole()) {
+                            throw new Exception(wpjobportal::$_common->employerOnlyPageMessage());
+                        }
                         if (WPJOBPORTALincluder::getObjectClass('user')->isemployer() && $wpjobportal_empflag == 1) {
                             WPJOBPORTALincluder::getJSModel('company')->getMyCompanies($wpjobportal_uid);
                         } else {
@@ -113,6 +117,10 @@ class WPJOBPORTALCompanyController {
                     break;
                 case 'addcompany':
                     try {
+                        // 3 Dec 2026 (owner A): a company's recruiter (signed in, no employer role) gets a message, not the page.
+                        if (wpjobportal::$_common->isSignedInWithoutEmployerRole()) {
+                            throw new Exception(wpjobportal::$_common->employerOnlyPageMessage());
+                        }
                          if (WPJOBPORTALincluder::getObjectClass('user')->isemployer() && $wpjobportal_empflag == 1) {
                             $wpjobportal_id = WPJOBPORTALrequest::getVar('wpjobportalid');
                             $wpjobportal_actionname = 'company';
@@ -427,6 +435,12 @@ class WPJOBPORTALCompanyController {
         $wpjobportal_nonce = WPJOBPORTALrequest::getVar('_wpnonce');
         if (! wp_verify_nonce( $wpjobportal_nonce, 'wpjobportal_company_nonce') ) {
              die( 'Security check Failed' );
+        }
+        // 3 Dec 2026 (owner A): a signed-in user without the employer role (a company's recruiter) cannot save here.
+        if (wpjobportal::$_common->isSignedInWithoutEmployerRole()) {
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('Jobs and companies are added by your company admin.', 'wp-job-portal')), 'error', $this->_msgkey);
+            wp_safe_redirect(esc_url_raw(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'employer', 'wpjobportallt'=>'controlpanel'))));
+            die();
         }
         try{
             //requesting parameters

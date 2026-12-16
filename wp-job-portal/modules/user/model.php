@@ -311,7 +311,7 @@ class WPJOBPORTALUserModel {
             $wpjobportal_data = wpjobportaldb::get_var($query);
         }elseif($wpjobportal_roleid == 2){
             $query = 'SELECT  resume.application_title AS application_title, CONCAT(resume.first_name," ",resume.last_name) AS name
-                    FROM ' . wpjobportal::$_db->prefix . 'wj_portal_resume AS resume WHERE resume.uid = ' . (int) ($wpjobportal_uid);
+                    FROM ' . wpjobportal::$_db->prefix . 'wj_portal_resume AS resume WHERE resume.uid = ' . (int) ($wpjobportal_uid) . ' AND (resume.quick_apply IS NULL OR resume.quick_apply <> 1) ORDER BY resume.id ASC';// 2.9.4 (audit F2)
             $wpjobportal_label = __('Resume', 'wp-job-portal');
             $wpjobportal_data_row = wpjobportaldb::get_row($query);
             if(!empty($wpjobportal_data_row)){ // to handle the case of user application title field is not published.
@@ -686,7 +686,7 @@ class WPJOBPORTALUserModel {
 
         if ($wpjobportal_roleid == 2) { // seeker
             $query = "SELECT
-                    (SELECT COUNT(resume.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume WHERE resume.uid = " . (int) ($wpjobportal_uid)." )
+                    (SELECT COUNT(resume.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume WHERE resume.uid = " . (int) ($wpjobportal_uid)." AND (resume.quick_apply IS NULL OR resume.quick_apply <> 1) )
 
                 AS total
             ";
@@ -966,7 +966,7 @@ class WPJOBPORTALUserModel {
                 wpjobportal::$_data['jobapply'] = wpjobportal::$_db->get_var($query);
             }elseif(wpjobportal::$_data[0]->roleid == 2){
                 //jobseeker
-                $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid=" . (int) ($wpjobportal_id);
+                $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid=" . (int) ($wpjobportal_id)." AND (quick_apply IS NULL OR quick_apply <> 1)";// 2.9.4 (audit F2)
                 wpjobportal::$_data['resume'] = wpjobportal::$_db->get_var($query); // 2026-11-20: was $wpjobportal_data (undeclared), so the count never showed
 
                 $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply`  WHERE uid=" . (int) ($wpjobportal_id);

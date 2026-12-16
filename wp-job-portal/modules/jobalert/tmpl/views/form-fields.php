@@ -13,6 +13,17 @@ if (!isset($wpjobportal_fields)) {
     $wpjobportal_fields = wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(6);
 }
 
+// 2.9.4 (owner, 11 Dec 2026): a custom Date field needs the calendar, as on the quick apply form (quickapply/tmpl/form-fields.php);
+// the job alert page never loaded it, so the field did nothing on click.
+foreach ($wpjobportal_fields as $wpjobportal_ja_datefield) {
+    if (isset($wpjobportal_ja_datefield->userfieldtype) && $wpjobportal_ja_datefield->userfieldtype == 'date') {
+        wp_enqueue_script('jquery-ui-datepicker');
+        wp_enqueue_style('jquery-ui-css', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/jquery-ui-smoothness.css', array(), wpjobportal_asset_version('includes/css/jquery-ui-smoothness.css'));
+        wp_add_inline_script('jquery-ui-datepicker', "jQuery(function($){ $('input.custom_date').not('.hasDatepicker').datepicker({dateFormat: '" . esc_js(WPJOBPORTALincluder::getJSModel('common')->getCalendarDateFormat()) . "'}); });");
+        break;
+    }
+}
+
 // Fetch default info for logged in Job Seeker
 if(WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()){
     $wpjobportal_jobinfo = WPJOBPORTALincluder::getObjectClass('user')->getEmployerProfile();
@@ -69,7 +80,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
 
         case 'city':
             // CORRECTED: wpjobportal-form-input-field -> wjportal-form-input-field
-            $wpjobportal_content = WPJOBPORTALformfield::text('city', isset($wpjobportal_jobalert->city) ? $wpjobportal_jobalert->city : '', array('class' => 'inputbox wjportal-form-input-field wpjobportal-job-form-city-field', 'id' => 'city', 'data-validation' => $wpjobportal_field->validation));
+            $wpjobportal_content = WPJOBPORTALformfield::text('city', isset($wpjobportal_jobalert->city) ? $wpjobportal_jobalert->city : '', array('class' => 'inputbox wjportal-form-input-field wpjobportal-job-form-city-field', 'id' => 'city', 'data-validation' => $wpjobportal_field->validation, 'placeholder'=> wpjobportal::wpjobportal_getVariableValue($wpjobportal_field->placeholder)));
             break;
 
         case 'zipcode':

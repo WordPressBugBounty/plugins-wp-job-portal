@@ -52,6 +52,66 @@ class WPJOBPORTAL_Migration_Service {
     }
 
     /** Run pending local migrations on the first privileged request after update. */
+    /**
+     * 2.9.4 (9 Dec 2026, owner yes): the columns this build needs, added where they are missing.
+     *
+     * An upgrade runs only the .sql files newer than the version the database already has. A site that
+     * installed an earlier 2.9.4 test build was marked 2.9.4 before later columns were added to 294.sql,
+     * so those never reached it, and applying for a job failed there ("Unknown column 'params'").
+     *
+     * Checked once per build, on every kind of request (that failure is on the front end), with the same
+     * "only if missing" change as 294.sql. A missing table is left to repairMissingTables(), which creates
+     * it with these columns.
+     *
+     * 2.9.4 review: also for a database still below 2.9.4. After an automatic update the new code is live but
+     * 294.sql only runs on the next admin visit, and until then every application and job alert failed on
+     * the missing column. 294.sql's own guards skip what is already there.
+     */
+    const BUILD_COLUMNS_OPTION = 'wpjobportal_build_columns_checked';
+
+    public static function ensure_build_columns() {
+        if (!class_exists('wpjobportal') || absint(wpjobportal::$_currentversion) < 294) {
+            return;
+        }
+        // table => array(column, definition): the same definitions as 294.sql and activation.php.
+        $columns = array(
+            'wj_portal_jobapply' => array('params', 'LONGTEXT NULL DEFAULT NULL'),
+            'wj_portal_jobalertsetting' => array('params', 'LONGTEXT NULL DEFAULT NULL'),
+            'wj_portal_companies' => array('coverfilename', 'VARCHAR(255) NULL DEFAULT NULL'),
+        );
+        $signature = wpjobportal::$_currentversion . ':' . md5(wp_json_encode($columns));
+        if ((string) get_option(self::BUILD_COLUMNS_OPTION, '') === $signature) {
+            return;
+        }
+        // After a failed ALTER (no privilege, timeout), wait an hour instead of retrying on every request.
+        if (get_transient(self::BUILD_COLUMNS_OPTION . '_retry')) {
+            return;
+        }
+        self::with_lock(self::COMPONENT . '_columns', function () use ($columns, $signature) {
+            global $wpdb;
+            $done = true;
+            foreach ($columns as $table => $column) {
+                $name = $wpdb->prefix . $table;
+                if (wpjobportaldb_direct::get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($name))) !== $name) {
+                    continue;
+                }
+                if (wpjobportaldb_direct::get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $name, $column[0]))) {
+                    continue;
+                }
+                // Identifiers come from the fixed list above, not from input.
+                if (wpjobportaldb_direct::query('ALTER TABLE `' . esc_sql($name) . '` ADD `' . esc_sql($column[0]) . '` ' . $column[1]) === false) {
+                    $done = false;
+                }
+            }
+            if ($done) {
+                // Autoloaded: it is read on every request.
+                update_option(self::BUILD_COLUMNS_OPTION, $signature, true);
+            } else {
+                set_transient(self::BUILD_COLUMNS_OPTION . '_retry', 1, HOUR_IN_SECONDS);
+            }
+        });
+    }
+
     public static function maybe_run_current() {
         if (!is_admin() || !current_user_can('wpjobportal') || !class_exists('wpjobportal')) {
             return;

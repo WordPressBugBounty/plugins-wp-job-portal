@@ -47,7 +47,8 @@ $wpjobportal_content = WPJOBPORTALformfield::prepareAccessibleContent(
 );
 $wpjobportal_control_id = WPJOBPORTALformfield::getFirstControlId($wpjobportal_content);
 ?>
-<div class="wjportal-form-row wpjp-ds-field <?php echo esc_attr($wpjobportal_visibleclass);?>">
+<?php // 2.9.3 (job form board 10c): the field key as a class and data attribute, so a design can lay rows out by field. ?>
+<div class="wjportal-form-row wpjp-ds-field<?php echo $wpjobportal_field_key !== '' ? ' wjportal-form-row-' . esc_attr($wpjobportal_field_key) : ''; ?> <?php echo esc_attr($wpjobportal_visibleclass);?>"<?php echo $wpjobportal_field_key !== '' ? ' data-wpjp-field="' . esc_attr($wpjobportal_field_key) . '"' : ''; ?><?php echo (isset($wpjobportal_field->isuserfield) && (int) $wpjobportal_field->isuserfield === 1) ? ' data-wpjp-userfield="' . esc_attr(isset($wpjobportal_field->userfieldtype) ? $wpjobportal_field->userfieldtype : '') . '"' : ''; ?>>
     <?php if ('' !== $wpjobportal_control_id) : ?>
     <label class="wjportal-form-title wpjp-ds-label" id="<?php echo esc_attr($wpjobportal_label_id); ?>" for="<?php echo esc_attr($wpjobportal_control_id); ?>">
     <?php else : ?>

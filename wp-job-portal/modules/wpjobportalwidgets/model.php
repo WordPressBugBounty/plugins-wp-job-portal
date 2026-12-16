@@ -1507,7 +1507,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
         }
         if ($wpjobportal_address == 1) {
             $title = esc_html(__('City', 'wp-job-portal'));
-            $wpjobportal_value = WPJOBPORTALformfield::text('city', isset(wpjobportal::$_data[0]['filter']->city) ? wpjobportal::$_data[0]['filter']->city : '', array('class' => 'inputbox wjportal-form-input-field'));
+            $wpjobportal_value = WPJOBPORTALformfield::text('city', isset(wpjobportal::$_data[0]['filter']->city) ? wpjobportal::$_data[0]['filter']->city : '', array('class' => 'inputbox wjportal-form-input-field wpjobportal-job-search-block-city-field'));
             $wpjobportal_html .= '<div class="wjportal-form-row" ' . esc_attr($wpjobportal_style) . '>
                 <div class="wjportal-form-title">' . esc_html($title) . '</div>
                 <div class="wjportal-form-value">' . wp_kses($wpjobportal_value,WPJOBPORTAL_ALLOWED_TAGS) . '</div>
@@ -1532,10 +1532,13 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 ';
             wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
             wp_enqueue_script( 'wpjobportal-inline-handle' );
+            // 2.9.4 (12 Dec): the City set-up has a name and a field of its own. As getTokenInput() on
+            // #city it was replaced by the job list's function of the same name when both were on one
+            // page, and this City field got no suggestions.
             $wpjobportal_inline_js_script = '
-                function getTokenInput() {
+                function getTokenInputJobSearchBlock() {
                     var cityArray = "' . esc_url_raw(admin_url("admin.php?page=wpjobportal_city&action=wpjobportaltask&task=getaddressdatabycityname")) . '";
-                    jQuery("#city").tokenInput(cityArray, {
+                    jQuery(".wpjobportal-job-search-block-city-field").tokenInput(cityArray, {
                         theme: "wpjobportal",
                         preventDuplicates: true,
                         hintText: "' . esc_html(__('Type In A Search Term', 'wp-job-portal')) . '",
@@ -1544,7 +1547,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                     });
                 }
                 jQuery(document).ready(function(){
-                    getTokenInput();
+                    getTokenInputJobSearchBlock();
                 });
                 jQuery(document).on("change", "#salarytype", function(){
                     var salarytype = jQuery(this).val();

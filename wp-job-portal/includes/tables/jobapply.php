@@ -23,6 +23,7 @@ class WPJOBPORTALjobapplyTable extends WPJOBPORTALtable {
     public $socialapplied = '';
     public $apply_message = '';
     public $quick_apply = '';
+    public $params = null; // 2.9.4 (audit J1): answers to the Quick Apply custom fields when applying with an own resume
     public function check() {
         if ($this->jobid == '') {
             return false;

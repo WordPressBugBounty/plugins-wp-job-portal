@@ -112,6 +112,11 @@
             var settings = $.extend({}, DEFAULT_SETTINGS, options || {});
 
             return this.each(function () {
+                // 2.9.4 (12 Dec): set a field up once. Every search form on a page prints its own
+                // set-up for all the City fields it can see, and each call stacked another box.
+                if ($(this).data("tokenInputObject")) {
+                    return;
+                }
                 $(this).data("tokenInputObject", new $.TokenList(this, url_or_data_or_function, settings));
             });
         },
@@ -196,6 +201,21 @@
         // Keep track of the timeout, old vals
         var timeout;
         var input_val;
+
+        // 2.9.4 (12 Dec): the field's own placeholder - often its only label - shows in the box
+        // while nothing is chosen; the box used to drop it. A placeholder a page sets on the box
+        // later (the job list's "City Name") is the one kept and brought back.
+        var placeholder_text = $(input).attr("placeholder") || "";
+        function update_placeholder() {
+            if (token_count > 0) {
+                if (input_box.attr("placeholder")) {
+                    placeholder_text = input_box.attr("placeholder");
+                    input_box.attr("placeholder", "");
+                }
+            } else if (placeholder_text !== "") {
+                input_box.attr("placeholder", placeholder_text);
+            }
+        }
 
         // Create a new text input an attach keyup events
         var input_box = $("<input type=\"text\"  autocomplete=\"off\">")
@@ -391,6 +411,7 @@
                 checkTokenLimit();
             });
         }
+        update_placeholder();
 
         // Initialization is done
         if ($.isFunction(settings.onReady)) {
@@ -495,6 +516,7 @@
             update_hidden_input(saved_tokens, hidden_input);
 
             token_count += 1;
+            update_placeholder();
 
             // Check the token limit
             if (settings.tokenLimit !== null && token_count >= settings.tokenLimit) {
@@ -620,6 +642,7 @@
             update_hidden_input(saved_tokens, hidden_input);
 
             token_count -= 1;
+            update_placeholder();
 
             if (settings.tokenLimit !== null) {
                 input_box

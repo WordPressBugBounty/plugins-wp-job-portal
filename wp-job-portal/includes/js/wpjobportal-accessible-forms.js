@@ -161,6 +161,10 @@
         setAttr(value, 'aria-labelledby', title.id);
 
         controls.forEach(function (control, index) {
+            // 2.9.3: a control that carries its own label/help (e.g. company Cover Image inside the Logo row) keeps them.
+            if (control.classList.contains('wpjp-own-label')) {
+                return;
+            }
             if (!control.id) {
                 control.id = uniqueId('wpjp-form-control-');
             }
@@ -600,7 +604,8 @@
      * Chosen, and what was left was a 26px-wide control in a row that had
      * collapsed to nothing. One decision, taken in one place.
      */
-    var searchableFrom = '(min-width: 783px)';
+    // 2.9.4 (owner, 7 Dec 2026): wide screens, or any width with a mouse; the stylesheet keeps native selects for touch phones.
+    var searchableFrom = '(min-width: 783px), (hover: hover) and (pointer: fine)';
 
     function enhanceLongSelects(root) {
         var $ = window.jQuery;

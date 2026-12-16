@@ -192,17 +192,10 @@
         font-size: 16px;
     }
 
-    /* Native selects are more reliable than legacy Chosen controls on phones. */
+    /* 2.9.4 (owner, 7 Dec 2026): a narrow window with a mouse keeps the Chosen
+       picker, as wide; it fills the row instead of keeping the width it was built at. */
     :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select.wpjp-ds-control + .chosen-container {
-        display: none !important;
-    }
-
-    :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select.wpjp-ds-control {
-        position: static !important;
-        display: block !important;
         width: 100% !important;
-        height: auto !important;
-        clip: auto !important;
     }
 
     /* And the row it sits in, or "width: 100%" is 100% of a box that
@@ -225,6 +218,23 @@
 
     .ui-datepicker {
         max-width: calc(100vw - 1.5rem);
+    }
+}
+
+/* Native selects are more reliable than legacy Chosen controls on phones.
+   2.9.4 (owner, 7 Dec 2026): touch screens only (a real phone opens its own picker);
+   a narrow desktop window keeps Chosen - see the 782px block above. */
+@media (max-width: 782px) and (hover: none) and (pointer: coarse) {
+    :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select.wpjp-ds-control + .chosen-container {
+        display: none !important;
+    }
+
+    :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select.wpjp-ds-control {
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        clip: auto !important;
     }
 }
 

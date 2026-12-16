@@ -153,3 +153,232 @@ div#wpjobportaladmin-wrapper .color_wrp:has(.wpjp-ed-choice:focus-visible) {bord
    wraps under the title - with a gap rather than touching it. */
 div#wpjobportaladmin-wrapper .wpjp-theme-group-title-actions {display: flex;flex-wrap: wrap;align-items: center;gap: 10px 12px;}
 div#wpjobportaladmin-wrapper .wpjp-theme-group-title-actions .wpjp-font-size-reset {margin-inline-start: 0;}
+
+/* 2.9.3 (admin design audit, Design page): one control height (40px) and one control radius (8px),
+   as on the other admin screens. The old 2.7 rules made these 55px inside a 69px, 20px-radius box. */
+div#wpjobportaladmin-wrapper #theme_heading span.color_wrp { min-height: 0 !important; padding: 0 !important; border-radius: 8px !important; }
+div#wpjobportaladmin-wrapper #theme_heading span.color_wrp input[type="text"],
+div#wpjobportaladmin-wrapper #theme_heading span.color_wrp input[type="number"],
+div#wpjobportaladmin-wrapper #theme_heading select.wpjp-ed-field,
+div#wpjobportaladmin-wrapper #theme_heading #wpjpResetElegant,
+div#wpjobportaladmin-wrapper #theme_heading #wpjpResetFontSizes {
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+}
+div#wpjobportaladmin-wrapper #theme_heading #wpjpResetElegant,
+div#wpjobportaladmin-wrapper #theme_heading #wpjpResetFontSizes { display: inline-flex !important; align-items: center; padding-block: 0 !important; line-height: 1.2 !important; }
+/* Preview: the note shown when the site has no published job yet. */
+.wpjp-preview-sample-note { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #fff8e5; color: #6b4e00; font-size: 13px; }
+.wpjp-preview-titles .wpjp-preview-unsaved { font-style: normal; color: #b45309; }
+
+/* ==========================================================================
+   2.9.3 Design page (mockup "Design Page Mockup", 26 Nov 2026): settings in tabs beside a preview
+   of fixed sample jobs. Scoped to the new classes; !important only where the 2.7 rules above win.
+   ========================================================================== */
+div#wpjobportaladmin-wrapper .wpjobportal-admin-themepge-wrapper { background: transparent; box-shadow: none; gap: 20px; align-items: flex-start; }
+div#wpjobportaladmin-wrapper #theme_heading.wpjp-dp-settings { flex: 1 1 380px; max-width: none; /* 2.9.4 (owner 1A, 10 Dec 2026): was 460px - alone on its row (Preview below, ~1100-1500px) it now fills the row; beside the Preview it stays ~380px (Preview grows 999:1) */ width: auto; min-width: 0; padding: 0; overflow: visible; background: #fff; border: 1px solid #dcdcde; border-radius: 12px; box-sizing: border-box; }
+.wpjp-dp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 0; }
+.wpjp-dp-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: #1d2327; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-dp-reset { height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border-radius: 8px !important; font-size: 12px !important; line-height: 1 !important; display: inline-flex !important; align-items: center; }
+.wpjp-dp-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 12px 18px 0; border-bottom: 1px solid #dcdcde; }
+.wpjp-dp-tab { height: 40px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; font-size: 13px; font-weight: 500; color: #646970; cursor: pointer; white-space: nowrap; }
+.wpjp-dp-tab:hover { color: #1d2327; }
+.wpjp-dp-tab[aria-selected="true"] { color: var(--wjp-color-primary, #4f46e5); font-weight: 600; border-bottom-color: var(--wjp-color-primary, #4f46e5); }
+.wpjp-dp-tab:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: -2px; }
+.wpjp-dp-panel { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.wpjp-dp-panel[hidden] { display: none !important; }
+div#wpjobportaladmin-wrapper #theme_heading #adminForm { background: transparent; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.wpjp-dp-standard { display: flex; flex-direction: column; gap: 16px; }
+/* One setting per row: label and hint on the left, control on the right. */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion { display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 12px; row-gap: 2px; align-items: center; width: auto !important; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion > .color_title { grid-column: 1; grid-row: 1; margin: 0; font-size: 13px; font-weight: 600; color: #1d2327; text-transform: none; letter-spacing: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion > .wpjp-color-hint { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px; color: #646970; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion > .color_wrp { grid-column: 2; grid-row: 1 / span 2; overflow: visible; background: transparent; border: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion > .wpjp-contrast { grid-column: 1 / -1; margin-top: 4px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_wrp .iris-picker { position: absolute !important; top: 46px; right: 0; z-index: 30; margin: 0 !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+div#wpjobportaladmin-wrapper #theme_heading .color_wrp input[type="text"],
+div#wpjobportaladmin-wrapper #theme_heading .color_wrp input[type="number"],
+div#wpjobportaladmin-wrapper #theme_heading .color_wrp select { width: 100% !important; border: 1px solid #8c8f94 !important; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-theme-group-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; color: #1d2327; }
+.wpjp-dp-new { display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: 999px; background: #00a32a; color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase; vertical-align: middle; letter-spacing: .02em; }
+.wpjp-contrast { font-size: 12px; font-weight: 600; color: #00703c; }
+.wpjp-contrast.is-bad { color: #b32d2e; }
+/* Presets tab */
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 18px; background: transparent; border: 0; border-radius: 0; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel[hidden] { display: none !important; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .wpjp-preset-hint { grid-column: 1 / -1; margin: 0; font-size: 13px; color: #646970; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .theme_platte { width: auto; min-width: 0; height: 48px; border-radius: 8px; }
+/* Save + tip */
+.wpjp-dp-foot { display: flex; flex-direction: column; gap: 10px; padding: 0 18px 18px; }
+.wpjp-dp-foot .wpjobportal-sugestion-alert { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fcf9e8; color: #6b4e00; font-size: 12px; }
+div#wpjobportaladmin-wrapper .wpjp-dp-foot #saveColors { display: flex !important; align-items: center; justify-content: center; width: 100%; height: 40px !important; min-height: 40px; margin: 0; border-radius: 8px !important; box-sizing: border-box; }
+/* Preview column */
+div#wpjobportaladmin-wrapper div.js_effect_preview.wpjp-dp-preview { flex: 999 1 520px; width: auto; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid #dcdcde; border-radius: 12px; position: sticky; top: 46px; box-sizing: border-box; }
+.wpjp-dp-preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.wpjp-dp-preview .wpjp-preview-titles { display: flex; flex-direction: column; gap: 2px; font-size: 15px; font-weight: 600; color: #1d2327; }
+.wpjp-dp-preview .wpjp-preview-titles small { font-size: 12px; font-weight: 400; color: #646970; }
+.wpjp-dp-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.wpjp-dp-seg { display: inline-flex; border: 1px solid #dcdcde; border-radius: 8px; overflow: hidden; }
+.wpjp-dp-seg button { height: 32px; padding: 0 12px; border: 0; background: #fff; color: #3c434a; font-size: 12px; cursor: pointer; }
+.wpjp-dp-seg button + button { border-left: 1px solid #dcdcde; }
+.wpjp-dp-seg button[aria-pressed="true"] { background: #1d2327; color: #fff; font-weight: 600; }
+.wpjp-pv-stage { display: flex; justify-content: center; padding: 20px; border-radius: 10px; background: #f0f0f1; }
+.wpjp-pv { width: 100%; max-width: 760px; box-sizing: border-box; padding: 20px; border-radius: 10px; background: var(--pv-page, #f6f7fb); color: var(--pv-text, #4d5566); font-family: var(--pv-font, inherit); font-size: var(--pv-body, 16px); line-height: 1.45; }
+.wpjp-pv[data-wpjp-device="phone"] { max-width: 380px; border: 8px solid #1d2327; border-radius: 28px; padding: 14px; }
+.wpjp-pv-view { display: flex; flex-direction: column; gap: var(--pv-gap, 16px); }
+.wpjp-pv-view[hidden] { display: none; }
+.wpjp-pv-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.wpjp-pv-h1 { font-size: var(--pv-h1, 36px); font-weight: 700; line-height: 1.15; color: var(--pv-heading, #12172b); }
+.wpjp-pv-card { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--pv-gap-sm, 12px); padding: var(--pv-gap, 16px); background: var(--pv-card, #fff); border: 1px solid var(--pv-border, #e3e6ee); border-radius: var(--pv-radius, 14px); box-shadow: var(--pv-shadow, none); }
+.wpjp-pv-logo { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; border-radius: var(--pv-radius-sm, 10px); background: var(--pv-primary, #2f6fc4); color: #fff; font-size: 14px; font-weight: 700; }
+.wpjp-pv-main { flex: 999 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.wpjp-pv-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wpjp-pv-title { font-size: var(--pv-title, 20px); font-weight: 600; line-height: 1.2; color: var(--pv-heading, #12172b); }
+.wpjp-pv-badge { padding: 3px 8px; border-radius: 999px; background: #eef3fb; color: var(--pv-primary, #2f6fc4); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.wpjp-pv-badge.is-ok { background: #e9f6ee; color: #16803c; text-transform: none; letter-spacing: 0; }
+.wpjp-pv-company { font-size: 13px; font-weight: 600; color: var(--pv-primary, #2f6fc4); }
+.wpjp-pv-meta { font-size: 13px; color: var(--pv-text, #4d5566); }
+.wpjp-pv-side { flex: 1 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.wpjp-pv-type { padding: 4px 10px; border-radius: 999px; background: #e6f4fb; color: #0b6b9a; font-size: 12px; font-weight: 700; }
+.wpjp-pv-salary { font-size: 14px; font-weight: 700; color: var(--pv-heading, #12172b); }
+.wpjp-pv-actions { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: var(--pv-gap-sm, 12px); border-top: 1px solid var(--pv-border, #e3e6ee); }
+.wpjp-pv-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--pv-radius-sm, 10px); background: var(--pv-primary, #2f6fc4); color: #fff; font-size: 13px; font-weight: 600; }
+.wpjp-pv-btn.is-ghost { background: transparent; color: var(--pv-heading, #12172b); border: 1px solid var(--pv-border, #e3e6ee); box-sizing: border-box; }
+.wpjp-pv-ago { margin-left: auto; font-size: 12px; color: var(--pv-text, #4d5566); }
+@media (max-width: 1100px) {
+    div#wpjobportaladmin-wrapper #theme_heading.wpjp-dp-settings { max-width: none; flex-basis: 100%; }
+    div#wpjobportaladmin-wrapper div.js_effect_preview.wpjp-dp-preview { position: static; flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+    div#wpjobportaladmin-wrapper #theme_heading .color_portion { grid-template-columns: minmax(0, 1fr) 120px; }
+    .wpjp-pv-stage { padding: 10px; }
+}
+
+/* ==========================================================================
+   2.9.3 Design page — match the "Design Page Mockup" (owner, 27 Nov 2026)
+   ========================================================================== */
+/* Presets tab: white buttons with a colour dot (the full-colour tiles hid the name, "Midnight Mode" was black on black). */
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .theme_platte { height: 44px; padding: 0; border: 1px solid #dcdcde; border-radius: 8px; background: #fff; box-shadow: none; overflow: visible; transform: none; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .theme_platte:hover { border-color: #8c8f94; box-shadow: none; transform: none; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .theme_platte.is-picked { border-color: var(--wjp-color-primary, #4f46e5); box-shadow: 0 0 0 1px var(--wjp-color-primary, #4f46e5); }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .color_wrapper { position: relative; display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 12px; box-sizing: border-box; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel .color_wrapper .color { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel a.set_theme { position: static; width: auto; height: auto; flex: 1 1 auto; justify-content: flex-start; color: #1d2327; font-size: 13px; font-weight: 500; text-decoration: none; text-align: start; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel a.set_theme::after { content: ""; position: absolute; inset: 0; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel a.set_theme:hover { color: #1d2327; }
+div#wpjobportaladmin-wrapper .js_themes_presets.wpjp-dp-panel a.set_theme:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: 2px; box-shadow: none; }
+
+/* Colors tab: quick preset circles, then one row per colour: swatch | name, help, contrast | hex box. */
+.wpjp-quick-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wpjp-quick-preset { width: 24px; height: 24px; padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #c3c4c7; cursor: pointer; }
+.wpjp-quick-preset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--wjp-color-primary, #4f46e5); }
+.wpjp-quick-preset:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: 2px; }
+.wpjp-quick-presets-label { margin-inline-start: 4px; font-size: 12px; color: #646970; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color { display: grid; grid-template-columns: 40px minmax(0, 1fr) 104px; column-gap: 10px; row-gap: 1px; align-items: center; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .wpjp-swatch { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: 40px; height: 40px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 8px; cursor: pointer; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .wpjp-swatch:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: 2px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .color_title { grid-column: 2; grid-row: 1; margin: 0; font-size: 13px; font-weight: 600; color: #1d2327; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .color_title label { font: inherit; color: inherit; cursor: default; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .wpjp-color-hint { grid-column: 2; grid-row: 2; margin: 0; font-size: 12px; color: #646970; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .wpjp-contrast { grid-column: 2; grid-row: 3; margin: 0; font-size: 11px; line-height: 1.3; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .color_wrp { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-color > .color_wrp input[type="text"] { height: 36px !important; min-height: 36px !important; padding: 0 10px !important; border: 1px solid #8c8f94 !important; border-radius: 8px !important; background: #fff !important; color: #1d2327 !important; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: 13px !important; }
+
+/* Text tab: name · hint on one line, a slider, and the px box. */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size { display: grid; grid-template-columns: minmax(0, 1fr) 90px; column-gap: 10px; row-gap: 6px; align-items: center; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_title { grid-column: 1; grid-row: 1; margin: 0; font-size: 13px; font-weight: 600; color: #1d2327; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_title label { font: inherit; color: inherit; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size .wpjp-size-hint { font-weight: 400; color: #646970; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .wpjp-size-range { grid-column: 1; grid-row: 2; width: 100%; margin: 0; accent-color: var(--wjp-color-primary, #4f46e5); }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Style tab: segmented buttons (the select under each stays in the form, hidden). */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-choice { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-choice > .color_title { margin: 0; font-size: 13px; font-weight: 600; color: #1d2327; }
+.wpjp-seg-choice { display: flex; border: 1px solid #c3c4c7; border-radius: 8px; overflow: hidden; }
+.wpjp-seg-choice button { flex: 1 1 0; height: 36px; padding: 0 10px; border: 0; background: #fff; color: #3c434a; font-size: 13px; cursor: pointer; }
+.wpjp-seg-choice button + button { border-inline-start: 1px solid #c3c4c7; }
+.wpjp-seg-choice button[aria-pressed="true"] { background: var(--wjp-color-primary, #4f46e5); color: #fff; font-weight: 600; }
+.wpjp-seg-choice button:focus-visible { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: -2px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-choice > .wpjp-seg-select { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; margin: -1px !important; padding: 0 !important; border: 0 !important; }
+
+/* Save: no button in the panel; the bar below appears once something changes. */
+.wpjp-dp-foot { padding-top: 0; }
+#wpjobportaladmin-wrapper.wjpl-page #wpjpUnsavedBar { gap: 14px; padding: 10px 12px 10px 16px; border-radius: 10px; background: #1d2327; color: #fff; font-size: 13px; }
+#wpjobportaladmin-wrapper.wjpl-page #wpjpUnsavedBar a.wjpl-btn { height: auto; min-height: 0; padding: 0; border: 0; background: transparent; color: #c3c4c7; font-weight: 400; text-decoration: underline; box-shadow: none; }
+#wpjobportaladmin-wrapper.wjpl-page #wpjpUnsavedBar a.wjpl-btn:hover, #wpjobportaladmin-wrapper.wjpl-page #wpjpUnsavedBar a.wjpl-btn:focus-visible { color: #fff; }
+#wpjobportaladmin-wrapper.wjpl-page #wpjpUnsavedBar .wjpl-btn-pri { height: 36px; padding: 0 16px; border-radius: 8px; }
+div#wpjobportaladmin-wrapper.wjpl-page .js_themes_presets.wpjp-dp-panel .theme_platte a.set_theme { color: #1d2327 !important; text-shadow: none !important; background: transparent !important; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-choice { align-items: stretch !important; text-align: start !important; width: 100%; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-choice > .color_title { text-align: start; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-seg-choice { width: 100%; box-sizing: border-box; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-seg-choice button { white-space: nowrap; min-width: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-dp-size-tools { display: flex; justify-content: flex-end; margin: 0; padding: 0; border: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .wpjp-dp-size-tools .wpjp-font-size-reset { height: 32px !important; min-height: 32px !important; padding: 0 10px !important; border-radius: 8px !important; font-size: 12px !important; line-height: 1 !important; }
+/* Picked preset: one 2px frame on the tile; no outline ring, no box around the name. */
+div#wpjobportaladmin-wrapper.wjpl-page .js_themes_presets.wpjp-dp-panel .theme_platte.is-picked { outline: 0 !important; box-shadow: none !important; border: 2px solid var(--wjp-color-primary, #4f46e5) !important; }
+div#wpjobportaladmin-wrapper.wjpl-page .js_themes_presets.wpjp-dp-panel .theme_platte.is-picked .color_wrapper { padding: 0 11px; }
+div#wpjobportaladmin-wrapper.wjpl-page .js_themes_presets.wpjp-dp-panel .theme_platte a.set_theme:focus { outline: 0 !important; box-shadow: none !important; }
+div#wpjobportaladmin-wrapper.wjpl-page .js_themes_presets.wpjp-dp-panel .theme_platte a.set_theme:focus-visible::after { outline: 2px solid var(--wjp-color-primary, #4f46e5); outline-offset: 3px; border-radius: 8px; }
+
+/* 2.9.3 preview: each design's own layout (mockup boards 1 and 4). Colours, sizes, corners, shadows
+   and spacing still come from the --pv-* values set by the fields. */
+.wpjp-pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--pv-gap, 16px); }
+.wpjp-pv-gcard { display: flex; flex-direction: column; gap: 8px; padding: var(--pv-gap, 16px); background: var(--pv-card, #fff); border: 1px solid var(--pv-border, #e3e6ee); border-radius: var(--pv-radius, 16px); box-shadow: var(--pv-shadow, none); min-width: 0; }
+.wpjp-pv-gtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wpjp-pv-icons { display: flex; gap: 6px; }
+.wpjp-pv-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--pv-border, #e3e6ee); border-radius: 999px; color: var(--pv-heading, #12172b); box-sizing: border-box; }
+.wpjp-pv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wpjp-pv-chip { padding: 4px 10px; border-radius: 999px; background: var(--pv-page, #f6f7fb); color: var(--pv-text, #4d5566); font-size: 12px; }
+.wpjp-pv-gfoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--pv-border, #e3e6ee); }
+.wpjp-pv-gsal { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wpjp-pv-gfoot .wpjp-pv-ago { margin-left: 0; font-size: 11px; }
+.wpjp-pv-gcard .wpjp-pv-title { font-size: calc(var(--pv-title, 20px) * 0.85); }
+.wpjp-pv-gcard .wpjp-pv-meta .wpjp-pv-company { font-size: inherit; }
+.wpjp-pv-gcard .wpjp-pv-btn { height: 32px; padding: 0 12px; font-size: 12px; }
+/* Standard: today's card, text left, logo right, one row of buttons. */
+.wpjp-pv-std { position: relative; }
+.wpjp-pv-std .wpjp-pv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--pv-text, #4d5566); }
+.wpjp-pv-std .wpjp-pv-loc::before { content: "\2022"; margin-right: 8px; opacity: .5; }
+.wpjp-pv-logo.is-big { flex: 0 0 64px; height: 64px; border-radius: var(--pv-radius-sm, 10px); font-size: 16px; }
+.wpjp-pv-badge.is-new { background: #fdecec; color: #c52a35; }
+.wpjp-pv-badge.is-solid { background: #16803c; color: #fff; }
+.wpjp-pv-actions.is-flat { border-top: 0; padding-top: 0; }
+.wpjp-pv-std .wpjp-pv-btn { height: 32px; padding: 0 12px; font-size: 12px; }
+.wpjp-pv-std .wpjp-pv-btn.is-ghost { color: var(--pv-primary, #2f6fc4); }
+.wpjp-pv-btn.is-danger { color: #c52a35 !important; border-color: rgba(197, 42, 53, .35); }
+.wpjp-pv-std-mj .wpjp-pv-actions { flex: 1 1 100%; padding-top: var(--pv-gap-sm, 12px); border-top: 1px solid var(--pv-border, #e3e6ee); }
+/* Elegant My Jobs: logo left, applicants box right, views / expiry line, More at the end. */
+.wpjp-pv-mj .wpjp-pv-logo { background: var(--pv-card, #fff); color: var(--pv-primary, #2f6fc4); border: 1px solid var(--pv-border, #e3e6ee); box-sizing: border-box; }
+.wpjp-pv-insights { font-size: 12px; color: var(--pv-text, #4d5566); opacity: .85; }
+.wpjp-pv-appbox { flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--pv-radius-sm, 10px); background: var(--pv-page, #f6f7fb); box-sizing: border-box; }
+.wpjp-pv-appbox b { font-size: 24px; line-height: 1.1; color: var(--pv-primary, #2f6fc4); }
+.wpjp-pv-appbox small { font-size: 11px; color: var(--pv-text, #4d5566); }
+.wpjp-pv-more { margin-left: auto; }
+.wpjp-pv[data-wpjp-device="phone"] .wpjp-pv-grid { grid-template-columns: 1fr; }
+.wpjp-pv[data-wpjp-device="phone"] .wpjp-pv-appbox { flex: 1 1 100%; flex-direction: row; justify-content: center; gap: 6px; padding: 6px; order: 3; }
+.wpjp-pv[data-wpjp-device="phone"] .wpjp-pv-appbox b { font-size: 16px; }
+.wpjp-pv[data-wpjp-device="phone"] .wpjp-pv-std .wpjp-pv-logo.is-big { position: absolute; top: var(--pv-gap, 16px); right: var(--pv-gap, 16px); width: 44px; height: 44px; }
+.wpjp-pv[data-wpjp-device="phone"] .wpjp-pv-std .wpjp-pv-main { padding-right: 52px; }
+.wpjp-pv-gcard .wpjp-pv-btn, .wpjp-pv-mj .wpjp-pv-btn { white-space: nowrap; flex: 0 0 auto; }
+.wpjp-pv-gcard .wpjp-pv-title { font-size: min(calc(var(--pv-title, 20px) * 0.75), 22px); }
+/* Colour picker: an old rule (max-width:100%) squeezed it into the 104px hex column, so the hue strip
+   fell under the square and covered the next rows. Full 200px picker, opening under the hex box. */
+div#wpjobportaladmin-wrapper .wpjobportal-admin-themepge-wrapper #theme_heading .color_portion.wpjp-dp-color .color_wrp .iris-picker { max-width: none !important; min-width: 200px; box-sizing: content-box; top: 42px; right: 0; margin: 0 !important; z-index: 40; background: #fff; }
+/* 2.9.4 (owner A, 10 Dec 2026): Text tab sizes - "px" sits inside the box as a suffix ("40 px"). The border moves to the shell,
+   the number is flat inside it (an admin input[type=number] rule had drawn its own box, leaving "px" glued outside). */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp { display: flex; flex-wrap: nowrap; align-items: center; height: 40px; border: 1px solid #8c8f94; border-radius: 8px; background: #fff; box-sizing: border-box; overflow: hidden; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"] { flex: 1 1 auto; width: auto; min-width: 0; height: 38px; min-height: 38px; margin: 0; padding: 0 4px 0 8px; text-align: right; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp .wpjp-font-size-unit { flex: 0 0 auto; padding: 0; padding-inline-end: 12px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp:focus-within { border-color: var(--wjp-color-primary, #4f46e5); box-shadow: 0 0 0 1px var(--wjp-color-primary, #4f46e5); }
+/* "40 px" reads as one value: the number sits right against the unit (was left-aligned with a wide gap - owner, 10 Dec 2026) */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"] { padding-right: 3px; -moz-appearance: textfield; appearance: textfield; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"]::-webkit-inner-spin-button,
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } /* the slider and arrow keys still change it */
+/* Owner (10 Dec 2026): no empty space on the left of "40 px" - a narrower box (72px) with the number and unit centred together; every size is 12-64, so the number box is exactly two digits wide. */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size { grid-template-columns: minmax(0, 1fr) 72px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp { justify-content: center; width: 72px; }
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"] { flex: 0 0 auto; width: calc(2ch + 1px) !important; max-width: calc(2ch + 1px); min-width: 0; padding: 0 !important; text-align: center; } /* !important: an admin input rule forces width 100% !important */
+div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp .wpjp-font-size-unit { padding: 0; padding-inline-start: 3px; }

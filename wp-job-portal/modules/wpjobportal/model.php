@@ -1079,7 +1079,7 @@ class WPJOBPORTALwpjobportalModel {
                                         </div>';
             } elseif ($wpjobportal_data->status == 5) {
                 $flaghtml = '<div class="shortlisted-badge badges">
-                                        <span class="flag shortlisted"><span></span>' . esc_html(__('Short listed', 'wp-job-portal')) . '</span>
+                                        <span class="flag shortlisted"><span></span>' . esc_html(__('Shortlisted', 'wp-job-portal')) . '</span>
                                         </div>';
             }
 

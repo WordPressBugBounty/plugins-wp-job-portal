@@ -12,6 +12,20 @@ class WPJOBPORTALMessages {
 
     public static $wpjobportal_counter;
 
+    /**
+     * 2.9.4 Standard design (owner, 7 Dec 2026): on pages whose heading block calls templates/header, the
+     * messages are held there and printed by printHeldLayoutMessage() right after the heading closes, so
+     * they sit under the heading line instead of above it. Elegant and admin print them as before.
+     */
+    public static $wpjobportal_held = '';
+
+    public static function printHeldLayoutMessage() {
+        if (self::$wpjobportal_held !== '') {
+            echo wp_kses(self::$wpjobportal_held, WPJOBPORTAL_ALLOWED_TAGS);
+            self::$wpjobportal_held = '';
+        }
+    }
+
     public static function setLayoutMessage($message, $type, $wpjobportal_msgkey) {
         WPJOBPORTALincluder::getObjectClass('wpjpnotification')->addSessionNotificationDataToTable($message,$type,'notification',$wpjobportal_msgkey);
     }

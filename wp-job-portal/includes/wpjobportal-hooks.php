@@ -1156,7 +1156,7 @@ function wpjobportal_getWPJobPortalPageTitle($wpjobportal_module, $wpjobportal_l
                 $title =  esc_html(__('Messages', 'wp-job-portal'));
                 break;
             case 'jobseekermessages':
-                $title =  esc_html(__('Job Seeker Messages', 'wp-job-portal'));
+                $title =  esc_html(__('Messages', 'wp-job-portal')); // 2.9.4 (LOW): = heading, as employer
                 break;
             case 'jobmessages':
                 $title =  esc_html(__('Job Messages', 'wp-job-portal'));
@@ -1249,7 +1249,7 @@ function wpjobportal_getWPJobPortalPageTitle($wpjobportal_module, $wpjobportal_l
                 $title =  esc_html(__('My Applied Jobs', 'wp-job-portal'));
                 break;
             case 'jobappliedresume':
-                $title =  esc_html(__('Job Applied Resume', 'wp-job-portal'));
+                $title =  esc_html(__('Applicants', 'wp-job-portal')); // 2.9.3 owner 2 Dec: was Job Applied Resume
                 break;
             case 'jobalert':
                 $title =  esc_html(__('Job Alert', 'wp-job-portal'));
@@ -1261,7 +1261,7 @@ function wpjobportal_getWPJobPortalPageTitle($wpjobportal_module, $wpjobportal_l
                 $title =  esc_html(__('Dashboard', 'wp-job-portal'));
                 break;
             case 'login':
-                $title =  esc_html(__('Log In', 'wp-job-portal'));
+                $title =  esc_html(__('Login', 'wp-job-portal')); // 2.9.4 (LOW): = heading / buttons
                 break;
             case 'regemployer':
                 $title =  esc_html(__('Employer Registration', 'wp-job-portal'));

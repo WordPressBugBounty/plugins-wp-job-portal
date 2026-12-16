@@ -66,7 +66,7 @@
 		                jQuery('#password,#confirmpassword').on('change', validatePassword);
 		            } else{
 		                jQuery('input#photo').replaceWith(jQuery('input#photo').val('').clone(true));
-		                alert(\"". esc_html(__("File size is greater then allowed file size", 'wp-job-portal'))."\");
+		                alert(\"". esc_html(__("File size is greater than allowed file size", 'wp-job-portal'))."\");
 		            }
 		        } else{
 		            jQuery('input#photo').replaceWith(jQuery('input#photo').val('').clone(true));

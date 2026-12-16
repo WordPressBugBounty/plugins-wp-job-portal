@@ -2,16 +2,29 @@
 if (!defined('ABSPATH')) die('Restricted Access');
 $wpjobportal_company = isset(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : null;
 ?>
-<div class="wjportal-main-up-wrapper">
+<?php $wpjobportal_ec_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled(); // 2.9.3 Elegant company form ?>
+<div class="wjportal-main-up-wrapper<?php echo $wpjobportal_ec_eleg ? ' wjportal-jobform-eleg wjportal-compform-eleg' : ' wjportal-jobform-std wjportal-compform-std'; ?>">
 <div class="wjportal-main-wrapper wjportal-clearfix">
     <div class="wjportal-page-header">
         <?php
+        if (true) { // 2.9.3 head in both designs (owner A, 1 Dec)
+            echo '<div class="wjportal-jf-head"><div class="wjportal-jf-headtext">' . WPJOBPORTALbreadcrumbs::getPageBack(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'company', 'wpjobportallt'=>'mycompanies')), __('My Companies', 'wp-job-portal'), 'wjportal-jf-back'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 2.9.4 (owner A, 9 Dec 2026): setting decides trail/back link; escaped inside getPageBack()
+        }
         WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'company' , 'wpjobportal_layout' => 'companyinfo','wpjobportal_company'=>$wpjobportal_company));
-        if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'company'))) {
+        if (true) { // 2.9.3 head in both designs (owner A, 1 Dec)
+            if (empty($wpjobportal_company)) {
+                echo '<p class="wjportal-jf-status">' . esc_html__('Tell job seekers who you are; every job is posted under a company.', 'wp-job-portal') . '</p>';
+            } else {
+                echo '<p class="wjportal-jf-status">' . esc_html__('Keep your company details up to date.', 'wp-job-portal') . '</p>';
+            }
+            echo '</div></div>';
+        }
+        if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_hold_messages' => 1, 'wpjobportal_module' => 'company'))) {
                 return;
             }
         ?>
     </div>
+    <?php WPJOBPORTALMessages::printHeldLayoutMessage(); // 2.9.4 Standard: messages under the heading line ?>
     <div class="wjportal-form-wrp wjportal-add-company-form">
         <?php
             $wpjobportal_userinfo = WPJOBPORTALincluder::getObjectClass('user')->getEmployerProfile();
@@ -26,9 +39,6 @@ $wpjobportal_company = isset(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : 
                     'wpjobportal_company' => $wpjobportal_company,
                     'wpjobportal_userinfo' => $wpjobportal_userinfo
                 ));
-                foreach ($wpjobportal_formfields as $wpjobportal_formfield) {
-                    WPJOBPORTALincluder::getTemplate('templates/form-field', $wpjobportal_formfield);
-                }
                 $wpjobportal_termsandconditions_flag = 0;
                 if(isset(wpjobportal::$_data[2])){
                     foreach (wpjobportal::$_data[2] AS $wpjobportal_field) {
@@ -44,6 +54,7 @@ $wpjobportal_company = isset(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : 
                     }
                 }
 
+                ob_start();
                 if($wpjobportal_termsandconditions_flag == 1){
                     ?>
                     <div class="wpjobportal-terms-and-conditions-wrap" data-wpjobportal-terms-and-conditions="1" >
@@ -53,9 +64,24 @@ $wpjobportal_company = isset(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : 
                     </div>
                 <?php }
         	?>
+                <?php $wpjobportal_ec_terms = ob_get_clean();
+            ?>
+            <?php ob_start(); ?>
             <div class="wjportal-form-btn-wrp">
                 <?php echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Save','wp-job-portal')) .' '. esc_html(__('Company', 'wp-job-portal')), array('class' => 'button wjportal-form-btn wjportal-save-btn','onclick'=>"submitresume()")),WPJOBPORTAL_ALLOWED_TAGS); ?>
             </div>
+            <?php
+            $wpjobportal_ec_saveh = ob_get_clean();
+            // 2.9.3: one partial for both designs (Elegant cards + side card / Standard numbered cards + bar).
+            WPJOBPORTALincluder::getTemplate('company/views/frontend/eleg-form', array(
+                    'wpjobportal_formfields' => $wpjobportal_formfields,
+                    'wpjobportal_terms_html' => $wpjobportal_ec_terms,
+                    'wpjobportal_save_html' => $wpjobportal_ec_saveh,
+                    'wpjobportal_cancel_url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'company', 'wpjobportallt'=>'mycompanies')),
+                    'wpjobportal_std' => !$wpjobportal_ec_eleg,
+                ));
+
+            ?>
             <?php echo wp_kses(WPJOBPORTALformfield::hidden('id', $wpjobportal_company ? esc_html($wpjobportal_company->id) : '' ),WPJOBPORTAL_ALLOWED_TAGS); ?>
             <?php echo wp_kses(WPJOBPORTALformfield::hidden('wpjobportalpageid', get_the_ID()),WPJOBPORTAL_ALLOWED_TAGS); ?>
             <?php if (class_exists('WPJOBPORTAL_Employer_Start') && WPJOBPORTAL_Employer_Start::requested_return() !== '') { echo wp_kses(WPJOBPORTALformfield::hidden('wpjobportal_return', WPJOBPORTAL_Employer_Start::requested_return()), WPJOBPORTAL_ALLOWED_TAGS); } // W-3: back to Add Job after saving ?>

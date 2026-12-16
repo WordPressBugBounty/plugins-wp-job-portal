@@ -175,7 +175,7 @@ $wpjobportal_js_scriptdateformat = wpjobportalphplib::wpJP_str_replace('Y', 'yy'
                         reader.readAsDataURL(input.files[0]);
                     } else{
                         jQuery('input#logo').replaceWith(jQuery('input#logo').val('').clone(true));
-                        alert(\"". esc_html(__("File size is greater then allowed file size", "wp-job-portal")) ."\");
+                        alert(\"". esc_html(__("File size is greater than allowed file size", "wp-job-portal")) ."\");
                     }
                 } else{
                     jQuery('input#logo').replaceWith(jQuery('input#logo').val('').clone(true));

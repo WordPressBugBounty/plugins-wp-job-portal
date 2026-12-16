@@ -156,6 +156,8 @@ class WPJOBPORTALJobAlertModel {
         }
         // ---------------------------
 
+        // 2.9.4: params holds the custom field answers; only storeCustomFields() writes it, never a posted value.
+        unset($data['params']);
         # Admin and Free Submission Type--
             if (!$row->bind($data)) {
                 return WPJOBPORTAL_SAVE_ERROR;
@@ -164,6 +166,8 @@ class WPJOBPORTALJobAlertModel {
                 return WPJOBPORTAL_SAVE_ERROR;
             }
             wpjobportal::$_data['id'] = $row->id;
+            // 2.9.4: the alert's custom fields (Field Ordering > Job Alert, fieldfor 6) were never saved.
+            wpjobportal::$_wpjpcustomfield->storeCustomFields(6, $row->id, $data);
             if (!empty($data['city']))
                 $storemulticity = $this->storeMultiJobAlertCities($data['city'], $row->id);
             // '$upakid' is used but not declared
@@ -751,11 +755,12 @@ class WPJOBPORTALJobAlertModel {
             }
 
             // UPDATED DATA FETCHING: Added LEFT JOINs to fetch companyname, jobtypetitle, and extra columns
+            // 2.9.4 (owner, 11 Dec 2026): the company join used job.company (old text column, empty), so the Company column showed "-"; now job.companyid as the instant alert.
             $query = "SELECT DISTINCT job.id, job.title, cat.cat_title AS categorytitle, job.city, job.workplace_type, job.is_urgent, job.tags, comp.name AS companyname, jtype.title AS jobtypetitle
                                 FROM `".wpjobportal::$_db->prefix."wj_portal_jobs` AS job
                                 JOIN `".wpjobportal::$_db->prefix."wj_portal_categories` AS cat ON cat.id = job.jobcategory
                                 LEFT JOIN `".wpjobportal::$_db->prefix."wj_portal_jobcities` AS mjob ON mjob.jobid = job.id
-                                LEFT JOIN `".wpjobportal::$_db->prefix."wj_portal_companies` AS comp ON comp.id = job.company
+                                LEFT JOIN `".wpjobportal::$_db->prefix."wj_portal_companies` AS comp ON comp.id = job.companyid
                                 LEFT JOIN `".wpjobportal::$_db->prefix."wj_portal_jobtypes` AS jtype ON jtype.id = job.jobtype
                                 WHERE " . (!empty($person->categoryid) ? "job.jobcategory = " . (int) ($person->categoryid) : "1 = 1"); // W-9: the category is optional
 
@@ -1052,8 +1057,8 @@ class WPJOBPORTALJobAlertModel {
 
             $urgentBadge = '';
             if ($wpjobportal_show_urgent && isset($job->is_urgent) && $job->is_urgent == 1) {
-                $urgent_label = wpjobportal::wpjobportal_getVariableValue($wpjobportal_job_listing_fields['is_urgent']);
-                $urgentBadge = ' <span style="color: #d9534f; font-size: 11px; text-transform: uppercase; border: 1px solid #d9534f; padding: 1px 4px; border-radius: 3px;">' . esc_html($urgent_label) . '</span>';
+                // 2.9.4 (owner, 11 Dec 2026): "Urgent" (not the field's admin label "Is Urgent"), as the red pill the site shows.
+                $urgentBadge = '<span style="display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; background: #dc3545; color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: .04em; line-height: 1.4; text-transform: uppercase; white-space: nowrap; vertical-align: middle;">' . esc_html__('Urgent', 'wp-job-portal') . '</span>';
             }
 
             $html .= '<tr>';

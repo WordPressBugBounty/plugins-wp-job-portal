@@ -1,20 +1,20 @@
 
         :root {
             --wpjp-primary-color: #2f6fc4;
-            --wpjp-secondary-color: #000000;
+            --wpjp-secondary-color: #333333;
             --wpjp-body-font-color: #575757;
-            --wpjp-border-color: #e9ecef; /* Light Gray Border */
-            --wpjp-background-color: #f6f6f6; /* Off-white background */
+            --wpjp-border-color: #e9ecef;
+            --wpjp-background-color: #f6f6f6;
             --wpjp-card-background: #ffffff;
             --wpjp-highlight-color: #FFC300; /* Gold Accent (repurposed from old design) */
-            --wpjp-success-color: #28a745;
+            --wpjp-success-color: #16803c; /* 2.9.3: was #28a745 (3.1:1 under white text, e.g. the New badge); now 5.0:1, Elegant's green */
             --wpjp-warning-color: #a15c00; /* amber, as the design system has always expected; this had been a cyan */
             --wpjp-danger-color: #dc3545;
 
             /* Font Variables - set on the Themes screen */
             --wpjp-main-heading: 32px;
-            --wpjp-second-sub-heading: 26px;
-            --wpjp-sub-heading: 23px;
+            --wpjp-second-sub-heading: 27px;
+            --wpjp-sub-heading: 22px;
             --wpjp-body-font-size: 17px;
 
 

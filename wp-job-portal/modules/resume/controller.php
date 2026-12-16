@@ -57,6 +57,53 @@ class WPJOBPORTALResumeController {
                     }
                     break;
                  case 'resumes':
+                    /*
+                     * Security (2.9.4, map F8): this list follows "Allow Resume
+                     * Search", as the categories page and Pro's resume search
+                     * already did. It listed every searchable resume to anyone,
+                     * on default settings too. Same refusal as resumebycategory.
+                     */
+                    if (!wpjobportal::$_common->resumesAreVisible('visitorview_emp_resumesearch')) {
+                        if (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) {
+                            $wpjobportal_empflag = 1; // as below: no "employer disabled" box for a job seeker here
+                        }
+                        if ($wpjobportal_empflag == 0) {
+                            break; // the "Employer is disabled by admin" box after this switch says it; no second box
+                        }
+                        try {
+                            if ((int) wpjobportal::$_config->getConfigurationByConfigName('allow_search_resume') === 0) {
+                                // "Nobody": no login or role would help, so straight to "not allowed" below.
+                            } elseif (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) {
+                                wpjobportal::$_error_flag_message_for=2;
+                                throw new Exception(WPJOBPORTALLayout::setMessageFor(2,null,null,1));
+                            } elseif (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
+                                $wpjobportal_link = wpjobportal::$_common->jsMakeRedirectURL('resume', $wpjobportal_layout, 1);
+                                $wpjobportal_linktext = esc_html(__('Login','wp-job-portal'));
+                                wpjobportal::$_error_flag_message_for=1;
+                                wpjobportal::$_error_flag_message_register_for=2; // register as employer
+                                throw new Exception(WPJOBPORTALLayout::setMessageFor(1 , $wpjobportal_link , $wpjobportal_linktext,1));
+                            } elseif (wpjobportal::$_common->userBoundToAnotherArea('jobseeker')) {
+                                $wpjobportal_bound = wpjobportal::$_common->userBoundToAnotherArea('jobseeker');
+                                if (!empty($wpjobportal_bound['link'])) {
+                                    wpjobportal::$_error_flag_message_for_link = $wpjobportal_bound['link'];
+                                    wpjobportal::$_error_flag_message_for_link_text = $wpjobportal_bound['linktext'];
+                                }
+                                throw new Exception($wpjobportal_bound['message']);
+                            } elseif (!WPJOBPORTALincluder::getObjectClass('user')->isWPJOBPortalUser()) {
+                                $wpjobportal_link = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'common', 'wpjobportallt'=>'newinwpjobportal', 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()));
+                                $wpjobportal_linktext = esc_html(__('Select Role','wp-job-portal'));
+                                wpjobportal::$_error_flag_message_for=9;
+                                throw new Exception(WPJOBPORTALLayout::setMessageFor(9 , $wpjobportal_link , $wpjobportal_linktext,1));
+                            }
+                            // "Nobody", or anyone else the setting leaves out.
+                            wpjobportal::$_error_flag_message_for=10;
+                            throw new Exception(WPJOBPORTALLayout::setMessageFor(10,null,null,1));
+                        } catch (Exception $wpjobportal_ex) {
+                            wpjobportal::$_error_flag = true;
+                            wpjobportal::$_error_flag_message = $wpjobportal_ex->getMessage();
+                        }
+                        break;
+                    }
                     $wpjobportal_vars = array();
                     $wpjobportal_resume_view_type = WPJOBPORTALrequest::getVar('viewtype',null,1); // 1 for list view 2 for grid view
                     $wpjobportal_resume_view_type=wpjobportalphplib::wpJP_str_replace("vt-","",$wpjobportal_resume_view_type);
@@ -199,6 +246,12 @@ class WPJOBPORTALResumeController {
                                     }
                                     $wpjobportal_empflag = 1;
                                     wpjobportal::$_data['socialprofile'] = false;
+                                    // 2.9.3 (board 8c): the employer whose job received this resume has opened it, so the
+                                    // candidate's My Applied Jobs can say "Employer Viewed Your Resume". The admin
+                                    // "not opened" application counts read the same field.
+                                    if ($wpjobportal_layout === 'viewresume' && !current_user_can('manage_options') && WPJOBPORTALincluder::getObjectClass('user')->isemployer()) {
+                                        WPJOBPORTALincluder::getJSModel('jobapply')->markResumeViewedByEmployer((int) $wpjobportal_resumeid, (int) WPJOBPORTALincluder::getObjectClass('user')->uid());
+                                    }
                                 }
                             }
                         } else {

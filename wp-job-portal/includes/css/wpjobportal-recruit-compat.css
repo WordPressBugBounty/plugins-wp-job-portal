@@ -403,7 +403,8 @@ body.wp-admin .wrap.wpjobportal-recruit-automation {
 
 .wpjp-native-recruit-view :where(.button-primary, .wjportal-form-btn, .wjportal-cp-view-btn, input[type="submit"]),
 .wpjp-native-application-workflow :where(.button-primary, .wjportal-form-btn, input[type="submit"]),
-.wpjobportal-candidate-portal :where(button, .wjp-candidate-button.is-primary) {
+/* Only primary and core buttons are filled; a plain .wjp-candidate-button (Decline Offer, Mark All Read) keeps its outline (owner yes, 9 Dec 2026). */
+.wpjobportal-candidate-portal :where(button:not(.wjp-candidate-button), .wjp-candidate-button.is-primary, .wjp-candidate-button.wjportal-form-btn) {
     color: #fff !important;
     background: var(--wpjp-primary-color, #2f6fc4) !important;
     border-color: var(--wpjp-primary-color, #2f6fc4) !important;

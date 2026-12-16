@@ -13,6 +13,78 @@ class WPJOBPORTALcustomfields {
         }
     }
 
+    /** 2.9.3: card custom values as chips - groups them, 4 shown + "+N more" (wpjobportal-cardfields.js). */
+    /**
+     * 2.9.4 (owner, 11 Dec 2026): a custom Date answer as stored ('Y-m-d H:i:s'), or '' when it cannot be read.
+     *
+     * The calendar writes the date in the site's date format. strtotime() alone misreads some of them (d/m/Y is
+     * taken as m/d/Y, and "15/12/2026" fails), and gmdate() of its false result saved 1970-01-01 - the form then
+     * showed 01/01/1970. Read the site format first, then strtotime(), and store nothing rather than 1970.
+     */
+    static function dateFieldValueForDb($wpjobportal_value) {
+        $wpjobportal_value = trim((string) $wpjobportal_value);
+        if ($wpjobportal_value === '') {
+            return '';
+        }
+        $wpjobportal_format = isset(wpjobportal::$_configuration['date_format']) ? (string) wpjobportal::$_configuration['date_format'] : '';
+        if ($wpjobportal_format !== '') {
+            $wpjobportal_date = DateTime::createFromFormat('!' . $wpjobportal_format, $wpjobportal_value);
+            $wpjobportal_errors = DateTime::getLastErrors();
+            if ($wpjobportal_date instanceof DateTime && (empty($wpjobportal_errors) || ($wpjobportal_errors['warning_count'] == 0 && $wpjobportal_errors['error_count'] == 0))) {
+                return $wpjobportal_date->format('Y-m-d H:i:s');
+            }
+        }
+        $wpjobportal_time = strtotime($wpjobportal_value);
+        return ($wpjobportal_time === false) ? '' : gmdate('Y-m-d H:i:s', $wpjobportal_time);
+    }
+
+    function enqueueCardFields() {
+        static $wpjobportal_done = false;
+        if ($wpjobportal_done) {
+            return;
+        }
+        $wpjobportal_done = true;
+        wp_enqueue_script('wpjobportal-cardfields', WPJOBPORTAL_PLUGIN_URL . 'includes/js/wpjobportal-cardfields.js', array(), wpjobportal_asset_version('includes/js/wpjobportal-cardfields.js'), true);
+        wp_localize_script('wpjobportal-cardfields', 'wpjobportalCardFieldsText', array(
+            /* translators: %s: how many more values are not shown */
+            'more' => __('+%s more', 'wp-job-portal'),
+        ));
+    }
+
+    /** 2.9.3: the shared Multi Select picker (wpjobportal-multiselect.js) on the site; the admin loads it with its own form script. */
+    function enqueueMultiSelect() {
+        static $wpjobportal_done = false;
+        if ($wpjobportal_done || (is_admin() && !wp_doing_ajax())) {
+            return;
+        }
+        $wpjobportal_done = true;
+        wp_enqueue_script('wpjobportal-multiselect', WPJOBPORTAL_PLUGIN_URL . 'includes/js/wpjobportal-multiselect.js', array('jquery'), wpjobportal_asset_version('includes/js/wpjobportal-multiselect.js'), true);
+        wp_localize_script('wpjobportal-multiselect', 'wpjobportalMultiSelectText', array(
+            'select' => __('Select', 'wp-job-portal'),
+            'addMore' => __('+ Add more', 'wp-job-portal'),
+            /* translators: %s: option name */
+            'remove' => __('Remove %s', 'wp-job-portal'),
+        ));
+    }
+
+    /**
+     * Check Box / Radio custom fields (3 Dec 2026, owner A): the validator wrote "Please choose at least 1 item" inside
+     * the first option pill. Each group gets its own message box after its last option, with the id the validator
+     * looks for first (<field name>_err_msg), so the message sits on its own line under the options.
+     * A required Check Box marks every box "required" and only drops that on a click (deRequireUfCheckbox): a group that
+     * opened with a box already ticked could not be saved until a box was clicked. The same function runs once on load.
+     */
+    static function enqueueOptionErrors() {
+        static $wpjobportal_done = false;
+        if ($wpjobportal_done || (is_admin() && !wp_doing_ajax())) {
+            return;
+        }
+        $wpjobportal_done = true;
+        wp_register_script('wpjobportal-cf-option-errors', false, array('jquery'), WPJOBPORTAL_VERSION, true);
+        wp_enqueue_script('wpjobportal-cf-option-errors');
+        wp_add_inline_script('wpjobportal-cf-option-errors', "jQuery(function($){function setup(){var seen={};$('input[type=checkbox][name*=\"ufield_\"], input[type=radio][name*=\"ufield_\"]').each(function(){var name=this.name;if(seen[name]){return;}seen[name]=1;var g=$(this.form||document).find('input').filter(function(){return this.name===name;});var oc=String(g.first().attr('onclick')||'').match(/deRequireUfCheckbox\('([^']+)'\)/);if(oc&&typeof window.deRequireUfCheckbox==='function'){window.deRequireUfCheckbox(oc[1]);}if(document.getElementById(name+'_err_msg')){return;}var last=g.last(),w=last.closest('.wpjobportal-form-radio-field');if(!w.length){w=last.parent();}$('<span class=\"help-block form-error wjportal-cf-errors\" role=\"alert\"></span>').attr('id',name+'_err_msg').insertAfter(w);});}setup();$(document).ajaxComplete(function(){setTimeout(setup,50);});});");
+    }
+
     function formCustomFieldsResume($wpjobportal_field , $obj_id, $obj_params ,$wpjobportal_resumeform=null,  $wpjobportal_section = null, $wpjobportal_sectionid = null, $wpjobportal_ishidden = null,$wpjobportal_themecall=null){
         //had to do this so that there are minimum changes in resume code
         $wpjobportal_field = $this->userFieldData($wpjobportal_field->field, 5, $wpjobportal_section);
@@ -219,6 +291,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_user_field .= $this->textareaResume($wpjobportal_field->field, $wpjobportal_value, $wpjobportal_extraattr , $wpjobportal_section , $wpjobportal_sectionid);
             break;
             case 'checkbox':
+                self::enqueueOptionErrors();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $wpjobportal_comboOptions = array();
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -282,6 +355,7 @@ class WPJOBPORTALcustomfields {
                 }
             break;
             case 'radio':
+                self::enqueueOptionErrors();
                 $wpjobportal_comboOptions = array();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -408,6 +482,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_user_field .= $this->selectResume($wpjobportal_field->field, $wpjobportal_comboOptions, $wpjobportal_value, esc_html(__('Select','wp-job-portal')) . ' ' . $wpjobportal_field->fieldtitle, $wpjobportal_extraattr , null, $wpjobportal_section , $wpjobportal_sectionid);
             break;*/
             case 'multiple':
+                $this->enqueueMultiSelect(); // 2.9.3 the shared picker
                 if(wpjobportal::$wpjobportal_theme_chk == 1){
                     $wpjobportal_themeclass = getJobManagerThemeClass('select');
                 }else{
@@ -485,10 +560,7 @@ class WPJOBPORTALcustomfields {
                 $document_file_type = wpjobportal::$_config->getConfigurationByConfigName('document_file_type');
                 $document_file_size = wpjobportal::$_config->getConfigurationByConfigName('document_file_size');
 
-                $fileext  = '';
-                $fileext .= $document_file_type.','.$wpjobportal_image_file_type;
-                $wpjobportal_maxFileSize = $document_file_size;
-                $wpjobportal_user_field .= '<div id="js_cust_file_ext">'.esc_html(__('Files','wp-job-portal')).' ('.$fileext.')<br> '.esc_html(__('Maximum Size','wp-job-portal')).' '.$wpjobportal_maxFileSize.'(kb)</div>';
+                $wpjobportal_user_field .= self::fileFieldHelp($document_file_type, $wpjobportal_image_file_type, $document_file_size);
                 if($wpjobportal_value != null){
                     // $wpjobportal_user_field .= $this->hidden($wpjobportal_field->field.'_1', 0 , array(), $wpjobportal_section , $wpjobportal_sectionid);
                     // $wpjobportal_user_field .= $this->hidden($wpjobportal_field->field.'_2',$wpjobportal_value, array(), $wpjobportal_section , $wpjobportal_sectionid);
@@ -497,9 +569,7 @@ class WPJOBPORTALcustomfields {
                     // $wpjobportal_value = $wpjobportal_value[1];
                     $wpjobportal_user_field .= WPJOBPORTALformfield::hidden($wpjobportal_field->field.'_1', 0);
                     $wpjobportal_user_field .= WPJOBPORTALformfield::hidden($wpjobportal_field->field.'_2', $wpjobportal_value);
-                    $wpjobportal_user_field .='<span class="'.$wpjobportal_field->field.'_1">'.$wpjobportal_value.'( ';
-                    $wpjobportal_user_field .= "<a href='javascript:void(0)' onClick=".$wpjobportal_jsFunction." >". esc_html(__('Delete','wp-job-portal'))."</a>";
-                    $wpjobportal_user_field .= ' )</span>';
+                    $wpjobportal_user_field .= self::fileFieldChip($wpjobportal_field->field, $wpjobportal_value);
                 }
             break;
         }
@@ -665,6 +735,71 @@ class WPJOBPORTALcustomfields {
         return $wpjobportal_checkbox;
     }
 
+
+    /**
+     * Text Area custom fields keep their line breaks (3 Dec 2026, owner A).
+     *
+     * The form data reaches the custom-field code already cleaned with sanitize_text_field(), which turns every line
+     * break into a space. The raw posted text is read again here (flat name, or sec_N[name] / sec_N[name][i] on the
+     * resume form) and used only when, cleaned the one-line way, it is word for word the value that arrived - so it
+     * can only ever be the same answer, with its line breaks back. Cleaned with sanitize_textarea_field().
+     */
+    static function multilineValue($field, $value, $section = null, $index = null) {
+        if (!is_string($value) || $value === '') {
+            return $value;
+        }
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- the form's own nonce is checked before saving.
+        $raw = null;
+        if (isset($_POST[$field]) && is_string($_POST[$field])) {
+            $raw = $_POST[$field]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- cleaned below
+        } elseif ($section !== null && isset($_POST['sec_' . $section][$field])) {
+            $raw = $_POST['sec_' . $section][$field]; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- cleaned below
+            if (is_array($raw)) {
+                $raw = ($index !== null && isset($raw[$index]) && is_string($raw[$index])) ? $raw[$index] : null;
+            }
+        }
+        // phpcs:enable
+        if (!is_string($raw)) {
+            return $value;
+        }
+        $raw = wp_unslash($raw);
+        if (sanitize_text_field($raw) !== sanitize_text_field(wp_specialchars_decode($value, ENT_QUOTES)) && sanitize_text_field($raw) !== sanitize_text_field($value)) {
+            return $value;
+        }
+        return sanitize_textarea_field($raw);
+    }
+
+    /**
+     * File field help line (3 Dec 2026, owner A): one line, types listed once ("jpeg" was in both lists), e.g.
+     * "Files (pdf, doc, jpg, png) · Maximum Size 3072 KB". Shared by both designs; the look is in the CSS.
+     */
+    static function fileFieldHelp($document_types, $image_types, $max_size) {
+        $types = array();
+        foreach (explode(',', $document_types . ',' . $image_types) as $type) {
+            $type = strtolower(trim($type));
+            if ($type !== '' && !in_array($type, $types, true)) {
+                $types[] = $type;
+            }
+        }
+        return '<div id="js_cust_file_ext" class="wjportal-form-help-txt wjportal-cf-filehelp">'
+            . esc_html(__('Files', 'wp-job-portal')) . ' (' . esc_html(implode(', ', $types)) . ')'
+            . ' <span aria-hidden="true">&middot;</span> '
+            . esc_html(__('Maximum Size', 'wp-job-portal')) . ' ' . esc_html(number_format_i18n(absint($max_size))) . ' KB</div>';
+    }
+
+    /**
+     * The file already uploaded to a custom file field (3 Dec 2026, owner A): a chip with a file icon, the name and
+     * Remove (was "name( Delete )"). Remove runs the same deleteCutomUploadedFile(), which hides span.<field>_1 and
+     * sets <field>_1 = 1 so the file is removed on save.
+     */
+    static function fileFieldChip($field, $value) {
+        $field = (string) $field;
+        return '<span class="' . esc_attr($field) . '_1 wjportal-cf-upload">'
+            . '<span class="wjportal-cf-upload-ico" aria-hidden="true"></span>'
+            . '<span class="wjportal-cf-upload-name">' . esc_html((string) $value) . '</span>'
+            . '<a href="#" class="wjportal-cf-upload-remove" onclick="deleteCutomUploadedFile(\'' . esc_js($field) . '\'); return false;">' . esc_html(__('Remove', 'wp-job-portal')) . '</a>'
+            . '</span>';
+    }
 
     static function textareaResume($wpjobportal_name, $wpjobportal_value, $wpjobportal_extraattr = array() , $wpjobportal_resume_section_id = null , $wpjobportal_sectionid = null) {
             if (wpjobportalphplib::wpJP_strpos($wpjobportal_name, '[]') !== false) {
@@ -922,7 +1057,9 @@ class WPJOBPORTALcustomfields {
             }
         } elseif (isset(wpjobportal::$_data[0]->id)) {
             // to handle the case of custom fields showing on listing and detail but not on form in edit case
-            $params = (string) wpjobportal::$_data[0]->params;
+            // Job alerts have no params column yet (custom fields there are not saved: known bug, needs a DB change);
+            // read it only when the row has it, so the alert form shows no 'Undefined property' warnings.
+            $params = isset(wpjobportal::$_data[0]->params) ? (string) wpjobportal::$_data[0]->params : '';
             // Values are stored entity-encoded ("T-&quot;7&quot;"). Decoding the whole JSON first turned
             // &quot; into a bare quote inside a JSON string, and stripslashes() first turned 中 into
             // u4e2d: json_decode() failed or the text changed, the form showed the fields empty or wrong,
@@ -1006,6 +1143,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_html .= WPJOBPORTALformfield::textarea($wpjobportal_field->field, $wpjobportal_value, array('class' => ' inputbox one wpjobportal-form-textarea-field '. $wpjobportal_themeclass.$specialClass, 'data-validation' => $cssclass, 'rows' => $wpjobportal_rows, 'cols' => $cols));
                 break;
             case 'multiple':
+                $this->enqueueMultiSelect(); // 2.9.3 the shared picker
                 if(wpjobportal::$wpjobportal_theme_chk == 1){
                     $wpjobportal_themeclass = getJobManagerThemeClass('select');
                 }else{
@@ -1027,6 +1165,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_html .= WPJOBPORTALformfield::select($wpjobportal_array, $wpjobportal_comboOptions, $wpjobportal_valuearray, __('Select', 'wp-job-portal') . ' ' . $wpjobportal_field->fieldtitle, array('data-validation' => $cssclass, 'multiple' => 'multiple', 'class' => 'inputbox one wjportal-form-select-field wjportal-form-multi-select-field '. $wpjobportal_themeclass.$specialClass));
                 break;
             case 'checkbox':
+                self::enqueueOptionErrors();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $wpjobportal_comboOptions = array();
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -1056,6 +1195,7 @@ class WPJOBPORTALcustomfields {
                 }
                 break;
             case 'radio':
+                self::enqueueOptionErrors();
                 $wpjobportal_comboOptions = array();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -1146,14 +1286,7 @@ class WPJOBPORTALcustomfields {
                 $document_file_type = wpjobportal::$_config->getConfigurationByConfigName('document_file_type');
                 $document_file_size = wpjobportal::$_config->getConfigurationByConfigName('document_file_size');
 
-                $fileext  = '';
-                $fileext .= $document_file_type.','.$wpjobportal_image_file_type;
-                $wpjobportal_maxFileSize = $document_file_size;
-
-                $fileext = wpjobportalphplib::wpJP_explode(',', $fileext);
-                $fileext = array_unique($fileext);
-                $fileext = implode(',', $fileext);
-                $wpjobportal_user_field .= '<div id="js_cust_file_ext">'.esc_html__('Files','wp-job-portal').' ('.$fileext.')<br> '.esc_html__('Maximum Size','wp-job-portal').' '.$wpjobportal_maxFileSize.'(kb)</div>';
+                $wpjobportal_user_field .= self::fileFieldHelp($document_file_type, $wpjobportal_image_file_type, $document_file_size);
                 if($wpjobportal_value != null){
                     $wpjobportal_user_field .= WPJOBPORTALformfield::hidden($wpjobportal_field->field.'_1', 0);
                     $wpjobportal_user_field .= WPJOBPORTALformfield::hidden($wpjobportal_field->field.'_2', $wpjobportal_value);
@@ -1162,9 +1295,7 @@ class WPJOBPORTALcustomfields {
                     //$wpjobportal_jsFunction = "";
                     // $wpjobportal_value = wpjobportalphplib::wpJP_explode('_', $wpjobportal_value , 2);
                     // $wpjobportal_value = $wpjobportal_value[1];
-                    $wpjobportal_user_field .='<span class="'.$wpjobportal_field->field.'_1">'.$wpjobportal_value.'( ';
-                    $wpjobportal_user_field .= "<a href='#' onclick='deleteCutomUploadedFile(\"".$wpjobportal_field->field."\")' >". __('Delete','wp-job-portal')."</a>";
-                    $wpjobportal_user_field .= ' )</span>';
+                    $wpjobportal_user_field .= self::fileFieldChip($wpjobportal_field->field, $wpjobportal_value);
                 }
                 $wpjobportal_html .= $wpjobportal_user_field;
             break;
@@ -1189,7 +1320,9 @@ class WPJOBPORTALcustomfields {
             $wpjobportal_div2 = 'wjportal-form-title '.$wpjobportal_themebfclass;
             $wpjobportal_div3 = 'wjportal-form-value';
 
-            $wpjobportal_html = '<div class="' . $wpjobportal_div1 . '" title="'. esc_attr(wpjobportal::wpjobportal_getVariableValue($wpjobportal_field->fieldtitle)) .'" )>
+            // 2.9.3 (3 Dec 2026): the field key and type as data attributes, like the rows of templates/form-field.php, so the
+            // search forms lay these rows out by type (Check Box / Radio / Text Area / Multi Select full width). Stray ")" removed.
+            $wpjobportal_html = '<div class="' . $wpjobportal_div1 . '" title="'. esc_attr(wpjobportal::wpjobportal_getVariableValue($wpjobportal_field->fieldtitle)) .'" data-wpjp-field="' . esc_attr($wpjobportal_field->field) . '" data-wpjp-userfield="' . esc_attr($wpjobportal_field->userfieldtype) . '">
                    <div class="' . $wpjobportal_div2 . '">';
             $wpjobportal_html .= wpjobportal::wpjobportal_getVariableValue($wpjobportal_field->fieldtitle);
             $wpjobportal_html .= ' </div><div class="' . $wpjobportal_div3 . '">';
@@ -1244,6 +1377,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_html .= WPJOBPORTALformfield::text($wpjobportal_field->field, $wpjobportal_value, array('class' => 'custom_date wjportal-form-date-field one '.$wpjobportal_themeclass, 'data-validation' => $cssclass,'autocomplete'=>'off'));
                 break;
             case 'checkbox':
+                self::enqueueOptionErrors();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $wpjobportal_comboOptions = array();
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -1274,6 +1408,7 @@ class WPJOBPORTALcustomfields {
                 }
                 break;
             case 'radio':
+                self::enqueueOptionErrors();
                 $wpjobportal_comboOptions = array();
                 if (!empty($wpjobportal_field->userfieldparams)) {
                     $obj_option = json_decode($wpjobportal_field->userfieldparams);
@@ -1314,6 +1449,7 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_html .= WPJOBPORTALformfield::select($wpjobportal_field->field, $wpjobportal_comboOptions, $wpjobportal_value, $placeholder, array('data-validation' => $cssclass, 'onchange' => $wpjobportal_jsFunction, 'class' => 'inputbox wjportal-form-select-field one form-control  '.$this->class_prefix.'-select '.$wpjobportal_themeclass));
                 break;
             case 'multiple':
+                $this->enqueueMultiSelect(); // 2.9.3 the shared picker
                 if(wpjobportal::$wpjobportal_theme_chk == 1){
                     $wpjobportal_themeclass = getJobManagerThemeClass('select');
                 }else{
@@ -1409,6 +1545,11 @@ class WPJOBPORTALcustomfields {
 			$wpjobportal_field_title_class = "wjportal-custom-field-tit";
 		if($wpjobportal_field_value_class == "")
 			$wpjobportal_field_value_class = "wjportal-custom-field-val";
+        // 2.9.3 (owner A, 2 Dec): on cards (listings) each value is a small chip; wpjobportal-cardfields.js shows 4 + "+N more".
+        if (in_array((int) $wpjobportal_fieldfor, array(1, 4, 7, 8, 9, 10), true) && !is_admin()) {
+            $wpjobportal_field_class .= ' wjportal-cf-chip';
+            $this->enqueueCardFields();
+        }
 
         if($wpjobportal_field->userfieldtype=='file'){
 
@@ -1421,16 +1562,24 @@ class WPJOBPORTALcustomfields {
                if($fvalue !=null){
                     //$wpjobportal_path = esc_url_raw(admin_url("?page=ticket&action=jstask&task=downloadbyname&id=".jssupportticket::$_data['custom']['ticketid']."&name=".$fvalue));
                     $wpjobportal_path = esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'customfield', 'task'=>'downloadcustomfile', 'entity_id'=>esc_attr($wpjobportal_entity_id),'upload_for'=>esc_attr($wpjobportal_uploadfor),'file_name'=>$fvalue, 'action'=>'wpjobportaltask','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_field_nonce'));
-                    $wpjobportal_html = '
-                        <div class="wpjobportal_upload_file_attachment">
-                            ' .  $fvalue . '
-                            <a class="button" target="_blank" href="' . esc_url($wpjobportal_path) . '">' . esc_html(__('Download', 'wp-job-portal')) . '</a>
-                        </div>';
+                    // 2.9.3 (owner, 2 Dec): one compact file row everywhere (job, company, resume pages, both designs):
+                    // file icon, the name on one line (cut with ... when long), a small Download button.
+                    $wpjobportal_html = '<div class="wpjobportal_upload_file_attachment wjportal-cf-file">'
+                        . '<span class="wjportal-cf-file-ico"></span>'
+                        . '<span class="wjportal-cf-file-name">' . esc_html(wp_specialchars_decode((string) $fvalue, ENT_QUOTES)) . '</span>'
+                        . '<a class="button wjportal-cf-file-btn" target="_blank" href="' . esc_url($wpjobportal_path) . '" title="' . esc_attr(wp_specialchars_decode((string) $fvalue, ENT_QUOTES)) . '">' . esc_html(__('Download', 'wp-job-portal')) . '</a>'
+                        . '</div>';
                     $fvalue = $wpjobportal_html;
                 }
             }
         }elseif ($wpjobportal_field->userfieldtype == 'date' && $fvalue != '') {
             $fvalue = date_i18n(wpjobportal::$_configuration['date_format'],strtotime($fvalue));
+        }
+
+        // Text Area: line breaks show on detail views (job / company / resume / user); cards stay one line.
+        if (isset($wpjobportal_field->userfieldtype) && $wpjobportal_field->userfieldtype == 'textarea' && is_string($fvalue) && $fvalue !== ''
+            && in_array((int) $wpjobportal_fieldfor, array(2, 5, 6, 11, 12), true)) {
+            $fvalue = nl2br($fvalue, false);
         }
 
         // Cards in a listing only show what was filled in: an empty field printed a bare
@@ -1608,7 +1757,9 @@ class WPJOBPORTALcustomfields {
         return $returnarray;
     }
 
-    function storeCustomFields($wpjobportal_entity,$wpjobportal_id,$wpjobportal_data){
+    // 2.9.4 (audit J1): $wpjobportal_target 'jobapply' keeps Quick Apply answers (entity 5) on the application
+    // when the job seeker applied with their own resume, so no extra resume is stored. No file uploads there.
+    function storeCustomFields($wpjobportal_entity,$wpjobportal_id,$wpjobportal_data,$wpjobportal_target = ''){
         $wpjobportal_customfields = WPJOBPORTALincluder::getJSModel('fieldordering')->getUserfieldsfor($wpjobportal_entity);
         $params = array();
         $filelistadd = array();
@@ -1618,10 +1769,11 @@ class WPJOBPORTALcustomfields {
         $customflagfordelete = false;
         $custom_field_namesforadd = array();
         $custom_field_namesfordelete = array();
+        $wpjobportal_multiline_keys = array();
         foreach($wpjobportal_customfields AS $wpjobportal_field){
             $wpjobportal_vardata = '';
             if ($wpjobportal_field->userfieldtype == 'date') {
-                $wpjobportal_vardata = (isset($wpjobportal_data[$wpjobportal_field->field]) && $wpjobportal_data[$wpjobportal_field->field] !='')  ? gmdate('Y-m-d H:i:s',strtotime($wpjobportal_data[$wpjobportal_field->field])) : '';
+                $wpjobportal_vardata = isset($wpjobportal_data[$wpjobportal_field->field]) ? self::dateFieldValueForDb($wpjobportal_data[$wpjobportal_field->field]) : '';
             } elseif($wpjobportal_field->userfieldtype == 'file'){ // to handle upload field seprately
                 if(isset($wpjobportal_data[$wpjobportal_field->field.'_1']) && $wpjobportal_data[$wpjobportal_field->field.'_1']== 0){
                     $wpjobportal_vardata = $wpjobportal_data[$wpjobportal_field->field.'_2'];
@@ -1630,6 +1782,10 @@ class WPJOBPORTALcustomfields {
                 $custom_field_namesforadd[]=$wpjobportal_field->field;
             }else{
                 $wpjobportal_vardata = isset($wpjobportal_data[$wpjobportal_field->field]) ? $wpjobportal_data[$wpjobportal_field->field] : '';
+                if ($wpjobportal_field->userfieldtype == 'textarea') {
+                    $wpjobportal_vardata = self::multilineValue($wpjobportal_field->field, $wpjobportal_vardata);
+                    $wpjobportal_multiline_keys[] = $wpjobportal_field->field;
+                }
             }
             if(isset($wpjobportal_data[$wpjobportal_field->field.'_1']) && $wpjobportal_data[$wpjobportal_field->field.'_1'] == 1){
                 $customflagfordelete = true;
@@ -1643,10 +1799,23 @@ class WPJOBPORTALcustomfields {
             }
         }
         // code for unpublished fields to be written later as in wp jobs by shees
+        $wpjobportal_multiline = array();
+        foreach ($wpjobportal_multiline_keys as $wpjobportal_mk) {
+            if (isset($params[$wpjobportal_mk])) {
+                $wpjobportal_multiline[$wpjobportal_mk] = sanitize_textarea_field($params[$wpjobportal_mk]);
+            }
+        }
         $params = wpjobportal::wpjobportal_sanitizeData($params);
+        $params = array_merge($params, $wpjobportal_multiline);
         $params = wp_json_encode($params);
         $wpjobportal_uploadfor = '';
-        if($wpjobportal_entity == WPJOBPORTAL_COMPANY){
+        if ($wpjobportal_target === 'jobapply' && $wpjobportal_entity == 5) {
+            $wpjobportal_row = WPJOBPORTALincluder::getJSTable('jobapply');
+            $wpjobportal_row->update(array('id' => $wpjobportal_id, 'params' => $params));
+            $wpjobportal_entity_for = 'jobapply';
+            $customflagforadd = false;
+            $customflagfordelete = false;
+        }elseif($wpjobportal_entity == WPJOBPORTAL_COMPANY){
             //$wpjobportal_row->update(array('id' => $wpjobportal_id, 'status' => -1))
             $wpjobportal_row = WPJOBPORTALincluder::getJSTable('company');
             $wpjobportal_row->update(array('id' => $wpjobportal_id, 'params' => $params));
@@ -1659,7 +1828,8 @@ class WPJOBPORTALcustomfields {
             // $query = "UPDATE `".wpjobportal::$_db->prefix."wj_portal_jobs` SET `params`='$params' WHERE `id` =" . (int) ($wpjobportal_id);
             // wpjobportal::$_db->query($query);
             $wpjobportal_entity_for = 'job';
-        }else if($wpjobportal_entity == WPJOBPORTAL_RESUME){
+        }else if($wpjobportal_entity == WPJOBPORTAL_RESUME || $wpjobportal_entity == 5){
+            // 5 = Quick Apply fields: they belong to the resume the quick application creates.
             $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resume');
             $wpjobportal_row->update(array('id' => $wpjobportal_id, 'params' => $params));
             // $query = "UPDATE `".wpjobportal::$_db->prefix."wj_portal_resume` SET `params`='$params' WHERE `id` =" . (int) ($wpjobportal_id);
@@ -1671,6 +1841,13 @@ class WPJOBPORTALcustomfields {
             // $query = "UPDATE `".wpjobportal::$_db->prefix."wj_portal_users` SET `params`='$params' WHERE `id` =" . (int) ($wpjobportal_id);
             // wpjobportal::$_db->query($query);
             $wpjobportal_entity_for = 'user';
+        }elseif ($wpjobportal_entity == 6) {
+            // 2.9.4: Job Alert fields (fieldfor 6). File uploads are not kept for alerts (owner choice A, 7 Dec 2026).
+            $wpjobportal_row = WPJOBPORTALincluder::getJSTable('jobalertsetting');
+            $wpjobportal_row->update(array('id' => $wpjobportal_id, 'params' => $params));
+            $wpjobportal_entity_for = 'jobalert';
+            $customflagforadd = false;
+            $customflagfordelete = false;
         }
 
         //removing custom field attachments
@@ -1724,8 +1901,12 @@ class WPJOBPORTALcustomfields {
                 $wpjobportal_path = $wpjobportal_path . '/employer/job_'.$wpjobportal_id.'/custom_uploads';
             }elseif($wpjobportal_uploadfor == 'resume'){
                 $wpjobportal_path = $wpjobportal_path . '/jobseeker/resume_'.$wpjobportal_id.'/custom_uploads';
-            }elseif($wpjobportal_uploadfor == 'profile'){
+            }elseif($wpjobportal_uploadfor == 'profile' || $wpjobportal_uploadfor == 'user'){
+                // Security (2.9.4, recheck 15 Dec 2026): the profile form passes 'user'. With no branch the
+                // path stayed at the data folder itself, and a posted name deleted a file there.
                 $wpjobportal_path = $wpjobportal_path . '/profile/profile_'.$wpjobportal_id.'/custom_uploads';
+            }else{
+                return false;
             }
 
 

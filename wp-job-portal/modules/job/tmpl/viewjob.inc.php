@@ -82,7 +82,7 @@ $wpjobportal_mappingservice = wpjobportal::$_config->getConfigValue('mappingserv
                         jQuery('.wjportal-form-upload-btn-wrp-txt').html(input.files[0].name);
                     } else{
                         jQuery('input#resumefiles').replaceWith(jQuery('input#resumefiles').val('').clone(true));
-                        alert(\"". esc_html(__("File size is greater then allowed file size", 'wp-job-portal'))."\");
+                        alert(\"". esc_html(__("File size is greater than allowed file size", 'wp-job-portal'))."\");
                     }
                 } else{
                     jQuery('input#resumefiles').replaceWith(jQuery('input#resumefiles').val('').clone(true));

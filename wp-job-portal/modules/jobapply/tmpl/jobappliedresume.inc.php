@@ -12,7 +12,11 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
     wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
     wp_enqueue_script( 'wpjobportal-inline-handle' );
 
+    // 2.9.4 (owner decision 5 A, 10 Dec 2026): Send Message starts with the subject "About <job>", as the Recruit workspace does.
+    $wpjobportal_sm_subject = (isset(wpjobportal::$_data[4]['jobinfo'][0]->title) && wpjobportal::$_data[4]['jobinfo'][0]->title !== '')
+        ? sprintf(/* translators: %s: job title */ __('About %s', 'wp-job-portal'), wp_strip_all_tags(wpjobportal::$_data[4]['jobinfo'][0]->title)) : '';
     $wpjobportal_inline_js_script = "
+        var wpjpSmSubject = '" . esc_js($wpjobportal_sm_subject) . "';
         function tabsearch(jobid, searchtype, selected_tab) {
             var element = jQuery('#wpjobportal-applied-tabs-container .wpjobportal_appliedapplication_tab_selected');
             element.removeClass('wpjobportal_appliedapplication_tab_selected');
@@ -30,6 +34,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             jQuery('input#resumeid').val(resumeid);
             jQuery('input#jobseekerid').val(jobseekerid);
             jQuery('input#jobid').val(jobid);
+            if (wpjpSmSubject && jQuery('input#subject').val() === '') { jQuery('input#subject').val(wpjpSmSubject); }
             if(null != themecall){
                 jQuery('.'+common.theme_chk_prefix+'-popup-heading').text(name); /* 2.9.3: as text (the candidate's name) */
                 jQuery('div#'+common.theme_chk_prefix+'-popup-background').show();
@@ -40,7 +45,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
                     closePopupJobManager();
                 });
             }else{
-                jQuery('span.wjportal-popup-title2').text(name); /* 2.9.3: as text (the candidate's name) */
+                jQuery('#popup-main-outer.sendmessage span.wjportal-sm-name').text(name); // 2.9.3: title stays Send Message, name under it
                 jQuery('div#wjportal-popup-background').first().show();
                 jQuery('div#popup-main-outer.sendmessage').show();
                 jQuery('div#popup-main.sendmessage').slideDown('slow');
@@ -53,6 +58,17 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             }
         }
 
+        // 2.9.4 (audit F14): notes inside the popup instead of browser alert() boxes.
+        function wpjpPopupNote(text, ok, anchor) {
+            var a = (anchor && anchor.length) ? anchor : jQuery('input#subject');
+            var box = a.closest('form');
+            if (!box.length) { box = a.parent().parent(); }
+            var note = box.find('.wjportal-popup-note').first();
+            if (!note.length) { note = jQuery('<div class=\"wjportal-popup-note\" role=\"alert\"></div>').prependTo(box); }
+            note.toggleClass('is-ok', !!ok).toggleClass('is-error', !ok).text(String(text || '').replace(/<[^>]*>/g, '').trim());
+            return note;
+        }
+
         function sendMessage(themecall = null) {
             //var themecall = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
             var jobseekerid = jQuery('input#jobseekerid').val();
@@ -60,7 +76,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             var jobid = jQuery('input#jobid').val();
             var subject = jQuery('input#subject').val();
             if (subject == '') {
-                alert(\"". esc_html(__("Please fill the subject", 'wp-job-portal'))."\");
+                wpjpPopupNote(\"". esc_js(__("Please fill the subject", 'wp-job-portal'))."\", false);
                 return false;
             }
             is_tinyMCE_active = true;
@@ -75,19 +91,23 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
                 var message = jQuery('textarea#jobseekermessage').val();
             }
             if (message == '') {
-                alert(\"". esc_html(__("Please fill the message", 'wp-job-portal'))."\");
+                wpjpPopupNote(\"". esc_js(__("Please fill the message", 'wp-job-portal'))."\", false);
                 return false;
             }
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'message', task: 'sendmessageresume', subject: subject, message: message, resumeid: resumeid, uid: jobseekerid, jobid: jobid, '_wpnonce':'". esc_attr(wp_create_nonce("send-message-resume"))."'}, function (data) {
                 if (data) {
-                    alert(\"". esc_html(__("Message sent", 'wp-job-portal'))."\");
-                    if(null != themecall){
-                        closePopupJobManager();
-                    }else{
-                        closePopup();
-                    }
+                    // 2.9.4 (owner, 9 Dec): \"pending\" = held for admin approval (Message Auto Approve off).
+                    var wpjpHeld = (String(data).trim() === 'pending');
+                    wpjpPopupNote(wpjpHeld ? \"". esc_js(__("Message sent. The job seeker will see it after the admin approves it.", 'wp-job-portal'))."\" : \"". esc_js(__("Message sent", 'wp-job-portal'))."\", true);
+                    setTimeout(function () {
+                        if(null != themecall){
+                            closePopupJobManager();
+                        }else{
+                            closePopup();
+                        }
+                    }, wpjpHeld ? 4000 : 1500);
                 }else{
-                    alert(\"". esc_html(__("Message not sent", 'wp-job-portal'))."\");
+                    wpjpPopupNote(\"". esc_js(__("Message not sent", 'wp-job-portal'))."\", false);
                 }
             });
         }
@@ -180,6 +200,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
         function saveToFolder(uid, resumeid, jobid,themecall) {
             var themecall = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : null;
             var val = jQuery('#combobox').find('option:selected').val();
+            if (!val) { wpjpPopupNote(\"". esc_js(__('Choose a folder first.', 'wp-job-portal')) ."\", false, jQuery('#combobox')); return; }
             var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'folderresume', task: 'saveToFolderResume', userid: uid, rid: resumeid, jid: jobid, folid: val, '_wpnonce':'". esc_attr(wp_create_nonce("save-to-folder-resume"))."'}, function (data) {
                 if (data) {
@@ -245,7 +266,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             }
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'jobapply', task: 'sendEmailToJobSeeker', jobseekerid: jid, emailsubject: subject, senderid: sid, mailbody: body, jobid: jobid, resumeid: resumeid, '_wpnonce':'". esc_attr(wp_create_nonce("send-email-to-jobseeker"))."'}, function (data) {
                 if (data) {
-                    alert(data);
+                    wpjpPopupNote(data, true, jQuery('div.'+resumeid).find('input#e-subject'));
                 }
             });
         }
@@ -457,7 +478,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
                 });
 
             }else{
-                jQuery('span.wjportal-popup-title2').html(cover_letter_title);
+                jQuery('span.wjportal-popup-title2').not('#popup-main-outer.sendmessage span').html(cover_letter_title);
                 jQuery('div#wjportal-popup-background.viewcoverletter').first().show();
                 jQuery('div#popup-main-outer.viewcoverletter').show();
                 jQuery('div#popup-main.viewcoverletter').slideDown('slow');

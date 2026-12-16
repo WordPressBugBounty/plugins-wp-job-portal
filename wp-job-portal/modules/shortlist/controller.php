@@ -21,6 +21,16 @@ class WPJOBPORTALshortlistController {
             $config_array = wpjobportal::$_config->getConfigurationByConfigForMultiple($string);
             switch ($layout) {
                 case 'shortlistedjobs':
+                    // 2.9.4 (audit V1): a visitor saw an empty Saved Jobs page; now the login message, as on Messages.
+                    if (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
+                        $empflag = 1;
+                        $link = WPJOBPORTALincluder::getJSModel('common')->jsMakeRedirectURL('shortlist', $layout, 1);
+                        wpjobportal::$_error_flag_message = WPJOBPORTALLayout::setMessageFor(1, $link, __('Login', 'wp-job-portal'), 1);
+                        wpjobportal::$_error_flag_message_for = 1;
+                        wpjobportal::$_error_flag_message_register_for = 1;
+                        wpjobportal::$_error_flag = true;
+                        break;
+                    }
                 	WPJOBPORTALincluder::getJSModel('shortlist')->getShortlistedJobs($uid);
                     $empflag = 1;
                     break;

@@ -462,7 +462,7 @@ class WPJOBPORTALCommonModel {
         }
         wpjobportal::$_data[3] = $wpjobportal_exp_rows[$wpjobportal_resumeid];
         if (empty(wpjobportal::$_data[3])) {
-            return __('Fresh', 'wp-job-portal');
+            return __('No Experience', 'wp-job-portal'); // 2.9.4 (LOW): "Fresh" was unclear as a bare chip
         }
         /*
          * D-2: a job marked "I currently work there" counts up to today (the form
@@ -1231,6 +1231,34 @@ class WPJOBPORTALCommonModel {
         return (is_array($wpjobportal_bound) && !empty($wpjobportal_bound['message'])) ? $wpjobportal_bound : false;
     }
 
+    /**
+     * A signed-in portal user with neither the employer nor the job seeker role (3 Dec 2026, owner A).
+     *
+     * A company's recruiter is such a user. validateEmployerArea() only stopped guests, job seekers and people
+     * with no portal record, so a recruiter typing the Add Job / Add Company / My Jobs / My Companies address got
+     * the employer's page (an empty Add Job form with no Company field). Admins are never this.
+     */
+    function isSignedInWithoutEmployerRole() {
+        if (wpjobportal::$_common->wpjp_isadmin()) {
+            return false;
+        }
+        $cuser = WPJOBPORTALincluder::getObjectClass('user');
+        return !$cuser->isguest() && $cuser->isWPJOBPortalUser() && !$cuser->isemployer() && !$cuser->isjobseeker();
+    }
+
+    /**
+     * The message for such a user: a company team member (filter, Recruit Suite answers it) is pointed at their
+     * own panel; anybody else is asked to pick a role, as Core already does for a user without a portal record.
+     */
+    function employerOnlyPageMessage() {
+        if ((bool) apply_filters('wpjobportal_is_company_team_member', false, get_current_user_id())) {
+            $wpjobportal_link = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'employer', 'wpjobportallt'=>'controlpanel'));
+            return wp_kses(WPJOBPORTALLayout::setMessageFor(20, $wpjobportal_link, esc_html(__('Go to Recruiting Overview', 'wp-job-portal')), 1), WPJOBPORTAL_ALLOWED_TAGS);
+        }
+        $wpjobportal_link = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'common', 'wpjobportallt'=>'newinwpjobportal'));
+        return wp_kses(WPJOBPORTALLayout::setMessageFor(9, $wpjobportal_link, esc_html(__('Select Role','wp-job-portal')), 1), WPJOBPORTAL_ALLOWED_TAGS);
+    }
+
     function validateEmployerArea(){
         // first handle visitor case to show appropriate message to visitor
         $cuser = WPJOBPORTALincluder::getObjectClass('user');
@@ -1253,6 +1281,12 @@ class WPJOBPORTALCommonModel {
                 $wpjobportal_link = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'common', 'wpjobportallt'=>'newinwpjobportal'));
                 $wpjobportal_linktext = esc_html(__('Select Role','wp-job-portal'));
                 throw new Exception( wp_kses(WPJOBPORTALLayout::setMessageFor(9 , $wpjobportal_link , $wpjobportal_linktext,1),WPJOBPORTAL_ALLOWED_TAGS) );
+            }
+            // 3 Dec 2026 (owner A): the employer's own job and company pages only. Resume Search and invoices keep
+            // their old behaviour.
+            $wpjobportal_layout = WPJOBPORTALrequest::getLayout('wpjobportallt', null, '');
+            if (in_array($wpjobportal_layout, array('addjob', 'myjobs', 'addcompany', 'mycompanies'), true) && $this->isSignedInWithoutEmployerRole()) {
+                throw new Exception($this->employerOnlyPageMessage());
             }
         }
     }
@@ -1440,8 +1474,8 @@ class WPJOBPORTALCommonModel {
         }else{
             $wpjobportal_val1 = 6;
         }
-        wpjobportal::$_search['jobs']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : $wpjobportal_val1;
-        wpjobportal::$_search['jobs']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : 2;
+        wpjobportal::$_search['jobs']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : $wpjobportal_val1;
+        wpjobportal::$_search['jobs']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : 2;
     }
 
     function getServerProtocol(){
@@ -1712,18 +1746,16 @@ class WPJOBPORTALCommonModel {
         wpjobportal::$_search['search_filter']['application_title'] = isset($wpjobportal_jsjp_search_array['application_title']) ? $wpjobportal_jsjp_search_array['application_title'] : null;
         wpjobportal::$_search['search_filter']['applicantname'] = isset($wpjobportal_jsjp_search_array['applicantname']) ? $wpjobportal_jsjp_search_array['applicantname'] : null;
 
-        wpjobportal::$_search['search_filter']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : null;
-        wpjobportal::$_search['search_filter']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : null;
+        wpjobportal::$_search['search_filter']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : null;
+        wpjobportal::$_search['search_filter']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : null;
     }
 
     function getDefaultImage($wpjobportal_role){
-        // job seeker deafult image
-        if(WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()){
-            $wpjobportal_url = wpjobportal_elegant_design_url();
-        } else {
-            $wpjobportal_url = WPJOBPORTAL_PLUGIN_URL;
-        }
-        $wpjobportal_img_path = esc_url($wpjobportal_url) . "includes/images/users.png";
+        // job seeker default image
+        // 2.9.3: a neutral person icon for both designs (was a male cartoon,
+        // users.png, shown for every seeker without a photo). An image the
+        // admin sets under default_image still wins, below.
+        $wpjobportal_img_path = esc_url(WPJOBPORTAL_PLUGIN_URL) . "includes/images/default-user.svg";
 
         // employer default image
         if($wpjobportal_role == 'employer'){
@@ -1989,6 +2021,36 @@ class WPJOBPORTALCommonModel {
         }
     }
 	
+    /**
+     * 2.9.3: the letters for a company's logo tile (Elegant job cards): the first letters of the
+     * first two words, skipping only The / and / of / & (owner's rule). One word gives one letter.
+     * "Brightpath Solutions" -> BS, "The Coca-Cola Company" -> CC, "Google" -> G.
+     */
+    function getCompanyInitials($wpjobportal_name) {
+        $wpjobportal_name = trim(html_entity_decode(wp_strip_all_tags((string) $wpjobportal_name), ENT_QUOTES, 'UTF-8'));
+        if ($wpjobportal_name === '') {
+            return '';
+        }
+        $wpjobportal_skip = array('the', 'and', 'of', '&');
+        $wpjobportal_all = preg_split('/[\s\-]+/u', $wpjobportal_name, -1, PREG_SPLIT_NO_EMPTY);
+        $wpjobportal_words = array();
+        foreach ($wpjobportal_all as $wpjobportal_w) {
+            $wpjobportal_w = trim($wpjobportal_w, '.,()');
+            $wpjobportal_key = function_exists('mb_strtolower') ? mb_strtolower($wpjobportal_w) : strtolower($wpjobportal_w);
+            if ($wpjobportal_key !== '' && !in_array($wpjobportal_key, $wpjobportal_skip, true)) {
+                $wpjobportal_words[] = $wpjobportal_w;
+            }
+        }
+        if (empty($wpjobportal_words)) {
+            $wpjobportal_words = $wpjobportal_all;
+        }
+        $wpjobportal_ini = '';
+        foreach (array_slice($wpjobportal_words, 0, 2) as $wpjobportal_w) {
+            $wpjobportal_ini .= function_exists('mb_substr') ? mb_substr($wpjobportal_w, 0, 1) : substr($wpjobportal_w, 0, 1);
+        }
+        return function_exists('mb_strtoupper') ? mb_strtoupper($wpjobportal_ini) : strtoupper($wpjobportal_ini);
+    }
+
     function isElegantDesignEnabled(){
         if(in_array('elegantdesign', wpjobportal::$_active_addons)){
             // check if addon is not properly installed

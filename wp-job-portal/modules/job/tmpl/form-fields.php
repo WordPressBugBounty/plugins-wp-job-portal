@@ -15,7 +15,14 @@ if (!isset($wpjobportal_fields)) {
     $wpjobportal_fields = wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(2);
 }
 $wpjobportal_formfields = array();
+// 2.9.3 short job form (board 10e): admin setting "Job Form For Employers" = Short shows only the key fields
+// (plus any field the admin makes required). Saving keeps the other fields' values (job model storeJob).
+$wpjobportal_jobmodel_sf = WPJOBPORTALincluder::getJSModel('job');
+$wpjobportal_short_form = $wpjobportal_jobmodel_sf->isShortJobForm();
 foreach($wpjobportal_fields AS $wpjobportal_field){
+    if ($wpjobportal_short_form && !$wpjobportal_jobmodel_sf->isOnShortJobForm($wpjobportal_field)) {
+        continue;
+    }
     // W-10: search engine fields belong to the admin, not the employer's job form
     if (in_array($wpjobportal_field->field, array('metadescription', 'metakeywords'), true) && !wpjobportal::$_common->wpjp_isadmin()) {
         continue;
@@ -170,6 +177,40 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                     ));
                 }
             }
+            // 2.9.4 (audit F1): Description marked * was never checked before sending: the rich editor hides its
+            // textarea from the form validator. A submit check of its own, like the city one (storeJob checks too).
+            if ((int) $wpjobportal_field->required === 1) {
+                wp_register_script('wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false);
+                wp_enqueue_script('wpjobportal-inline-handle');
+                wp_add_inline_script('wpjobportal-inline-handle', 'jQuery(function ($) {
+                    var $desc = $("#description"), $form = $desc.closest("form"), text = ' . wp_json_encode(__('Add a job description.', 'wp-job-portal')) . ';
+                    if (!$form.length) { return; }
+                    function descText() {
+                        var ed = window.tinymce ? window.tinymce.get("description") : null, html;
+                        if (ed && !ed.isHidden()) { return $.trim((ed.getContent({ format: "text" }) || "").replace(/\u00a0/g, " ")); }
+                        html = $desc.val() || "";
+                        var doc = new DOMParser().parseFromString(html, "text/html"); // inert: no handlers run, no images load
+                        return $.trim(((doc.body && doc.body.textContent) || "").replace(/\u00a0/g, " "));
+                    }
+                    function clearNote() { $("#wpjobportal-description-required").remove(); }
+                    $form.on("submit", function (e) {
+                        if (descText() !== "") { return; }
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        var $wrap = $("#wp-description-wrap"), $note = $("#wpjobportal-description-required");
+                        if (!$wrap.length) { $wrap = $desc; }
+                        if (!$note.length) {
+                            $note = $("<div id=\\"wpjobportal-description-required\\" class=\\"help-block form-error wpjobportal-description-required\\" role=\\"alert\\"></div>").insertAfter($wrap);
+                        }
+                        $note.text(text);
+                        $("html, body").animate({ scrollTop: $wrap.offset().top - 140 }, 200);
+                    });
+                    $desc.on("input change", clearNote);
+                    $(document).on("tinymce-editor-init", function (ev, ed) {
+                        if (ed && ed.id === "description") { ed.on("input change keyup", clearNote); }
+                    });
+                });');
+            }
             // 2.9.0: AI tools for this job (titles, post check, screening and interview questions).
             if (class_exists('WPJOBPORTAL_AI_Tasks')) {
                 $wpjobportal_content .= WPJOBPORTAL_AI_Tasks::toolbar(
@@ -178,6 +219,12 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                 );
             }
 
+            break;
+        // 2.9.3 (owner, 30 Nov): Qualifications and Preferred Skills on the employer form too (before only the
+        // visitor form had them). Saved like Description (model storeJob), shown on the job page after it.
+        case 'qualifications':
+        case 'prefferdskills':
+            $wpjobportal_content = WPJOBPORTALformfield::editor($wpjobportal_field->field, isset($wpjobportal_job->{$wpjobportal_field->field}) ? $wpjobportal_job->{$wpjobportal_field->field} : '', array('class' => 'inputbox one wjportal-form-textarea-field'));
             break;
         case 'careerlevel':
             $wpjobportal_content = WPJOBPORTALformfield::select('careerlevel', WPJOBPORTALincluder::getJSModel('careerlevel')->getCareerLevelsForCombo(), isset($wpjobportal_job->careerlevel) ? $wpjobportal_job->careerlevel : WPJOBPORTALincluder::getJSModel('careerlevel')->getDefaultCareerlevelId(), $wpjobportal_field->placeholder, array('class' => 'inputbox wjportal-form-select-field', 'data-validation' => $wpjobportal_field->validation));

@@ -145,7 +145,9 @@ if (!defined('ABSPATH'))
                     wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'formprofile';
                 break;
                 case 'employer-my-stats':
-                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'reports';
+                // 2.9.4 (audit E1, owner yes 7 Dec 2026): 'reports' is no frontend module, so the page came out blank.
+                // The employer stats screen is employer/mystats (signed-in employers; visitors get the login message).
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'employer';
                 wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'mystats';
                 break;
                 case 'employer-control-panel':
@@ -366,8 +368,24 @@ if (!defined('ABSPATH'))
                 wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'jobseekercredits';
                 break;
                 case 'employer-purchase-history':
+                // 2.9.4 (audit E1, owner yes 7 Dec 2026): the screen has no 'employerpurchasehistory' layout, so the page
+                // was blank. Its one layout, 'purchasehistory' (My Packages), serves employers and job seekers.
                 wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'purchasehistory';
-                wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'employerpurchasehistory';
+                wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'purchasehistory';
+                break;
+                // 2.9.4 (audit V4, owner yes 7 Dec 2026): these three addresses had no case here (only in the old,
+                // commented-out switch below), so they opened the dashboard. Same screens as their employer twins.
+                case 'jobseeker-purchase-history':
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'purchasehistory';
+                wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'purchasehistory';
+                break;
+                case 'jobseeker-rate-list':
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'credits';
+                wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'ratelistjobseeker';
+                break;
+                case 'employer-rate-list':
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'credits';
+                wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'ratelistemployer';
                 break;
                 case 'employer-my-stats':
                 wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'stats';

@@ -9,12 +9,29 @@
 $wpjobportal_html = '';
 switch ($wpjobportal_layout) {
 	case 'myjobfilter':
+        // 2.9.3 Elegant (mockup board 4): one box - "Sort By" label, the field list, and the order
+        // as words ("Newest First" / "Oldest First" for Created, "Ascending" / "Descending" otherwise).
+        $wpjobportal_mj_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
 	    $wpjobportal_html.= '<div class="wjportal-filter-wrp">';
         $wpjobportal_html.= '   <div class="wjportal-filter">';
+        if ($wpjobportal_mj_eleg) {
+            $wpjobportal_html .= '<label class="wjportal-sort-label" for="sorting">' . esc_html(__('Sort By', 'wp-job-portal')) . '</label>';
+        }
         $wpjobportal_html.=         WPJOBPORTALformfield::select('sorting', $wpjobportal_sortbylist, isset(wpjobportal::$_data['combosort']) ? wpjobportal::$_data['combosort'] : null,esc_html(__("Default",'wp-job-portal')),array('aria-label'=>esc_attr__('Sort by', 'wp-job-portal'),'onchange'=>'changeCombo()'));
         $wpjobportal_html.='    </div>';
         $wpjobportal_html.= '   <div class="wjportal-filter-image">';
-        $wpjobportal_html .= '<a class="sort-icon" href="#" data-image1="'. esc_attr($wpjobportal_image1).'" data-image2="'. esc_attr($wpjobportal_image2).'" data-sortby="'.(wpjobportal::$_data['sortby']).'"><img alt="'.esc_attr__('Change sort order', 'wp-job-portal').'" id="sortingimage" src="'.  esc_attr($wpjobportal_image).'"></a>';
+        $wpjobportal_html .= '<a class="sort-icon" href="#" data-image1="'. esc_attr($wpjobportal_image1).'" data-image2="'. esc_attr($wpjobportal_image2).'" data-sortby="'.esc_attr(wpjobportal::$_data['sortby']).'"><img alt="'.esc_attr__('Change sort order', 'wp-job-portal').'" id="sortingimage" src="'.  esc_attr($wpjobportal_image).'">';
+        if ($wpjobportal_mj_eleg) {
+            $wpjobportal_mj_on = isset(wpjobportal::$_data['combosort']) ? (string) wpjobportal::$_data['combosort'] : '';
+            $wpjobportal_mj_asc = (isset(wpjobportal::$_data['sortby']) && wpjobportal::$_data['sortby'] == 1);
+            if ($wpjobportal_mj_on === '' || $wpjobportal_mj_on === '6') {
+                $wpjobportal_mj_dir = $wpjobportal_mj_asc ? __('Oldest First', 'wp-job-portal') : __('Newest First', 'wp-job-portal');
+            } else {
+                $wpjobportal_mj_dir = $wpjobportal_mj_asc ? __('Ascending', 'wp-job-portal') : __('Descending', 'wp-job-portal');
+            }
+            $wpjobportal_html .= '<span class="wjportal-sort-dir">' . esc_html($wpjobportal_mj_dir) . '</span>';
+        }
+        $wpjobportal_html .= '</a>';
         // $wpjobportal_html .= '</div>';
         // $wpjobportal_html.= '   <div class="wjportal-filter-image">';
         // $wpjobportal_html.= '       <a href='. esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'myjobs','sortby' => wpjobportal::$_sortlinks['newest'], 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))) .' >';

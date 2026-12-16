@@ -55,7 +55,7 @@ class WPJOBPORTAL_Job_Expiry_Reminder {
             }
             $url = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'myjobs', 'wpjobportalpageid' => WPJOBPORTAL_Page_Provisioning_Service::page_carrying('wpjobportal_employer_controlpanel')));
             /* translators: 1: job title, 2: closing date */
-            $text = sprintf(__('Your job "%1$s" closes on %2$s and will stop taking applications then. To keep it open, change its closing date from My Jobs:', 'wp-job-portal'), esc_html($job->title), date_i18n(get_option('date_format'), strtotime($stop)))
+            $text = sprintf(__('Your job "%1$s" closes on %2$s and will stop taking applications then. To keep it open, change its closing date from My Jobs:', 'wp-job-portal'), esc_html($job->title), date_i18n(wpjobportal::wpjobportal_dateFormat(), strtotime($stop)))
                 . ' <a href="' . esc_url($url) . '">' . esc_html__('My Jobs', 'wp-job-portal') . '</a>';
             $values = array(
                 '{SYSTEM_SUBJECT}' => __('Your job closes soon', 'wp-job-portal'),

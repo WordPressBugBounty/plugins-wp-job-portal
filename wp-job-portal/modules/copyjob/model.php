@@ -396,7 +396,7 @@ class WPJOBPORTALcopyjobModel {
                                             <div class="wjportal-pkg-item-btm">
                                                 <div class="wjportal-pkg-item-row">
                                                     <span class="wjportal-pkg-item-tit">
-                                                        '.__("Job",'wp-job-portal').'. :
+                                                        '.__("Jobs",'wp-job-portal').':
                                                     </span>
                                                     <span class="wjportal-pkg-item-val">
                                                         '.($package->job==-1 ? __("Unlimited",'wp-job-portal') : $package->job).'
@@ -404,7 +404,7 @@ class WPJOBPORTALcopyjobModel {
                                                 </div>
                                                 <div class="wjportal-pkg-item-row">
                                                     <span class="wjportal-pkg-item-tit">
-                                                        '.__("Remaining",'wp-job-portal').'. :
+                                                        '.__("Remaining",'wp-job-portal').':
                                                     </span>
                                                     <span class="wjportal-pkg-item-val">
                                                         '.($package->job==-1 ? __("Unlimited",'wp-job-portal') : $package->remjob).'
@@ -412,7 +412,7 @@ class WPJOBPORTALcopyjobModel {
                                                 </div>
                                                 <div class="wjportal-pkg-item-row">
                                                     <span class="wjportal-pkg-item-tit">
-                                                        '.__("Expiry",'wp-job-portal').'. :
+                                                        '.__("Expiry",'wp-job-portal').':
                                                     </span>
                                                     <span class="wjportal-pkg-item-val">
                                                         '.esc_html(call_user_func_array(array(WPJOBPORTALincluder::getJSModel('common'), 'getTimeForView'), WPJOBPORTALincluder::getJSModel('common')->getPackageJobExpiry($package))).'
@@ -434,7 +434,7 @@ class WPJOBPORTALcopyjobModel {
                     <div class="wjportal-visitor-msg-btn-wrp">
                         <form action="'.wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'copyjob','action'=>'wpjobportaltask','task'=>'addtocopyJob','wpjobportalid'=>$jobid,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'copy-job').'" method="post">
                             <input type="hidden" id="wpjobportal_packageid" name="wpjobportal_packageid">
-                            <input type="submit" rel="button" id="jsre_featured_button" class="wjportal-visitor-msg-btn" value="'.__('Add To Job','wp-job-portal').'" disabled/>
+                            <input type="submit" rel="button" id="jsre_featured_button" class="wjportal-visitor-msg-btn" value="'.__('Copy Job','wp-job-portal').'" disabled/>
                         </form>
                     </div>
                 </div>

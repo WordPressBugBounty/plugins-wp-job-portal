@@ -36,8 +36,19 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
     wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
     wp_enqueue_script( 'wpjobportal-inline-handle' );
 
+    // 2.9.4 (owner decision 5 A, 10 Dec 2026): opened from an application of the viewer's own job -> Send Message starts
+    // with the subject "About <job>", as the Recruit workspace does.
+    $wpjobportal_sm_jobid = absint(WPJOBPORTALrequest::getVar('jobid', null, 0));
+    $wpjobportal_sm_subject = '';
+    if ($wpjobportal_sm_jobid > 0 && WPJOBPORTALincluder::getJSModel('job')->getIfJobOwner($wpjobportal_sm_jobid) === true) {
+        $wpjobportal_sm_title = (string) WPJOBPORTALincluder::getJSModel('job')->getJobTitleById($wpjobportal_sm_jobid);
+        if ($wpjobportal_sm_title !== '') {
+            $wpjobportal_sm_subject = sprintf(/* translators: %s: job title */ __('About %s', 'wp-job-portal'), wp_strip_all_tags($wpjobportal_sm_title));
+        }
+    }
     $wpjobportal_inline_js_script = "
         var ajaxurl = \"" . esc_url_raw(admin_url('admin-ajax.php')) ."\";
+        var wpjpSmSubject = '" . esc_js($wpjobportal_sm_subject) . "';
         jQuery(document).ready(function(){
             var print_link = document.getElementById('print-link');
             if (print_link) {
@@ -59,9 +70,6 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
                 closePopup();
             });
         }
-        function disablefields(){
-            alert('abc');
-        }
 
         function closePopup() {
             var themecall = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
@@ -80,13 +88,25 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
             }
         }
 
+        // 2.9.4 (owner, 9 Dec): notes inside the popup instead of browser alert() boxes (= Applicants, audit F14).
+        window.wpjpPopupNote = window.wpjpPopupNote || function (text, ok, anchor) {
+            var a = (anchor && anchor.length) ? anchor : jQuery('input#subject');
+            var box = a.closest('form');
+            if (!box.length) { box = a.parent().parent(); }
+            var note = box.find('.wjportal-popup-note').first();
+            if (!note.length) { note = jQuery('<div class=\"wjportal-popup-note\" role=\"alert\"></div>').prependTo(box); }
+            note.toggleClass('is-ok', !!ok).toggleClass('is-error', !ok).text(String(text || '').replace(/<[^>]*>/g, '').trim());
+            return note;
+        };
+
         function sendMessage() {
             var themecall = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
             var uid = " . esc_attr(wpjobportal::$_data[0]['personal_section']->uid).";
             var resumeid = '". esc_attr(wpjobportal::$_data[0]['personal_section']->id)."';
+            var jobid = '". absint(WPJOBPORTALrequest::getVar('jobid', null, 0))."'; // 2.9.4 (LOW): opened from an application -> tie the message to that job (server checks the job is the sender's)
             var subject = jQuery('input#subject').val();
             if (subject == '') {
-                alert(\"" . esc_html(__("Please fill the subject", 'wp-job-portal'))."\");
+                wpjpPopupNote(\"" . esc_js(__("Please fill the subject", 'wp-job-portal'))."\", false);
                 return false;
             }
 
@@ -103,25 +123,30 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
                 var message = jQuery('textarea#jobseekermessage').val();
             }
             if (message == '') {
-                alert(\"" . esc_html(__("Please fill the message", 'wp-job-portal'))."\");
+                wpjpPopupNote(\"" . esc_js(__("Please fill the message", 'wp-job-portal'))."\", false);
                 return false;
             }
-            jQuery.post(ajaxurl, {action: \"wpjobportal_ajax\", wpjobportalme: \"message\", task: \"sendmessageresume\", subject: subject, message: message, resumeid: resumeid, uid: uid, '_wpnonce':'". esc_attr(wp_create_nonce("send-message-resume"))."'}, function (data) {
+            jQuery.post(ajaxurl, {action: \"wpjobportal_ajax\", wpjobportalme: \"message\", task: \"sendmessageresume\", subject: subject, message: message, resumeid: resumeid, jobid: jobid, uid: uid, '_wpnonce':'". esc_attr(wp_create_nonce("send-message-resume"))."'}, function (data) {
                 if (data) {
-                    alert(\"" . esc_html(__("Message sent", 'wp-job-portal'))."\");
-                    if(null != themecall){
-                        closePopupJobManager();
-                    }else{
-                        closePopup();
-                    }
+                    // \"pending\" = held for admin approval (Message Auto Approve off).
+                    var wpjpHeld = (String(data).trim() === 'pending');
+                    wpjpPopupNote(wpjpHeld ? \"" . esc_js(__("Message sent. The job seeker will see it after the admin approves it.", 'wp-job-portal'))."\" : \"" . esc_js(__("Message sent", 'wp-job-portal'))."\", true);
+                    setTimeout(function () {
+                        if(null != themecall){
+                            closePopupJobManager();
+                        }else{
+                            closePopup();
+                        }
+                    }, wpjpHeld ? 4000 : 1500);
                 }else{
-                    alert(\"" . esc_html(__("Message not sent", 'wp-job-portal'))."\");
+                    wpjpPopupNote(\"" . esc_js(__("Message not sent", 'wp-job-portal'))."\", false);
                 }
             });
         }
 
         function sendMessageJobseeker() {
             var themecall = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 0;
+            if (wpjpSmSubject && jQuery('input#subject').val() === '') { jQuery('input#subject').val(wpjpSmSubject); }
             if(themecall == 0){
                 jQuery('div#wjportal-popup-background').show();
                 jQuery('div#popup-main-outer.sendmessage').show();

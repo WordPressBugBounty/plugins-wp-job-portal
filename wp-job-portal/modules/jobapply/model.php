@@ -7,6 +7,8 @@ class WPJOBPORTALjobapplyModel {
     public $class_prefix = '';
     // Set by applyOnJob() once quick apply has stored its resume; never read from the request.
     private $wpjobportal_server_quick_apply = 0;
+    // 2.9.4 (audit J1): set when a job seeker applied with their own resume from the quick apply form.
+    private $wpjobportal_answers_on_apply = 0;
     // Why the last application was refused, for the message the applicant sees.
     private $wpjobportal_refusal = '';
     // The theme popup shows the refusal itself; a layout message would resurface on the next page.
@@ -374,7 +376,7 @@ class WPJOBPORTALjobapplyModel {
                 ,CONCAT(app.alias,'-',app.id) resumealiasid, CONCAT(job.alias,'-',job.id) AS jobaliasid
                 ,( Select rinsitute.institute FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` AS rinsitute Where rinsitute.resumeid = app.id LIMIT 1 ) AS institute
                 ,( Select rinsitute.institute_study_area FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` AS rinsitute Where rinsitute.resumeid = app.id LIMIT 1 ) AS institute_study_area
-                ,job.companyid,app.params, jobapply.coverletterid, jobapply.action_status,resum_cat.cat_title AS resume_category,jobapply.apply_message,jobapply.quick_apply, app.skills
+                ,job.companyid,app.params, jobapply.coverletterid, jobapply.action_status,resum_cat.cat_title AS resume_category,jobapply.apply_message,jobapply.quick_apply,jobapply.params AS apply_params, app.skills
                 , job.workplace_type, job.is_urgent
                 , app.job_category, app.job_category as jobcategory, app.jobtype, app.salaryfixed
                 ";
@@ -600,6 +602,7 @@ class WPJOBPORTALjobapplyModel {
     /**
      * S-5: who may see a resume's details from the applicants screens: an admin, the
      * resume's owner, or an employer one of whose jobs the resume applied to.
+     * Security (2.9.4, recheck 15 Dec 2026): through a sent application (status 1) only.
      */
     private function canViewResumeDetail($resumeid) {
         if (wpjobportal::$_common->wpjp_isadmin()) {
@@ -611,7 +614,7 @@ class WPJOBPORTALjobapplyModel {
         }
         $query = wpjobportal::$_db->prepare(
             "SELECT COUNT(resume.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume
-             LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS apply ON apply.cvid = resume.id
+             LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS apply ON apply.cvid = resume.id AND apply.status = 1
              LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ON job.id = apply.jobid
              WHERE resume.id = %d AND (resume.uid = %d OR job.uid = %d)",
             $resumeid, $uid, $uid
@@ -1102,6 +1105,15 @@ class WPJOBPORTALjobapplyModel {
             return $this->refuseJobApply($wpjobportal_refusal, $wpjobportal_themecall);
         }
 
+        // 2.9.4 (audit F9): a visitor applying with their full resume: the same email on this job once only.
+        // (Visitor quick apply checks this in quickApplyOnJob(), before its resume is stored.)
+        if ($quick_apply != 1 && is_numeric($cvid) && WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
+            $wpjobportal_guest_email = wpjobportaldb::get_var(wpjobportal::$_db->prepare("SELECT email_address FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE id = %d", $cvid));
+            if ($this->guestAlreadyAppliedByEmail($wpjobportal_jobid, $wpjobportal_guest_email)) {
+                return $this->refuseJobApply(__('You have already applied on this job.', 'wp-job-portal'), $wpjobportal_themecall);
+            }
+        }
+
         if (! is_numeric($cvid)) {
             if(null !=$wpjobportal_themecall) return 1;
             $wpjobportal_msg = '<div id="notification-not-ok"><label id="popup_message"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/unpublish.png"/>' . esc_html(__("please select a resume first", 'wp-job-portal')) . '</label><button class="applynow-closebutton" onclick="closePopup();" ><img src="'.esc_url(WPJOBPORTAL_PLUGIN_URL).'/includes/images/popupcloseicon.png"/>'.esc_html(__('Close','wp-job-portal')).'</button></div>';
@@ -1201,6 +1213,10 @@ class WPJOBPORTALjobapplyModel {
             $return = WPJOBPORTAL_SAVE_ERROR;
         }
         $wpjobportal_job_apply_id = $wpjobportal_row->id;
+        // 2.9.4 (audit J1): applied with their own resume from the quick apply form: the Quick Apply answers go on the application.
+        if ($return != WPJOBPORTAL_SAVE_ERROR && $this->wpjobportal_answers_on_apply == 1 && is_numeric($wpjobportal_job_apply_id)) {
+            wpjobportal::$_wpjpcustomfield->storeCustomFields(5, $wpjobportal_job_apply_id, WPJOBPORTALrequest::get('post'), 'jobapply');
+        }
         // needed for per listing mode redirect
         wpjobportal::$_data['job_apply_id'] = $wpjobportal_job_apply_id;
         // //if($quick_apply == 1){ // package system & apply message ignored in case of quickapply
@@ -1240,7 +1256,9 @@ class WPJOBPORTALjobapplyModel {
             }
             // --- NEW HOOK INTEGRATION END ---
 
-            if($wpjobportal_submitType == 2 && in_array('credits', wpjobportal::$_active_addons)){
+            // 2.9.4 (owner, 8 Dec 2026): a visitor never pays (status 1 above), so skip the payment branch for guests -
+            // it told them "Make Payment" and skipped the employer's e-mail.
+            if($wpjobportal_submitType == 2 && in_array('credits', wpjobportal::$_active_addons) && !WPJOBPORTALincluder::getObjectClass('user')->isguest()){
                 if(wpjobportal::$_config->getConfigValue('job_jobapply_price_perlisting') > 0){
                     $wpjobportal_arr = array('wpjobportalme'=>'purchasehistory','wpjobportallt'=>'payjobapply','wpjobportalid'=>$wpjobportal_row->jobid,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid());
                     $wpjobportal_msg = '<div id="notification-ok"><label id="popup_message"><img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/approve.png"/>' . esc_html(__("Job has been Pending Due to Payment", 'wp-job-portal')) . '</label><a class="wjportal-job-act-btn" href="'. esc_url(wpjobportal::wpjobportal_makeUrl($wpjobportal_arr)).'" title="'. esc_attr(__('Make Payment','wp-job-portal')).'">
@@ -1623,7 +1641,7 @@ class WPJOBPORTALjobapplyModel {
                     <form class="">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="">'. esc_html(__('Job seeker', 'wp-job-portal')). ':</label>
+                                <label for="jobseeker">'. esc_html(__('To', 'wp-job-portal')). ':</label>
                                 <input type="text" id="jobseeker" class="form-control" value="' . esc_attr($wpjobportal_email) . '" disabled >
                             </div>
                             <div class="form-group">
@@ -1704,6 +1722,74 @@ class WPJOBPORTALjobapplyModel {
         $this->getListSorting($sort);
     }
 
+    /**
+     * 2.9.3 (board 8c): marks the applications of one resume as opened, for the jobs
+     * this employer owns. Called when the employer opens the resume.
+     *
+     * @param int $wpjobportal_resumeid
+     * @param int $wpjobportal_employer_uid Portal user id of the employer.
+     * @return bool
+     */
+    function markResumeViewedByEmployer($wpjobportal_resumeid, $wpjobportal_employer_uid) {
+        $wpjobportal_resumeid = absint($wpjobportal_resumeid);
+        $wpjobportal_employer_uid = absint($wpjobportal_employer_uid);
+        if ($wpjobportal_resumeid < 1 || $wpjobportal_employer_uid < 1) {
+            return false;
+        }
+        $query = wpjobportal::$_db->prepare("UPDATE `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
+                 JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ON job.id = jobapply.jobid
+                 SET jobapply.resumeview = 1
+                 WHERE jobapply.cvid = %d AND job.uid = %d AND jobapply.resumeview = 0", $wpjobportal_resumeid, $wpjobportal_employer_uid);
+        return wpjobportaldb::query($query);
+    }
+
+    /**
+     * 2.9.4: the SELECT of My Applied Jobs (columns and joins, up to "WHERE jobapply.uid = %d"), shared by
+     * getMyAppliedJobs() and getMyAppliedJobForPayment() so the pay page card gets exactly the list card's row.
+     */
+    private function getMyAppliedJobsSelectSql() {
+        return "SELECT job.id AS jobid,job.city,job.title,job.noofjobs,job.currency,CONCAT(job.alias,'-',job.id) AS jobaliasid ,CONCAT(company.alias,'-',companyid) AS companyaliasid, job.serverid,job.status,job.endfeatureddate,job.isfeaturedjob,job.startpublishing,job.stoppublishing,job.description,
+                 jobapply.action_status AS resumestatus,jobapply.apply_date,
+                 company.id AS companyid, company.name AS companyname,company.logofilename,category.cat_title,
+                 jobtype.title AS jobtypetitle, jobstatus.title AS jobstatustitle,resume.id AS resumeid,resume.salaryfixed as salary,resume.application_title,job.params,job.created,LOWER(jobtype.title) AS jobtype
+                ,jobapply.id AS id,resume.first_name,resume.last_name,job.salarytype,job.salarymin,job.salarymax,jobapply.status AS applystatus,
+                salaryrangetype.title AS srangetypetitle,jobtype.color AS jobtypecolor, jobapply.coverletterid
+                ,jobapply.apply_message, jobapply.resumeview, job.jobstatus, job.workplace_type,job.is_urgent,job.jobcategory, job.jobtype, job.salaryduration
+                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
+                 JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ON job.id = jobapply.jobid
+                 JOIN `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume ON resume.id = jobapply.cvid
+                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
+                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS category ON category.id = job.jobcategory
+                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = job.jobtype
+                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city ON job.city = city.id
+                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobstatus` AS jobstatus ON jobstatus.id = job.jobstatus
+                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salaryrangetype ON salaryrangetype.id = job.salaryduration
+                 WHERE jobapply.uid = %d";
+    }
+
+    /**
+     * 2.9.4 (owner B, 8 Dec 2026): one application of the user that waits for payment (status 3), as a
+     * My Applied Jobs row, for the Standard Pay For Apply Job card. Returns null when it is not theirs or is paid.
+     */
+    function getMyAppliedJobForPayment($wpjobportal_uid, $wpjobportal_jobapplyid) {
+        if (!is_numeric($wpjobportal_uid) || !is_numeric($wpjobportal_jobapplyid) || (int) $wpjobportal_uid <= 0) return null;
+        $query = wpjobportal::$_db->prepare($this->getMyAppliedJobsSelectSql() . " AND jobapply.id = %d AND jobapply.status = 3 LIMIT 1", $wpjobportal_uid, $wpjobportal_jobapplyid);
+        $d = wpjobportaldb::get_row($query);
+        if (!$d) return null;
+        $d->location = WPJOBPORTALincluder::getJSModel('city')->getLocationDataForView($d->city);
+        if (in_array('coverletter', wpjobportal::$_active_addons)) {
+            $d->coverlettertitle = WPJOBPORTALincluder::getJSModel('coverletter')->getCoverLetterTitleFromID($d->coverletterid);
+        }
+        if (in_array('smartmatching', wpjobportal::$_active_addons)) {
+            $show_match_score_job_list = wpjobportal::$_config->getConfigurationByConfigName('show_match_score_job_list');
+            if (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker() && !empty($show_match_score_job_list)) {
+                $scored = WPJOBPORTALincluder::getJSModel('smartmatching')->assignScoreToJobs(array($d));
+                if (!empty($scored) && is_array($scored)) $d = reset($scored);
+            }
+        }
+        return $d;
+    }
+
     function getMyAppliedJobs($wpjobportal_uid) {
         if (!is_numeric($wpjobportal_uid)) return false;
 
@@ -1717,27 +1803,56 @@ class WPJOBPORTALjobapplyModel {
                  LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = job.jobtype
                  WHERE jobapply.uid = %d";
         $query = wpjobportal::$_db->prepare($query, $wpjobportal_uid);
-        $wpjobportal_total = wpjobportaldb::get_var($query);
-        wpjobportal::$_data['total'] = $wpjobportal_total;
-        wpjobportal::$_data[1] = WPJOBPORTALpagination::getPagination($wpjobportal_total,'appliedjobs');
-        $query = "SELECT job.id AS jobid,job.city,job.title,job.noofjobs,job.currency,CONCAT(job.alias,'-',job.id) AS jobaliasid ,CONCAT(company.alias,'-',companyid) AS companyaliasid, job.serverid,job.status,job.endfeatureddate,job.isfeaturedjob,job.startpublishing,job.stoppublishing,job.description,
-                 jobapply.action_status AS resumestatus,jobapply.apply_date,
-                 company.id AS companyid, company.name AS companyname,company.logofilename,category.cat_title,
-                 jobtype.title AS jobtypetitle, jobstatus.title AS jobstatustitle,resume.id AS resumeid,resume.salaryfixed as salary,resume.application_title,job.params,job.created,LOWER(jobtype.title) AS jobtype
-                ,jobapply.id AS id,resume.first_name,resume.last_name,job.salarytype,job.salarymin,job.salarymax,jobapply.status AS applystatus,
-                salaryrangetype.title AS srangetypetitle,jobtype.color AS jobtypecolor, jobapply.coverletterid
-                ,jobapply.apply_message, job.workplace_type,job.is_urgent,job.jobcategory, job.jobtype, job.salaryduration
+
+        /*
+         * 2.9.3 (mockup board 8): status tabs with counts. The candidate-facing
+         * status of an application can come from Recruit Suite's stage, which
+         * SQL cannot see, so each application's key is worked out here with the
+         * same rules the status badge uses. A candidate has few applications, so
+         * this is one small query. Withdrawn applications and those waiting for
+         * payment are counted in All only.
+         */
+        $wpjobportal_apptab_keys = array('all', 'submitted', 'review', 'interviewing', 'offer', 'hired', 'not_selected');
+        $wpjobportal_apptab = sanitize_key((string) WPJOBPORTALrequest::getVar('apptab'));
+        if (!in_array($wpjobportal_apptab, $wpjobportal_apptab_keys, true)) {
+            $wpjobportal_apptab = 'all';
+        }
+        $wpjobportal_apptab_counts = array_fill_keys($wpjobportal_apptab_keys, 0);
+        $wpjobportal_apptab_ids = array();
+        $wpjobportal_apptab_rows = wpjobportaldb::get_results(wpjobportal::$_db->prepare("SELECT jobapply.id, jobapply.action_status, jobapply.status
                  FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
                  JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ON job.id = jobapply.jobid
                  JOIN `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume ON resume.id = jobapply.cvid
                  ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
-                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS category ON category.id = job.jobcategory
-                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = job.jobtype
-                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city ON job.city = city.id
-                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobstatus` AS jobstatus ON jobstatus.id = job.jobstatus
-                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salaryrangetype ON salaryrangetype.id = job.salaryduration
-                 WHERE jobapply.uid = %d";
+                 WHERE jobapply.uid = %d", $wpjobportal_uid));
+        if (is_array($wpjobportal_apptab_rows)) {
+            foreach ($wpjobportal_apptab_rows as $wpjobportal_apptab_row) {
+                $wpjobportal_apptab_counts['all']++;
+                $wpjobportal_apptab_apply = (int) $wpjobportal_apptab_row->status;
+                if ($wpjobportal_apptab_apply === WPJOBPORTAL_Application_Status::APPLY_WITHDRAWN || $wpjobportal_apptab_apply === 3) {
+                    continue;
+                }
+                $wpjobportal_apptab_key = WPJOBPORTAL_Application_Status::public_key($wpjobportal_apptab_row->action_status, WPJOBPORTAL_Application_Status::stage_slug($wpjobportal_apptab_row->id));
+                $wpjobportal_apptab_counts[$wpjobportal_apptab_key]++;
+                $wpjobportal_apptab_ids[$wpjobportal_apptab_key][] = (int) $wpjobportal_apptab_row->id;
+            }
+        }
+        wpjobportal::$_data['appliedjobs_tabs'] = (object) $wpjobportal_apptab_counts;
+        wpjobportal::$_data['appliedjobs_tab'] = $wpjobportal_apptab;
+        $wpjobportal_apptab_sql = '';
+        if ($wpjobportal_apptab !== 'all') {
+            $wpjobportal_apptab_in = isset($wpjobportal_apptab_ids[$wpjobportal_apptab]) ? array_map('absint', $wpjobportal_apptab_ids[$wpjobportal_apptab]) : array();
+            // Every value is an integer from absint(), so the list is safe to place in the query.
+            $wpjobportal_apptab_sql = empty($wpjobportal_apptab_in) ? ' AND 1 = 0' : ' AND jobapply.id IN (' . implode(',', $wpjobportal_apptab_in) . ')';
+        }
+        $query .= $wpjobportal_apptab_sql;
+
+        $wpjobportal_total = wpjobportaldb::get_var($query);
+        wpjobportal::$_data['total'] = $wpjobportal_total;
+        wpjobportal::$_data[1] = WPJOBPORTALpagination::getPagination($wpjobportal_total,'appliedjobs');
+        $query = $this->getMyAppliedJobsSelectSql();
         $query = wpjobportal::$_db->prepare($query, $wpjobportal_uid);
+        $query .= $wpjobportal_apptab_sql;
         $query.= " ORDER BY " . wpjobportal::$_data['sorting'];
         $query .= wpjobportal::$_db->prepare(" LIMIT %d,%d", WPJOBPORTALpagination::$_offset, WPJOBPORTALpagination::$_limit);
         $wpjobportal_results = wpjobportaldb::get_results($query);
@@ -2348,7 +2463,7 @@ class WPJOBPORTALjobapplyModel {
                 CONCAT(job.alias,'-',job.id) AS jobaliasid,job.created,job.serverid,company.name AS companyname,company.id AS companyid,company.logofilename,CONCAT(company.alias,'-',company.id) AS compnayaliasid,job.salarytype,job.salarymin,job.salarymax,salaryrangetype.title AS salarydurationtitle,
                 cat.cat_title, jobtype.title AS jobtypetitle,salaryrangetype.title AS srangetypetitle,jobtype.color AS jobtypecolor,
                 (SELECT count(jobapply.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
-                 WHERE jobapply.jobid = job.id) AS resumeapplied ,job.params,job.startpublishing,job.stoppublishing
+                 WHERE jobapply.jobid = job.id AND jobapply.status = 1) AS resumeapplied ,job.params,job.startpublishing,job.stoppublishing
                  ,LOWER(jobtype.title) AS jobtypetit
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
@@ -2375,7 +2490,7 @@ class WPJOBPORTALjobapplyModel {
                 CONCAT(job.alias,'-',job.id) AS jobaliasid,job.created,job.serverid,company.name AS companyname,company.id AS companyid,company.logofilename,CONCAT(company.alias,'-',company.id) AS compnayaliasid,job.salarytype,job.salarymin,job.salarymax,salaryrangetype.title AS salarydurationtitle,
                 cat.cat_title, jobtype.title AS jobtypetitle,salaryrangetype.title AS srangetypetitle,
                 (SELECT count(jobapply.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
-                 WHERE jobapply.jobid = job.id) AS resumeapplied ,job.params,job.startpublishing,job.stoppublishing
+                 WHERE jobapply.jobid = job.id AND jobapply.status = 1) AS resumeapplied ,job.params,job.startpublishing,job.stoppublishing
                  ,LOWER(jobtype.title) AS jobtypetit,jobtype.color as jobtypecolor, job.workplace_type, job.is_urgent
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
@@ -2544,14 +2659,14 @@ class WPJOBPORTALjobapplyModel {
             $wpjobportal_html.='<img id="close-section" onclick="closeSection()" src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/no.png"/>';
             $wpjobportal_html.='<div class="email-feilds wpj-jp-applied-resume-cnt wpj-jp-email-actions-wrp"><div class="wpj-jp-applied-resume-cnt-row">';
             $wpjobportal_html.='<label for="jobseeker">'
-                    . esc_html(__("Job Seeker", 'wp-job-portal'))
-                    . ' : </label>';
+                    . esc_html(__('To', 'wp-job-portal')) // 2.9.4 (LOW): the field holds the candidate's email
+                    . '</label>';
             $wpjobportal_html.='<input type="text" id="jobseeker" value="' . esc_attr($wpjobportal_email) . '" disabled="disabled" /></div><div class="wpj-jp-applied-resume-cnt-row"><label for="subject">'
                     . esc_html(__('Subject', 'wp-job-portal')) .
-                    ' : </label>';
+                    '</label>';
             $wpjobportal_html.='<input type="text" id="e-subject" />';
             $wpjobportal_html.='</div><div class="wpj-jp-applied-resume-cnt-row">';
-            $wpjobportal_html.='<label for="sender">' . esc_html(__('Sender Email Address', 'wp-job-portal')) . '  : </label>';
+            $wpjobportal_html.='<label for="sender">' . esc_html(__('Sender Email Address', 'wp-job-portal')) . '</label>';
             $wpjobportal_html.='<input type="text" id="sender" value="'.esc_attr($wpjobportal_employer_email).'" disabled="disabled" /></div>';
             $wpjobportal_html.='<div class="wpj-jp-applied-resume-cnt-row"><textarea id="email-body" placeholder="' . esc_html(__('Type here', 'wp-job-portal')) . '">';
             $wpjobportal_html.='</textarea></div> <div class="wpj-jp-applied-resume-cnt-row"><input class="wpj-jp-outline-btn" type="button" id="send" value="' . esc_html(__("Send", 'wp-job-portal')) . '" onclick="sendEmail('.esc_js($wpjobportal_resumeid).')" /></div></div>';
@@ -2559,16 +2674,16 @@ class WPJOBPORTALjobapplyModel {
             $wpjobportal_html.='<img id="close-section" onclick="closeSection()" src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/no.png"/>';
             $wpjobportal_html.='<div class="email-feilds wjportal-applied-job-actions-wrp wjportal-email-actions-wrp"><div class="wjportal-applied-job-actions-row">';
             $wpjobportal_html.='<label for="jobseeker">'
-                    . esc_html(__('Job Seeker', 'wp-job-portal'))
-                    . ' : </label>';
+                    . esc_html(__('To', 'wp-job-portal')) // 2.9.4 (LOW): the field holds the candidate's email
+                    . '</label>';
             $wpjobportal_html.='<input type="text" id="jobseeker" value="' . esc_attr($wpjobportal_email) . '" disabled /></div><div class="wjportal-applied-job-actions-row"><label for="subject">'
                     . esc_html(__('Subject', 'wp-job-portal')) .
-                    ' : </label>';
+                    '</label>';
             $wpjobportal_html.='<input type="text" id="e-subject" />';
             $wpjobportal_html.='</div><div class="wjportal-applied-job-actions-row">';
-            $wpjobportal_html.='<label for="sender">' . esc_html(__('Sender Email Address', 'wp-job-portal')) . '  : </label>';
+            $wpjobportal_html.='<label for="sender">' . esc_html(__('Sender Email Address', 'wp-job-portal')) . '</label>';
             $wpjobportal_html.='<input type="text" id="sender" value="'.esc_attr($wpjobportal_employer_email).'" disabled="disabled"  /></div>';
-            $wpjobportal_html.='<div class="wjportal-applied-job-actions-row"><textarea id="email-body" placeholder="' . esc_html(__('Type here', 'wp-job-portal')) . '">';
+            $wpjobportal_html.='<div class="wjportal-applied-job-actions-row"><label for="email-body">' . esc_html__('Message', 'wp-job-portal') . '</label><textarea id="email-body" placeholder="' . esc_html(__('Type here', 'wp-job-portal')) . '">';
             $wpjobportal_html.='</textarea></div> <div class="wjportal-job-applied-actions-btn-wrp"><input class="wjportal-job-applied-actions-btn" type="button" id="send" value="' . esc_html(__('Send', 'wp-job-portal')) . '" onclick="sendEmail('.esc_js($wpjobportal_resumeid).')" /></div></div>';
         }
         // added these values to handle some verifications before sending email
@@ -2613,7 +2728,7 @@ class WPJOBPORTALjobapplyModel {
          * srangetypetitle and location - which this did not carry ("Undefined
          * property: stdClass::$logofilename"). The admin names stay too.
          */
-        $query = "SELECT job.*, cat.cat_title, jobtype.title AS jobtypetitle, company.name AS companyname ,company.logofilename AS logo ,company.logofilename ,CONCAT(job.alias,'-',job.id) AS jobaliasid ,company.id AS companyid,salaryrangetype.title AS salaryrangetype,salaryrangetype.title AS srangetypetitle,jobtype.color AS jobtypecolor,( SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id) AS totalresume
+        $query = "SELECT job.*, cat.cat_title, jobtype.title AS jobtypetitle, company.name AS companyname ,company.logofilename AS logo ,company.logofilename ,CONCAT(job.alias,'-',job.id) AS jobaliasid ,company.id AS companyid,salaryrangetype.title AS salaryrangetype,salaryrangetype.title AS srangetypetitle,jobtype.color AS jobtypecolor,( SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id AND status = 1) AS totalresume
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON job.companyid = company.id
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON job.jobcategory = cat.id
@@ -2632,6 +2747,39 @@ class WPJOBPORTALjobapplyModel {
         return $wpjobportal_result;
     }
 
+
+    // 2.9.4 (audit J1): the Quick Apply answers kept on an application (applied with an own resume), as
+    // "Title: value" lines for the applicant card and the admin Applicants list. '' when there are none.
+    function getApplyAnswersHtml($wpjobportal_apply_params) {
+        if (empty($wpjobportal_apply_params) || $wpjobportal_apply_params === '[]') {
+            return '';
+        }
+        $wpjobportal_fields = wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(5);
+        $wpjobportal_html = '';
+        foreach ((array) $wpjobportal_fields as $wpjobportal_field) {
+            if ((int) $wpjobportal_field->isuserfield !== 1 || $wpjobportal_field->userfieldtype == 'file') {
+                continue;
+            }
+            $wpjobportal_array = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_field->field, 11, $wpjobportal_apply_params);
+            if (is_array($wpjobportal_array) && trim(wp_strip_all_tags((string) $wpjobportal_array['value'])) !== '') {
+                $wpjobportal_html .= '<div class="wjportal-apply-answer"><span class="wjportal-apply-answer-tit">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_array['title'])) . ':</span> <span class="wjportal-apply-answer-val">' . wp_kses((string) $wpjobportal_array['value'], WPJOBPORTAL_ALLOWED_TAGS) . '</span></div>';
+            }
+        }
+        return $wpjobportal_html === '' ? '' : '<div class="wjportal-apply-answers">' . $wpjobportal_html . '</div>';
+    }
+
+    // 2.9.4 (audit F9): a visitor has no account, so "already applied" is the same email on an earlier visitor
+    // application to the same job (case and spaces ignored). True when one exists.
+    function guestAlreadyAppliedByEmail($wpjobportal_jobid, $wpjobportal_email) {
+        $wpjobportal_email = strtolower(trim((string) $wpjobportal_email));
+        if (!is_numeric($wpjobportal_jobid) || $wpjobportal_email === '') {
+            return false;
+        }
+        $query = wpjobportal::$_db->prepare("SELECT COUNT(jobapply.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
+            JOIN `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume ON resume.id = jobapply.cvid
+            WHERE jobapply.jobid = %d AND jobapply.uid = 0 AND LOWER(TRIM(resume.email_address)) = %s", $wpjobportal_jobid, $wpjobportal_email);
+        return (int) wpjobportaldb::get_var($query) > 0;
+    }
 
     function getQuickApplyMessageByresume($cvid) {
         if (!is_numeric($cvid))
@@ -2655,6 +2803,25 @@ class WPJOBPORTALjobapplyModel {
             return $this->refuseJobApply($wpjobportal_refusal, 1);
         }
 
+        $quick_apply_flag = WPJOBPORTALrequest::getVar('quickapply','','');
+
+        // 2.9.4 review: before the AI cover letter is stored, so a refused apply leaves none behind.
+        // 2.9.4 (audit J1): on the quick apply form a signed-in job seeker can pick "My Resume". Then it is a regular
+        // application with that resume (ownership, screening and already-applied checks as usual) and no extra
+        // resume is stored; the Quick Apply answers are kept on the application.
+        if ($quick_apply_flag == 1 && WPJOBPORTALrequest::getVar('wpjp_apply_with', '', '') === 'resume'
+            && WPJOBPORTALincluder::getObjectClass('user')->isjobseeker() && is_numeric(WPJOBPORTALrequest::getVar('cvid'))) {
+            $quick_apply_flag = 0;
+            $this->wpjobportal_answers_on_apply = 1;
+            // 2.9.4 (audit F1): Message, when set to required, is checked on the server too (name, email and phone
+            // come from the resume on this path).
+            $wpjobportal_field_error = WPJOBPORTALincluder::getJSModel('quickapply')->getQuickApplyFieldError(WPJOBPORTALrequest::get('post'), array('message'));
+            if ($wpjobportal_field_error != '') {
+                WPJOBPORTALMessages::setLayoutMessage($wpjobportal_field_error, 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+                return false;
+            }
+        }
+
         // modified the code accomadte ai cover letter generation from job apply form
         // store ai cover letter in system to apply with it on job
         if(in_array('coverletter', wpjobportal::$_active_addons)){
@@ -2673,8 +2840,6 @@ class WPJOBPORTALjobapplyModel {
                 }
             }
         }
-
-        $quick_apply_flag = WPJOBPORTALrequest::getVar('quickapply','','');
 
         // store resume check for quick apply
         $wpjobportal_store_resume_for_apply = 1;

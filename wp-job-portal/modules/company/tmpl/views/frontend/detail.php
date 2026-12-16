@@ -29,7 +29,10 @@ switch ($wpjobportal_layout) {
         $wpjobportal_company_content = ''; // collect valid rows
         $wpjobportal_company_content_heading = ''; // collect valid rows
 
-        if (wpjobportal::$_data['companycontactdetail'] == true) {
+        // 2.9.4 §12.156 (owner, 8 Dec 2026): Standard always titles this card "Company Information" (like View Job's "Job Info");
+        // before, the title showed only with the contact details, so the card had no heading for most visitors.
+        $wpjobportal_cd_std = !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1;
+        if (wpjobportal::$_data['companycontactdetail'] == true || $wpjobportal_cd_std) {
             $wpjobportal_company_content_heading .= '<div class="wjportal-company-sec-title">'
                 . esc_html(__('Company Information','wp-job-portal'))
                 . '</div>';
@@ -41,7 +44,7 @@ switch ($wpjobportal_layout) {
                 case 'contactemail':
                     if (wpjobportal::$_data['companycontactdetail'] == true && !empty($wpjobportal_config_array['comp_email_address'])&& isset(wpjobportal::$_data[0]->contactemail) && wpjobportal::$_data[0]->contactemail !== '') {
                         $wpjobportal_company_content .= wp_kses(
-                            wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_val), wpjobportal::$_data[0]->contactemail),
+                            wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_val), (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? '<a class="wjportal-company-data-mail" href="mailto:' . esc_attr(antispambot((string) wpjobportal::$_data[0]->contactemail)) . '">' . esc_html(antispambot((string) wpjobportal::$_data[0]->contactemail)) . '</a>' : wpjobportal::$_data[0]->contactemail)), // 2.9.3 Elegant: the email as a link
                             WPJOBPORTAL_ALLOWED_TAGS
                         );
                     }
@@ -73,9 +76,11 @@ switch ($wpjobportal_layout) {
                     $wpjobportal_customfields = WPJOBPORTALincluder::getObjectClass('customfields')->userFieldsData(1);
                     foreach ($wpjobportal_customfields as $wpjobportal_field) {
                         if ($wpjobportal_key == $wpjobportal_field->field) {
-                            $wpjobportal_showCustom = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_field, 5, wpjobportal::$_data[0]->params, 'company', wpjobportal::$_data[0]->id );
-                            if (trim($wpjobportal_showCustom) !== '') {
-                                $wpjobportal_company_content .= wp_kses($wpjobportal_showCustom, WPJOBPORTAL_ALLOWED_TAGS);
+                            // 2.9.3 (owner, 2 Dec): a custom value is a Company Information row like the built-in
+                            // ones (same wpjobportal_getDataRow markup, both designs).
+                            $wpjobportal_cf_row = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_field->field, 11, wpjobportal::$_data[0]->params, 'company', wpjobportal::$_data[0]->id);
+                            if (is_array($wpjobportal_cf_row)) {
+                                $wpjobportal_company_content .= wp_kses(wpjobportal_getDataRow(esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_cf_row['title'])), wp_kses((string) $wpjobportal_cf_row['value'], WPJOBPORTAL_ALLOWED_TAGS)), WPJOBPORTAL_ALLOWED_TAGS);
                             }
                         }
                     }
@@ -86,12 +91,12 @@ switch ($wpjobportal_layout) {
         // Output company info section only if not empty
 
         if (trim($wpjobportal_company_content) !== '') {
-            echo '<div class="wjportal-company-data-wrp">' .wp_kses($wpjobportal_company_content_heading,WPJOBPORTAL_ALLOWED_TAGS) . wp_kses($wpjobportal_company_content,WPJOBPORTAL_ALLOWED_TAGS) . '</div>';
+            echo '<div class="wjportal-company-data-wrp wjportal-company-info-sec">' .wp_kses($wpjobportal_company_content_heading,WPJOBPORTAL_ALLOWED_TAGS) . wp_kses($wpjobportal_company_content,WPJOBPORTAL_ALLOWED_TAGS) . '</div>';
         }
 
         // Handle description separately
         if ( $wpjobportal_description_field_label !== '' &&  !empty($wpjobportal_config_array['comp_description']) && !empty(wpjobportal::$_data[0]->description)) {
-            echo '<div class="wjportal-company-data-wrp">
+            echo '<div class="wjportal-company-data-wrp wjportal-company-desc-sec">
                     <div class="wjportal-company-sec-title">' .
                         esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_description_field_label)) .
                     '</div>

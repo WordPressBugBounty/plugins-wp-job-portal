@@ -21,23 +21,38 @@ switch ($wpjobportal_control) {
                     }
 
                     $wpjobportal_config_array = wpjobportal::$_data['config'];
+                    // 2.9.3 Elegant design (board 4): Add Featured, Delete Job, Close Job / Reopen and Copy Job
+                    // sit in a More menu; View Applicants, Edit Job and Suggested Resumes stay as buttons.
+                    $wpjobportal_myjobs_more = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+                    if ($wpjobportal_myjobs_more) {
+                        // 2.9.3 (board 4): "Posted X ago" sits in the bar, just before More.
+                        if (!empty($wpjobportal_job->created)) {
+                            echo '<span class="wjportal-myjob-posted">' . esc_html(sprintf(/* translators: %s: how long ago, e.g. 3 days */ __('Posted %s ago', 'wp-job-portal'), human_time_diff(strtotime($wpjobportal_job->created), strtotime(date_i18n('Y-m-d H:i:s'))))) . '</span>';
+                        }
+                        echo '<details class="wjportal-more-menu wjportal-myjob-more"><summary class="wjportal-jobs-act-btn wjportal-more-menu-btn">' . esc_html(__('More', 'wp-job-portal')) . '</summary><div class="wjportal-more-menu-list">';
+                    }
                     if($wpjobportal_job->status != 3 && $wpjobportal_job->status != 4){
                         #Feature Job--
                         do_action('wpjobportal_credit_addons_feature_job_popup',$wpjobportal_config_array,$wpjobportal_job,$wpjobportal_featuredexpiry);
                     }
                     if($wpjobportal_job->status != 4){ ?>
-                    <a class="wjportal-jobs-act-btn wjportal-list-act-btn-delete" href="<?php echo esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'task'=>'remove', 'action'=>'wpjobportaltask', 'wpjobportal-cb[]'=>$wpjobportal_job->id,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_nonce')); ?>" onclick='return confirmdelete("<?php echo esc_js(__('Are you sure to delete','wp-job-portal')).' ?'; ?>");'><?php echo esc_html(__('Delete Job', 'wp-job-portal')); ?></a>
+                    <a class="wjportal-jobs-act-btn wjportal-list-act-btn-delete" href="<?php echo esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'task'=>'remove', 'action'=>'wpjobportaltask', 'wpjobportal-cb[]'=>$wpjobportal_job->id,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_nonce')); ?>" onclick='return confirmdelete("<?php echo esc_js(__('Are you sure you want to delete this job?','wp-job-portal')); ?>");'><?php echo esc_html(__('Delete Job', 'wp-job-portal')); ?></a>
                     <?php }
                     // W-14: close early, or reopen
                     if ($wpjobportal_job->status == 1) {
                         $wpjobportal_is_closed = WPJOBPORTALincluder::getJSModel('job')->isJobClosedForApplications($wpjobportal_job);
                         $wpjobportal_close_url = wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'task'=>'setjobclosed', 'action'=>'wpjobportaltask', 'wpjobportalid-job'=>$wpjobportal_job->id, 'op'=>($wpjobportal_is_closed ? 'reopen' : 'close'), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())), 'wpjobportal_job_nonce');
-                        echo '<a class="wjportal-jobs-act-btn wjportal-list-act-btn-close' . ($wpjobportal_is_closed ? ' is-closed' : '') . '" href="' . esc_url($wpjobportal_close_url) . '">' . esc_html($wpjobportal_is_closed ? __('Reopen', 'wp-job-portal') : __('Close job', 'wp-job-portal')) . '</a>';
+                        // 2.9.4 (audit E5): closing asks first; reopening stays one click.
+                        $wpjobportal_close_confirm = $wpjobportal_is_closed ? '' : ' onclick="return confirmdelete(\'' . esc_js(__('Close this job to new applicants?', 'wp-job-portal')) . '\');"';
+                        echo '<a class="wjportal-jobs-act-btn wjportal-list-act-btn-close' . ($wpjobportal_is_closed ? ' is-closed' : '') . '" href="' . esc_url($wpjobportal_close_url) . '"' . $wpjobportal_close_confirm . '>' . esc_html($wpjobportal_is_closed ? __('Reopen', 'wp-job-portal') : __('Close Job', 'wp-job-portal')) . '</a>';
                     }
                     # Copy Job --
                     do_action('wpjobportal_addons_credit_popup_copy_job',$wpjobportal_job);
+                    if (!empty($wpjobportal_myjobs_more)) {
+                        echo '</div></details>';
+                    }
                     if($wpjobportal_job->status != 3 && $wpjobportal_job->status != 4 ){
-                       echo '<a class="wjportal-jobs-act-btn wjportal-jobs-apply-res wjportal-list-act-btn-applied-resumes" title = "'.esc_attr(__('Resume','wp-job-portal')).'" href="'. esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'wpjobportallt'=>'jobappliedresume', 'jobid'=>$wpjobportal_job->id))).'">'. esc_html(__('Resume', 'wp-job-portal')) . " (" . esc_html($wpjobportal_job->resumeapplied) . ")".'</a>';
+                       echo '<a class="wjportal-jobs-act-btn wjportal-jobs-apply-res wjportal-list-act-btn-applied-resumes" title = "'.esc_attr(__('Applications','wp-job-portal')).'" href="'. esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'wpjobportallt'=>'jobappliedresume', 'jobid'=>$wpjobportal_job->id))).'">'. (!empty($wpjobportal_myjobs_more) ? esc_html(__('View Applicants', 'wp-job-portal')) : esc_html(__('Applications', 'wp-job-portal')) . " (" . esc_html($wpjobportal_job->resumeapplied) . ")").'</a>';
                     }
                    if($wpjobportal_job->status == 0){
                         echo '
@@ -155,6 +170,15 @@ switch ($wpjobportal_control) {
         <div class="wjportal-jobs-list-btm-wrp">
                 <div class="wjportal-newest-jobs-date">
                     <?php
+                        // 2.9.3 Elegant (board 1): "Per Month · 2 days ago" under the salary.
+                        if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()
+                            && ($wpjobportal_job->salarytype == 2 || $wpjobportal_job->salarytype == 3) && !empty($wpjobportal_job->srangetypetitle)) {
+                            $wpjobportal_sal_print = WPJOBPORTALincluder::getJSModel('job')->checkLinks('jobsalaryrange');
+                            if (isset($wpjobportal_sal_print[0]) && $wpjobportal_sal_print[0] == 1
+                                && (string) wpjobportal::$_common->getSalaryRangeView($wpjobportal_job->salarytype, $wpjobportal_job->salarymin, $wpjobportal_job->salarymax, $wpjobportal_job->currency) !== '') {
+                                echo '<span class="wjportal-date-saltype">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->srangetypetitle)) . '</span>';
+                            }
+                        }
                         $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                         echo esc_html(sprintf(/* translators: %s: how long ago, e.g. 3 days */ __('%s ago', 'wp-job-portal'), human_time_diff(strtotime($wpjobportal_job->created),strtotime(date_i18n("Y-m-d H:i:s")))));
                     ?>
@@ -179,7 +203,17 @@ switch ($wpjobportal_control) {
                     echo wp_kses(WPJOBPORTALincluder::getJSModel('job')->closedJobLabel(), WPJOBPORTAL_ALLOWED_TAGS);
                 } elseif($wpjobportal_showapplybutton == 1){
                     ?>
-                    <a class="wjportal-jobs-act-btn-apply <?php echo esc_attr( $wpjobportal_extra_class_job_applied );?>" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'viewjob', 'wpjobportalid'=>$wpjobportal_job->jobaliasid))); ?>" ><?php echo esc_html($wpjobportal_desc); ?></a><?php
+                    <a class="wjportal-jobs-act-btn-apply <?php echo esc_attr( $wpjobportal_extra_class_job_applied );?>" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'viewjob', 'wpjobportalid'=>$wpjobportal_job->jobaliasid))); ?>"<?php
+                        // 2.9.3 Elegant job list: an application already sent shows as a short green status
+                        // ("Applied"); the full sentence stays for screen readers and as the hover title.
+                        // Also on the Standard Job List (owner, 27 Nov): the same short "Applied" status.
+                        $wpjobportal_applied_chip = ($wpjobportal_extra_class_job_applied !== '' && (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() || !empty(wpjobportal::$_data['wpjp_std_joblist'])));
+                        if ($wpjobportal_applied_chip) { echo ' title="' . esc_attr($wpjobportal_desc) . '"'; } ?>><?php
+                        if ($wpjobportal_applied_chip) {
+                            echo '<span class="wjportal-applied-short" aria-hidden="true">' . esc_html(__('Applied', 'wp-job-portal')) . '</span><span class="wjportal-applied-full">' . esc_html($wpjobportal_desc) . '</span>';
+                        } else {
+                            echo esc_html($wpjobportal_desc);
+                        } ?></a><?php
                 }
                 ?>
             </div>
@@ -251,7 +285,7 @@ switch ($wpjobportal_control) {
                                     }elseif ($wpjobportal_submission_type == 3) {
                                         if($wpjobportal_applied == true){
 
-                                         echo'<a class="wjportal-job-jobapply-btn wjportal-jobs-act-btn" href="#" onclick="getPackagePopupJobView('. esc_js($wpjobportal_job->jobid) .')">'. esc_html(__("Apply On This Job",'wp-job-portal')) .' </a>';
+                                         echo'<a class="wjportal-job-jobapply-btn wjportal-jobs-act-btn" href="#" onclick="getPackagePopupJobView('. esc_js($wpjobportal_job->jobid) .')">'. esc_html(__("Apply on This Job",'wp-job-portal')) .' </a>';
                                         }else{
                                             echo'<a class="wjportal-job-jobapply-btn wjportal-jobs-act-btn" href="#" >'. esc_html(__("You Have Already Applied",'wp-job-portal')) .' </a>';
                                         }

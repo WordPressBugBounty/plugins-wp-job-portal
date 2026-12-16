@@ -31,6 +31,20 @@ class WPJOBPORTALincluder {
         return current_user_can('wpjobportal') || current_user_can('manage_options');
     }
 
+    /**
+     * Security (2.9.4, Wordfence 15 Dec 2026): a module or layout name is one
+     * plain word (letters, digits, _ and -), as every real one is. Before,
+     * "/admin_tags" got past the admin-screen check in include_file() (it did
+     * not start with admin_) and the doubled slash still opened the admin
+     * template; a name with a slash also opened partials in tmpl sub-folders.
+     *
+     * @param mixed $name
+     * @return bool
+     */
+    private static function is_plain_name($name) {
+        return is_string($name) && preg_match('/\A[A-Za-z0-9_-]+\z/', $name) === 1;
+    }
+
     /*
      * Includes files
      */
@@ -49,6 +63,10 @@ class WPJOBPORTALincluder {
             //   canaddfile() decided, and a request could get past it from a
             //   public page or from admin-ajax.php.
             if (self::$wpjobportal_hold_layouts) {
+                return;
+            }
+            // 2.9.4 (Wordfence 15 Dec 2026): only plain names, so the admin_ test below sees the real name.
+            if (!self::is_plain_name($filename) || !self::is_plain_name($wpjobportal_module_name)) {
                 return;
             }
             if (strpos(wpjobportalphplib::wpJP_strtolower((string) $filename), 'admin_') === 0 && !self::current_user_can_see_admin()) {
@@ -111,8 +129,9 @@ class WPJOBPORTALincluder {
             }else{
             }
         } else {
-            $file_path = self::getPluginPath($filename,'file');
-            if($wp_filesystem->exists($file_path)){
+            // 2.9.4 (Wordfence 15 Dec 2026): a module is a plain name too; anything else is a screen that does not exist.
+            $file_path = self::is_plain_name($filename) ? self::getPluginPath($filename,'file') : '';
+            if($file_path !== '' && $wp_filesystem->exists($file_path)){
                 $wpjobportal_controller_class = 'WPJOBPORTAL' . $filename . 'Controller';
                 $wpjobportal_controller_already_loaded = class_exists($wpjobportal_controller_class, false);
 
@@ -121,7 +140,9 @@ class WPJOBPORTALincluder {
                 if ($wpjobportal_controller_already_loaded && class_exists($wpjobportal_controller_class, false)) {
                     new $wpjobportal_controller_class();
                 }
-            }else{
+            }elseif (!is_admin() && !wp_doing_ajax() && !self::$wpjobportal_hold_layouts) {
+                // 2.9.4 (audit E1): the front end asked for a screen that is not installed - say so, not a blank page.
+                WPJOBPORTALlayout::getPageNotAvailable();
             }
         }
 

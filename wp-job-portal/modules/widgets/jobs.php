@@ -12,6 +12,12 @@ class WPJOBPORTALCORE_Job_Listing_Widget extends WP_Widget {
     }
 
     public function widget($args, $instance) {
+        // 2.9.4 (12 Dec): a widget that was never saved has no settings - in Elementor, until its form is
+        // changed - and every option read as off, so it showed nothing. It now starts from the defaults
+        // its form shows (keep the two alike).
+        if (empty($instance)) {
+            $instance = array('title' => __('Latest Jobs', 'wp-job-portal'), 'show_jobtitle' => 1, 'show_company_name' => 1, 'show_company_logo' => 1, 'show_job_category' => 1, 'show_jobtype' => 1, 'show_salary' => 1, 'show_stoppublishing' => 1, 'show_careerlevel' => 1, 'show_location' => 1, 'show_posted' => 1, 'logo_width' => 100, 'logo_height' => 100, 'num_records' => 5, 'layout' => 'list', 'num_of_columns' => 1, 'typeofjobs' => 1, 'labels_for_values' => 0);
+        }
         echo wp_kses_post($args['before_widget']);
 
         if (!empty($instance['title'])) {

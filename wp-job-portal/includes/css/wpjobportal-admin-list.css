@@ -876,6 +876,10 @@ div#wpjobportaladmin-wrapper.wjpl-page .wjportal-resume-detail-wrapper .wjportal
 #wpjobportaladmin-wrapper.wjpl-page .wpjp-preview-titles small { font-size: 13px; font-weight: 400; color: var(--wjpl-ink-3); }
 #wpjobportaladmin-wrapper.wjpl-page .js_effect_preview .wjportal-main-up-wrapper { pointer-events: none; }
 @media (max-width: 600px) { #wpjobportaladmin-wrapper.wjpl-page .wpjp-unsaved-bar { left: 16px; right: 16px; } }
+/* 2.9.4 (owner, 11 Dec 2026): the Design page's Save bar is a long bar - the full width of the page content (as the cards),
+   kept at the bottom while scrolling; text left, Discard / Save Changes right (was a small box in the corner). */
+#wpjobportaladmin-wrapper.wjpl-page .wpjp-unsaved-bar { position: sticky; left: auto; right: auto; bottom: 16px; width: 100%; box-sizing: border-box; margin-top: 20px; padding: 12px 16px 12px 20px; border: 1px solid var(--wjpl-line, #e5e7eb); gap: 12px; }
+#wpjobportaladmin-wrapper.wjpl-page .wpjp-unsaved-bar > span { flex: 1 1 auto; font-weight: 600; }
 .wjpl .wjpl-apl-list-flat .wjpl-apl-row { grid-template-areas: "who acts" "panel panel"; align-items: center; } .wjpl .wjpl-apl-list-flat .wjpl-apl-acts { padding-left: 0; justify-content: flex-end; } .wjpl .wjpl-apl-remove { color: var(--wjpl-bad-txt) !important; } .wjpl .wjpl-apl-list-flat { border-top: 0; } @container (max-width: 700px) { .wjpl .wjpl-apl-list-flat .wjpl-apl-row { grid-template-areas: "who" "acts"; } .wjpl .wjpl-apl-list-flat .wjpl-apl-acts { justify-content: flex-start; padding-left: 58px; } }
 /* WordPress notices moved into the content column (admin list script). */
 #wpjobportaladmin-wrapper .wjpl-wp-notices { margin: 0 0 14px; }
@@ -1292,6 +1296,18 @@ div#wpjobportaladmin-wrapper .wjjl .wjjl-dlg-check input[type="checkbox"]::befor
 #wpjobportaladmin-wrapper .wjsl-undo { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #92400e; cursor: pointer; }
 #wpjobportaladmin-wrapper .wjsl-undo:hover { background: #fef3c7; }
 #wpjobportaladmin-wrapper .wjsl-unsaved .wjpl-btn { height: 32px; min-height: 32px; padding: 0 14px; font-size: 13px; }
+/* 2.9.4 (owner, 11 Dec 2026): "not saved yet" bar (field ordering, value lists) = the Design page's Save bar look (dark, white
+   text, amber icon) and it stays in view under the plugin's sticky top bar (admin bar + 64px) while the list is scrolled -
+   it was pale and scrolled away above the table. */
+#wpjobportaladmin-wrapper .wjsl-unsaved { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + 72px); z-index: 40; padding: 12px 16px 12px 20px; border: 0; border-radius: var(--wjpl-r, 12px); background: #0f172a; box-shadow: 0 8px 24px rgb(15 23 42 / .18); font-size: 14px; color: #fff; }
+/* 2.9.4 (owner, 11 Dec 2026): at <=782 the plugin top bar scrolls away, so stick under the WP admin bar only (it scrolls away too at <=600). */
+@media (max-width: 782px) { #wpjobportaladmin-wrapper .wjsl-unsaved { top: calc(var(--wp-admin--admin-bar--height, 46px) + 8px); } }
+@media (max-width: 600px) { #wpjobportaladmin-wrapper .wjsl-unsaved { top: 8px; } }
+#wpjobportaladmin-wrapper .wjsl-unsaved > span { font-weight: 600; color: #fff; }
+#wpjobportaladmin-wrapper .wjsl-unsaved svg { color: #fbbf24; }
+#wpjobportaladmin-wrapper .wjsl-unsaved .wjsl-undo { color: #e2e8f0; text-decoration: underline; }
+#wpjobportaladmin-wrapper .wjsl-unsaved .wjsl-undo:hover { background: rgb(255 255 255 / .1); }
+#wpjobportaladmin-wrapper .wjsl-unsaved .wjpl-btn { height: 36px; min-height: 36px; padding: 0 16px; font-size: 14px; }
 
 /* Table */
 #wpjobportaladmin-wrapper .wjsl .wjpl-tw { overflow-x: auto; }
@@ -3344,3 +3360,246 @@ body #wjp-dashboard-wrapper .wjp-feed-group time { color: #6b7280; }
 	#wpjobportaladmin-wrapper form#wpjobportal-list-form[action*="wpjobportal_slug"] .wjpl-table td { grid-column: 1 / -1; width: auto; }
 	#wpjobportaladmin-wrapper form#wpjobportal-list-form[action*="wpjobportal_slug"] .wjpl-table .wjpl-slug-inp { width: 100%; }
 }
+
+/* ==========================================================================
+   2.9.3 Multi Select picker (shared wpjobportal-multiselect.js, owner A 2 Dec 2026):
+   a field-like box (40px, #d1d5db, r8) with chips or the grey placeholder + arrow;
+   the list is as wide as the field and stays open while picking.
+   ========================================================================== */
+#wpjobportaladmin-wrapper .wpjp-msel { position: relative; flex: 1 1 100%; width: 100%; min-width: 0; }
+#wpjobportaladmin-wrapper .wpjp-msel-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 4px 36px 4px 6px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff no-repeat right 12px center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+#wpjobportaladmin-wrapper .wpjp-msel-box:hover { border-color: #9ca3af; }
+#wpjobportaladmin-wrapper .wpjp-msel.is-open .wpjp-msel-box,
+#wpjobportaladmin-wrapper .wpjp-msel-box:focus-within { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+#wpjobportaladmin-wrapper .wpjp-msel-chips { display: contents; }
+#wpjobportaladmin-wrapper .wpjp-msel-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 30px; padding: 0 4px 0 12px; box-sizing: border-box; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 13.5px; font-weight: 500; cursor: default; }
+#wpjobportaladmin-wrapper .wpjp-msel-chip-txt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#wpjobportaladmin-wrapper .wpjp-msel-x { display: flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4f46e5; cursor: pointer; }
+#wpjobportaladmin-wrapper .wpjp-msel-x:hover { background: #e0e7ff; color: #312e81; }
+#wpjobportaladmin-wrapper .wpjp-msel-toggle { flex: 0 0 auto; height: 30px; min-height: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: inherit; font-size: 13.5px; font-weight: 600; color: #4338ca; text-align: start; cursor: pointer; }
+#wpjobportaladmin-wrapper .wpjp-msel-toggle:hover { background: #eef2ff; }
+#wpjobportaladmin-wrapper .wpjp-msel.is-empty .wpjp-msel-toggle { flex: 1 1 auto; padding: 0 6px; font-size: 14px; font-weight: 400; color: #9ca3af; }
+#wpjobportaladmin-wrapper .wpjp-msel.is-empty .wpjp-msel-toggle:hover { background: transparent; }
+#wpjobportaladmin-wrapper .wpjp-msel-toggle:focus-visible { outline: none; }
+#wpjobportaladmin-wrapper .wpjp-msel-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; max-height: 280px; overflow: auto; padding: 6px; box-sizing: border-box; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(17, 24, 39, .14); }
+#wpjobportaladmin-wrapper .wpjp-msel-menu[hidden] { display: none; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font: inherit; font-size: 14px; color: #111827; text-align: start; cursor: pointer; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt:hover, #wpjobportaladmin-wrapper .wpjp-msel-opt:focus { background: #f5f7ff; outline: none; }
+#wpjobportaladmin-wrapper .wpjp-msel-tick { flex: 0 0 16px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid #9ca3af; border-radius: 4px; background: #fff; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt[aria-selected="true"] .wpjp-msel-tick { border-color: #4f46e5; background: #4f46e5 no-repeat center / 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
+#wpjobportaladmin-wrapper .wpjp-msel-opt[aria-selected="true"] { font-weight: 600; }
+
+
+/* 2.9.4 wp-admin Recruit Pipeline (owner A, 9 Dec 2026; approved mockup wpjp-mockups/admin-pipeline v2). Scoped to .wjp-apl. */
+#wpjobportaladmin-wrapper .wjp-apl{--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--soft:#f8fafc;--pri:#4f46e5;--pri-bg:#eef2ff;--r:12px;--r-sm:8px;--sh:0 1px 2px rgb(15 23 42/.06),0 1px 3px rgb(15 23 42/.08);color:var(--ink);font-size:14px;max-width:none}
+#wpjobportaladmin-wrapper .wjp-apl *{box-sizing:border-box}
+#wpjobportaladmin-wrapper .wjp-apl .wjpl-card{background:#fff;border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px !important;margin:0 !important}
+/* job bar */
+.wjp-apl-jobbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+#wpjobportaladmin-wrapper .wjp-apl-field{display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0}
+#wpjobportaladmin-wrapper .wjp-apl-field.is-wide{flex:1.4 1 300px}
+#wpjobportaladmin-wrapper .wjp-apl-field>span:first-child{font-size:13px;font-weight:600;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl input[type=search],#wpjobportaladmin-wrapper .wjp-apl input[type=text],#wpjobportaladmin-wrapper .wjp-apl select{height:40px;min-height:40px;border:1px solid #cbd5e1;border-radius:var(--r-sm);padding:0 12px;font-size:14px;color:var(--ink);background-color:#fff;box-shadow:none;width:100%;max-width:none;line-height:38px}
+#wpjobportaladmin-wrapper .wjp-apl select{padding-right:32px !important;text-overflow:ellipsis}
+#wpjobportaladmin-wrapper .wjp-apl input:focus,#wpjobportaladmin-wrapper .wjp-apl select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgb(79 70 229/.15);outline:0}
+#wpjobportaladmin-wrapper .wjp-apl-inp{position:relative;display:block}
+#wpjobportaladmin-wrapper .wjp-apl-inp>svg{position:absolute;left:12px;top:12px;color:#94a3b8;pointer-events:none}
+#wpjobportaladmin-wrapper .wjp-apl-inp input{padding-left:36px !important}
+#wpjobportaladmin-wrapper .wjp-apl .wjpl-btn{height:40px;padding:0 16px;border-radius:var(--r-sm);font-size:14px;font-weight:600;gap:8px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer}
+#wpjobportaladmin-wrapper .wjp-apl-primary{background:var(--pri);border:1px solid var(--pri);color:#fff}
+#wpjobportaladmin-wrapper .wjp-apl-ghost{background:#fff;border:1px solid #cbd5e1;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-ghost[disabled]{color:#94a3b8;background:var(--soft);cursor:default}
+#wpjobportaladmin-wrapper .wjp-apl-add{background:#15803d;border:1px solid #15803d;color:#fff}
+/* job card */
+.wjp-apl-jobhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#wpjobportaladmin-wrapper .wjp-apl-logo{flex:0 0 56px;width:56px;height:56px;border-radius:10px;border:0;object-fit:contain;background:#fff;padding:0}
+#wpjobportaladmin-wrapper .wjp-apl-jobtxt{flex:1 1 300px;min-width:0}
+#wpjobportaladmin-wrapper .wjp-apl-jobtxt h2{margin:0 0 4px;font-size:18px;line-height:1.3;font-weight:700;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-jobtxt p{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13px}
+#wpjobportaladmin-wrapper .wjp-apl-jobtxt a{color:var(--pri);text-decoration:none;font-weight:600}
+#wpjobportaladmin-wrapper .wjp-apl-counts{display:flex;align-items:flex-start;gap:8px;position:relative}
+#wpjobportaladmin-wrapper .wjp-apl-counts>div{min-width:96px;padding:10px 14px;border-radius:var(--r-sm);background:var(--soft);text-align:center}
+#wpjobportaladmin-wrapper .wjp-apl-counts b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-counts b.is-prog{color:var(--pri)}#wpjobportaladmin-wrapper .wjp-apl-counts b.is-ok{color:#059669}
+#wpjobportaladmin-wrapper .wjp-apl-counts span{font-size:12px;color:var(--muted)}
+#wpjobportaladmin-wrapper .wjp-apl-where{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#wpjobportaladmin-wrapper .wjp-apl-where-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+#wpjobportaladmin-wrapper .wjp-apl-where-h span:last-child{margin-left:auto;color:var(--muted)}
+#wpjobportaladmin-wrapper .wjp-apl-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:var(--line)}
+#wpjobportaladmin-wrapper .wjp-apl-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px}
+#wpjobportaladmin-wrapper .wjp-apl-leg{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;background:#fff}
+#wpjobportaladmin-wrapper .wjp-apl-leg i,#wpjobportaladmin-wrapper .wjp-apl-stagelist i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#wpjobportaladmin-wrapper .wjp-apl-leg b{color:var(--muted);font-weight:600}
+#wpjobportaladmin-wrapper .wjp-apl-leg.is-on{border-color:#c7d2fe;background:var(--pri-bg)}
+/* tools */
+.wjp-apl-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-icon{width:36px;padding:0 !important}
+#wpjobportaladmin-wrapper .wjp-apl-filter{width:100%;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+#wpjobportaladmin-wrapper .wjp-apl-stagecell{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-stagecell .wjjl-sq{width:10px;height:10px;border-radius:3px;display:inline-block}
+#wpjobportaladmin-wrapper .wjp-apl-rowacts{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+#wpjobportaladmin-wrapper .wjp-apl-find{flex:1 1 260px;max-width:360px}
+#wpjobportaladmin-wrapper .wjp-apl-recf{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 4px 0 12px;border:1px solid #cbd5e1;border-radius:var(--r-sm);background:#fff}
+#wpjobportaladmin-wrapper .wjp-apl-recf span{font-size:13px;color:var(--muted)}
+#wpjobportaladmin-wrapper .wjp-apl-recf select{border:0 !important;height:36px !important;min-height:36px !important;width:auto !important;box-shadow:none !important}
+#wpjobportaladmin-wrapper .wjp-apl-views{display:inline-flex;height:40px;border:1px solid #cbd5e1;border-radius:var(--r-sm);overflow:hidden;background:#fff}
+#wpjobportaladmin-wrapper .wjp-apl-views button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+#wpjobportaladmin-wrapper .wjp-apl-views button.is-on{background:var(--pri);color:#fff}
+#wpjobportaladmin-wrapper .wjp-apl-nav{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+#wpjobportaladmin-wrapper .wjp-apl-range{font-size:13px;color:var(--muted);margin-right:4px}
+/* board */
+.wjp-apl-col{background:#fff;border-radius:var(--r);box-shadow:var(--sh);border-top:3px solid var(--st);padding:0 12px 12px}
+#wpjobportaladmin-wrapper .wjp-apl-col header{display:flex;align-items:center;gap:8px;height:48px}
+#wpjobportaladmin-wrapper .wjp-apl-col header i{width:8px;height:8px;border-radius:50%;background:var(--st)}
+#wpjobportaladmin-wrapper .wjp-apl-col h3{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-cnt{margin-left:auto;min-width:26px;height:22px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#wpjobportaladmin-wrapper .wjp-apl-cards{display:flex;flex-direction:column;gap:10px}
+#wpjobportaladmin-wrapper .wjp-apl-card{border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;padding:12px}
+#wpjobportaladmin-wrapper .wjp-apl-card-top{display:flex;align-items:center;gap:10px}
+#wpjobportaladmin-wrapper .wjp-apl-av{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--pri-bg);color:var(--pri);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#wpjobportaladmin-wrapper .wjp-apl-who{min-width:0;flex:1}
+#wpjobportaladmin-wrapper .wjp-apl-who b{display:block;font-size:14px;line-height:1.3;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-who span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wpjobportaladmin-wrapper .wjp-apl-grip{color:#94a3b8;cursor:grab;display:inline-flex}
+#wpjobportaladmin-wrapper .wjp-apl-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:8px 10px;border-radius:6px;background:var(--soft);font-size:12px}
+#wpjobportaladmin-wrapper .wjp-apl-facts em{display:block;font-style:normal;color:var(--muted);margin-bottom:2px}
+#wpjobportaladmin-wrapper .wjp-apl-rec{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+#wpjobportaladmin-wrapper .wjp-apl-rec.is-none{color:var(--muted);font-weight:400}
+#wpjobportaladmin-wrapper .wjp-apl-card-btm{display:flex;align-items:center;gap:8px}
+#wpjobportaladmin-wrapper .wjp-apl-open{white-space:nowrap;font-size:13px;font-weight:600;color:var(--pri);text-decoration:none;margin-right:auto}
+#wpjobportaladmin-wrapper .wjp-apl-move{display:inline-flex;gap:6px}
+#wpjobportaladmin-wrapper .wjp-apl-move select{height:32px !important;min-height:32px !important;line-height:30px !important;width:auto !important;font-size:13px !important;padding:0 26px 0 8px !important}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-btn-sm{height:32px;padding:0 12px;font-size:13px;background:#fff;border:1px solid #cbd5e1;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-btn-sm.is-danger{color:#b91c1c;border-color:#fecaca;background:#fff}
+/* states */
+.wjp-apl-addstage{display:flex;gap:8px;margin-bottom:14px}
+#wpjobportaladmin-wrapper .wjp-apl-addstage input[type=color]{width:44px;height:40px;padding:4px;border:1px solid #cbd5e1;border-radius:var(--r-sm);background:#fff;flex:0 0 44px}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r-sm)}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;margin:0;border-top:1px solid var(--line)}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li:first-child{border-top:0}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li>span{min-width:22px;height:20px;padding:0 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted)}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li button{margin-left:auto}
+#wpjobportaladmin-wrapper .wjp-apl-muted{margin:12px 0 0;color:var(--muted);font-size:13px}
+@media (max-width:782px){#wpjobportaladmin-wrapper .wjp-apl-nav{margin-left:0;width:100%}#wpjobportaladmin-wrapper .wjp-apl-nav .wjpl-btn{flex:1}#wpjobportaladmin-wrapper .wjp-apl-find{max-width:none}#wpjobportaladmin-wrapper .wjp-apl .wjpl-card{padding:16px}#wpjobportaladmin-wrapper .wjp-apl-counts{width:100%}#wpjobportaladmin-wrapper .wjp-apl-counts>div{flex:1;min-width:0}}
+#wpjobportaladmin-wrapper .wjjl .wjp-apl-listcard .wjjl-table th.wjjl-c-acts,#wpjobportaladmin-wrapper .wjjl .wjp-apl-listcard .wjjl-table td.wjjl-c-acts{width:270px;min-width:270px;white-space:nowrap}
+#wpjobportaladmin-wrapper .wjjl .wjp-apl-listcard .wjp-apl-move select{width:140px !important;min-width:140px}
+#wpjobportaladmin-wrapper .wjjl .wjp-apl-listcard .wjjl-table{width:100%;table-layout:auto}
+#wpjobportaladmin-wrapper .wjp-apl [hidden]{display:none !important}
+#wpjobportaladmin-wrapper .wjp-apl-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#wpjobportaladmin-wrapper .wjp-apl-col.is-drag-over{box-shadow:0 0 0 2px var(--pri),var(--sh)}
+#wpjobportaladmin-wrapper .wjp-apl-card[draggable=true]{cursor:grab}
+#wpjobportaladmin-wrapper .wjp-apl-card.is-dragging{opacity:.5}
+#wpjobportaladmin-wrapper .wjp-apl-card.is-moving,#wpjobportaladmin-wrapper .wjp-apl-row.is-moving{opacity:.55;pointer-events:none}
+#wpjobportaladmin-wrapper .wjp-apl-jobbar .wjp-apl-field>label{font-size:13px;font-weight:600;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-jobbar .chosen-container{width:100% !important}
+#wpjobportaladmin-wrapper .wjp-apl-note{flex:1 1 100%;margin:0;color:var(--muted);font-size:13px}
+#wpjobportaladmin-wrapper .wjp-apl-logo.is-txt{display:inline-flex;align-items:center;justify-content:center;padding:0;background:#eef2ff;color:#3730a3;font-weight:700;font-size:18px}
+#wpjobportaladmin-wrapper .wjp-apl-panel-title{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--ink)}
+#wpjobportaladmin-wrapper .wjp-apl-panel .wjp-apl-muted{margin:0 0 14px}
+#wpjobportaladmin-wrapper .wjp-apl-panel{max-width:560px}
+#wpjobportaladmin-wrapper .wjp-apl-addstage input[type=text]{flex:1 1 auto}
+#wpjobportaladmin-wrapper .wjp-apl-stagelist li form{margin:0 0 0 auto}
+#wpjobportaladmin-wrapper .wjp-apl-leg{cursor:pointer;font-family:inherit}
+#wpjobportaladmin-wrapper .wjp-apl-leg:focus-visible,#wpjobportaladmin-wrapper .wjp-apl-views button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+#wpjobportaladmin-wrapper .wjp-apl-empty{margin:4px 0 0;padding:14px 10px;border:1px dashed var(--line);border-radius:var(--r-sm);color:var(--muted);font-size:13px;text-align:center}
+#wpjobportaladmin-wrapper .wjp-apl-more{width:100%;margin-top:10px}
+#wpjobportaladmin-wrapper .wjp-apl-listempty{margin:12px 16px 16px}
+#wpjobportaladmin-wrapper .wjp-apl-listmore{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#wpjobportaladmin-wrapper .wjp-apl-notice{margin:0 !important}
+#wpjobportaladmin-wrapper .wjp-apl-open:hover,#wpjobportaladmin-wrapper .wjp-apl-jobtxt a:hover{text-decoration:underline}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn){height:28px !important;min-height:28px;min-block-size:28px;padding:0 10px;font-size:13px;font-weight:400;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);line-height:1}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend button.wjp-apl-leg.is-on:not(.button-small):not(.wjpl-iconbtn){border-color:#c7d2fe;background:var(--pri-bg)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn):hover{border-color:#c7d2fe}
+#wpjobportaladmin-wrapper .wjp-apl{grid-template-columns:minmax(0,1fr)}
+#wpjobportaladmin-wrapper .wjp-apl>*,#wpjobportaladmin-wrapper .wjp-apl-field,#wpjobportaladmin-wrapper .wjp-apl-jobbar select{min-width:0;max-width:100%}
+#wpjobportaladmin-wrapper .wjp-apl-where-h{flex-wrap:wrap}#wpjobportaladmin-wrapper .wjp-apl-where-h>span:last-child{white-space:normal}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-inp>svg{left:auto;right:12px}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-inp input{padding-left:12px !important;padding-right:36px !important}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl select{padding-right:12px !important;padding-left:32px !important}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-move select{padding:0 8px 0 26px !important}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-recf{padding:0 12px 0 4px}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-icon svg{transform:scaleX(-1)}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-nav{margin-left:0;margin-right:auto}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-open{margin-right:0;margin-left:auto}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-where-h span:last-child{margin-left:0;margin-right:auto}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-stagelist li em,[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-stagelist li form{margin-left:0;margin-right:auto}
+/* 9 Dec 2026 (owner yes): the board slides sideways like the employer pipeline; Previous / Next on their own row above it; 36px filter boxes. */
+#wpjobportaladmin-wrapper .wjp-apl-board{position:relative;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/2);gap:16px;align-items:start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 4px 6px;margin:-2px -4px -6px;overscroll-behavior-x:contain}
+#wpjobportaladmin-wrapper .wjp-apl-board::-webkit-scrollbar{display:none}
+#wpjobportaladmin-wrapper .wjp-apl-board:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media (min-width:1700px){#wpjobportaladmin-wrapper .wjp-apl-board{grid-auto-columns:calc((100% - 32px)/3)}}
+@media (max-width:782px){#wpjobportaladmin-wrapper .wjp-apl-board{grid-auto-columns:100%}}
+#wpjobportaladmin-wrapper .wjp-apl-stagenav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#wpjobportaladmin-wrapper .wjp-apl-stagenav .wjp-apl-range{margin:0 auto 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+#wpjobportaladmin-wrapper .wjp-apl-stagenav-btns{display:inline-flex;gap:8px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-stagenav .wjpl-btn{gap:6px;padding:0 14px}
+@media (max-width:782px){#wpjobportaladmin-wrapper .wjp-apl-stagenav .wjp-apl-range{width:100%}#wpjobportaladmin-wrapper .wjp-apl-stagenav-btns{width:100%}#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-stagenav-btns .wjpl-btn{flex:1 1 0;min-width:0}}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-stagenav .wjp-apl-range{margin:0 0 0 auto}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-stagenav .wjpl-btn svg{transform:scaleX(-1)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-views{height:36px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-views button[data-apl-view]:not(.button-small):not(.wjpl-iconbtn){height:34px !important;min-height:34px;min-block-size:34px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-recf{height:36px}
+#wpjobportaladmin-wrapper .wjp-apl label.wjp-apl-recf select[data-apl-rec]{height:34px !important;min-height:34px !important;min-block-size:34px;line-height:32px !important}
+#wpjobportaladmin-wrapper .wjp-apl-board{transition:height .25s ease}
+@media (prefers-reduced-motion:reduce){#wpjobportaladmin-wrapper .wjp-apl-board{transition:none}}
+/* 2.9.4 (owner, 10 Dec 2026): Pipeline toolbar - Board / List switch at the right end (after Find + Recruiter); in List view the
+   "1-20 of N" count follows it at the right instead of taking the free space itself. */
+#wpjobportaladmin-wrapper .wjp-apl-tools .wjp-apl-views{margin-inline-start:auto}
+#wpjobportaladmin-wrapper .wjp-apl-tools .wjp-apl-nav,[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-tools .wjp-apl-nav{margin-left:0;margin-right:0;margin-inline-start:4px}
+@media (max-width:782px){#wpjobportaladmin-wrapper .wjp-apl-tools .wjp-apl-nav,[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl-tools .wjp-apl-nav{margin-inline-start:0}}
+/* 2.9.4 (owner, 10 Dec 2026): List view - the stage filter above the listing is a row of TABS (Design page tab style), so it no
+   longer looks like the stage chips in the job card above: no pill border, selected = indigo text + 2px underline + filled count. */
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter{gap:0 2px;margin-top:4px;padding-top:4px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn){height:40px !important;min-height:40px;min-block-size:40px;padding:0 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#646970;font-size:13px;font-weight:500;box-shadow:none}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn):hover{border-color:transparent;border-bottom-color:#cbd5e1;color:#1d2327;background:transparent}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg.is-on:not(.button-small):not(.wjpl-iconbtn){border-bottom-color:var(--pri,#4f46e5);background:transparent;color:var(--pri,#4f46e5);font-weight:600}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg b{display:inline-block;min-width:20px;padding:1px 7px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:600;line-height:18px;text-align:center;box-sizing:border-box}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg.is-on b{background:var(--pri,#4f46e5);color:#fff}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg:focus-visible{outline:2px solid var(--pri,#4f46e5);outline-offset:-2px}
+/* Owner (10 Dec 2026): list tabs bigger and bolder - 46px, 15px text, 600 weight (selected 700, 3px underline), larger count + dot. */
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn){height:46px !important;min-height:46px;min-block-size:46px;padding:0 16px;gap:8px;border-bottom-width:3px;font-size:15px;font-weight:600;color:#475569}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg.is-on:not(.button-small):not(.wjpl-iconbtn){font-weight:700}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg b{min-width:24px;padding:2px 8px;font-size:13px;font-weight:700;line-height:18px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg i{width:9px;height:9px}
+/* Owner A (10 Dec 2026): list tabs on ONE row (scroll sideways when they do not fit) and a cleaner look - a full-width baseline
+   under the row with the selected underline on it (no separator line above), softer count badges. */
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter{flex-wrap:nowrap;gap:0 4px;margin-top:6px;padding-top:0;border-top:0;overflow-x:auto;overflow-y:hidden;box-shadow:inset 0 -1px 0 #e2e8f0;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;-webkit-overflow-scrolling:touch}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter::-webkit-scrollbar{height:6px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn){flex:0 0 auto;white-space:nowrap;padding:0 14px;color:#64748b}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg:not(.button-small):not(.wjpl-iconbtn):hover{color:#1e293b;border-bottom-color:#cbd5e1}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg.is-on:not(.button-small):not(.wjpl-iconbtn),#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-leg.is-on:not(.button-small):not(.wjpl-iconbtn):hover{color:var(--pri,#4f46e5);border-bottom-color:var(--pri,#4f46e5)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg b{background:#f1f5f9;color:#64748b}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter .wjp-apl-leg.is-on b{background:#eef2ff;color:var(--pri,#4f46e5)}
+/* Owner (10 Dec 2026, mockup "Now + arrows"): list stage tabs keep the underline style; the row no longer shows a scrollbar -
+   round Previous / Next arrows (only when the tabs do not fit) slide it, and the hidden side fades out. */
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:visible;box-shadow:none}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter[hidden]{display:none}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-tabtrack{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;box-shadow:inset 0 -1px 0 #e2e8f0;scrollbar-width:none;-ms-overflow-style:none}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-tabtrack::-webkit-scrollbar{display:none}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-prev .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px);mask-image:linear-gradient(to right,transparent 0,#000 40px)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-next .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 40px);mask-image:linear-gradient(to left,transparent 0,#000 40px)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-prev.has-next .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-prev .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 40px);mask-image:linear-gradient(to left,transparent 0,#000 40px)}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-next .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px);mask-image:linear-gradient(to right,transparent 0,#000 40px)}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-filter.has-prev.has-next .wjp-apl-tabtrack{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 40px,#000 calc(100% - 40px),transparent 100%)}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-tabnav:not(.button-small):not(.wjpl-iconbtn){flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;width:32px !important;height:32px !important;min-width:32px;min-height:32px;min-block-size:32px;padding:0 !important;margin:0;border:1px solid #e2e8f0;border-radius:50%;background:#fff;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.08);cursor:pointer;line-height:1}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-tabnav[hidden]{display:none !important}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-tabnav:not(.button-small):not(.wjpl-iconbtn):hover:not(:disabled){border-color:#c7d2fe;color:var(--pri,#4f46e5);background:#fff}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-tabnav:not(.button-small):not(.wjpl-iconbtn):disabled{color:#cbd5e1;opacity:.7;box-shadow:none;cursor:default;background:#fff}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-legend.wjp-apl-filter button.wjp-apl-tabnav:focus-visible{outline:2px solid var(--pri,#4f46e5);outline-offset:2px}
+#wpjobportaladmin-wrapper .wjp-apl .wjp-apl-tabnav svg{display:block;flex:0 0 auto}
+[dir="rtl"] #wpjobportaladmin-wrapper .wjp-apl .wjp-apl-tabnav svg{transform:scaleX(-1)}
+
+/* 2.9.4 (11 Dec 2026) Company form: "Cover Image" is its own row (admin_formcompany.php). Saved cover in a card above the
+   drop box, like the logo card; the field's own small label stays for screen readers only. */
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-upload{display:flex;flex-direction:column;margin-top:0}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-upload .wjportal-form-cover-title{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-preview{order:-1;margin:0 0 8px;padding:8px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;box-sizing:border-box}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-preview img{display:block;width:100%;height:120px;max-height:none;object-fit:cover;border-radius:6px}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-preview img:not([src]),#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-preview img[src=""]{display:none}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-filename{margin-top:8px;font-size:13px;color:#374151;word-break:break-all}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-remove{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:500;color:#374151;cursor:pointer}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-remove input{width:16px;height:16px;margin:0;accent-color:#4f46e5}
+#wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-error{order:0}

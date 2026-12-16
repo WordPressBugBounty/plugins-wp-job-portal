@@ -2,6 +2,28 @@
 if (!defined('ABSPATH'))
     die('Restricted Access');
 ?>
+<?php
+// 2.9.3 Elegant (owner yes, 4 Dec 2026): Jobs By Categories family, shared markup in templates/eleg-bylist.php. Standard below is unchanged.
+// + Standard (owner A, 7 Dec 2026): same list, printed by templates/std-bylist.php (Jobs By Categories Standard look).
+if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() || wpjobportal::$wpjobportal_theme_chk != 1) {
+    $wpjobportal_bl_list = array();
+    if (!empty(wpjobportal::$_data[0])) {
+        foreach (wpjobportal::$_data[0] as $wpjobportal_bl_row) {
+            $wpjobportal_bl_list[] = array(
+                'title' => wpjobportal::wpjobportal_getVariableValue($wpjobportal_bl_row->title),
+                'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'jobs', 'jobtype' => $wpjobportal_bl_row->alias)),
+                'count' => (int) $wpjobportal_bl_row->totaljobs,
+            );
+        }
+    }
+    if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+        WPJOBPORTALincluder::getTemplate('templates/eleg-bylist', array('wpjobportal_kind' => 'type', 'wpjobportal_items' => $wpjobportal_bl_list, 'wpjobportal_showcount' => !empty(wpjobportal::$_data['config']['jobtype_numberofjobs']), 'wpjobportal_perrow' => wpjobportal::$_data['config']['jobtype_per_row']));
+    } else {
+        WPJOBPORTALincluder::getTemplate('templates/std-bylist', array('wpjobportal_kind' => 'type', 'wpjobportal_items' => $wpjobportal_bl_list, 'wpjobportal_showcount' => !empty(wpjobportal::$_data['config']['jobtype_numberofjobs']), 'wpjobportal_perrow' => wpjobportal::$_data['config']['jobtype_per_row']));
+    }
+    return;
+}
+?>
 <div class="wjportal-main-up-wrapper">
 <?php
 if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module'=>'job'))){

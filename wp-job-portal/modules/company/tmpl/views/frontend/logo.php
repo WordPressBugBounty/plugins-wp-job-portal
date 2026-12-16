@@ -41,7 +41,8 @@ switch ($wpjobportal_layout) {
                 $wpjobportal_wpdir = wp_upload_dir();
                 $wpjobportal_logopath = $wpjobportal_wpdir['baseurl'] . '/' . $wpjobportal_data_directory . '/data/employer/comp_' . $wpjobportal_comp->id . '/logo/' . $wpjobportal_comp->logofilename;
             } ?>
-            <div class="wjportal-company-logo">
+            <?php $wpjobportal_cl_has = !empty($wpjobportal_comp->logofilename); // 1 Dec 2026 (owner): letters only without a logo ?>
+            <div class="wjportal-company-logo<?php echo $wpjobportal_cl_has ? ' wjportal-has-logo' : ''; ?>">
                 <?php
                 $wpjobportal_company_url = '#';
                 if(!empty($wpjobportal_comp->aliasid)){
@@ -50,6 +51,14 @@ switch ($wpjobportal_layout) {
                 ?>
            	    <a href="<?php echo esc_url($wpjobportal_company_url); ?>">
                		<img src="<?php echo esc_url($wpjobportal_logopath); ?>" class="<?php echo esc_attr($wpjobportal_class);?>" alt="<?php echo esc_attr(__('Company Logo','wp-job-portal')); ?>" />
+               		<?php
+               		// 2.9.3 company page (board 3): the company letters on a tile; shown by CSS on the company page only.
+               		if (!$wpjobportal_cl_has && !empty($wpjobportal_comp->name)) {
+               		    $wpjobportal_cl_ini = WPJOBPORTALincluder::getJSModel('common')->getCompanyInitials($wpjobportal_comp->name);
+               		    if ($wpjobportal_cl_ini !== '') {
+               		        echo '<span class="wjportal-jobs-logo-letters" aria-hidden="true">' . esc_html($wpjobportal_cl_ini) . '</span>';
+               		    }
+               		} ?>
             	</a>
             </div>
             <?php

@@ -69,7 +69,29 @@ class WPJOBPORTALthemeController {
         if(!wpjobportal::$_common->wpjp_isadmin())
             return false;
         $wpjobportal_data = WPJOBPORTALrequest::get('post');
-        WPJOBPORTALincluder::getJSModel('theme')->storeTheme($wpjobportal_data);
+        $wpjobportal_theme_model = WPJOBPORTALincluder::getJSModel('theme');
+        $wpjobportal_result = $wpjobportal_theme_model->storeTheme($wpjobportal_data);
+        // 2.9.3 (audit D5): say whether the save worked. The colours live in stylesheets written into the
+        // plugin folder; when that folder is not writable the old colours stayed on the site with no message.
+        if ($wpjobportal_result === WPJOBPORTAL_SAVED) {
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(__('Design saved. Visitors see the new look now (clear your cache plugin if you use one).', 'wp-job-portal')), 'updated', 'admin_theme');
+        }
+        // 2.9.4: name each colour that was not a colour code and fell back to its default.
+        if (!empty($wpjobportal_theme_model->wpjp_replaced_colours)) {
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(sprintf(
+                /* translators: %s: colour names, e.g. "Primary, Border" */
+                __('Not a colour code, so the default colour is used: %s. Enter a code like #2f6fc4 and save again.', 'wp-job-portal'),
+                implode(', ', $wpjobportal_theme_model->wpjp_replaced_colours)
+            )), 'error', 'admin_theme');
+        }
+        if ($wpjobportal_result !== WPJOBPORTAL_SAVED) {
+            $wpjobportal_files = array_map('wpjobportalphplib::wpJP_basename', (array) $wpjobportal_theme_model->wpjp_failed_files);
+            WPJOBPORTALMessages::setLayoutMessage(esc_html(sprintf(
+                /* translators: %s: file names */
+                __('Your choices are stored, but the site still shows the old look: the colour file could not be written (%s). Make the plugin\'s includes/css folder writable, then save again.', 'wp-job-portal'),
+                implode(', ', $wpjobportal_files)
+            )), 'error', 'admin_theme');
+        }
         $wpjobportal_url = esc_url_raw(admin_url("admin.php?page=wpjobportal_theme&wpjobportallt=themes"));
         wp_safe_redirect($wpjobportal_url);
         die();

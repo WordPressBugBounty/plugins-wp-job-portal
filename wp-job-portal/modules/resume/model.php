@@ -483,6 +483,14 @@ class WPJOBPORTALResumeModel {
             }else{
               $wpjobportal_formdata['employer_to_date'] = '1970-01-01';
             }
+            // 2.9.4 (audit F5, owner yes 7 Dec 2026): a job the person still works at has no end date. The form's script
+            // puts today's date in the hidden To Date when "I currently work there" is ticked, so every save stamped the
+            // current job as ended that day. Stored as the empty-date value the resume pages already read as "no date".
+            // 2.9.4 review: only when the form posts the box per row (Pro 1.1.3 and later). Older forms posted it as a
+            // list, so the flag could sit on another employer's row, and this would erase that row's real end date.
+            if ((int) $wpjobportal_formdata['employer_current_status'] === 1 && (int) WPJOBPORTALrequest::getVar('wpjp_employer_status_keyed', 'post', 0) === 1) {
+                $wpjobportal_formdata['employer_to_date'] = '1970-01-01';
+            }
         }
         // to handle the case of education section
 
@@ -1003,7 +1011,7 @@ class WPJOBPORTALResumeModel {
         foreach ($wpjobportal_userfieldforresume AS $ufobj) {
             $wpjobportal_vardata = '';
             if ($ufobj->userfieldtype == 'date') {
-                $wpjobportal_vardata = (isset($wpjobportal_data[$ufobj->field]) && $wpjobportal_data[$ufobj->field] !='')  ? gmdate('Y-m-d H:i:s',strtotime($wpjobportal_data[$ufobj->field])) : '';
+                $wpjobportal_vardata = isset($wpjobportal_data[$ufobj->field]) ? WPJOBPORTALcustomfields::dateFieldValueForDb($wpjobportal_data[$ufobj->field]) : ''; // 2.9.4: no 1970 for an unreadable date
             } elseif($ufobj->userfieldtype == 'file'){
                 // if(isset($_POST[$ufobj->field.'_1']) && $_POST[$ufobj->field.'_1'] == 0 && isset($_POST[$ufobj->field.'_2'])){
                 //     $wpjobportal_vardata = $wpjobportal_data[$ufobj->field.'_2'];
@@ -1027,6 +1035,9 @@ class WPJOBPORTALResumeModel {
                 $custom_field_namesforadd[] = $ufobj->field;
             }else{
                 $wpjobportal_vardata = isset($wpjobportal_data[$ufobj->field]) ? $wpjobportal_data[$ufobj->field] : '';
+                if ($ufobj->userfieldtype == 'textarea') { // keep line breaks (3 Dec 2026)
+                    $wpjobportal_vardata = WPJOBPORTALcustomfields::multilineValue($ufobj->field, $wpjobportal_vardata, $wpjobportal_sectionid, $wpjobportal_i);
+                }
             }
             if(isset($wpjobportal_data[$ufobj->field.'_1']) && $wpjobportal_data[$ufobj->field.'_1'] == 1){
                 $customflagfordelete = true;
@@ -2286,7 +2297,9 @@ class WPJOBPORTALResumeModel {
             }
             // code to show next back on view resume in case of job applied applitcation layout
             $wpjobportal_jobapplyid = WPJOBPORTALrequest::getVar('jobapplyid');
-            if(is_numeric($wpjobportal_jobapplyid) && $wpjobportal_jobapplyid > 0){
+            // Security (2.9.4, recheck 15 Dec 2026): only for someone who manages that application, and
+            // only through sent applications (status 1); anyone could pass another job's application id.
+            if(is_numeric($wpjobportal_jobapplyid) && $wpjobportal_jobapplyid > 0 && WPJOBPORTAL_Core_Action_Policy_Service::can_manage_application((int) $wpjobportal_jobapplyid)){
 
                 // getting jobid and action_status to use in next query to get resumes with same data
                 $query = "SELECT jobapply.jobid, jobapply.action_status
@@ -2297,7 +2310,7 @@ class WPJOBPORTALResumeModel {
                 if(!empty($wpjobportal_job_apply_record) && is_numeric($wpjobportal_job_apply_record->jobid) && is_numeric($wpjobportal_job_apply_record->action_status)){
                     $query = "SELECT jobapply.cvid
                         FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
-                        WHERE jobapply.jobid = " . (int) ($wpjobportal_job_apply_record->jobid) ." AND jobapply.action_status = " . (int) ($wpjobportal_job_apply_record->action_status)." ORDER BY jobapply.id DESC";
+                        WHERE jobapply.jobid = " . (int) ($wpjobportal_job_apply_record->jobid) ." AND jobapply.action_status = " . (int) ($wpjobportal_job_apply_record->action_status)." AND jobapply.status = 1 ORDER BY jobapply.id DESC";
                     // cv ids that have same jobid and action_status
                     $wpjobportal_job_apply_records_cvids = wpjobportal::$_db->get_col($query);
 
@@ -3639,7 +3652,7 @@ class WPJOBPORTALResumeModel {
         wpjobportal::$_data[1] = WPJOBPORTALpagination::getPagination($wpjobportal_total,'myresume');
 
         $query = "SELECT resume.id,resume.first_name,resume.last_name,resume.application_title as applicationtitle,CONCAT(resume.alias,'-',resume.id) resumealiasid,resume.email_address,category.cat_title,resume.created,jobtype.title AS jobtypetitle,resume.photo,resume.salaryfixed as salary,
-                resume.isfeaturedresume,resume.status,city.name AS cityname,state.name AS statename,country.name AS countryname,resume.id as resumeid,resume.endfeatureddate,resume.params,resume.last_modified,LOWER(jobtype.title) AS jobtypetit,jobtype.color as jobtypecolor,resume.skills,resume.quick_apply
+                resume.isfeaturedresume,resume.status,city.name AS cityname,state.name AS statename,country.name AS countryname,resume.id as resumeid,resume.endfeatureddate,resume.params,resume.last_modified,LOWER(jobtype.title) AS jobtypetit,jobtype.color as jobtypecolor,resume.skills,resume.quick_apply,resume.searchable
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS resume
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS category ON category.id = resume.job_category
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = resume.jobtype
@@ -3698,6 +3711,7 @@ class WPJOBPORTALResumeModel {
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS category
                 WHERE category.isactive = 1 AND category.parentid = " . (int) ($wpjobportal_category->categoryid)." ORDER BY category.ordering ASC ";
             $wpjobportal_subcats = wpjobportal::$_db->get_results($query);
+            $wpjobportal_category->subcat_count = is_array($wpjobportal_subcats) ? count($wpjobportal_subcats) : 0; // 2.9.3 Elegant tiles show the full number before the limit trims the list
             $wpjobportal_i = 0;
             foreach ($wpjobportal_subcats as $wpjobportal_id => $scat) {
                 $wpjobportal_total += $scat->totaljobs;
@@ -3786,10 +3800,12 @@ class WPJOBPORTALResumeModel {
         }
         if(WPJOBPORTALincluder::getObjectClass('user')->isemployer()){
             $wpjobportal_employerid = WPJOBPORTALincluder::getObjectClass('user')->uid();
+            // Security (2.9.4, recheck 15 Dec 2026): only a sent application (status 1) shows the paid
+            // contact details; a withdrawn (4) or unpaid (3) one no longer does.
             $query = "SELECT count(job.id)
                         FROM `".wpjobportal::$_db->prefix."wj_portal_jobs` AS job
                         JOIN `".wpjobportal::$_db->prefix."wj_portal_jobapply` AS ja ON ja.jobid = job.id
-                        WHERE job.uid = " . (int) ($wpjobportal_employerid)." AND ja.cvid = " . (int) ($wpjobportal_resumeid);
+                        WHERE job.uid = " . (int) ($wpjobportal_employerid)." AND ja.cvid = " . (int) ($wpjobportal_resumeid) . " AND ja.status = 1";
             $wpjobportal_result = wpjobportal::$_db->get_var($query);
             if($wpjobportal_result > 0){
                 return true;
@@ -4029,7 +4045,8 @@ class WPJOBPORTALResumeModel {
         if(!is_numeric($wpjobportal_uid)){
             return false;
         }
-        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid =" . (int) ($wpjobportal_uid);
+        // 2.9.4 (audit F2): a quick apply copy is not a resume of the seeker's own, so it does not use up the one resume.
+        $query = "SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid =" . (int) ($wpjobportal_uid)." AND (quick_apply IS NULL OR quick_apply <> 1)";
         $wpjobportal_resume = wpjobportaldb::get_var($query);
         if($wpjobportal_resume > 0){
             return false;
@@ -4158,12 +4175,12 @@ class WPJOBPORTALResumeModel {
     }
 
     function setSearchVariableForMyResume($wpjobportal_jsjp_search_array,$wpjobportal_layout){
-        wpjobportal::$_search['myresume']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : null;
-        wpjobportal::$_search['myresume']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : null;
+        wpjobportal::$_search['myresume']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : null;
+        wpjobportal::$_search['myresume']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : null;
         if($wpjobportal_layout == 'resumes'){
             $wpjobportal_customfields = wpjobportal::$_wpjpcustomfield->userFieldsData(3);
-            wpjobportal::$_search['resumes']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : 6;
-            wpjobportal::$_search['resumes']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : 2;
+            wpjobportal::$_search['resumes']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : 6;
+            wpjobportal::$_search['resumes']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : 2;
             wpjobportal::$_search['resumes']['application_title'] = isset($wpjobportal_jsjp_search_array['application_title']) ? $wpjobportal_jsjp_search_array['application_title'] : null;
             wpjobportal::$_search['resumes']['first_name'] = isset($wpjobportal_jsjp_search_array['first_name']) ? $wpjobportal_jsjp_search_array['first_name'] : null;
             wpjobportal::$_search['resumes']['middle_name'] = isset($wpjobportal_jsjp_search_array['middle_name']) ? $wpjobportal_jsjp_search_array['middle_name'] : null;
@@ -4196,8 +4213,8 @@ class WPJOBPORTALResumeModel {
         wpjobportal::$_search['resumes']['datestart'] = isset($wpjobportal_jsjp_search_array['datestart']) ? $wpjobportal_jsjp_search_array['datestart'] : null;
         wpjobportal::$_search['resumes']['dateend'] = isset($wpjobportal_jsjp_search_array['dateend']) ? $wpjobportal_jsjp_search_array['dateend'] : null;
         wpjobportal::$_search['resumes']['featured'] = isset($wpjobportal_jsjp_search_array['featured']) ? $wpjobportal_jsjp_search_array['featured'] : null;
-        wpjobportal::$_search['resumes']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : 6;
-        wpjobportal::$_search['resumes']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : 2;
+        wpjobportal::$_search['resumes']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : 6;
+        wpjobportal::$_search['resumes']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : 2;
     }
 
     function deleteResumeLogo($wpjobportal_resumeid = 0){
@@ -4244,6 +4261,21 @@ class WPJOBPORTALResumeModel {
         $query = "UPDATE `".wpjobportal::$_db->prefix."wj_portal_resume` SET photo = '' WHERE id = " . (int) ($wpjobportal_resumeid);
         wpjobportal::$_db->query($query);
         return true;
+    }
+
+    /**
+     * 2.9.3: Elegant My Resumes line under the heading: "1 resume · 3 applications sent" (board 7).
+     * Counts the current user's resumes and the applications sent with them.
+     */
+    function getMyResumesSummaryHtml() {
+        $wpjobportal_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
+        if (!is_numeric($wpjobportal_uid) || $wpjobportal_uid < 1) {
+            return '';
+        }
+        $wpjobportal_resumes = (int) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE uid = %d AND quick_apply != 1", (int) $wpjobportal_uid));
+        $wpjobportal_sent = (int) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT COUNT(a.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS a JOIN `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS r ON r.id = a.cvid WHERE r.uid = %d AND r.quick_apply != 1", (int) $wpjobportal_uid));
+        $wpjobportal_text = sprintf(_n('%s resume', '%s resumes', $wpjobportal_resumes, 'wp-job-portal'), number_format_i18n($wpjobportal_resumes)) . ' · ' . sprintf(_n('%s application sent', '%s applications sent', $wpjobportal_sent, 'wp-job-portal'), number_format_i18n($wpjobportal_sent));
+        return '<p class="wjportal-myresumes-summary">' . esc_html($wpjobportal_text) . '</p>';
     }
 
     function getMessagekey(){

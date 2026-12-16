@@ -17,6 +17,20 @@ switch ($wpjobportal_control) {
             }
             ?>
             <div class="wjportal-resume-list-btm-wrp">
+                <?php
+                // 2.9.3 Elegant design (board 7): how many applications were sent with this resume.
+                if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && !empty($wpjobportal_myresume->id)) {
+                    $wpjobportal_sent = (int) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare(
+                        "SELECT COUNT(*) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE cvid = %d",
+                        (int) $wpjobportal_myresume->id
+                    ));
+                    echo '<span class="wjportal-resume-sent-count"><strong>' . esc_html(number_format_i18n($wpjobportal_sent)) . '</strong> ' . esc_html(_n('Application Sent', 'Applications Sent', $wpjobportal_sent, 'wp-job-portal')) . '</span>';
+                    // 2.9.3: "Created <date>" (board 7).
+                    if (!empty($wpjobportal_myresume->created)) {
+                        echo '<span class="wjportal-resume-created">' . esc_html(sprintf(/* translators: %s: date */ __('Created %s', 'wp-job-portal'), date_i18n(wpjobportal::$_configuration['date_format'], strtotime($wpjobportal_myresume->created)))) . '</span>';
+                    }
+                }
+                ?>
                 <div class="wjportal-resume-action-wrp">
                     <a class="wjportal-resume-act-btn wjportal-list-act-btn-edit" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>$wpjobportal_mod, 'wpjobportallt'=>'addresume', 'wpjobportalid'=>$wpjobportal_myresume->id, 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))); ?>">
                         <?php echo esc_html(__('Edit Resume', 'wp-job-portal')); ?>
@@ -28,16 +42,26 @@ switch ($wpjobportal_control) {
                         </a>
                         <?php    } 
                     }
+                    // 2.9.4 (owner, 11 Dec 2026): Make Payment is the unpaid resume's main action - in the button row like My Jobs /
+                    // My Companies (owner 3 Dec: solid primary, first), not inside the More menu. Featured needs status != 3, so
+                    // Standard keeps the same order.
+                    if($wpjobportal_myresume->status == 3){
+                        do_action('wpjobportal_addons_makePayment_for_department',$wpjobportal_myresume,"payresume");
+                    }
+                    // 2.9.3 Elegant design (board 7): Add To Featured and Delete Resume sit in a More menu.
+                    $wpjobportal_elegant_more = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+                    if ($wpjobportal_elegant_more) {
+                        echo '<details class="wjportal-more-menu"><summary class="wjportal-resume-act-btn wjportal-more-menu-btn">' . esc_html(__('More', 'wp-job-portal')) . '</summary><div class="wjportal-more-menu-list">';
+                    }
                     if ($wpjobportal_config_array_res['system_have_featured_resume'] == 1 && $wpjobportal_featuredflag == true && $wpjobportal_myresume->status !=3) {
                         do_action('wpjobportal_addons_feature_multiresume',$wpjobportal_myresume);
                      } 
-                    if($wpjobportal_myresume->status == 3){
-                        do_action('wpjobportal_addons_makePayment_for_department',$wpjobportal_myresume,"payresume");
-                    } ?>
+                    ?>
 
                     <a class="wjportal-resume-act-btn wjportal-list-act-btn-delete" href="<?php echo esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'task'=>'removeresume', 'action'=>'wpjobportaltask', 'wpjobportal-cb[]'=>$wpjobportal_myresume->id, 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_resume_nonce')); ?>" onclick='return confirmdelete("<?php echo esc_js(__('Are you sure to delete','wp-job-portal')).' ?'; ?>");'>
                         <?php echo esc_html(__('Delete Resume', 'wp-job-portal')); ?>
                     </a>
+                    <?php if (!empty($wpjobportal_elegant_more)) { echo '</div></details>'; } ?>
                     <?php
                     $wpjobportal_show_suggested_jobs_button = wpjobportal::$_config->getConfigValue('show_suggested_jobs_button');
                     if(in_array('aisuggestedjobs', wpjobportal::$_active_addons)){
@@ -127,6 +151,10 @@ switch ($wpjobportal_control) {
     case 'payfeaturedresume': ?>
             <div class="wjportal-resume-list-btm-wrp">
                 <div class="wjportal-resume-action-wrp"> <?php
+                    // 2.9.4 §12.149 (Standard pay twin): the price at the left of the bar, the hook's buttons on the right.
+                    if (!empty($wpjobportal_pay_price)) {
+                        echo '<span class="wjportal-resume-pay-price">' . esc_html__('Price', 'wp-job-portal') . ' ' . esc_html(wp_strip_all_tags((string) $wpjobportal_pay_price)) . '</span>'; // = "Price 12$" on the cover letter / applied job pay cards
+                    }
                     do_action('wpjobportal_addons_proceedPayment_PerListing',$wpjobportal_myresume->resumealiasid,'resume','myresumes'); ?>
                 </div>
             </div> <?php

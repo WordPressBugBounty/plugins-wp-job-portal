@@ -84,7 +84,7 @@ switch ($wpjobportal_layout) {
                          */
                         if($wpjobportal_startdate > $wpjobportal_curdate){
                             $wpjobportal_publishstatus = esc_html(__('Not Published','wp-job-portal'));
-                            $wpjobportal_publishstyle = 'background:var(--wpjp-ds-color-warning, #a15c00);';
+                            $wpjobportal_publishstyle = '--wpjp-status-color:var(--wpjp-ds-color-warning, #a15c00);background:var(--wpjp-status-color);'; // 2.9.3: the colour also as a variable, for the Elegant soft chip
                         }elseif($wpjobportal_startdate <= $wpjobportal_curdate && $wpjobportal_enddate >= $wpjobportal_curdate && WPJOBPORTALincluder::getJSModel('job')->isJobClosedForApplications($wpjobportal_job)){
                             // D-8: the employer closed it to new applicants; green "Publish" said it was live.
                             // Audit 11: the owner chose the status (e.g. On hold); show it rather than always "Closed".
@@ -93,17 +93,29 @@ switch ($wpjobportal_layout) {
                                 $wpjobportal_statustitle = (string) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT title FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobstatus` WHERE id = %d", (int) $wpjobportal_job->jobstatus));
                             }
                             $wpjobportal_publishstatus = $wpjobportal_statustitle !== '' ? esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_statustitle)) : esc_html(__('Closed','wp-job-portal'));
-                            $wpjobportal_publishstyle = 'background:#475569;';
+                            $wpjobportal_publishstyle = '--wpjp-status-color:#475569;background:var(--wpjp-status-color);'; // 2.9.3: the colour also as a variable, for the Elegant soft chip
                         }elseif($wpjobportal_startdate <= $wpjobportal_curdate && $wpjobportal_enddate >= $wpjobportal_curdate){
-                            $wpjobportal_publishstatus = esc_html(__('Publish','wp-job-portal'));
-                            $wpjobportal_publishstyle = 'background:var(--wpjp-ds-color-success, #16803c);';
+                            $wpjobportal_publishstatus = esc_html(__('Published','wp-job-portal')); // 2.9.3: a status, not a verb (was "Publish")
+                            $wpjobportal_publishstyle = '--wpjp-status-color:var(--wpjp-ds-color-success, #16803c);background:var(--wpjp-status-color);'; // 2.9.3: the colour also as a variable, for the Elegant soft chip
                         }else{
                             $wpjobportal_publishstatus = esc_html(__('Expired','wp-job-portal'));
-                            $wpjobportal_publishstyle = 'background:var(--wpjp-ds-color-danger, #c52a35);';
+                            $wpjobportal_publishstyle = '--wpjp-status-color:var(--wpjp-ds-color-danger, #c52a35);background:var(--wpjp-status-color);'; // 2.9.3: the colour also as a variable, for the Elegant soft chip
                         }
                     if($wpjobportal_job->status == 1 && WPJOBPORTALrequest::getVar('wpjobportallt') == "myjobs"){ ?>
                         <span class="wjportal-item-status" style="<?php echo esc_attr($wpjobportal_publishstyle); ?>"><?php echo esc_html($wpjobportal_publishstatus); ?>
                         </span><?php
+                    } elseif (in_array((int) $wpjobportal_job->status, array(2, 3), true) && WPJOBPORTALrequest::getVar('wpjobportallt') == "myjobs"
+                        && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                        // 2.9.3 Standard (owner, 7 Dec 2026): a job waiting for payment showed no status at all; the same words and
+                        // colours as My Companies. Waiting For Approval / Rejected already show in the button row.
+                        if ((int) $wpjobportal_job->status === 3) {
+                            $wpjobportal_paystatus = __('Pending Due To Payment', 'wp-job-portal');
+                            $wpjobportal_paystyle = '--wpjp-status-color:#dc3545;background:var(--wpjp-status-color);';
+                        } else {
+                            $wpjobportal_paystatus = __('Pending For Approval of Payment', 'wp-job-portal');
+                            $wpjobportal_paystyle = '--wpjp-status-color:#d97706;background:var(--wpjp-status-color);';
+                        } ?>
+                        <span class="wjportal-item-status" style="<?php echo esc_attr($wpjobportal_paystyle); ?>"><?php echo esc_html($wpjobportal_paystatus); ?></span><?php
                     }
 
                     if(empty(wpjobportal::$_data['shortcode_option_hide_company_name'])){ // if this value is set means hide this company name is set in shortcode
@@ -206,9 +218,9 @@ switch ($wpjobportal_layout) {
                         <?php
                         }
                         ?>
-                        <div class="wjportal-jobs-info">
+                        <div class="wjportal-jobs-info wjportal-jobs-posted">
                             <?php
-                            if($wpjobportal_control != 'newestjobs'){
+                            if($wpjobportal_control != 'newestjobs' || !empty(wpjobportal::$_data['wpjp_std_joblist'])){ // 2.9.3: the Standard Job List shows it here (board 1)
                                 $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                                 echo esc_html(sprintf(/* translators: %s: how long ago, e.g. 3 days */ __('%s ago', 'wp-job-portal'), human_time_diff(strtotime($wpjobportal_job->created),strtotime(date_i18n("Y-m-d H:i:s")))));
                             }
@@ -280,9 +292,11 @@ switch ($wpjobportal_layout) {
             <?php
         break;
         case 'detailbody':
-            echo' <div class="wjportal-job-sec-title">'.  esc_html(__("Job Info",'wp-job-portal')) .'</div>';
+            // 2.9.4 §12.159 (owner, 8 Dec 2026): Standard headings say "Information" in full, like View Company's "Company Information".
+            echo' <div class="wjportal-job-sec-title">'.  esc_html((!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) ? __('Job Information','wp-job-portal') : __("Job Info",'wp-job-portal')) .'</div>';
                 $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                 $wpjobportal_description_field_label = '';
+                $wpjobportal_extra_text_sections = array(); // 2.9.3: qualifications / prefferdskills titles
                 $wpjobportal_map_field_enalbed = 0;
                 $wpjobportal_tags_field_enalbed = 0;
                 wpjobportal::$wpjobportal_data['fields_titles_array'] = array();// to print correct field titles from field ordering for hook/filter fields
@@ -304,6 +318,11 @@ switch ($wpjobportal_layout) {
                                         } else {
                                             $wpjobportal_isclosed = WPJOBPORTALincluder::getJSModel('job')->isJobClosedForApplications($wpjobportal_job);
                                             $wpjobportal_statuslabel = $wpjobportal_isclosed ? __('Closed', 'wp-job-portal') : __('Accepting applications', 'wp-job-portal');
+                                        }
+                                        // 2.9.3 Elegant (board 2): the hiring status in green when the job takes applications.
+                                        if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                                            $wpjobportal_isclosed_cls = WPJOBPORTALincluder::getJSModel('job')->isJobClosedForApplications($wpjobportal_job) ? 'wjportal-job-status-closed' : 'wjportal-job-status-open';
+                                            $wpjobportal_statuslabel = '<span class="' . $wpjobportal_isclosed_cls . '">' . esc_html($wpjobportal_statuslabel) . '</span>';
                                         }
                                         echo wp_kses(wpjobportal_getDataRow(wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields->fieldtitle), $wpjobportal_statuslabel), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
@@ -329,9 +348,12 @@ switch ($wpjobportal_layout) {
                                         echo wp_kses(wpjobportal_getDataRow(esc_html(__('Degree Title', 'wp-job-portal')), esc_html($wpjobportal_job->degreetitle)), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
                                     case 'startpublishing':
+                                        // 2.9.4 §12.158 (owner, 8 Dec 2026): Standard shows Posted / Closes once, in Basic Info (right card).
+                                        if (!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) { break; }
                                         echo wp_kses(wpjobportal_getDataRow(esc_html(__('Posted', 'wp-job-portal')), date_i18n($wpjobportal_dateformat, strtotime($wpjobportal_job->startpublishing))), WPJOBPORTAL_ALLOWED_TAGS);
                                     break;
                                     case 'stoppublishing':
+                                        if (!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) { break; } // §12.158: = Basic Info "Closes"
                                         echo wp_kses(wpjobportal_getDataRow(esc_html(__('Apply Before', 'wp-job-portal')), date_i18n($wpjobportal_dateformat, strtotime($wpjobportal_job->stoppublishing))), WPJOBPORTAL_ALLOWED_TAGS);
 
                                     break;
@@ -339,6 +361,10 @@ switch ($wpjobportal_layout) {
                                         wpjobportal::$wpjobportal_data['fields_titles_array'][$wpjobportal_fields->field] = $wpjobportal_fields->fieldtitle;
                                         if($wpjobportal_fields->field == 'description'){
                                             $wpjobportal_description_field_label =$wpjobportal_fields->fieldtitle;
+                                        }
+                                        // 2.9.3: Qualifications and Preferred Skills print after the description, under their Field Ordering titles.
+                                        if($wpjobportal_fields->field == 'qualifications' || $wpjobportal_fields->field == 'prefferdskills'){
+                                            $wpjobportal_extra_text_sections[$wpjobportal_fields->field] = $wpjobportal_fields->fieldtitle;
                                         }
                                         if($wpjobportal_fields->field == 'map'){
                                             wpjobportal::$wpjobportal_data['layout_values']['map_field_enalbed'] = 1;
@@ -350,8 +376,12 @@ switch ($wpjobportal_layout) {
                                         if($wpjobportal_fields->isuserfield == 1){
                                             // if(!in_array('customfield', wpjobportal::$_active_addons)){
                                             //     if($wpjobportal_fields->userfieldtype == 'text' || $wpjobportal_fields->userfieldtype == 'email'){
-                                                    $wpjobportal_showCustom = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_fields,7,$wpjobportal_job->params,'job',$wpjobportal_job->id);
-                                                    echo wp_kses($wpjobportal_showCustom, WPJOBPORTAL_ALLOWED_TAGS);
+                                                    // 2.9.3 (owner, 2 Dec): a custom value is a Job Info row like the built-in ones (same
+                                                    // wpjobportal_getDataRow markup, both designs); it was the My Jobs card output (type 7).
+                                                    $wpjobportal_cf_row = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_fields->field, 11, $wpjobportal_job->params, 'job', $wpjobportal_job->id);
+                                                    if (is_array($wpjobportal_cf_row)) {
+                                                        echo wp_kses(wpjobportal_getDataRow(esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_cf_row['title'])), wp_kses((string) $wpjobportal_cf_row['value'], WPJOBPORTAL_ALLOWED_TAGS)), WPJOBPORTAL_ALLOWED_TAGS);
+                                                    }
                                             //     }
                                             // }else{
                                             //     $wpjobportal_showCustom = wpjobportal::$_wpjpcustomfield->showCustomFields($wpjobportal_fields,7,$wpjobportal_job->params);
@@ -370,6 +400,19 @@ switch ($wpjobportal_layout) {
                                         '. wp_kses($wpjobportal_job->description, WPJOBPORTAL_SAFE_EDITOR_TAGS) .'
                                     </div>';
                             }
+                            // 2.9.3: Qualifications / Preferred Skills, each only when it has text (same look as Description).
+                            if (!empty($wpjobportal_extra_text_sections)) {
+                                foreach ($wpjobportal_extra_text_sections as $wpjobportal_extra_key => $wpjobportal_extra_title) {
+                                    if (empty($wpjobportal_job->{$wpjobportal_extra_key}) || trim(wp_strip_all_tags($wpjobportal_job->{$wpjobportal_extra_key})) === '') {
+                                        continue;
+                                    }
+                                    echo '
+                                    <div class="wjportal-job-desc wjportal-job-desc-' . esc_attr($wpjobportal_extra_key) . '">
+                                        <div class="wjportal-job-sec-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_extra_title)) . '</div>
+                                        ' . wp_kses($wpjobportal_job->{$wpjobportal_extra_key}, WPJOBPORTAL_SAFE_EDITOR_TAGS) . '
+                                    </div>';
+                                }
+                            }
 
 
         break;
@@ -377,7 +420,7 @@ switch ($wpjobportal_layout) {
             echo ' <div class="wjportal-jobinfo-wrp">'; ?>
                         <div class="wjportal-job-detail-about-job-title" >
                             <?php
-                                echo esc_html(__('Basic Info','wp-job-portal'));
+                                echo esc_html((!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) ? __('Basic Information','wp-job-portal') : __('Basic Info','wp-job-portal')); // §12.159
                             ?>
                         </div>
                     <?php
@@ -392,12 +435,14 @@ switch ($wpjobportal_layout) {
                     if(isset(wpjobportal::$wpjobportal_data['published_fields']['jobsalaryrange'])){
                         $wpjobportal_salaryview = isset($wpjobportal_job) ? (string) wpjobportal::$_common->getSalaryRangeView($wpjobportal_job->salarytype, $wpjobportal_job->salarymin, $wpjobportal_job->salarymax, $wpjobportal_job->currency) : '';
                         if($wpjobportal_salaryview !== ''){
-                         echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-salary">
+                         $wpjobportal_side_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+                         echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-salary">'
+                                . ($wpjobportal_side_eleg ? '<span class="wjportal-jobinfo-lbl">' . esc_html(__('Salary', 'wp-job-portal')) . '</span>' : '') /* 2.9.3 Elegant (board 2) */ . '
                                 <span class="wjportal-jobinfo-data">
                                     <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/salary.png" alt="'.esc_attr(__("salary",'wp-job-portal')).'" title="'.esc_attr(__("salary",'wp-job-portal')).'" />
                                     '.wp_kses($wpjobportal_salaryview, WPJOBPORTAL_ALLOWED_TAGS).'
                                  </span>';if($wpjobportal_job->salarytype==3 || $wpjobportal_job->salarytype==2) { ?>
-                                    <span class="wjportal-salary-type"> <?php  echo ' / ' .esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->srangetypetitle)); ?></span>
+                                    <span class="wjportal-salary-type"> <?php  echo ($wpjobportal_side_eleg ? '' : ' / ') .esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->srangetypetitle)); ?></span>
                                 <?php }
                          echo '</div>';
                         }
@@ -417,18 +462,34 @@ switch ($wpjobportal_layout) {
                         echo ' <div class="wjportal-jobinfo  wjportal-jobinfo-right-data-created">
                                     <span class="wjportal-jobinfo-data">
                                         <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/calander.png" alt="'.esc_attr(__("created",'wp-job-portal')).'" title="'.esc_attr(__("created",'wp-job-portal')).'" />
-                                        '.esc_html(date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_job->created))).'
+                                        '.(WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? '' : esc_html(__('Posted','wp-job-portal')).': ' /* 2.9.3 Standard (board 2): "Posted: date" */).esc_html(date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_job->created))).'
                                      </span>
                                 </div>';
                     }
                     if(isset(wpjobportal::$wpjobportal_data['published_fields']['stoppublishing'])){
                        if(isset($wpjobportal_job) && $wpjobportal_job->stoppublishing){
-                            echo '<div class="wjportal-jobinfo-highlight  wjportal-jobinfo-right-data-close-date">
+                            if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                                // 2.9.3 Elegant (board 2): label left, date right.
+                                echo '<div class="wjportal-jobinfo-highlight  wjportal-jobinfo-right-data-close-date"><span class="wjportal-jobinfo-lbl">' . esc_html(__('Closes','wp-job-portal')) . '</span><span class="wjportal-jobinfo-val">' . esc_html(date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_job->stoppublishing))) . '</span></div>';
+                            } else {
+                            // 2.9.4 (audit V8): the red box only in the last 3 days (or once closed); a normal row before.
+                            $wpjobportal_close_days = (int) round((strtotime(date('Y-m-d', strtotime($wpjobportal_job->stoppublishing))) - strtotime(current_time('Y-m-d'))) / DAY_IN_SECONDS);
+                            echo '<div class="' . ($wpjobportal_close_days <= 3 ? 'wjportal-jobinfo-highlight' : 'wjportal-jobinfo') . '  wjportal-jobinfo-right-data-close-date">
                                         <span class="wjportal-jobinfo-data ">
                                             <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/end-date.png" alt="'.esc_attr(__("End date",'wp-job-portal')).'" title="'.esc_attr(__("End date",'wp-job-portal')).'" />'.esc_html(__('Closes','wp-job-portal')).':
                                             '.esc_html(date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_job->stoppublishing))) .'
                                          </span>
                                     </div>';
+                            }
+                            // 2.9.3: Elegant "Time Left" under Closes (mockup board 2); not shown once the job has closed.
+                            if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                                $wpjobportal_days_left = (int) round((strtotime(date('Y-m-d', strtotime($wpjobportal_job->stoppublishing))) - strtotime(current_time('Y-m-d'))) / DAY_IN_SECONDS); // calendar days
+                                if ($wpjobportal_days_left > 0) {
+                                    echo '<div class="wjportal-jobinfo wjportal-jobinfo-right-data-time-left">
+                                            <span class="wjportal-jobinfo-lbl">' . esc_html(__('Time Left', 'wp-job-portal')) . '</span><span class="wjportal-jobinfo-val">' . esc_html(sprintf(_n('%d day', '%d days', $wpjobportal_days_left, 'wp-job-portal'), $wpjobportal_days_left)) . '</span>
+                                        </div>';
+                                }
+                            }
                         }
                     }
                     if(isset(wpjobportal::$wpjobportal_data['published_fields']['city'])){
@@ -442,12 +503,17 @@ switch ($wpjobportal_layout) {
                         }
                     }
                     if(isset($wpjobportal_job) && !empty($wpjobportal_job->hits)){
-                        echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-views">
+if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                            // 2.9.3 Elegant (board 2): label left, number right.
+                            echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-views"><span class="wjportal-jobinfo-lbl">' . esc_html(__('Views','wp-job-portal')) . '</span><span class="wjportal-jobinfo-val">' . esc_html($wpjobportal_job->hits) . '</span></div>';
+                        } else {
+                                                echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-views">
                                     <span class="wjportal-jobinfo-data-view">
-                                        <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/job-views.png" alt="'.esc_attr(__("Location",'wp-job-portal')).'" title="'.esc_attr(__("Location",'wp-job-portal')).'"/>
+                                        <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/job-views.png" alt="'.esc_attr(__("Views",'wp-job-portal')).'" title="'.esc_attr(__("Views",'wp-job-portal')).'"/>
                                         '.esc_html(__('Views','wp-job-portal')).':&nbsp;'. esc_html($wpjobportal_job->hits) .'
                                     </span>
                                 </div>';
+                        }
                     }
                     // --- WP Job Portal: Workplace Type Badges ---
 
@@ -469,7 +535,10 @@ switch ($wpjobportal_layout) {
                                     break;
                             }
 
-                            if(!empty($wpjp_badge_label)){
+                            if(!empty($wpjp_badge_label) && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()){
+                                // 2.9.4 (owner, 10 Dec 2026): Elegant - a label-left, value-right row like Closes and Views above it.
+                                echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-workplace-type"><span class="wjportal-jobinfo-lbl">' . esc_html(__('Workplace Type','wp-job-portal')) . '</span><span class="wjportal-jobinfo-val">' . esc_html($wpjp_badge_label) . '</span></div>';
+                            } elseif(!empty($wpjp_badge_label)){
                                 echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-workplace-type">
                                         <span class="wjportal-jobinfo-data '. esc_attr($wpjp_badge_class).'" >
                                             <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/category.png" alt="'.esc_attr(__("Workplace Type",'wp-job-portal')).'" title="'.esc_attr(__("Workplace Type",'wp-job-portal')).'"/>
@@ -499,19 +568,19 @@ switch ($wpjobportal_layout) {
                     echo wp_kses($wpjobportal_applied_note, WPJOBPORTAL_ALLOWED_TAGS);
                 }elseif(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                     if($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-                        echo '<a class="wjportal-job-company-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                        echo '<a class="wjportal-job-company-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                     }elseif(in_array('credits', wpjobportal::$_active_addons)){
                         $wpjobportal_submission_Type = wpjobportal::$_data['submission_type'];
                         do_action('wpjobportal_addons_addressdata_job_apply_btn',$wpjobportal_submission_Type,$wpjobportal_applied,$wpjobportal_job);
                     }else{
                         if(isset($wpjobportal_applied) && !empty($wpjobportal_applied)){
                             if($wpjobportal_applied->no == 1){
-                                echo'<span class="wjportal-job-company-apply-status" >'. esc_html(__("You Already Applied to this job ",'wp-job-portal')) .' </span>';
+                                echo'<span class="wjportal-job-company-apply-status" >'. esc_html(__("You have already applied for this job",'wp-job-portal')) .' </span>';
                             }elseif ($wpjobportal_applied->no == 0) {
-                                echo '<a class="wjportal-job-company-btn" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).')">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                                echo '<a class="wjportal-job-company-btn" href="#" role="button" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).'); return false;">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                             }
                         }else{
-                            echo '<a class="wjportal-job-company-btn" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).')">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-company-btn" href="#" role="button" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).'); return false;">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         }
                     }
                 }
@@ -519,16 +588,16 @@ switch ($wpjobportal_layout) {
                 if(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                     $wpjobportal_visitorcanapply = wpjobportal::$_config->getConfigurationByConfigName('visitor_can_apply_to_job');
 					if($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-						echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+						echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                     }elseif(in_array('credits', wpjobportal::$_active_addons) && $wpjobportal_visitorcanapply != 1){
                         $wpjobportal_finalurl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal', 'wpjobportallt'=>'login'));
-                        echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-company-btn" title="' . esc_attr(__('Login to Apply On This Job', 'wp-job-portal')) . '">' . esc_html(__('Login to Apply On This Job', 'wp-job-portal')) . '</a>';
+                        echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-company-btn" title="' . esc_attr(__('Log In to Apply on This Job', 'wp-job-portal')) . '">' . esc_html(__('Log In to Apply on This Job', 'wp-job-portal')) . '</a>';
                     } else {
                         $wpjobportal_visitor_show_login_message = wpjobportal::$_config->getConfigurationByConfigName('visitor_show_login_message');
                         if ($wpjobportal_visitor_show_login_message == 1) {
-                            echo '<a class="wjportal-job-company-btn" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).')">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-company-btn" href="#" role="button" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).'); return false;">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         } else {
-                            echo '<a class="wjportal-job-company-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-company-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         }
                     }
                 }
@@ -547,16 +616,18 @@ switch ($wpjobportal_layout) {
             $wpjobportal_applied_note = WPJOBPORTAL_Seeker_Start::applied_notice($wpjobportal_job->id, $wpjobportal_uid); // W-4
             if($wpjobportal_applied_note !== ''){
                 echo wp_kses($wpjobportal_applied_note, WPJOBPORTAL_ALLOWED_TAGS);
+            }elseif(WPJOBPORTALincluder::getObjectClass('user')->isemployer()){
+                // 2.9.3: an employer cannot apply - no Apply button (the apply section says why).
             }elseif($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-                echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
             }elseif(in_array('credits', wpjobportal::$_active_addons)){
                 //do_action('wpjobportal_addons_job_apply_jobseeker',$wpjobportal_job,$wpjobportal_package,$wpjobportal_applied);
-                echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
             }else{
                 if(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                     if(isset($wpjobportal_applied) && !empty($wpjobportal_applied)){
                         if($wpjobportal_applied->no != 1){
-                            echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         }
                     }
                 }
@@ -565,16 +636,16 @@ switch ($wpjobportal_layout) {
             if(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                 $wpjobportal_visitorcanapply = wpjobportal::$_config->getConfigurationByConfigName('visitor_can_apply_to_job');
                 if($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-                    echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                    echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                 }elseif(in_array('credits', wpjobportal::$_active_addons) && $wpjobportal_visitorcanapply != 1){
                     $wpjobportal_finalurl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal', 'wpjobportallt'=>'login'));
-                    echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-act-btn" title="' . esc_attr(__('Login to Apply On This Job', 'wp-job-portal')) . '">' . esc_html(__('Login to Apply On This Job', 'wp-job-portal')) . '</a>';
+                    echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-act-btn" title="' . esc_attr(__('Log In to Apply on This Job', 'wp-job-portal')) . '">' . esc_html(__('Log In to Apply on This Job', 'wp-job-portal')) . '</a>';
                 } else {
                     $wpjobportal_visitor_show_login_message = wpjobportal::$_config->getConfigurationByConfigName('visitor_show_login_message');
                     if ($wpjobportal_visitor_show_login_message == 1) {
-                        echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                        echo '<a class="wjportal-job-act-btn" href="#wjportal-view-job-page-job-apply-form-bottom-wraper">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                     } else {
-                        echo '<a class="wjportal-job-act-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                        echo '<a class="wjportal-job-act-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                     }
                 }
             }
@@ -613,14 +684,14 @@ switch ($wpjobportal_layout) {
             if(!WPJOBPORTALincluder::getObjectClass('user')->isguest()){
                 $wpjobportal_applied = WPJOBPORTALincluder::getJSModel('job')->checkAlreadyAppliedJob($wpjobportal_job->id,$wpjobportal_uid);
                 if($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-                    echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                    echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                 }elseif(in_array('credits', wpjobportal::$_active_addons)){
                     do_action('wpjobportal_addons_job_apply_jobseeker',$wpjobportal_job,$wpjobportal_package,$wpjobportal_applied);
                 }else{
                     if(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                         if(isset($wpjobportal_applied) && !empty($wpjobportal_applied)){
                             if($wpjobportal_applied->no != 1){
-                                echo '<a class="wjportal-job-act-btn" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).','.esc_js($wpjobportal_package).')">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                                echo '<a class="wjportal-job-act-btn" href="#" role="button" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).','.esc_js($wpjobportal_package).'); return false;">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                             }
                         }
                     }
@@ -629,16 +700,16 @@ switch ($wpjobportal_layout) {
                 if(wpjobportal::$_config->getConfigValue('showapplybutton') == 1){
                     $wpjobportal_visitorcanapply = wpjobportal::$_config->getConfigurationByConfigName('visitor_can_apply_to_job');
 					if($wpjobportal_job->jobapplylink == 1 && !empty($wpjobportal_job->joblink)){
-						echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+						echo '<a class="wjportal-job-act-btn" href="'.esc_url($wpjobportal_job->joblink).'"  target="_blank" >' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                     }elseif(in_array('credits', wpjobportal::$_active_addons) && $wpjobportal_visitorcanapply != 1){
                         $wpjobportal_finalurl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal', 'wpjobportallt'=>'login'));
-                        echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-act-btn" title="' . esc_attr(__('Login to Apply On This Job', 'wp-job-portal')) . '">' . esc_html(__('Login to Apply On This Job', 'wp-job-portal')) . '</a>';
+                        echo '<a href="'.esc_url($wpjobportal_finalurl).'" class="wjportal-job-act-btn" title="' . esc_attr(__('Log In to Apply on This Job', 'wp-job-portal')) . '">' . esc_html(__('Log In to Apply on This Job', 'wp-job-portal')) . '</a>';
                     } else {
                         $wpjobportal_visitor_show_login_message = wpjobportal::$_config->getConfigurationByConfigName('visitor_show_login_message');
                         if ($wpjobportal_visitor_show_login_message == 1) {
-                            echo '<a class="wjportal-job-act-btn" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).')">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-act-btn" href="#" role="button" onclick="getApplyNowByJobid('.esc_js($wpjobportal_job->id).','.esc_js(wpjobportal::wpjobportal_getPageid()).'); return false;">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         } else {
-                            echo '<a class="wjportal-job-act-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply On This Job', 'wp-job-portal')).'</a>';
+                            echo '<a class="wjportal-job-act-btn" href="' . esc_url(wp_nonce_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'action'=>'wpjobportaltask', 'task'=>'jobapplyasvisitor', 'wpjobportalid-jobid'=>esc_attr($wpjobportal_job->id), 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),'wpjobportal_job_apply_nonce')) . '">' . esc_html(__('Apply on This Job', 'wp-job-portal')).'</a>';
                         }
                     }
                 }

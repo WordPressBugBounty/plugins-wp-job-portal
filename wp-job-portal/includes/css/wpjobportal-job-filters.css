@@ -48,7 +48,7 @@
         padding: 0.5rem 1rem;
         border: 1px solid var(--wpjp-border-color);
         border-radius: 0.5rem;
-        font-size: 14px;
+        font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17);
         font-weight: 700;
         color: var(--wpjp-body-font-color);
         background: var(--wpjp-card-background);
@@ -223,7 +223,7 @@
     }
 
      .wjportal-jobs-list-top-filter .wpjp-joblisting-sort-label {
-        font-size: 14px;
+        font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17);
         font-weight: 700;
         color: var(--wpjp-body-font-color);
         min-width: fit-content;

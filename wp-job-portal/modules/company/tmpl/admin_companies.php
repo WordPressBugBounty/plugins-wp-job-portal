@@ -371,6 +371,8 @@ $wpjobportal_approval = array(1 => __('Approved', 'wp-job-portal'), 0 => __('Wai
                     <?php // Read by the Feature add-on's popup, as on the 2.7 list. ?>
                     <?php echo wp_kses(WPJOBPORTALformfield::hidden('featuredwpnonce', esc_html(wp_create_nonce('delete-featuredcompany'))), WPJOBPORTAL_ALLOWED_TAGS); ?>
                     <?php echo wp_kses(WPJOBPORTALformfield::hidden('creditid', ''), WPJOBPORTAL_ALLOWED_TAGS); ?>
+                    <?php // The package popup's selectPackage() writes the chosen package here and "Proceed With Paying" posts it (as on the Jobs list). ?>
+                    <?php echo wp_kses(WPJOBPORTALformfield::hidden('upakid', ''), WPJOBPORTAL_ALLOWED_TAGS); ?>
                     <?php echo wp_kses(WPJOBPORTALformfield::hidden('package', 'featuredcompany'), WPJOBPORTAL_ALLOWED_TAGS); ?>
 
                     <?php if (!empty($wpjobportal_list['rows'])) : ?>

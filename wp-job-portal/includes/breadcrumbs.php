@@ -5,11 +5,51 @@ if (!defined('ABSPATH'))
 
 class WPJOBPORTALbreadcrumbs {
 
-    static function getBreadcrumbs() {
+    /*
+     * 2.9.4 (owner A, 9 Dec 2026): one way back per page, chosen by the "Show Breadcrumbs" setting.
+     * Standard: the trail stands above the heading, where the back link was. Elegant: the back link, no trail.
+     * Setting off: neither. Set once the page head has had its say, so the trail is never drawn twice
+     * (pagetitle.php and some add-on views ask again further down).
+     */
+    static $wpjobportal_head_done = false;
+
+    /*
+     * What stands above a page heading. $wpjobportal_class is the class the old back link had
+     * (wjportal-page-back, or wjportal-jf-back on form heads) so its spacing stays the same.
+     * Returns HTML (empty when nothing goes there); every part is escaped here.
+     */
+    static function getPageBack($wpjobportal_url, $wpjobportal_label, $wpjobportal_class = 'wjportal-page-back') {
+        $cur_location = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('cur_location');
+        if ($cur_location != 1) {
+            self::$wpjobportal_head_done = true;
+            return '';
+        }
+        if (!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+            $wpjobportal_trail = self::getBreadcrumbs(true, $wpjobportal_class);
+            if ($wpjobportal_trail !== '') {
+                return $wpjobportal_trail;
+            }
+        }
+        self::$wpjobportal_head_done = true;
+        return '<a class="' . esc_attr($wpjobportal_class) . '" href="' . esc_url($wpjobportal_url) . '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"></path></svg>' . esc_html($wpjobportal_label) . '</a>';
+    }
+
+    /*
+     * $wpjobportal_head = true: return the trail as HTML for the page head (Standard), or '' when this
+     * page has fewer than two steps to show. Otherwise print it as before (old place, old look).
+     */
+    static function getBreadcrumbs($wpjobportal_head = false, $wpjobportal_class = 'wjportal-page-back') {
         $cur_location = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('cur_location');
         if ($cur_location != 1)
-            return false;
+            return $wpjobportal_head ? '' : false;
         if (!is_admin()) {
+            // 2.9.4 (owner A, 9 Dec 2026): Elegant shows no trail; the page head drew the trail already.
+            if (self::$wpjobportal_head_done || WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                return $wpjobportal_head ? '' : false;
+            }
+            if ($wpjobportal_head) {
+                self::$wpjobportal_head_done = true;
+            }
             $cur_user =  wpjobportalincluder::getObjectClass('user');
             if($cur_user->isjobseeker()){
                 $wpjobportal_url = "jobseeker";
@@ -27,7 +67,7 @@ class WPJOBPORTALbreadcrumbs {
             $wpjobportal_array[] = array('link' => get_the_permalink(), 'text' => esc_html(__('Control Panel', 'wp-job-portal')));
             $wpjobportal_staticUrl = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>$wpjobportal_url, 'wpjobportallt'=>'controlpanel')), 'text' => esc_html(__('Dashboard', 'wp-job-portal')));
             if ($wpjobportal_layout == 'printresume' || $wpjobportal_layout == 'pdf')
-                return false; // b/c we have print and pdf layouts
+                return $wpjobportal_head ? '' : false; // b/c we have print and pdf layouts
             if ($wpjobportal_module != null) {
                 switch ($wpjobportal_module) {
                     case 'company':
@@ -117,7 +157,7 @@ class WPJOBPORTALbreadcrumbs {
                             case 'addjob':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
                                 $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'myjobs')), 'text' => esc_html(__('My Jobs', 'wp-job-portal')));
-                                $wpjobportal_text = ($wpjobportal_isnew) ? esc_html(__('Add','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')) : esc_html(__('Edit','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal'));
+                                $wpjobportal_text = ($wpjobportal_isnew) ? esc_html(__('Add New','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')) : esc_html(__('Edit','wp-job-portal')) .' '. esc_html(__('Job', 'wp-job-portal')); // 2.9.4 (owner, 9 Dec 2026): = page heading "Add New Job"
                                 $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'addjob')), 'text' => $wpjobportal_text);
                                 break;
                             case 'myjobs':
@@ -186,7 +226,7 @@ class WPJOBPORTALbreadcrumbs {
                                 break;
                             case 'jobseekermessages':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'message', 'wpjobportallt'=>'jobseekermessages')), 'text' => esc_html(__('Job Seeker Messages', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'message', 'wpjobportallt'=>'jobseekermessages')), 'text' => esc_html(__('Messages', 'wp-job-portal'))); // 2.9.4 (LOW): crumb = heading
                                 break;
                             case 'jobmessages':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
@@ -363,7 +403,14 @@ class WPJOBPORTALbreadcrumbs {
                                 break;
                             case 'viewresume':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                if (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) {
+                                // 2.9.4 (LOW, 10 Dec 2026): a resume opened as a job application gets the Applicants trail (same check as
+                                // the "< Applicants" back link in viewresume.php: the add-on confirms the viewer may manage that job).
+                                $wpjobportal_rv_app = (!is_admin() && isset(wpjobportal::$_data[0]['personal_section']))
+                                    ? apply_filters('wpjobportal_resume_view_back_args', array(), wpjobportal::$_data[0]['personal_section']) : array();
+                                if (is_array($wpjobportal_rv_app) && !empty($wpjobportal_rv_app['url'])) {
+                                    $wpjobportal_array[] = array('link' => WPJOBPORTALincluder::getObjectClass('user')->isemployer() ? wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'myjobs')) : '', 'text' => esc_html(__('My Jobs', 'wp-job-portal')));
+                                    $wpjobportal_array[] = array('link' => $wpjobportal_rv_app['url'], 'text' => esc_html(__('Applicants', 'wp-job-portal')));
+                                } elseif (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) {
                                     $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=> $wpjobportal_modresume, 'wpjobportallt'=>'myresumes')), 'text' => esc_html(__('My Resumes', 'wp-job-portal')));
                                 }
                                 $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=> $wpjobportal_modresume, 'wpjobportallt'=>'viewresume')), 'text' => esc_html(__('View Resume', 'wp-job-portal')));
@@ -392,7 +439,7 @@ class WPJOBPORTALbreadcrumbs {
                                     ? wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'myjobs'))
                                     : '';
                                 $wpjobportal_array[] = array('link' => $wpjobportal_myjobs_link, 'text' => esc_html(__('My Jobs', 'wp-job-portal')));
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'wpjobportallt'=>'jobappliedresume')), 'text' => esc_html(__('Job Applied Resume', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'wpjobportallt'=>'jobappliedresume')), 'text' => esc_html(__('Applicants', 'wp-job-portal'))) /* 2.9.3 owner 2 Dec: was Job Applied Resume */;
                                 break;
                         }
                         break;
@@ -401,7 +448,7 @@ class WPJOBPORTALbreadcrumbs {
                         switch ($wpjobportal_layout) {
                             case 'jobalert':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobalert', 'wpjobportallt'=>'jobalert')), 'text' => esc_html(__('Job Alert', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobalert', 'wpjobportallt'=>'jobalert')), 'text' => esc_html(__('Job Alert Info', 'wp-job-portal'))); // 2.9.4 (owner, 9 Dec 2026): = page heading
                                 break;
                         }
                         break;
@@ -452,7 +499,8 @@ class WPJOBPORTALbreadcrumbs {
                             case 'login':
                                 $wpjobportal_defaultUrl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal', 'wpjobportallt'=>'login'));
                                 $wpjobportal_lrlink = WPJOBPORTALincluder::getJSModel('configuration')->getLoginRegisterRedirectLink($wpjobportal_defaultUrl,'login');
-                                $wpjobportal_array[] = array('link' => $wpjobportal_lrlink, 'text' => esc_html(__('Log In', 'wp-job-portal')));
+                                $wpjobportal_array[] = $wpjobportal_staticUrl; // 2.9.4 (owner yes, 14 Dec 2026): login had only one visible step, so no trail
+                                $wpjobportal_array[] = array('link' => $wpjobportal_lrlink, 'text' => esc_html(__('Login', 'wp-job-portal'))); // 2.9.4 (LOW): = heading
                                 break;
                         }
                         break;
@@ -465,6 +513,7 @@ class WPJOBPORTALbreadcrumbs {
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
                                 $wpjobportal_array[] = array('link' => $wpjobportal_lrlink, 'text' => esc_html(__('Register', 'wp-job-portal')));
                                 break;
+                            case 'userregister': // 2.9.4 (owner yes, 14 Dec 2026): /user-register/ had no trail; same as the job seeker register page
                             case 'regjobseeker':
                                 $wpjobportal_defaultUrl = wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'user', 'wpjobportallt'=>'userregister'));
                                 $wpjobportal_lrlink = WPJOBPORTALincluder::getJSModel('configuration')->getLoginRegisterRedirectLink($wpjobportal_defaultUrl,'register');
@@ -494,6 +543,28 @@ class WPJOBPORTALbreadcrumbs {
              */
             $wpjobportal_array = (array) apply_filters('wpjobportal_breadcrumbs', $wpjobportal_array, $wpjobportal_module, $wpjobportal_layout);
             $wpjobportal_count = count($wpjobportal_array);
+            if ($wpjobportal_head) {
+                // The first step (Control Panel) is never shown, so two visible steps need three.
+                if ($wpjobportal_count < 3) {
+                    return '';
+                }
+                $wpjobportal_html = '<nav class="' . esc_attr($wpjobportal_class) . ' wjportal-page-crumbs" aria-label="' . esc_attr__('Breadcrumb', 'wp-job-portal') . '">';
+                $wpjobportal_i = 0;
+                foreach ($wpjobportal_array AS $obj) {
+                    if ($wpjobportal_i > 0) {
+                        $wpjobportal_ct = esc_html(wpjobportal::wpjobportal_getVariableValue($obj['text']));
+                        if ($wpjobportal_i == ($wpjobportal_count - 1)) {
+                            $wpjobportal_html .= '<span class="wjportal-breadcrumbs-links wjportal-breadcrumbs-lastlink" aria-current="page">' . $wpjobportal_ct . '</span>';
+                        } elseif (empty($obj['link'])) {
+                            $wpjobportal_html .= '<span class="wjportal-breadcrumbs-links wjportal-breadcrumbs-nolink">' . $wpjobportal_ct . '</span>';
+                        } else {
+                            $wpjobportal_html .= '<span class="wjportal-breadcrumbs-links"><a class="wjportal-breadcrumbs-link" href="' . esc_url($obj['link']) . '">' . $wpjobportal_ct . '</a></span>';
+                        }
+                    }
+                    $wpjobportal_i++;
+                }
+                return $wpjobportal_html . '</nav>';
+            }
             $wpjobportal_i = 0;
             echo '<div class="wjportal-breadcrumbs-wrp">';
             foreach ($wpjobportal_array AS $obj) {
@@ -519,6 +590,9 @@ class WPJOBPORTALbreadcrumbs {
                 $wpjobportal_i++;
             }
             echo '</div>';
+        }
+        if ($wpjobportal_head) {
+            return '';
         }
     }
 

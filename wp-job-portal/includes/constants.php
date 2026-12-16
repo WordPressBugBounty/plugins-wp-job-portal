@@ -49,7 +49,7 @@ if (!defined('WPJOBPORTAL_FILE_TYPE_ERROR')) {
     define('WPJOBPORTAL_PACKAGE_ALREADY_PURCHASED', 'WPJOBPORTAL_PACKAGE_ALREADY_PURCHASED');
     define('WPJOBPORTAL_PLUGIN_PATH', plugin_dir_path( __DIR__ ));
     define('WPJOBPORTAL_PLUGIN_URL', plugin_dir_url( __DIR__ ));
-    define('WPJOBPORTAL_VERSION', '2.9.3');
+    define('WPJOBPORTAL_VERSION', '2.9.4');
 
     define('WPJOBPORTAL_COMPANY',1);
     define('WPJOBPORTAL_JOB',2);
@@ -91,6 +91,8 @@ if (!defined('WPJOBPORTAL_FILE_TYPE_ERROR')) {
             'class'  => array(),
             'id' => array(),
             'data-sitekey' => array(),
+            'data-wpjp-field' => array(), // 2.9.3: search-form custom rows (field key / type) for the form layout
+            'data-wpjp-userfield' => array(),
             'title' => array(),
             'role' => array(),
             'aria-labelledby' => array(),

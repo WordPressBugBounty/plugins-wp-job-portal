@@ -1,6 +1,18 @@
 <?php
 if (!defined('ABSPATH')) die('Restricted Access');
 ?>
+<?php
+/*
+ * 2.9.3 Elegant (owner yes, 4 Dec 2026, seeker pass): the Companies list in the My Resumes / My Companies family - back link,
+ * heading, count line, the My Companies card (company/views/frontend/mycompany.php, public mode: logo or letters, name,
+ * featured label, city, website, created, listing custom fields, open jobs count, View Company). Same data, pagination,
+ * shortcode options (hide logo, number of companies) and empty message. Standard keeps the old page below.
+ */
+if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() || wpjobportal::$wpjobportal_theme_chk != 1) { // + Standard (owner A, 7 Dec 2026): My Companies Std card, public
+    WPJOBPORTALincluder::getTemplate('templates/eleg-companies');
+    return;
+}
+?>
 <div class="wjportal-main-up-wrapper">
 <?php
 $wpjobportal_companies = isset(wpjobportal::$_data[0]) && is_array(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : array();
@@ -15,11 +27,12 @@ $wpjobportal_companies = isset(wpjobportal::$_data[0]) && is_array(wpjobportal::
             ?>
         </div>
         <?php
-        if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'company')) ) {
+        if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_hold_messages' => 1, 'wpjobportal_module' => 'company')) ) {
                     return;
         }
         ?>
     </div>
+    <?php WPJOBPORTALMessages::printHeldLayoutMessage(); // 2.9.4 Standard: messages under the heading line ?>
     <div class="wjportal-company-list-wrapper wjportal-my-company-wrp">
         <?php
         if (!empty($wpjobportal_companies)) {

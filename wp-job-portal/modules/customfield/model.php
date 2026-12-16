@@ -598,6 +598,11 @@ class WPJOBPORTALCustomFieldModel {
         )) {
             return false;
         }
+        // Security (2.9.4, recheck 15 Dec 2026): a stored file name has no folder separator. With one,
+        // the check above and the file served differed ("a_/b.pdf" was checked as "b.pdf", served as "a_b.pdf").
+        if (strpbrk((string) $file_name, '/\\') !== false) {
+            return false;
+        }
 
         $filename = wpjobportalphplib::wpJP_str_replace(' ', '_', $file_name);
 

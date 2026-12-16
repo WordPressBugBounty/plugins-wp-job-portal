@@ -19,6 +19,12 @@ class WPJOBPORTALCOREjobsstats_widget extends WP_Widget {
     // Creating widget front-end
     // This is where the action happens
     public function widget($args, $instance) {
+        // 2.9.4 (12 Dec): a widget that was never saved has no settings - in Elementor, until its form is
+        // changed - and every option read as off, so it showed nothing. It now starts from the defaults
+        // its form shows (keep the two alike).
+        if (empty($instance)) {
+            $instance = array('title' => __('Stats', 'wp-job-portal'), 'showtitle' => 1, 'employer' => 1, 'jobseeker' => 1, 'jobs' => 1, 'companies' => 1, 'activejobs' => 1, 'resumes' => 1, 'todaystats' => 1);
+        }
         // old code was casuing error
         $title       = apply_filters('widget_title', isset($instance['title']) ? $instance['title'] : '');
         $show_title  = !empty($instance['showtitle']) ? 1 : 0;

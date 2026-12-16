@@ -103,6 +103,8 @@ if(wpjobportal::$wpjobportal_theme_chk == 1){
                     jQuery('div#wjportal-listpopup div.wjportal-popup-title span.wjportal-popup-title2').text(categorytitle);
                     jQuery('div#wjportal-popup-background').show();
                     jQuery('div#wjportal-listpopup div.wjportal-popup-contentarea').html(data);
+                    // 2.9.3 Standard: counts as plain numbers in the popup too (the server sends them in brackets)
+                    jQuery('div#wjportal-listpopup .wjportal-by-category-item-number').each(function(){ var t = jQuery(this); t.text(jQuery.trim(t.text().replace(/[()]/g, ''))); });
                     jQuery('div#wjportal-listpopup').show();
                     addTouchEvent();
                     attachClosePopup();
@@ -117,3 +119,34 @@ if(wpjobportal::$wpjobportal_theme_chk == 1){
 ?>
 
 <?php } ?>
+<?php
+// 2.9.3 Elegant design: script shared with Resume By Categories (templates/eleg-bycategories.php).
+if (wpjobportal::$wpjobportal_theme_chk != 1 && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+    WPJOBPORTALincluder::getTemplate('templates/eleg-bycategories', array('wpjobportal_part' => 'script', 'wpjobportal_kind' => 'job'));
+}
+?>
+<?php
+// 2.9.3 Standard design (board 13, owner A 3 Dec 2026): "Find a category" filters the tiles by their name and their
+// subcategory names; a card shows when nothing matches.
+if (wpjobportal::$wpjobportal_theme_chk != 1 && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+    $wpjobportal_catstd_js = "
+        jQuery(function ($) {
+            var page = $('.wjportal-catpage-std');
+            if (!page.length) { return; }
+            var tiles = page.find('.wjportal-by-categories-main-wrp > .wjportal-by-categories-row-wrp > .wjportal-by-category-wrp');
+            var none = page.find('.wjportal-cat-nomatch');
+            page.find('.wjportal-cat-search-input').on('input', function () {
+                var q = $.trim(this.value).toLowerCase(), shown = 0;
+                tiles.each(function () {
+                    var names = $(this).find('.wjportal-by-category-item-title').map(function () { return $(this).text(); }).get().join(' ').toLowerCase();
+                    var hit = q === '' || names.indexOf(q) !== -1;
+                    $(this).toggle(hit);
+                    if (hit) { shown++; }
+                });
+                none.prop('hidden', shown > 0);
+            });
+        });
+    ";
+    wp_add_inline_script('wpjobportal-inline-handle', $wpjobportal_catstd_js);
+}
+?>

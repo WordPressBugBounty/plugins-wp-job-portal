@@ -265,6 +265,11 @@ class WPJOBPORTALtellfriendMODEL{
             $labelclass = "sr-only";
         }
         $labelclass = "sr-only";
+        // 2.9.3 Standard design: the fields keep a visible label (a placeholder disappears as soon as
+        // you type), with the * for the required ones. 2.9.3 (owner A, 1 Dec): Elegant too; the Job Portal theme is unchanged.
+        if (wpjobportal::$wpjobportal_theme_chk != 1) {
+            $labelclass = "wjportal-popup-label";
+        }
         $content .= '<div class="'.$this->class_prefix.'-popup-field-wrp">';
 
         $content .= '<div class="'.$this->class_prefix.'-popup-field '.$this->class_prefix.'-popup-field-job-title ">';
@@ -293,8 +298,9 @@ class WPJOBPORTALtellfriendMODEL{
         $content .= '<input type="text" id="femail1" name="femail1" placeholder="' . __('Friend Email', 'wp-job-portal') . '" />';
         $content .= '</div>';
         $content .= '<div class="'.$this->class_prefix.'-popup-field">';
-        $content .= '<label class="'.$labelclass.'" for="femail2">' . __('Friend Email', 'wp-job-portal') . '</label>';
-        $content .= '<input type="text" id="femail2" name="femail2" placeholder="' . __('Friend Email', 'wp-job-portal') . '" />';
+        // 2.9.3 owner 2 Dec: the second address had the same label as the first; it is an optional extra one.
+        $content .= '<label class="'.$labelclass.'" for="femail2">' . esc_html__('Another Friend Email', 'wp-job-portal') . ' <span class="wjportal-form-optional">' . esc_html__('(optional)', 'wp-job-portal') . '</span></label>';
+        $content .= '<input type="text" id="femail2" name="femail2" placeholder="' . esc_attr__('Another Friend Email', 'wp-job-portal') . '" />';
         $content .= '</div>';
         $content .= '<div class="'.$this->class_prefix.'-popup-field '.$this->class_prefix.'-popup-fullwidth">
                         <label class="'.$labelclass.'" for="message">' . __('Message','wp-job-portal') . '&nbsp;<font color="red">*</font></label>

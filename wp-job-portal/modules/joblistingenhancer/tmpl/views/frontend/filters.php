@@ -358,6 +358,8 @@ if (!defined('ABSPATH'))
             // --- NEW: Sorting Toggle ---
             $wpjobportal_joblisting_ajax_show_sorting = wpjobportal::$_config->getConfigValue('joblisting_ajax_show_sorting');
             if ($wpjobportal_joblisting_ajax_show_sorting == 1) :
+                // 2.9.3 Elegant (board 1): the Job List page prints the Sort in its heading row instead.
+                ob_start();
                 ?>
                 <div class="wpjp-joblisting-sort-container">
                     <span class="wpjp-joblisting-sort-label"><?php echo esc_html__('Sort By', 'wp-job-portal'); ?>: </span>
@@ -372,7 +374,14 @@ if (!defined('ABSPATH'))
                         <option value="company-desc"><?php echo esc_html__('Company (Z-A)', 'wp-job-portal'); ?></option>
                     </select>
                 </div>
-            <?php endif; ?>
+            <?php
+                $wpjobportal_sort_html = ob_get_clean();
+                if (!empty(wpjobportal::$_data['wpjp_sort_separate'])) {
+                    wpjobportal::$_data['wpjp_sort_html'] = $wpjobportal_sort_html;
+                } else {
+                    echo $wpjobportal_sort_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above when built
+                }
+            endif; ?>
         </div>
     </div>
 

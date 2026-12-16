@@ -9,8 +9,10 @@ $wpjobportal_shortcode_options = isset(wpjobportal::$_data['shortcode_options'])
 $wpjobportal_show_header = !isset($wpjobportal_shortcode_options['show_header']) || !empty($wpjobportal_shortcode_options['show_header']);
 $wpjobportal_show_title = !isset($wpjobportal_shortcode_options['show_title']) || !empty($wpjobportal_shortcode_options['show_title']);
 $wpjobportal_custom_class = !empty($wpjobportal_shortcode_options['class']) ? ' ' . $wpjobportal_shortcode_options['class'] : '';
+// 2.9.3: register in the forms style (one centered card), both designs.
+$wpjobportal_auth_cls = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? 'wjportal-auth-eleg' : 'wjportal-auth-std';
 ?>
-<div class="wjportal-main-up-wrapper <?php echo esc_attr($wpjobportal_custom_class); ?>">
+<div class="wjportal-main-up-wrapper wjportal-auth-page wjportal-register-page <?php echo esc_attr($wpjobportal_auth_cls . $wpjobportal_custom_class); ?>">
 <?php
 // Messages and errors always; show_header is the trail, show_title the heading.
 if (!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'user'))){
@@ -37,6 +39,10 @@ if (!is_user_logged_in()) {
             <?php } ?>
             <!-- registration form fields -->
             <div class="wjportal-form-wrp wjportal-register-form">
+                <div class="wjportal-auth-head">
+                    <span class="wjportal-auth-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"></path></svg></span>
+                    <span class="wjportal-auth-title"><?php echo esc_html__('Account Details', 'wp-job-portal'); ?></span>
+                </div>
                 <?php
                     // show any error messages after form submission
                     wpjobportal_show_error_messages();

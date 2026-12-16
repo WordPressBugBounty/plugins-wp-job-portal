@@ -77,9 +77,9 @@ class WPJOBPORTALquickapplyController {
         $wpjobportal_jobid = WPJOBPORTALrequest::getVar('jobid');
         $page_id = WPJOBPORTALrequest::getVar('wpjobportalpageid');
         if($wpjobportal_result == WPJOBPORTAL_SAVED){
-           WPJOBPORTALmessages::setLayoutMessage(__("Successfully applied on job",'wp-job-portal'),'updated','job');
-        }else{
-            WPJOBPORTALmessages::setLayoutMessage(__("There was some problem performing action",'wp-job-portal'),'error','job');
+           WPJOBPORTALmessages::setLayoutMessage(__('Your application has been sent.','wp-job-portal'),'updated','job'); // 2.9.4 (audit F8)
+        }elseif($wpjobportal_result !== false){ // false: refused, and the model has already said why (one message, not two)
+            WPJOBPORTALmessages::setLayoutMessage(__('Your application could not be sent. Please try again.','wp-job-portal'),'error','job');
         }
 
         $wpjobportal_url = array('wpjobportalme'=>'job','wpjobportallt'=>'viewjob','wpjobportalid'=>$wpjobportal_jobid,'wpjobportalpageid'=>$page_id);

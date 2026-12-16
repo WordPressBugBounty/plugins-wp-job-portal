@@ -1396,3 +1396,42 @@ function toggleFilterFields() {
         wpjobportalMenuInit();
     }
 }());
+
+/*
+ * 2.9.4 (owner, 11 Dec 2026): More menus on list cards (My Jobs, My Resumes - <details class="wjportal-more-menu">).
+ * Opening one closes any other open one; a click outside or the Escape key closes it too.
+ */
+(function () {
+    function wpjobportalMoreMenuCloseAll(keep) {
+        var open = document.querySelectorAll('details.wjportal-more-menu[open]');
+        for (var i = 0; i < open.length; i++) {
+            if (open[i] !== keep) {
+                open[i].open = false;
+            }
+        }
+    }
+    // "toggle" does not bubble, so listen in the capture phase.
+    document.addEventListener('toggle', function (e) {
+        var menu = e.target;
+        if (menu && menu.matches && menu.matches('details.wjportal-more-menu') && menu.open) {
+            wpjobportalMoreMenuCloseAll(menu);
+        }
+    }, true);
+    document.addEventListener('click', function (e) {
+        var inside = e.target && e.target.closest ? e.target.closest('details.wjportal-more-menu') : null;
+        wpjobportalMoreMenuCloseAll(inside);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') {
+            return;
+        }
+        var open = document.querySelector('details.wjportal-more-menu[open]');
+        if (open) {
+            open.open = false;
+            var summary = open.querySelector('summary');
+            if (summary) {
+                summary.focus();
+            }
+        }
+    });
+}());

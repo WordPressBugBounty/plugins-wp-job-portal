@@ -149,7 +149,7 @@ final class WPJOBPORTAL_Feature_shortlist {
             <?php  } else { ?>
                 <div class="wjportal-shortlist-job-comments" id="comments_<?php echo esc_attr($job->jobid); ?>">
                     <span class="wjportal-shortlist-job-comment-tit">
-                        <?php echo esc_html__('Comments','wp-job-portal'). " : "; ?>
+                        <?php echo esc_html__('Comments','wp-job-portal') . ':'; // 2.9.4: no space before the colon ?>
                     </span>
                     <span class="wjportal-shortlist-job-comment-val">
                         <?php echo esc_html($job->comments); ?>

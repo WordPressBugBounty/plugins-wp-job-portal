@@ -2,7 +2,8 @@
 if (!defined('ABSPATH'))
     die('Restricted Access');
 ?>
-<div class="wjportal-main-up-wrapper">
+<?php // 2.9.3 Standard design (mockup board 2, Standard): its own class for the Standard Job Page rules in style.css. ?>
+<div class="wjportal-main-up-wrapper<?php echo WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? ' wjportal-jobpage-eleg' : ' wjportal-jobpage-std'; ?>">
 <?php
 if ( !WPJOBPORTALincluder::getTemplate('templates/header', array('wpjobportal_module' => 'job') )) {
     return;
@@ -22,15 +23,15 @@ if (wpjobportal::$_error_flag == null) {
             }
 
             $wpjobportal_html = '<div class="wjportal-job-data">
-                        <span class="wjportal-job-data-tit">' . $title . ': </span>
+                        <span class="wjportal-job-data-tit">' . $title . (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? '' : ': ') . '</span>
                         <span class="wjportal-job-data-val">' . $wpjobportal_value . '</span>
                     </div>';
             return $wpjobportal_html;
         }
     }
 
-    echo '<meta property="description" content="'.esc_attr($wpjobportal_job->metadescription).'"/>';
-    echo '<meta property="keywords" content="'.esc_attr($wpjobportal_job->metakeywords).'"/>';
+    // 2.9.4 (audit S5): two <meta> tags were printed here, inside the page body (often empty); the description and
+    // keywords are in <head> already (wpjobportal_socialmedia_metatags).
 
     // published fields title array to handle visibilty on layouts
     wpjobportal::$wpjobportal_data['published_fields'] = array();

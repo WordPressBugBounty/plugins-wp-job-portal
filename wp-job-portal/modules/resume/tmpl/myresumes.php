@@ -2,7 +2,8 @@
 if (!defined('ABSPATH'))
 die('Restricted Access');
 ?>
-<div class="wjportal-main-up-wrapper">
+<?php // 2.9.3 Standard design (mockup board 7, Standard): its own class for the Standard My Resumes rules in style.css. ?>
+<div class="wjportal-main-up-wrapper<?php echo WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? ' wjportal-myresumes-eleg' : ' wjportal-myresumes-std'; ?>">
 <?php
 wp_enqueue_style('status-graph', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/status_graph.css', array(), wpjobportal_asset_version('includes/css/status_graph.css'));
 $wpjobportal_subtype = wpjobportal::$_config->getConfigValue('submission_type');
@@ -10,7 +11,12 @@ $wpjobportal_subtype = wpjobportal::$_config->getConfigValue('submission_type');
 <div class="wjportal-main-wrapper wjportal-clearfix">
         <div class="wjportal-page-header">
             <div class="wjportal-page-header-cnt">
-                <?php WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'resume','wpjobportal_layout' => 'multiresumeadd'));
+                <?php WPJOBPORTALincluder::getTemplate('templates/page-head-extras', array('wpjobportal_part' => 'back')); // 2.9.3 one page head, both designs (owner A, 1 Dec)
+                WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'resume','wpjobportal_layout' => 'multiresumeadd'));
+                // 2.9.3: summary line under the heading (board 7), both designs since 1 Dec.
+                if (method_exists(WPJOBPORTALincluder::getJSModel('resume'), 'getMyResumesSummaryHtml')) {
+                    echo wp_kses(WPJOBPORTALincluder::getJSModel('resume')->getMyResumesSummaryHtml(), WPJOBPORTAL_ALLOWED_TAGS);
+                }
                 ?>
             </div>
             <?php if (wpjobportal::$_error_flag == null) { ?>
@@ -49,10 +55,11 @@ $wpjobportal_subtype = wpjobportal::$_config->getConfigValue('submission_type');
             </div>
         <?php } ?>
         <?php
-        if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module'=>'resume'))){
+        if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_hold_messages' => 1, 'wpjobportal_module' =>'resume'))){
                     return;
         } ?>
         </div>
+        <?php WPJOBPORTALMessages::printHeldLayoutMessage(); // 2.9.4 Standard: messages under the heading line ?>
         <div class="wjportal-resume-list-wrp wjportal-my-resume-wrp">
             <?php
             if(!empty(wpjobportal::$_data[0])){ ?>
@@ -88,6 +95,18 @@ $wpjobportal_subtype = wpjobportal::$_config->getConfigValue('submission_type');
                     echo wp_kses(WPJOBPORTALformfield::hidden('wpjobportallay', 'myresume'),WPJOBPORTAL_ALLOWED_TAGS);
                     ?>
                 </form>
+                <?php
+                // 2.9.3 Elegant design (board 7): a shortcut to add another resume
+                // (the same page as the "Add New Resume" button; multiple resumes only).
+                if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && in_array('multiresume', wpjobportal::$_active_addons)) { ?>
+                    <a class="wjportal-add-another-resume" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'multiresume', 'wpjobportallt'=>'addresume', 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))); ?>">
+                        <span class="wjportal-add-another-resume-icon" aria-hidden="true">+</span>
+                        <span class="wjportal-add-another-resume-text">
+                            <strong><?php echo esc_html(__('Add Another Resume', 'wp-job-portal')); ?></strong>
+                            <span><?php echo esc_html(__('Keep a separate resume for a different kind of job.', 'wp-job-portal')); ?></span>
+                        </span>
+                    </a>
+                <?php } ?>
             <?php
             } else {
                 $wpjobportal_msg = esc_html(__('No Records Found','wp-job-portal'));
@@ -100,7 +119,8 @@ $wpjobportal_subtype = wpjobportal::$_config->getConfigValue('submission_type');
                         'link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>$wpjobportal_mod, 'wpjobportallt'=>'addresume', 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())),
                         'text' => esc_html(__('Add New','wp-job-portal')) .' '. esc_html(__('Resume', 'wp-job-portal'))
                     );
-                WPJOBPORTALlayout::getNoRecordFound($wpjobportal_msg,$wpjobportal_links);
+                // 2.9.3 (owner A, 7 Dec 2026): title + one line + one button, like My Applied Jobs and the billing pages.
+                echo wp_kses(WPJOBPORTALlayout::emptyState(array('title' => __('No Resumes Yet', 'wp-job-portal'), 'description' => __('Add a resume to start applying for jobs.', 'wp-job-portal'), 'actions' => $wpjobportal_links)), WPJOBPORTAL_ALLOWED_TAGS);
             }?>
         </div>
 

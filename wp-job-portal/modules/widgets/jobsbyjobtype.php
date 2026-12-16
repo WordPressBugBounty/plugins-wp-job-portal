@@ -19,6 +19,12 @@ class WPJOBPORTALCOREjobsbyjobtype_widget extends WP_Widget {
     // Creating widget front-end
     // This is where the action happens
     public function widget($args, $instance) {
+        // 2.9.4 (12 Dec): a widget that was never saved has no settings - in Elementor, until its form is
+        // changed - and every option read as off, so it showed nothing. It now starts from the defaults
+        // its form shows (keep the two alike).
+        if (empty($instance)) {
+            $instance = array('title' => __('Jobs By Types', 'wp-job-portal'), 'showalltypes' => 2, 'showtitle' => 1, 'maximumrecords' => 20, 'haverecords' => 1, 'columnperrow' => 3);
+        }
 
         $title           = apply_filters('widget_title', isset($instance['title']) ? $instance['title'] : '');
         $showtitle     = (!empty($instance['showtitle']) && $instance['showtitle'] == 1) ? 1 : 0;

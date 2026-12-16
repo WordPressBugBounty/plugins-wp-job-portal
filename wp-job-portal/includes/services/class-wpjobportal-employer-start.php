@@ -68,12 +68,12 @@ class WPJOBPORTAL_Employer_Start {
         $jobs = $uid ? (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `" . $db->prefix . "wj_portal_jobs` WHERE uid = %d", $uid)) : 0;
         $apps = $uid ? (int) $db->get_var($db->prepare("SELECT COUNT(ja.id) FROM `" . $db->prefix . "wj_portal_jobapply` AS ja JOIN `" . $db->prefix . "wj_portal_jobs` AS job ON job.id = ja.jobid WHERE job.uid = %d", $uid)) : 0;
         return array(
-            array('key' => 'company', 'label' => __('Add your company', 'wp-job-portal'), 'hint' => __('Jobs are posted under a company.', 'wp-job-portal'),
-                'done' => $has_company, 'url' => self::add_company_url(), 'action' => __('Add company', 'wp-job-portal')),
-            array('key' => 'job', 'label' => __('Post your first job', 'wp-job-portal'), 'hint' => __('It goes live once it is approved.', 'wp-job-portal'),
-                'done' => $jobs > 0, 'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'addjob')), 'action' => __('Add job', 'wp-job-portal')),
-            array('key' => 'applicants', 'label' => __('Review your applicants', 'wp-job-portal'), 'hint' => __('Applications show up under My Jobs.', 'wp-job-portal'),
-                'done' => $apps > 0, 'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'myjobs')), 'action' => __('My jobs', 'wp-job-portal')),
+            array('key' => 'company', 'label' => __('Add Your Company', 'wp-job-portal'), 'hint' => __('Jobs are posted under a company.', 'wp-job-portal'),
+                'done' => $has_company, 'url' => self::add_company_url(), 'action' => __('Add Company', 'wp-job-portal')),
+            array('key' => 'job', 'label' => __('Post Your First Job', 'wp-job-portal'), 'hint' => __('It goes live once it is approved.', 'wp-job-portal'),
+                'done' => $jobs > 0, 'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'addjob')), 'action' => __('Add Job', 'wp-job-portal')),
+            array('key' => 'applicants', 'label' => __('Review Your Applicants', 'wp-job-portal'), 'hint' => __('Applications show up under My Jobs.', 'wp-job-portal'),
+                'done' => $apps > 0, 'url' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'job', 'wpjobportallt' => 'myjobs')), 'action' => __('My Jobs', 'wp-job-portal')),
         );
     }
 }

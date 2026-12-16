@@ -1,8 +1,10 @@
 <?php
 if (!defined('ABSPATH'))
     die('Restricted Access');
+// 2.9.3: login in the forms style (one centered card), both designs.
+$wpjobportal_auth_cls = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() ? 'wjportal-auth-eleg' : 'wjportal-auth-std';
 ?>
-<div class="wjportal-main-up-wrapper">
+<div class="wjportal-main-up-wrapper wjportal-auth-page wjportal-login-page <?php echo esc_attr($wpjobportal_auth_cls); ?>">
 <?php
 $wpjobportal_isouruser = WPJOBPORTALincluder::getObjectClass('user')->isisWPJobportalUser();
 if($wpjobportal_isouruser != true){
@@ -20,14 +22,16 @@ if (wpjobportal::$_error_flag == null) {
                 WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'login' , 'wpjobportal_layout' => 'login'));
             ?>
             <?php
-                if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module'=>'user'))){
+                if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_hold_messages' => 1, 'wpjobportal_module' =>'user'))){
                     return;
                 }
             ?>
         </div>
+        <?php WPJOBPORTALMessages::printHeldLayoutMessage(); // 2.9.4 Standard: messages under the heading line ?>
         <div class="wjportal-form-wrp wjportal-login-form">
-            <div class="wjportal-form-sec-heading">
-                <?php echo esc_html(__('Log in to your account', 'wp-job-portal')); ?>
+            <div class="wjportal-form-sec-heading wjportal-auth-head">
+                <span class="wjportal-auth-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+                <span class="wjportal-auth-title"><?php echo esc_html(__('Log in to your account', 'wp-job-portal')); ?></span>
             </div>
             <?php
                 if (!is_user_logged_in()) { // Display WordPress login form:

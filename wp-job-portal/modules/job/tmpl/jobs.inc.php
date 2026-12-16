@@ -201,7 +201,7 @@ if(isset(wpjobportal::$_data[2][$wpjobportal_mapfield]) && wpjobportal::$_data[2
 <?php
     $wpjobportal_inline_js_script = "
         jQuery(document).ready(function ($) {
-            jQuery('.wpjobportal-multiselect').chosen({
+            jQuery('select.wpjobportal-multiselect').chosen({
                 placeholder_text_multiple: \"". esc_html(__('Any', 'wp-job-portal'))."\"
             });
 

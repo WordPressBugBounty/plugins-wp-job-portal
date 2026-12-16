@@ -2,7 +2,8 @@
 if (!defined('ABSPATH'))
     die('Restricted Access');
 ?>
-<div class="wjportal-main-up-wrapper">
+<?php $wpjobportal_rl_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled(); // 2.9.3 Resume List page class per design ?>
+<div class="wjportal-main-up-wrapper <?php echo $wpjobportal_rl_eleg ? 'wjportal-resumelist-eleg' : 'wjportal-resumelist-std'; ?>">
 <?php
 if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'resume'))){
     return;
@@ -14,6 +15,10 @@ if (wpjobportal::$_error_flag == null) { ?>
                 <?php
                     WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'resumesearch','wpjobportal_layout'=>'resumelist'));
                 ?>
+                <?php
+                    // 2.9.3 How many resumes the list holds, like "8 jobs found" on Job List (Elegant; Standard too, owner B 3 Dec).
+                    $wpjobportal_rl_total = isset(wpjobportal::$_data['total']) ? (int) wpjobportal::$_data['total'] : (isset(wpjobportal::$_data[0]) ? count((array) wpjobportal::$_data[0]) : 0); ?>
+                    <p class="wjportal-resumelist-count"><?php /* translators: %s: number of resumes */ echo esc_html(sprintf(_n('%s resume found', '%s resumes found', $wpjobportal_rl_total, 'wp-job-portal'), number_format_i18n($wpjobportal_rl_total))); ?></p>
             </div>
             <div class="wjportal-header-actions">
             <?php

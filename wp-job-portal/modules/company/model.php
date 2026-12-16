@@ -776,8 +776,15 @@ class WPJOBPORTALCompanyModel {
                         $wpjobportal_msg = WPJOBPORTALMessages::getMessage(WPJOBPORTAL_FILE_SIZE_ERROR, '');
                         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->getMessagekey());
                     }
+                }elseif (WPJOBPORTALincluder::getObjectClass('uploads')->isOverServerLimit('logo')) {
+                    // 2.9.3: file bigger than the server allows: say so instead of ignoring it.
+                    $wpjobportal_msg = WPJOBPORTALMessages::getMessage(WPJOBPORTAL_FILE_SIZE_ERROR, '');
+                    WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->getMessagekey());
                 }
             }
+
+        # 2.9.3: company cover image (shown on the company page in both designs)
+            $this->storeCompanyCover($wpjobportal_companyid, $wpjobportal_data);
 
         # send new company email
             if($wpjobportal_isnew){
@@ -888,6 +895,7 @@ class WPJOBPORTALCompanyModel {
                     $wpjobportal_data_directory = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
                     $wpjobportal_wpdir = wp_upload_dir();
                     array_map('wp_delete_file', glob($wpjobportal_wpdir['basedir'] . '/' . $wpjobportal_data_directory . "/data/employer/comp_".$wpjobportal_id."/logo/*.*"));//deleting files
+                    $this->deleteCompanyCoverFiles($wpjobportal_id); // 2.9.3: cover folder
                     if ( ! function_exists( 'WP_Filesystem' ) ) {
                     require_once ABSPATH . 'wp-admin/includes/file.php';
                     }
@@ -994,6 +1002,7 @@ class WPJOBPORTALCompanyModel {
         $file = $wpjobportal_wpdir['basedir'] . '/' . $wpjobportal_data_directory . "/data/employer/comp_".$wpjobportal_companyid."/logo/*.*";
         $files = glob($file);
         array_map('wp_delete_file', $files);//deleting files
+        $this->deleteCompanyCoverFiles($wpjobportal_companyid); // 2.9.3: cover folder
         if ( ! function_exists( 'WP_Filesystem' ) ) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
         }
@@ -1090,6 +1099,99 @@ class WPJOBPORTALCompanyModel {
         $query = "UPDATE `".wpjobportal::$_db->prefix."wj_portal_companies` SET logofilename = '', logoisfile = -1 WHERE id = " . (int) ($wpjobportal_companyid);
         wpjobportal::$_db->query($query);
         return true;
+    }
+
+    /**
+     * 2.9.3: save the cover image sent with the company form (field "cover"), or remove it when
+     * "Remove cover image" was ticked. Used by this model's storeCompany() and by the
+     * multi-company add-on's storeCompany(), which saves the company form when that add-on is active.
+     */
+    function storeCompanyCover($wpjobportal_companyid, $wpjobportal_data){
+        if(!is_numeric($wpjobportal_companyid) || $wpjobportal_companyid < 1){
+            return false;
+        }
+        if(isset($wpjobportal_data['company_cover_deleted'])){
+            $this->deleteCompanyCover($wpjobportal_companyid);
+        }
+        if (WPJOBPORTALrequest::hasFile('cover') && WPJOBPORTALrequest::fileSize('cover') > 0) {
+            // Check the new file first, so a refused file does not remove the current cover.
+            $res = WPJOBPORTALincluder::getObjectClass('uploads')->checkImageUpload('cover', 'company_logofilezize');
+            if ($res == 1) {
+                $this->deleteCompanyCover($wpjobportal_companyid);
+                $res = WPJOBPORTALincluder::getObjectClass('uploads')->uploadCompanyCover($wpjobportal_companyid);
+            }
+            if ($res == 6){
+                $wpjobportal_msg = WPJOBPORTALMessages::getMessage(WPJOBPORTAL_FILE_TYPE_ERROR, '');
+                WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->getMessagekey());
+            }
+            if($res == 5){
+                $wpjobportal_msg = WPJOBPORTALMessages::getMessage(WPJOBPORTAL_FILE_SIZE_ERROR, '');
+                WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->getMessagekey());
+            }
+        }elseif (WPJOBPORTALincluder::getObjectClass('uploads')->isOverServerLimit('cover')) {
+            // 2.9.3: file bigger than the server allows: say so instead of ignoring it.
+            $wpjobportal_msg = WPJOBPORTALMessages::getMessage(WPJOBPORTAL_FILE_SIZE_ERROR, '');
+            WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->getMessagekey());
+        }
+        return true;
+    }
+
+    /**
+     * 2.9.3: delete a company's cover folder when the company itself is deleted
+     * (called before the comp_<id> folder is removed, so that folder can go too).
+     */
+    function deleteCompanyCoverFiles($wpjobportal_companyid){
+        if(!is_numeric($wpjobportal_companyid) || $wpjobportal_companyid < 1){
+            return false;
+        }
+        $wpjobportal_wpdir = wp_upload_dir();
+        $wpjobportal_dir = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
+        $wpjobportal_path = $wpjobportal_wpdir['basedir'].'/'.$wpjobportal_dir.'/data/employer/comp_'.(int) $wpjobportal_companyid.'/cover';
+        if(!is_dir($wpjobportal_path)){
+            return true;
+        }
+        array_map('wp_delete_file', glob($wpjobportal_path.'/*.*'));
+        $wp_filesystem = wpjobportal::wpjobportal_filesystem();
+        if($wp_filesystem && $wp_filesystem->exists($wpjobportal_path)){
+            $wp_filesystem->rmdir($wpjobportal_path);
+        }
+        return true;
+    }
+
+    /**
+     * 2.9.3: remove a company's cover image (file and column).
+     */
+    function deleteCompanyCover($wpjobportal_companyid = 0){
+        if(!is_numeric($wpjobportal_companyid) || $wpjobportal_companyid < 1){
+            return false;
+        }
+        $wpjobportal_cover = wpjobportal::$_db->get_var(wpjobportal::$_db->prepare(
+            "SELECT coverfilename FROM `".wpjobportal::$_db->prefix."wj_portal_companies` WHERE id = %d", (int) $wpjobportal_companyid
+        ));
+        if(!empty($wpjobportal_cover)){
+            $wpjobportal_wpdir = wp_upload_dir();
+            $wpjobportal_dir = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
+            $wpjobportal_file = $wpjobportal_wpdir['basedir'].'/'.$wpjobportal_dir.'/data/employer/comp_'.(int) $wpjobportal_companyid.'/cover/'.wpjobportalphplib::wpJP_basename($wpjobportal_cover);
+            if(is_file($wpjobportal_file)){
+                wp_delete_file($wpjobportal_file);
+            }
+        }
+        wpjobportal::$_db->query(wpjobportal::$_db->prepare(
+            "UPDATE `".wpjobportal::$_db->prefix."wj_portal_companies` SET coverfilename = NULL WHERE id = %d", (int) $wpjobportal_companyid
+        ));
+        return true;
+    }
+
+    /**
+     * 2.9.3: URL of a company's cover image, or '' when it has none.
+     */
+    function getCoverUrl($wpjobportal_companyid, $wpjobportal_coverfilename){
+        if(!is_numeric($wpjobportal_companyid) || empty($wpjobportal_coverfilename)){
+            return '';
+        }
+        $wpjobportal_wpdir = wp_upload_dir();
+        $wpjobportal_dir = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
+        return $wpjobportal_wpdir['baseurl'].'/'.$wpjobportal_dir.'/data/employer/comp_'.(int) $wpjobportal_companyid.'/cover/'.rawurlencode(wpjobportalphplib::wpJP_basename($wpjobportal_coverfilename));
     }
 
     function uploadFile($wpjobportal_id) {
@@ -1734,8 +1836,8 @@ class WPJOBPORTALCompanyModel {
     }
 
     function setAdminCompanySearchVariable($wpjobportal_jsjp_search_array){
-        wpjobportal::$_search['company']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : 3;
-        wpjobportal::$_search['company']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : 2;
+        wpjobportal::$_search['company']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : 3;
+        wpjobportal::$_search['company']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : 2;
         wpjobportal::$_search['company']['searchcompany'] = isset($wpjobportal_jsjp_search_array['searchcompany']) ? $wpjobportal_jsjp_search_array['searchcompany'] : '';
         wpjobportal::$_search['company']['searchjobcategory'] = isset($wpjobportal_jsjp_search_array['searchjobcategory']) ? $wpjobportal_jsjp_search_array['searchjobcategory'] : '';
         wpjobportal::$_search['company']['status'] = isset($wpjobportal_jsjp_search_array['status']) ? $wpjobportal_jsjp_search_array['status'] : '';

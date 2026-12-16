@@ -35,7 +35,7 @@ $wpjobportal_tabs = array(
     'all' => __('All', 'wp-job-portal'),
     'new' => __('Not Opened Yet', 'wp-job-portal'),
     'inbox' => __('Inbox', 'wp-job-portal'),
-    'shortlisted' => __('Short Listed', 'wp-job-portal'),
+    'shortlisted' => __('Shortlisted', 'wp-job-portal'),
     'hired' => __('Hired', 'wp-job-portal'),
     'rejected' => __('Rejected', 'wp-job-portal'),
     'spam' => __('Spam', 'wp-job-portal'),
@@ -54,7 +54,7 @@ $wpjobportal_sorts = array(
 $wpjobportal_sort_label = isset($wpjobportal_sorts[$wpjobportal_f['sort']]) ? $wpjobportal_sorts[$wpjobportal_f['sort']] : $wpjobportal_sorts['applied|-1'];
 $wpjobportal_any_filter = ($wpjobportal_f['q'] !== '' || $wpjobportal_f['job'] || $wpjobportal_f['company'] || $wpjobportal_f['view'] !== 'all');
 // action_status → pill colour and label.
-$wpjobportal_statuses = array(1 => array('sky', __('Inbox', 'wp-job-portal')), 5 => array('info', __('Short Listed', 'wp-job-portal')), 3 => array('ok', __('Hired', 'wp-job-portal')), 4 => array('bad', __('Rejected', 'wp-job-portal')), 2 => array('muted', __('Spam', 'wp-job-portal')));
+$wpjobportal_statuses = array(1 => array('sky', __('Inbox', 'wp-job-portal')), 5 => array('info', __('Shortlisted', 'wp-job-portal')), 3 => array('ok', __('Hired', 'wp-job-portal')), 4 => array('bad', __('Rejected', 'wp-job-portal')), 2 => array('muted', __('Spam', 'wp-job-portal')));
 $wpjobportal_upload = wp_upload_dir();
 $wpjobportal_data_dir = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
 $wpjobportal_job_title = '';

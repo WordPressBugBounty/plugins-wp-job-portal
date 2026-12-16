@@ -11,6 +11,82 @@ class WPJOBPORTALResumeFormlayout {
     public $themecall = 0;
     public $show_terms_and_conditions = 0;
     public $terms_and_conditions_title = '';
+    public $rf_eleg = false; // 2.9.3 board 12: site form in cards (both designs; the name stays from the Elegant build)
+    public $rf_std = false;  // 2.9.3 board 12 Standard: numbered cards + status strip + bottom bar (no side card)
+    public $rf_card_i = 0;
+    public $rf_personal_title = 'Personal Information';
+
+    /* 2.9.3 board 12 (Elegant): one card per resume section; section 1 is split where the kind of field changes. */
+    /**
+     * 2.9.4 (audit F5): a stored resume date as the form shows it. Empty, 1970-01-01 (the plugin's "no date") or a value
+     * that is not a date gives an empty field; strtotime('') used to give today, which the next save then stored.
+     */
+    function resumeDateForForm($wpjobportal_date) {
+        $wpjobportal_date = trim((string) $wpjobportal_date);
+        if ($wpjobportal_date === '' || strpos($wpjobportal_date, '1970-01-01') === 0 || strpos($wpjobportal_date, '0000-00-00') === 0) {
+            return '';
+        }
+        $wpjobportal_time = strtotime($wpjobportal_date);
+        return $wpjobportal_time ? date_i18n(wpjobportal::$_configuration['date_format'], $wpjobportal_time) : '';
+    }
+
+    function rfIcon($wpjobportal_kind) {
+        $wpjobportal_paths = array(
+            'personal' => '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
+            'files' => '<rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path>',
+            'prefs' => '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>',
+            'address' => '<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle>',
+            'education' => '<path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path>',
+            'employer' => '<path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 7h3M8 11h3M8 15h3"></path>',
+            'skills' => '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path>',
+            'language' => '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>',
+            'custom' => '<path d="M4 6h16M4 12h16M4 18h10"></path>',
+        );
+        $wpjobportal_path = isset($wpjobportal_paths[$wpjobportal_kind]) ? $wpjobportal_paths[$wpjobportal_kind] : $wpjobportal_paths['custom'];
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">' . $wpjobportal_path . '</svg>';
+    }
+
+    function rfCardOpen($wpjobportal_kind, $title, $wpjobportal_counted = false) {
+        $this->rf_card_i++;
+        $wpjobportal_id = 'wjportal-rf-sec-' . $this->rf_card_i;
+        $wpjobportal_check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><path d="M5 12l5 5L20 7"></path></svg>';
+        if ($this->rf_std) {
+            return '<section class="wjportal-jf-card wjportal-jfs-card wjportal-rf-card wjportal-rf-kind-' . esc_attr($wpjobportal_kind) . '" id="' . esc_attr($wpjobportal_id) . '" data-rf-kind="' . esc_attr($wpjobportal_kind) . '"' . ($wpjobportal_counted ? ' data-rf-counted="1"' : '') . ' aria-labelledby="' . esc_attr($wpjobportal_id) . '-title">'
+                . '<div class="wjportal-jfs-head"><span class="wjportal-jfs-num" aria-hidden="true">' . esc_html(number_format_i18n($this->rf_card_i)) . '</span>'
+                . '<h2 class="wjportal-jfs-title wjportal-jf-card-title" id="' . esc_attr($wpjobportal_id) . '-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($title)) . '</h2></div>'
+                . '<div class="wjportal-rf-body">';
+        }
+        return '<section class="wjportal-jf-card wjportal-rf-card wjportal-rf-kind-' . esc_attr($wpjobportal_kind) . '" id="' . esc_attr($wpjobportal_id) . '" data-rf-kind="' . esc_attr($wpjobportal_kind) . '"' . ($wpjobportal_counted ? ' data-rf-counted="1"' : '') . ' aria-labelledby="' . esc_attr($wpjobportal_id) . '-title">'
+            . '<div class="wjportal-jf-card-head"><span class="wjportal-jf-ico">' . $this->rfIcon($wpjobportal_kind) . '</span>'
+            . '<h2 class="wjportal-jf-card-title" id="' . esc_attr($wpjobportal_id) . '-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($title)) . '</h2>'
+            . '<span class="wjportal-jf-done" title="' . esc_attr__('Done', 'wp-job-portal') . '">' . $wpjobportal_check . '<span class="wpjp-ds-visually-hidden">' . esc_html__('Done', 'wp-job-portal') . '</span></span></div>'
+            . '<div class="wjportal-rf-body">';
+    }
+
+    function rfCardClose() {
+        return '</div></section>';
+    }
+
+    function rfSideCard($wpjobportal_save_html) {
+        $wpjobportal_html = '<aside class="wjportal-jf-side wjportal-rf-side">';
+        $wpjobportal_html .= '<div class="wjportal-jf-preview" aria-hidden="true">'
+            . '<div class="wjportal-jf-preview-head"><span class="wjportal-jf-preview-lbl">' . esc_html__('Preview', 'wp-job-portal') . '</span><span class="wjportal-jf-live">' . esc_html__('Live', 'wp-job-portal') . '</span></div>'
+            . '<div class="wjportal-jf-preview-body"><div class="wjportal-jf-pcard wjportal-rf-pcard">'
+            . '<div class="wjportal-jf-ptop"><span class="wjportal-rf-pavatar"></span><div class="wjportal-jf-pnames"><span class="wjportal-jf-ptitle"></span><span class="wjportal-jf-pcompany"></span></div></div>'
+            . '<div class="wjportal-jf-pchips"></div>'
+            . '<div class="wjportal-jf-pfoot"><span class="wjportal-jf-psalary"></span></div>'
+            . '</div><p class="wjportal-jf-preview-note">' . esc_html__('As employers see it in Resume Search. Changes show here as you type.', 'wp-job-portal') . '</p></div></div>';
+        $wpjobportal_html .= '<div class="wjportal-jf-savecard">'
+            . '<div class="wjportal-rf-status"><span class="wjportal-rf-ring" style="--wjportal-rf-pct: 0"><span class="wjportal-rf-ring-txt">0%</span></span>'
+            . '<div class="wjportal-rf-status-text"><strong>' . esc_html__('Your Profile Status', 'wp-job-portal') . '</strong><span class="wjportal-rf-status-sub"></span></div></div>'
+            . '<div class="wjportal-rf-missing" hidden></div>'
+            . '<div class="wjportal-jf-unsaved" hidden>' . esc_html__('You have unsaved changes', 'wp-job-portal') . '</div>'
+            . '<div class="wjportal-jf-req" aria-live="polite"></div>'
+            . $wpjobportal_save_html
+            . '</div>';
+        $wpjobportal_html .= '</aside>';
+        return $wpjobportal_html;
+    }
 
     function __construct(){
         $this->config_array_sec = wpjobportal::$_config->getConfigByFor('resume');
@@ -719,8 +795,8 @@ class WPJOBPORTALResumeFormlayout {
                                             $wpjobportal_html .='   </label>
                                                     </div>
                                                     <div class="wjportal-form-value">';
-                                                         $wpjobportal_fieldValue = isset($wpjobportal_employer->employer_from_date) ? date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_employer->employer_from_date)) : '';
-                                                        $wpjobportal_html .= '<input type="text" class="input wjportal-form-date-field form-control '.esc_attr($this->class_prefix).'-input-field custom_date" name="sec_4[employer_from_date][]" id="employer_from_date4'.esc_attr($wpjobportal_sectionid).'" value='. $wpjobportal_fieldValue .'>';
+                                                         $wpjobportal_fieldValue = $this->resumeDateForForm(isset($wpjobportal_employer->employer_from_date) ? $wpjobportal_employer->employer_from_date : ''); // 2.9.4 audit F5
+                                                        $wpjobportal_html .= '<input type="text" class="input wjportal-form-date-field form-control '.esc_attr($this->class_prefix).'-input-field custom_date" name="sec_4[employer_from_date][]" id="employer_from_date4'.esc_attr($wpjobportal_sectionid).'" value="'. esc_attr($wpjobportal_fieldValue) .'">';
                                             $wpjobportal_html .='</div>
                                                 </div>';
                                             break;
@@ -743,8 +819,8 @@ class WPJOBPORTALResumeFormlayout {
                                             $wpjobportal_html .='   </label>
                                                     </div>
                                                     <div class="wjportal-form-value">';
-                                                          $wpjobportal_fieldValue = isset($wpjobportal_employer->employer_to_date) ? date_i18n(wpjobportal::$_configuration['date_format'],strtotime($wpjobportal_employer->employer_to_date)) : '';
-                                                        $wpjobportal_html .= '<input type="text" class="input wjportal-form-date-field form-control '.esc_attr($this->class_prefix).'-input-field custom_date" name="sec_4[employer_to_date][]" id="employer_to_date4'.esc_attr($wpjobportal_sectionid).'" onchange="dateValidator('.esc_attr($wpjobportal_sectionid).')" value='. $wpjobportal_fieldValue .'>';
+                                                          $wpjobportal_fieldValue = $this->resumeDateForForm(isset($wpjobportal_employer->employer_to_date) ? $wpjobportal_employer->employer_to_date : ''); // 2.9.4 audit F5
+                                                        $wpjobportal_html .= '<input type="text" class="input wjportal-form-date-field form-control '.esc_attr($this->class_prefix).'-input-field custom_date" name="sec_4[employer_to_date][]" id="employer_to_date4'.esc_attr($wpjobportal_sectionid).'" onchange="dateValidator('.esc_attr($wpjobportal_sectionid).')" value="'. esc_attr($wpjobportal_fieldValue) .'">';
                                             $wpjobportal_html .='</div>
                                                 </div>';
                                             break;
@@ -837,12 +913,19 @@ class WPJOBPORTALResumeFormlayout {
             $lastName = '';
         }
         $wpjobportal_data = '<div class="wjportal-resume-section-wrp" data-section="personal" data-sectionid="">';
+            // 2.9.3 board 12 (Elegant): cards where the kind of field changes; custom fields stay in the card they land in.
+            $wpjobportal_rf_kinds = array('application_title' => 'personal', 'first_name' => 'personal', 'last_name' => 'personal', 'email_address' => 'personal', 'cell' => 'personal', 'nationality' => 'personal', 'gender' => 'personal',
+                'photo' => 'files', 'resumefiles' => 'files',
+                'job_category' => 'prefs', 'jobtype' => 'prefs', 'salaryfixed' => 'prefs', 'tags' => 'prefs', 'searchable' => 'prefs');
+            $wpjobportal_rf_titles = array('personal' => $this->rf_personal_title, 'files' => __('Photo & Files', 'wp-job-portal'), 'prefs' => __('Job Preferences', 'wp-job-portal'));
+            $wpjobportal_rf_cards = array();
             $wpjobportal_name_counter = 0;
             $cell_counter = 0;
             $wpjobportal_date_counter = 0;
             $available_counter = 0;
             $wpjobportal_searchable_counter = 0;
             foreach (wpjobportal::$_data[2][1] as $wpjobportal_field) {
+                $wpjobportal_rf_start = strlen($wpjobportal_data);
                 switch ($wpjobportal_field->field) {
                     case "application_title":
                             $wpjobportal_fieldValue = isset($wpjobportal_resume->application_title) ? $wpjobportal_resume->application_title : "";
@@ -1026,6 +1109,28 @@ class WPJOBPORTALResumeFormlayout {
                         $wpjobportal_data .= $this->getResumeFormUserField($wpjobportal_field, $wpjobportal_resume , 1 ,  0 , '',$wpjobportal_themecall);
                     break;
                 }
+                if ($this->rf_eleg) {
+                    $wpjobportal_rf_piece = substr($wpjobportal_data, $wpjobportal_rf_start);
+                    $wpjobportal_data = substr($wpjobportal_data, 0, $wpjobportal_rf_start);
+                    if (trim((string) $wpjobportal_rf_piece) !== '') {
+                        $wpjobportal_rf_kind = isset($wpjobportal_rf_kinds[$wpjobportal_field->field]) ? $wpjobportal_rf_kinds[$wpjobportal_field->field] : '';
+                        $wpjobportal_rf_last = count($wpjobportal_rf_cards) - 1;
+                        if ($wpjobportal_rf_last < 0 || ($wpjobportal_rf_kind !== '' && $wpjobportal_rf_kind !== $wpjobportal_rf_cards[$wpjobportal_rf_last]['kind'])) {
+                            $wpjobportal_rf_cards[] = array('kind' => $wpjobportal_rf_kind !== '' ? $wpjobportal_rf_kind : 'personal', 'html' => '');
+                            $wpjobportal_rf_last = count($wpjobportal_rf_cards) - 1;
+                        }
+                        $wpjobportal_rf_cards[$wpjobportal_rf_last]['html'] .= '<div class="wjportal-rf-cell" data-wpjp-field="' . esc_attr($wpjobportal_field->field) . '">' . $wpjobportal_rf_piece . '</div>';
+                    }
+                }
+            }
+            if ($this->rf_eleg) {
+                $wpjobportal_rf_out = '';
+                foreach ($wpjobportal_rf_cards as $wpjobportal_rf_card) {
+                    $wpjobportal_rf_out .= $this->rfCardOpen($wpjobportal_rf_card['kind'], $wpjobportal_rf_titles[$wpjobportal_rf_card['kind']])
+                        . '<div class="wjportal-resume-section-wrp wjportal-rf-fields" data-section="personal" data-sectionid="">' . $wpjobportal_rf_card['html'] . '</div>'
+                        . $this->rfCardClose();
+                }
+                return $wpjobportal_rf_out;
             }
         // if ($wpjobportal_sectionmoreoption == 1) {
         //     $wpjobportal_data .= '</div>'; // closing div for the more option
@@ -1049,6 +1154,9 @@ class WPJOBPORTALResumeFormlayout {
         }else{
             $this->class_prefix = 'wjportal-form-wrp wjportal-resume-form';
         }
+        // 2.9.3 board 12: Elegant site form (not admin, not the theme templates).
+        $this->rf_eleg = (null == $wpjobportal_themecall) && !wpjobportal::$_common->wpjp_isadmin();
+        $this->rf_std = $this->rf_eleg && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
         $wpjobportal_html = '<div id="resume-wrapper" class="'.esc_attr($this->class_prefix).'">';
         $wpjobportal_form_class="wjportal-form";
         if(1 == $wpjobportal_themecall){
@@ -1065,6 +1173,18 @@ class WPJOBPORTALResumeFormlayout {
         }else{
             $wpjobportal_html .= $wpjobportal_check;
         }
+        if ($this->rf_std) {
+            // Standard (board 12): status strip on top, numbered cards, bottom bar.
+            $wpjobportal_html .= '<div class="wjportal-jfs-layout wjportal-rf-layout">'
+                . '<div class="wjportal-rf-strip"><div class="wjportal-rf-strip-row"><strong class="wjportal-rf-strip-lbl">' . esc_html__('Your Profile Status', 'wp-job-portal') . '</strong>'
+                . '<span class="wjportal-rf-sbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="' . esc_attr__('Your Profile Status', 'wp-job-portal') . '"><span class="wjportal-rf-sbar-fill"></span></span>'
+                . '<span class="wjportal-rf-pct">0%</span><span class="wjportal-rf-status-sub"></span></div>'
+                . '<div class="wjportal-rf-missing" hidden></div></div>';
+        } elseif ($this->rf_eleg) {
+            $wpjobportal_html .= '<div class="wjportal-jf-layout wjportal-rf-layout"><div class="wjportal-jf-main">'
+                . '<nav class="wjportal-jf-nav" aria-label="' . esc_attr__('Form sections', 'wp-job-portal') . '"><div class="wjportal-jf-pills"></div>'
+                . '<div class="wjportal-jf-progress"><div class="wjportal-jf-progress-track" role="progressbar" aria-valuemin="0" aria-valuenow="0"><div class="wjportal-jf-progress-bar"></div></div><span class="wjportal-jf-progress-txt" aria-live="polite"></span></div></nav>';
+        }
         if (!isset(wpjobportal::$_data[0]['personal_section']->uid)) {
             $wpjobportal_isowner = 1; // user come to add new resume
         } else {
@@ -1076,41 +1196,70 @@ class WPJOBPORTALResumeFormlayout {
                     case 'section_personal':
                         $title = 'Personal Information';
                         $title = $wpjobportal_field->fieldtitle;
-                        $wpjobportal_html .= $this->getSectionTitle('personal', $title , 1,$wpjobportal_themecall);
+                        if ($this->rf_eleg) {
+                            $this->rf_personal_title = $title;
+                        } else {
+                            $wpjobportal_html .= $this->getSectionTitle('personal', $title , 1,$wpjobportal_themecall);
+                        }
                         $wpjobportal_html .= $this->makePersonalSectionFields($wpjobportal_themecall);
                     break;
                     case 'section_address':
                         $title = 'Address';
                         $title = $wpjobportal_field->fieldtitle;
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','address',$title,'3',$wpjobportal_themecall);
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeAddressSectionFields',$wpjobportal_themecall);
+                        if ($this->rf_eleg) {
+                            $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields',false,'makeAddressSectionFields',$wpjobportal_themecall);
+                            if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('address', $title, true) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                        } else {
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','address',$title,'3',$wpjobportal_themecall);
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeAddressSectionFields',$wpjobportal_themecall);
+                        }
                     break;
                     case 'section_education':
                         $title = 'Education';
                         $title = $wpjobportal_field->fieldtitle;
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','education',$title,'3',$wpjobportal_themecall);
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeInstituteSectionFields',$wpjobportal_themecall);
+                        if ($this->rf_eleg) {
+                            $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields',false,'makeInstituteSectionFields',$wpjobportal_themecall);
+                            if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('education', $title, true) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                        } else {
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','education',$title,'3',$wpjobportal_themecall);
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeInstituteSectionFields',$wpjobportal_themecall);
+                        }
                         break;
                     case 'section_employer':
                         $title = 'Employer';
                         $title = $wpjobportal_field->fieldtitle;
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','employer',$title,'3',$wpjobportal_themecall);
-                        $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeEmployerSectionFields',$wpjobportal_themecall);
+                        if ($this->rf_eleg) {
+                            $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields',false,'makeEmployerSectionFields',$wpjobportal_themecall);
+                            if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('employer', $title, true) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                        } else {
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_section_wise_form',false,'getSectionTitle','employer',$title,'3',$wpjobportal_themecall);
+                            $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeEmployerSectionFields',$wpjobportal_themecall);
+                        }
                         break;
                     case 'section_skills':
                         if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){
                             $title = 'Skills';
                             $title = $wpjobportal_field->fieldtitle;
-                            $wpjobportal_html .= $this->getSectionTitle('skills', $title, 5,$wpjobportal_themecall);
-                            $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeSkillsSectionFields',$wpjobportal_themecall);
+                            if ($this->rf_eleg) {
+                                $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields',false,'makeSkillsSectionFields',$wpjobportal_themecall);
+                                if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('skills', $title, true) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                            } else {
+                                $wpjobportal_html .= $this->getSectionTitle('skills', $title, 5,$wpjobportal_themecall);
+                                $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields',false,'makeSkillsSectionFields',$wpjobportal_themecall);
+                            }
                         }
                         break;
                     case 'section_language':
                         if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){
                             $title = 'Language';
                             $title = $wpjobportal_field->fieldtitle;
-                            $wpjobportal_html .= $this->getSectionTitle('language', $title, 8,$wpjobportal_themecall);
-                            $wpjobportal_html .=apply_filters('wpjobportal_addons_selection_fields',false,'makeLanguageSectionFields',$wpjobportal_themecall);
+                            if ($this->rf_eleg) {
+                                $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields',false,'makeLanguageSectionFields',$wpjobportal_themecall);
+                                if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('language', $title, true) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                            } else {
+                                $wpjobportal_html .= $this->getSectionTitle('language', $title, 8,$wpjobportal_themecall);
+                                $wpjobportal_html .=apply_filters('wpjobportal_addons_selection_fields',false,'makeLanguageSectionFields',$wpjobportal_themecall);
+                            }
                         }
                         break;
 
@@ -1119,8 +1268,13 @@ class WPJOBPORTALResumeFormlayout {
                             if($wpjobportal_field->field != 'section_resume'){ // avoid resume editor section legacy code issue
                                 $title = $wpjobportal_field->fieldtitle;
                                 $wpjobportal_sectionid = $wpjobportal_field->section;
-                                $wpjobportal_html .= $this->getSectionTitle($wpjobportal_field->field, $title, $wpjobportal_sectionid,$wpjobportal_themecall);
-                                $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields_custom_sections',false,'makeCustomResumeSectionFields',$wpjobportal_sectionid,$wpjobportal_themecall);
+                                if ($this->rf_eleg) {
+                                    $wpjobportal_rf_fields = apply_filters('wpjobportal_addons_selection_fields_custom_sections',false,'makeCustomResumeSectionFields',$wpjobportal_sectionid,$wpjobportal_themecall);
+                                    if ($wpjobportal_rf_fields) { $wpjobportal_html .= $this->rfCardOpen('custom', $title) . $wpjobportal_rf_fields . $this->rfCardClose(); }
+                                } else {
+                                    $wpjobportal_html .= $this->getSectionTitle($wpjobportal_field->field, $title, $wpjobportal_sectionid,$wpjobportal_themecall);
+                                    $wpjobportal_html .= apply_filters('wpjobportal_addons_selection_fields_custom_sections',false,'makeCustomResumeSectionFields',$wpjobportal_sectionid,$wpjobportal_themecall);
+                                }
                             }
                         }
                     break;
@@ -1225,6 +1379,7 @@ class WPJOBPORTALResumeFormlayout {
             if (WPJOBPORTAL_Seeker_Start::requested_job()) { // W-4: back to the job after saving
                 $wpjobportal_html .=WPJOBPORTALformfield::hidden(WPJOBPORTAL_Seeker_Start::RETURN_JOB, WPJOBPORTAL_Seeker_Start::requested_job());
             }
+            $wpjobportal_rf_save_start = strlen($wpjobportal_html);
             $wpjobportal_html .='<div class="wjportal-form-btn-wrp" id="save-button">';
             $guestallowed = 0;
             if (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
@@ -1265,13 +1420,30 @@ class WPJOBPORTALResumeFormlayout {
             if($wpjobportal_btn_cancel==true)  $wpjobportal_html .= '</div>';
             if(!$wpjobportal_isvisitor && is_user_logged_in() ){
                 if($wpjobportal_btn_cancel==true)  $wpjobportal_html .= '<div class="wjportal-form-2-btn-cancel">';
-                    $wpjobportal_html .= '<a class="resume_submits cancel '.esc_attr($this->class_prefix).' wjportal-form-btn wjportal-form-cancel-btn" href="'.esc_url($cancel_link).'">' . esc_html(__('Cancel Resume', 'wp-job-portal')) . '</a>';
+                    $wpjobportal_html .= '<a class="resume_submits cancel '.esc_attr($this->class_prefix).' wjportal-form-btn wjportal-form-cancel-btn" href="'.esc_url($cancel_link).'">' . ($this->rf_eleg ? esc_html__('Cancel', 'wp-job-portal') : esc_html(__('Cancel Resume', 'wp-job-portal'))) . '</a>';
                 if($wpjobportal_btn_cancel==true)  {
                         $wpjobportal_html .= '</div>';
                 }
             }
         $wpjobportal_html .= '</div>';
-        $wpjobportal_html .= '</div>';
+        if ($this->rf_std) {
+            // Save + Cancel go to the bottom bar with the required count.
+            $wpjobportal_rf_save_html = substr($wpjobportal_html, $wpjobportal_rf_save_start);
+            $wpjobportal_html = substr($wpjobportal_html, 0, $wpjobportal_rf_save_start);
+            $wpjobportal_html .= '</div></div>'; // .wpjp-resume-form-btn-wrp + .wpjp-resume-section-button
+            $wpjobportal_html .= '<div class="wjportal-jfs-bar wjportal-rf-bar"><div class="wjportal-jf-req" aria-live="polite"></div><div class="wjportal-jfs-actions">' . $wpjobportal_rf_save_html . '</div></div>';
+            $wpjobportal_html .= '</div>'; // .wjportal-jfs-layout
+        } elseif ($this->rf_eleg) {
+            // Save + Cancel go to the side card; close .wpjp-resume-section-button (left open in the Standard markup) and the main column.
+            $wpjobportal_rf_save_html = substr($wpjobportal_html, $wpjobportal_rf_save_start);
+            $wpjobportal_html = substr($wpjobportal_html, 0, $wpjobportal_rf_save_start);
+            $wpjobportal_html .= '</div></div>'; // .wpjp-resume-form-btn-wrp + .wpjp-resume-section-button
+            $wpjobportal_html .= '</div>'; // .wjportal-jf-main
+            $wpjobportal_html .= $this->rfSideCard($wpjobportal_rf_save_html);
+            $wpjobportal_html .= '</div>'; // .wjportal-jf-layout
+        } else {
+            $wpjobportal_html .= '</div>';
+        }
         $wpjobportal_html .= '</form>';
         // 2.9.0: improve a sentence or paragraph of the resume (the person pastes it in).
         // Outside the form, so nothing of it is ever saved with the resume.

@@ -1,8 +1,11 @@
 <?php
 if (!defined('ABSPATH'))
     die('Restricted Access');
+$wpjobportal_js_classic = (int) wpjobportal::$_config->getConfigValue('job_search_ai_form') === 0;
+$wpjobportal_js_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && $wpjobportal_js_classic; // 2.9.3 Elegant search form
+$wpjobportal_js_std = !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && $wpjobportal_js_classic; // 2.9.3 Standard search form
 ?>
-<div class="wjportal-main-up-wrapper">
+<div class="wjportal-main-up-wrapper<?php echo $wpjobportal_js_eleg ? ' wjportal-jobform-eleg wjportal-jsearch-eleg' : ($wpjobportal_js_std ? ' wjportal-jobform-std wjportal-jsearch-std' : ''); ?>">
 <?php
 if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'jobsearch')) ) {
     return;
@@ -19,7 +22,11 @@ if (wpjobportal::$_error_flag == null) {
 
 <div class="wjportal-main-wrapper wjportal-clearfix">
     <div class="wjportal-page-header">
-        <?php WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'jobsearch' , 'wpjobportal_layout' => 'jobsearch')); ?>
+        <div class="wjportal-page-header-cnt"><?php
+        // 2.9.3 one page head, both designs (owner A, 1 Dec)
+        if (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) { WPJOBPORTALincluder::getTemplate('templates/page-head-extras', array('wpjobportal_part' => 'back')); }
+        WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'jobsearch' , 'wpjobportal_layout' => 'jobsearch'));
+        WPJOBPORTALincluder::getTemplate('templates/page-head-extras', array('wpjobportal_part' => 'sub', 'wpjobportal_sub' => __('Find jobs by title, place, category and type.', 'wp-job-portal'))); ?></div>
     </div>
     <div class="wjportal-form-wrp wjportal-search-job-form">
         <form class="wjportal-form wjportal-aisearch-form wpjp-ds-form" id="job_form" method="post" action="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))); ?>">
@@ -30,14 +37,24 @@ if (wpjobportal::$_error_flag == null) {
                         'wpjobportal_fields' => wpjobportal::$_data[2],
                         'wpjobportal_radiustype' => $wpjobportal_radiustype
                     ));
-                    foreach ($wpjobportal_formfields as $wpjobportal_formfield) {
-                        WPJOBPORTALincluder::getTemplate('templates/form-field', $wpjobportal_formfield);
-                    }
+                    ob_start();
                 ?>
                 <div class="wjportal-form-btn-wrp" id="save-button">
                     <?php echo wp_kses(WPJOBPORTALformfield::submitbutton('save', esc_html(__('Search Job', 'wp-job-portal')), array('class' => 'button wjportal-form-btn wjportal-save-btn')),WPJOBPORTAL_ALLOWED_TAGS); ?>
                 </div>
             <?php
+                $wpjobportal_js_btn = ob_get_clean();
+                // 2.9.3: same as Resume Search - one card with the search fields (admin's search settings order and titles)
+                // and the search button in the side card (Elegant) or the bar (Standard).
+                WPJOBPORTALincluder::getTemplate($wpjobportal_js_eleg ? 'templates/eleg-form-layout' : 'templates/std-form-layout', array(
+                    'wpjobportal_formfields' => $wpjobportal_formfields,
+                    'wpjobportal_ef_first' => 'search',
+                    'wpjobportal_ef_titles' => array('search' => __('Search Jobs', 'wp-job-portal')),
+                    'wpjobportal_ef_icons' => array('search' => '<circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path>'),
+                    'wpjobportal_ef_save' => $wpjobportal_js_btn,
+                    'wpjobportal_ef_side_title' => __('Search', 'wp-job-portal'),
+                    'wpjobportal_ef_side_help' => __('Only the fields you fill in are used.', 'wp-job-portal'),
+                ));
             }else{ ?>
                 <div class="wjportal-form-wrp wjportal-search-job-aiform">
                         <div class="wjportal-filter-ai-searchfrm-wrp">

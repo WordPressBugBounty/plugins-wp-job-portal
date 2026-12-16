@@ -634,7 +634,9 @@ class WPJOBPORTAL_Admin_List_UI {
     /** Shared list stylesheet and behaviour (select all, bulk bar, delete dialog, auto-submit). */
     public static function enqueue() {
         wp_enqueue_style('wpjobportal-admin-list', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportal-admin-list.css', array('wpjobportal-admin-desktop-css'), wpjobportal_asset_version('includes/css/wpjobportal-admin-list.css'));
-        wp_enqueue_script('wpjobportal-admin-list', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/wpjobportal-admin-list.js', array('jquery'), wpjobportal_asset_version('includes/js/wpjobportal-admin-list.js'), true);
+        // 2.9.3: the Multi Select picker is shared with the site (custom field forms).
+        wp_register_script('wpjobportal-multiselect', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/wpjobportal-multiselect.js', array('jquery'), wpjobportal_asset_version('includes/js/wpjobportal-multiselect.js'), true);
+        wp_enqueue_script('wpjobportal-admin-list', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/js/wpjobportal-admin-list.js', array('jquery', 'wpjobportal-multiselect'), wpjobportal_asset_version('includes/js/wpjobportal-admin-list.js'), true);
         static $wpjobportal_list_text = false;
         if (!$wpjobportal_list_text) {
             $wpjobportal_list_text = true;

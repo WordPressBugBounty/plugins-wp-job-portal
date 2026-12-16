@@ -315,45 +315,13 @@
         });
     }
 
-    /* Multi-selects (custom fields): the chosen options as chips, the rest in a small list. */
+    /* Multi-selects (custom fields): the shared picker (wpjobportal-multiselect.js, 2.9.3) - chips in a
+       field-like box, a list as wide as the field that stays open while picking. */
     function multis($form) {
+        if (typeof window.wpjpMultiSelect !== 'function') { return; }
         $form.find('.wjpl-form-main select[multiple]').each(function () {
-            var sel = this, $sel = $(sel);
-            if ($sel.data('wjplChips') || $sel.next('.chosen-container').length) { return; }
-            $sel.data('wjplChips', 1).addClass('wjpl-visually-hidden').attr({ tabindex: '-1', 'aria-hidden': 'true' });
-            var $wrap = $('<div class="wjpl-chipsel"><div class="wjpl-chips"></div><div class="wjpl-chipmenu" role="listbox" aria-multiselectable="true" hidden></div></div>').insertAfter($sel);
-            var $chips = $wrap.find('.wjpl-chips'), $menu = $wrap.find('.wjpl-chipmenu');
-            var name = $.trim($form.find('label[for="' + sel.id + '"], #' + ($sel.attr('aria-labelledby') || 'x-none')).first().text());
-            $menu.attr('aria-label', name || null);
-            var draw = function () {
-                $chips.empty();
-                var any = false;
-                $.each(sel.options, function (i, o) {
-                    if (!o.selected || o.value === '') { return; }
-                    any = true;
-                    var $c = $('<span class="wjpl-chip"></span>').text(o.text);
-                    $('<button type="button" class="wjpl-chip-x"></button>').attr('aria-label', fmt(T.remove, o.text)).html(X)
-                        .on('click', function () { o.selected = false; $sel.trigger('change'); edit(sel); draw(); }).appendTo($c);
-                    $chips.append($c);
-                });
-                $('<button type="button" class="wjpl-chip-add" aria-haspopup="listbox"></button>').attr('aria-expanded', !$menu.prop('hidden')).text(any ? T.addMore : T.add).appendTo($chips);
-                $menu.empty();
-                $.each(sel.options, function (i, o) {
-                    if (o.value === '') { return; }
-                    $('<button type="button" role="option"></button>').attr('aria-selected', o.selected ? 'true' : 'false')
-                        .append($('<span class="wjpl-chipmenu-m" aria-hidden="true"></span>').text(o.selected ? '✓' : ''), document.createTextNode(o.text))
-                        .on('click', function () { o.selected = !o.selected; $sel.trigger('change'); edit(sel); draw(); $menu.find('[role=option]').eq(i).trigger('focus'); })
-                        .appendTo($menu);
-                });
-            };
-            $chips.on('click', '.wjpl-chip-add', function () {
-                $menu.prop('hidden', !$menu.prop('hidden'));
-                $(this).attr('aria-expanded', !$menu.prop('hidden'));
-                if (!$menu.prop('hidden')) { $menu.find('[role=option]').first().trigger('focus'); }
-            });
-            $(document).on('click', function (e) { if (!$menu.prop('hidden') && !$.contains($wrap[0], e.target)) { $menu.prop('hidden', true); $chips.find('.wjpl-chip-add').attr('aria-expanded', 'false'); } });
-            $wrap.on('keydown', function (e) { if (e.key === 'Escape' && !$menu.prop('hidden')) { $menu.prop('hidden', true); $chips.find('.wjpl-chip-add').attr('aria-expanded', 'false').trigger('focus'); } });
-            draw();
+            $(this).addClass('wjpl-visually-hidden');
+            window.wpjpMultiSelect(this, { text: { addMore: T.addMore, remove: T.remove }, onChange: edit });
         });
     }
 

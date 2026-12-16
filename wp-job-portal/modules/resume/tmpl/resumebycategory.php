@@ -2,18 +2,39 @@
 if (!defined('ABSPATH'))
     die('Restricted Access');
 ?>
-<div class="wjportal-main-up-wrapper">
 <?php
-if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module'=>'resume'))){
+// 2.9.3 Elegant design (mockup board 13 v4, approved 3 Dec 2026): shared markup in templates/eleg-bycategories.php
+// (also used by Jobs By Categories). Standard below is unchanged.
+if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+    WPJOBPORTALincluder::getTemplate('templates/eleg-bycategories', array('wpjobportal_part' => 'page', 'wpjobportal_kind' => 'resume'));
+} else { // Standard design: unchanged markup below.
+?>
+<div class="wjportal-main-up-wrapper wjportal-catpage-std">
+<?php
+if (wpjobportal::$wpjobportal_theme_chk != 1) { // 2.9.3 Standard (7 Dec): head above the "not logged in" message (templates/eleg-gate-head.php)
+    if (!WPJOBPORTALincluder::getTemplate('templates/eleg-gate-head', array('wpjobportal_module' => 'resume', 'wpjobportal_title_module' => 'resumebycatagory', 'wpjobportal_title_layout' => 'resumebycatagory'))) {
+        echo '</div>';
+        return;
+    }
+} elseif(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module'=>'resume'))){
     return;
 }
 ?>
 <div class="wjportal-main-wrapper wjportal-clearfix">
 	<?php if (wpjobportal::$_error_flag == null) { ?>
 		<div class="wjportal-page-header">
+            <div class="wjportal-page-header-cnt"><?php // 2.9.4 (owner yes, 14 Dec 2026): trail above the heading, as on Jobs By Categories ?>
             <?php
                 WPJOBPORTALincluder::getTemplate('templates/pagetitle',array('wpjobportal_module' => 'resumebycatagory','wpjobportal_layout'=>'resumebycatagory'));
             ?>
+            </div>
+            <?php if (!empty(wpjobportal::$_data[0])) { // 2.9.3 Standard (board 13, owner A 3 Dec 2026): find a category - filters the tiles on this page ?>
+                <label class="wjportal-cat-search">
+                    <span class="wjportal-cat-search-txt"><?php echo esc_html__('Find a category', 'wp-job-portal'); ?></span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+                    <input type="search" class="wjportal-cat-search-input" placeholder="<?php echo esc_attr__('Find a category', 'wp-job-portal'); ?>" autocomplete="off">
+                </label>
+            <?php } ?>
         </div>
 	    <div id="wjportal-popup-background"></div>
 	    <div id="wjportal-listpopup" class="wjportal-popup-wrp wjportal-resume-by-catg-popup">
@@ -50,15 +71,17 @@ if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_modul
 		                        echo '</div><div class="wjportal-by-categories-row-wrp">';
 		                }
 	                	?>
-		                <div class="wjportal-by-category-wrp" style="width: calc(<?php echo esc_attr($wpjobportal_width); ?>% - 10px);" data-id="<?php echo esc_attr($wpjobportal_jobsByCategories->aliasid); ?>">
+		                <?php $wpjobportal_cat_total = (int) $wpjobportal_jobsByCategories->totaljobs + (int) $wpjobportal_jobsByCategories->total_sub_jobs; // 2.9.3 Standard count pill + filled tile ?>
+                <div class="wjportal-by-category-wrp<?php echo (wpjobportal::$_data['config']['categories_numberofresumes'] == 1 && $wpjobportal_cat_total > 0) ? ' is-filled' : ''; ?>" style="width: calc(<?php echo esc_attr($wpjobportal_width); ?>% - 10px);" data-id="<?php echo esc_attr($wpjobportal_jobsByCategories->aliasid); ?>">
 		                    <a href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'resumes', 'category'=>$wpjobportal_jobsByCategories->aliasid, 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))); ?>">
 		                        <div class="wjportal-by-category-item">
+		                            <span class="wjportal-cat-folder" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
 		                            <span class="wjportal-by-category-item-title">
 		                            	<?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_jobsByCategories->cat_title)); ?>
 		                            </span>
 		                            <?php if(wpjobportal::$_data['config']['categories_numberofresumes'] == 1){ ?>
 		                                <span class="wjportal-by-category-item-number">
-		                                	<?php echo '(' . esc_html($wpjobportal_jobsByCategories->totaljobs + $wpjobportal_jobsByCategories->total_sub_jobs) . ')'; ?>
+		                                	<?php echo esc_html($wpjobportal_cat_total); ?>
 		                                </span>
 		                            <?php } ?>
 		                        </div>
@@ -80,7 +103,7 @@ if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_modul
 		                                                	<div class="wjportal-by-category-item">
 		                                                    	<span class="wjportal-by-category-item-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($cat->cat_title)) . '</span>';
 								                                if($wpjobportal_config_array['categories_numberofresumes'] == 1){
-								                                    $wpjobportal_html .= '<span class="wjportal-by-category-item-number">(' . esc_html($cat->totaljobs) . ')</span>';
+								                                    $wpjobportal_html .= '<span class="wjportal-by-category-item-number">' . esc_html($cat->totaljobs) . '</span>';
 								                                }
 		                                $wpjobportal_html .=    '       </div>
 		                                                </a>
@@ -101,6 +124,8 @@ if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_modul
 	                $wpjobportal_count++;
 	            }
 	            echo '</div>';
+                    // 2.9.3 Standard: shown by the Find a category box when nothing matches
+                    echo '<div class="wjportal-cat-nomatch" hidden><span class="wjportal-cat-nomatch-title">' . esc_html__('No Record Found', 'wp-job-portal') . '</span></div>';
 	        }else {
 	            WPJOBPORTALlayout::getNoRecordFound();
 	        }
@@ -112,3 +137,4 @@ if(!WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_modul
 	} ?>
 </div>
 </div>
+<?php } // end Standard design ?>

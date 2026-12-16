@@ -228,7 +228,7 @@ class WPJOBPORTAL_AI_Credits {
                     /* translators: 1: number of credits, 2: a date */
                     __('%1$s left this month. They refill on %2$s.', 'wp-job-portal'),
                     number_format_i18n((int) $state['plan_remaining']),
-                    date_i18n(get_option('date_format'), $renews)
+                    date_i18n(wpjobportal::wpjobportal_dateFormat(), $renews)
                 );
             }
             return array('text' => $text, 'warn' => false, 'claim' => false);

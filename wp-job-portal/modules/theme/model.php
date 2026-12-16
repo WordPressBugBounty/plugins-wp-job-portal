@@ -15,12 +15,15 @@ class WPJOBPORTALthemeModel {
         $wpjobportal_color_string_values = get_option("wpjp_set_theme_colors");
         if($wpjobportal_color_string_values != ''){
             $wpjobportal_json_values = (array) json_decode($wpjobportal_color_string_values,true);
-            if(is_array($wpjobportal_json_values) && !empty($wpjobportal_json_values)){
-                $wpjobportal_color1 = $wpjobportal_json_values['color1'];
-                $wpjobportal_color2 = $wpjobportal_json_values['color2'];
-                $wpjobportal_color3 = $wpjobportal_json_values['color3'];
-            }
         }
+        // 2.9.3: nothing stored yet (an older site, or the option was lost): show what the site really
+        // uses, read from the live colour files, so saving without changes leaves the site as it is.
+        if (!is_array($wpjobportal_json_values) || empty($wpjobportal_json_values)) {
+            $wpjobportal_json_values = self::wpjpLiveValuesFromFiles();
+        }
+        if (isset($wpjobportal_json_values['color1'])) { $wpjobportal_color1 = $wpjobportal_json_values['color1']; }
+        if (isset($wpjobportal_json_values['color2'])) { $wpjobportal_color2 = $wpjobportal_json_values['color2']; }
+        if (isset($wpjobportal_json_values['color3'])) { $wpjobportal_color3 = $wpjobportal_json_values['color3']; }
 
         $wpjobportal_theme['color1'] = esc_attr(self::wpjpHexColor($wpjobportal_color1, '#2f6fc4'));
         $wpjobportal_theme['color2'] = esc_attr(self::wpjpHexColor($wpjobportal_color2, '#333333'));
@@ -43,7 +46,7 @@ class WPJOBPORTALthemeModel {
             $wpjobportal_theme[$wpjobportal_key] = self::wpjpFontSize($wpjobportal_stored, $wpjobportal_rules);
         }
         $wpjobportal_json_values = self::wpjpWithElegantPrimary($wpjobportal_json_values);
-        foreach (self::wpjpElegantFields() as $wpjobportal_key => $wpjobportal_rules) {
+        foreach (array_merge(self::wpjpElegantFields(), self::wpjpStandardFields()) as $wpjobportal_key => $wpjobportal_rules) {
             $wpjobportal_theme[$wpjobportal_key] = self::wpjpElegantValue(
                 isset($wpjobportal_json_values[$wpjobportal_key]) ? $wpjobportal_json_values[$wpjobportal_key] : null,
                 $wpjobportal_rules
@@ -53,12 +56,52 @@ class WPJOBPORTALthemeModel {
         return $wpjobportal_theme;
     }
 
+    /** 2.9.3: stylesheets the last save could not write (shown to the admin). */
+    public $wpjp_failed_files = array();
+
+    /** 2.9.4: labels of the colours the last save replaced with their default (not a colour code). */
+    public $wpjp_replaced_colours = array();
+
+    /**
+     * 2.9.4: the Design page's colour boxes, by field name, with the label the page shows.
+     *
+     * @return array
+     */
+    public static function wpjpColourLabels() {
+        $wpjobportal_labels = array(
+            'color1'     => __('Primary', 'wp-job-portal'),
+            'color2'     => __('Secondary', 'wp-job-portal'),
+            'color3'     => __('Content', 'wp-job-portal'),
+            'border'     => __('Border', 'wp-job-portal'),
+            'background' => __('Page Background', 'wp-job-portal'),
+            'card'       => __('Card Background', 'wp-job-portal'),
+        );
+        return array(
+            'color1' => $wpjobportal_labels['color1'], 'color2' => $wpjobportal_labels['color2'], 'color3' => $wpjobportal_labels['color3'],
+            'std_border' => $wpjobportal_labels['border'], 'std_background' => $wpjobportal_labels['background'], 'std_card' => $wpjobportal_labels['card'],
+            'ed_color1' => $wpjobportal_labels['color1'], 'ed_color2' => $wpjobportal_labels['color2'], 'ed_color3' => $wpjobportal_labels['color3'],
+            'ed_border' => $wpjobportal_labels['border'], 'ed_background' => $wpjobportal_labels['background'], 'ed_card' => $wpjobportal_labels['card'],
+        );
+    }
+
     function storeTheme($wpjobportal_data) {
 
         if (empty($wpjobportal_data))
             return false;
         $wpjobportal_data = wpjobportal::wpjobportal_sanitizeData($wpjobportal_data);
         unset($wpjobportal_data['form_request']);
+
+        // 2.9.4: a colour box is plain text. Note each entry that is not a colour code, so the
+        // save can say which colours fell back to their default instead of only "saved".
+        $this->wpjp_replaced_colours = array();
+        foreach (self::wpjpColourLabels() as $wpjobportal_key => $wpjobportal_label) {
+            if (isset($wpjobportal_data[$wpjobportal_key]) && is_scalar($wpjobportal_data[$wpjobportal_key])
+                && trim((string) $wpjobportal_data[$wpjobportal_key]) !== ''
+                && self::wpjpHexColor($wpjobportal_data[$wpjobportal_key], '') === '') {
+                $this->wpjp_replaced_colours[] = $wpjobportal_label;
+            }
+        }
+        $this->wpjp_replaced_colours = array_values(array_unique($this->wpjp_replaced_colours));
 
         // Each design shows only its own fields, so a save from one must not
         // wipe what was set under the other: start from what is stored.
@@ -69,7 +112,7 @@ class WPJOBPORTALthemeModel {
         $wpjobportal_data['color1'] = self::wpjpHexColor(isset($wpjobportal_data['color1']) ? $wpjobportal_data['color1'] : '', '#2f6fc4');
         $wpjobportal_data['color2'] = self::wpjpHexColor(isset($wpjobportal_data['color2']) ? $wpjobportal_data['color2'] : '', '#333333');
         $wpjobportal_data['color3'] = self::wpjpHexColor(isset($wpjobportal_data['color3']) ? $wpjobportal_data['color3'] : '', '#575757');
-        foreach (self::wpjpElegantFields() as $wpjobportal_key => $wpjobportal_rules) {
+        foreach (array_merge(self::wpjpElegantFields(), self::wpjpStandardFields()) as $wpjobportal_key => $wpjobportal_rules) {
             $wpjobportal_data[$wpjobportal_key] = self::wpjpElegantValue(
                 isset($wpjobportal_data[$wpjobportal_key]) ? $wpjobportal_data[$wpjobportal_key] : null,
                 $wpjobportal_rules
@@ -253,19 +296,45 @@ class WPJOBPORTALthemeModel {
             'ed_border'           => array('type' => 'color', 'default' => '#e3e6ee', 'var' => '--wpjp-ed-user-border'),
             'ed_background'       => array('type' => 'color', 'default' => '#f6f7fb', 'var' => '--wpjp-ed-user-canvas'),
             'ed_card'             => array('type' => 'color', 'default' => '#ffffff', 'var' => '--wpjp-ed-user-card'),
-            'ed_mainheading'      => array('type' => 'size', 'default' => 40, 'min' => 18, 'max' => 64, 'var' => '--wpjp-ed-user-fs-h1'),
+            'ed_mainheading'      => array('type' => 'size', 'default' => 36, 'min' => 18, 'max' => 64, 'var' => '--wpjp-ed-user-fs-h1'),
             'ed_secondsubheading' => array('type' => 'size', 'default' => 24, 'min' => 16, 'max' => 48, 'var' => '--wpjp-ed-user-fs-h2'),
-            'ed_subheading'       => array('type' => 'size', 'default' => 34, 'min' => 14, 'max' => 48, 'var' => '--wpjp-ed-user-fs-card'),
+            'ed_subheading'       => array('type' => 'size', 'default' => 20, 'min' => 14, 'max' => 48, 'var' => '--wpjp-ed-user-fs-card'),
             'ed_bodyfontsize'     => array('type' => 'size', 'default' => 17, 'min' => 12, 'max' => 24, 'var' => '--wpjp-ed-user-fs-body'),
-            'ed_corners'          => array('type' => 'choice', 'default' => 'normal', 'choices' => array(
+            // 2.9.3: mockup defaults - corners Round (was Normal), Card Title 20px (was 34px).
+            'ed_corners'          => array('type' => 'choice', 'default' => 'round', 'choices' => array(
                 'square' => array('--wpjp-ed-user-radius' => '0', '--wpjp-ed-user-radius-sm' => '0', '--wpjp-ed-user-radius-lg' => '0', '--wpjp-ed-user-radius-xs' => '0', '--wpjp-ed-user-field-radius' => '0'),
-                'normal' => array('--wpjp-ed-user-radius' => '10px', '--wpjp-ed-user-radius-sm' => '6px', '--wpjp-ed-user-radius-lg' => '14px', '--wpjp-ed-user-radius-xs' => '5px', '--wpjp-ed-user-field-radius' => '8px'),
-                'round'  => array('--wpjp-ed-user-radius' => '18px', '--wpjp-ed-user-radius-sm' => '12px', '--wpjp-ed-user-radius-lg' => '22px', '--wpjp-ed-user-radius-xs' => '10px', '--wpjp-ed-user-field-radius' => '14px'),
+                'normal' => array('--wpjp-ed-user-radius' => '10px', '--wpjp-ed-user-radius-sm' => '6px', '--wpjp-ed-user-radius-lg' => '14px', '--wpjp-ed-user-radius-xs' => '5px', '--wpjp-ed-user-field-radius' => '6px'),
+                'round'  => array('--wpjp-ed-user-radius' => '18px', '--wpjp-ed-user-radius-sm' => '12px', '--wpjp-ed-user-radius-lg' => '22px', '--wpjp-ed-user-radius-xs' => '10px', '--wpjp-ed-user-field-radius' => '12px'),
             )),
             'ed_font'             => array('type' => 'choice', 'default' => 'theme', 'choices' => array(
                 'theme'  => array('--wpjp-ed-user-font' => 'inherit'),
                 'system' => array('--wpjp-ed-user-font' => 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'),
             )),
+            // 2.9.3 (Design page mockup): card shadows and spacing.
+            'ed_shadow'           => array('type' => 'choice', 'default' => 'soft', 'choices' => array(
+                'none'   => array('--wpjp-ed-user-shadow' => 'none'),
+                'soft'   => array('--wpjp-ed-user-shadow' => '0 1px 2px rgba(18, 23, 43, 0.05), 0 1px 3px rgba(18, 23, 43, 0.04)'),
+                'strong' => array('--wpjp-ed-user-shadow' => '0 8px 24px rgba(18, 23, 43, 0.10), 0 2px 6px rgba(18, 23, 43, 0.06)'),
+            )),
+            'ed_density'          => array('type' => 'choice', 'default' => 'comfortable', 'choices' => array(
+                'comfortable' => array('--wpjp-ed-user-gap-1' => '6px', '--wpjp-ed-user-gap-2' => '10px', '--wpjp-ed-user-gap-3' => '16px', '--wpjp-ed-user-gap-4' => '24px', '--wpjp-ed-user-gap-5' => '32px'),
+                'compact'     => array('--wpjp-ed-user-gap-1' => '4px', '--wpjp-ed-user-gap-2' => '8px', '--wpjp-ed-user-gap-3' => '12px', '--wpjp-ed-user-gap-4' => '16px', '--wpjp-ed-user-gap-5' => '24px'),
+            )),
+        );
+    }
+
+    /**
+     * 2.9.3 (Design page mockup, audit D4): the Standard design's extra settings, the same kinds
+     * Elegant has. Colours set the variables style.css already reads; corners and font add a few
+     * rules to the variables sheet. Same rule shape as wpjpElegantFields().
+     */
+    public static function wpjpStandardFields() {
+        return array(
+            'std_border'     => array('type' => 'color', 'default' => '#e9ecef', 'var' => '--wpjp-border-color'),
+            'std_background' => array('type' => 'color', 'default' => '#f6f6f6', 'var' => '--wpjp-background-color'),
+            'std_card'       => array('type' => 'color', 'default' => '#ffffff', 'var' => '--wpjp-card-background'),
+            'std_corners'    => array('type' => 'choice', 'default' => 'normal', 'choices' => array('square' => array(), 'normal' => array(), 'round' => array())),
+            'std_font'       => array('type' => 'choice', 'default' => 'theme', 'choices' => array('theme' => array(), 'system' => array())),
         );
     }
 
@@ -299,10 +368,54 @@ class WPJOBPORTALthemeModel {
      * @param string $scope The wrapper the rule is limited to.
      * @return string
      */
+    /**
+     * 2.9.3: "Round" corners for the Standard design: larger corners on the portal's cards, boxes,
+     * fields and buttons (Standard has no corner variables, so these are set directly).
+     *
+     * @return string
+     */
+    public static function wpjpStandardRoundCss() {
+        $s = '.wjportal-main-up-wrapper';
+        return $s . ' :is(.wjportal-jobs-list, .wjportal-resume-list, .wjportal-company-list, .wjportal-company-wrp, .wjportal-job-company-wrp, .wjportal-job-data-wrp, .wjportal-jobinfo-wrp, .wjportal-filter-search-main-wrp, .wjportal-resume-section-records-wrap, .wjportal-cp-box, .wjportal-form-upload) { border-radius: 16px !important; } '
+            . $s . ' :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea, .wjportal-jobs-act-btn, .wjportal-act-btn, .wjportal-resume-act-btn, .wjportal-filter-search-btn, button) { border-radius: 12px !important; }';
+    }
+
+    /**
+     * 2.9.4: the Standard login form sets its fields and button by the form's ID
+     * (style.css .wjportal-auth-std #loginform-custom), which outranks the Square
+     * and Round rules. This rule names the ID too, so the login page follows them.
+     *
+     * @param string $radius The corner size for the login fields and button.
+     * @return string
+     */
+    public static function wpjpStandardLoginCornersCss($radius) {
+        return 'body .wjportal-main-up-wrapper :is(#loginform-custom input[type="text"], #loginform-custom input[type="password"], #loginform-custom #wp-submit, .wjportal-login-form .wjportal-form-reg-btn) { border-radius: ' . $radius . ' !important; }';
+    }
+
     public static function wpjpElegantSquareCss($scope = '.wjportal-main-up-wrapper') {
         $keep = ':not(input[type="radio"]):not([class*="dot"]):not([class*="spin"]):not([class*="loader"]):not([class*="loading"])'
             . ':not([class*="circle"]):not([class*="circle"] *):not(.mask):not(.mask *)';
         return $scope . ', ' . $scope . ' *' . $keep . ' { border-radius: 0 !important; }';
+    }
+
+    /**
+     * 2.9.4: Shadows "None" for the whole portal, not only the cards that read
+     * Elegant Design's shadow setting.
+     *
+     * Side cards, form preview cards and logos set their own shadows, so "None"
+     * left them in place. One rule removes them, as Square does for corners.
+     * What a shadow tells the user stays: menus, dropdowns, popups and tooltips
+     * (they float over the page), buttons and fields, and the ring that marks
+     * the active or focused card or field.
+     *
+     * @param string $scope The wrapper the rule is limited to.
+     * @return string
+     */
+    public static function wpjpElegantNoShadowCss($scope = '.wjportal-main-up-wrapper') {
+        $keep = ':not(:is(button, input, select, textarea, [class*="btn"], [class*="button"], [class*="menu"], [class*="drop"],'
+            . ' [class*="popup"], [class*="popover"], [class*="modal"], [class*="dialog"], [class*="tooltip"], [class*="reasons"],'
+            . ' [role="dialog"], [role="menu"], [role="listbox"], .is-on, .is-active, .is-open, :focus, :focus-visible, :focus-within))';
+        return $scope . ', ' . $scope . ' *' . $keep . ' { box-shadow: none !important; }';
     }
 
     /**
@@ -377,6 +490,12 @@ class WPJOBPORTALthemeModel {
          */
         $wpjobportal_focus_rgb = self::wpjpHexToRgb($wpjobportal_data['color1'], '47, 111, 196');
 
+        // 2.9.3: the Standard design's extra settings, held to their types.
+        $wpjobportal_std = array();
+        foreach (self::wpjpStandardFields() as $wpjobportal_key => $wpjobportal_rules) {
+            $wpjobportal_std[$wpjobportal_key] = self::wpjpElegantValue(isset($wpjobportal_data[$wpjobportal_key]) ? $wpjobportal_data[$wpjobportal_key] : null, $wpjobportal_rules);
+        }
+
         // Clamped here as well as on read: this is the value that reaches the
         // stylesheet, and it must be safe whatever the form posted.
         $wpjobportal_fonts = array();
@@ -387,17 +506,26 @@ class WPJOBPORTALthemeModel {
             );
         }
 
+        /*
+         * 2.9.4: the Standard dashboards, category tiles and search form set their headings
+         * in black, a step darker than the default Secondary (#333333). While Secondary is
+         * at its default they stay black; once it is changed they follow it.
+         */
+        $wpjobportal_ink = ($wpjobportal_data['color2'] !== '#333333')
+            ? "\n            --wpjp-std-ink: {$wpjobportal_data['color2']}; /* headings that are black at the default Secondary */"
+            : '';
+
         // Prepare CSS content
         $css_content = "
         :root {
             --wpjp-primary-color: {$wpjobportal_data['color1']};
-            --wpjp-secondary-color: {$wpjobportal_data['color2']};
+            --wpjp-secondary-color: {$wpjobportal_data['color2']};{$wpjobportal_ink}
             --wpjp-body-font-color: {$wpjobportal_data['color3']};
-            --wpjp-border-color: #e9ecef; /* Light Gray Border */
-            --wpjp-background-color: #f6f6f6; /* Off-white background */
-            --wpjp-card-background: #ffffff;
+            --wpjp-border-color: {$wpjobportal_std['std_border']};
+            --wpjp-background-color: {$wpjobportal_std['std_background']};
+            --wpjp-card-background: {$wpjobportal_std['std_card']};
             --wpjp-highlight-color: #FFC300; /* Gold Accent (repurposed from old design) */
-            --wpjp-success-color: #28a745;
+            --wpjp-success-color: #16803c; /* 2.9.3: was #28a745 (3.1:1 under white text, e.g. the New badge); now 5.0:1, Elegant's green */
             --wpjp-warning-color: #a15c00; /* amber, as the design system has always expected; this had been a cyan */
             --wpjp-danger-color: #dc3545;
 
@@ -416,15 +544,32 @@ class WPJOBPORTALthemeModel {
             --wpjp-error-focus-shadow: 0 0 0 3px rgba(229, 62, 62, 0.25);
         }
         ";
+        // 2.9.3: Standard corners and font (Design page > Style).
+        if ($wpjobportal_std['std_corners'] === 'square') {
+            $css_content .= "\n        /* Corners: Square */\n        " . self::wpjpElegantSquareCss() . "\n        " . self::wpjpStandardLoginCornersCss('0') . "\n";
+        } elseif ($wpjobportal_std['std_corners'] === 'round') {
+            $css_content .= "\n        /* Corners: Round */\n        " . self::wpjpStandardRoundCss() . "\n        " . self::wpjpStandardLoginCornersCss('12px') . "\n";
+        }
+        if ($wpjobportal_std['std_font'] === 'system') {
+            $css_content .= "\n        /* Font: System */\n        .wjportal-main-up-wrapper, .wjportal-main-up-wrapper :is(input, select, textarea, button) { font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; }\n";
+        }
+        // 2.9.4: Page Background paints the area behind the portal only once it is changed from
+        // the default, so sites that never touched it keep their white page. Standard only.
+        $wpjobportal_std_fields = self::wpjpStandardFields();
+        if (strtolower($wpjobportal_std['std_background']) !== strtolower($wpjobportal_std_fields['std_background']['default'])) {
+            $css_content .= "\n        /* Page Background: changed from the default */\n        body.wpjobportal-design-standard .wjportal-main-up-wrapper { background: var(--wpjp-background-color); padding: 24px !important; }\n";
+        }
 
         // Initialize WordPress filesystem API
         global $wp_filesystem;
         $wp_filesystem = wpjobportal::wpjobportal_filesystem();
 
-        if ($wp_filesystem) {
-            $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE);
+        // 2.9.3 (audit D5): report whether the file was really written; a failed write used to say "saved".
+        if ($wp_filesystem && $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE)) {
             return true;
         }
+        $this->wpjp_failed_files[] = $css_file;
+        return false;
     }
 
     function wpjpGenerateColorVariablesFileElegant($wpjobportal_data) {
@@ -484,15 +629,134 @@ class WPJOBPORTALthemeModel {
         if (isset($wpjobportal_data['ed_corners']) && $wpjobportal_data['ed_corners'] === 'square') {
             $css_content .= "\n        /* Corners: Square */\n        " . self::wpjpElegantSquareCss() . "\n";
         }
+        if (isset($wpjobportal_data['ed_shadow']) && $wpjobportal_data['ed_shadow'] === 'none') {
+            $css_content .= "\n        /* Shadows: None */\n        " . self::wpjpElegantNoShadowCss() . "\n";
+        }
 
         // Initialize WordPress filesystem API
         global $wp_filesystem;
         $wp_filesystem = wpjobportal::wpjobportal_filesystem();
 
-        if ($wp_filesystem) {
-            $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE);
+        // 2.9.3 (audit D5): report whether the file was really written; a failed write used to say "saved".
+        if ($wp_filesystem && $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE)) {
             return true;
         }
+        $this->wpjp_failed_files[] = $css_file;
+        return false;
+    }
+
+    /**
+     * 2.9.3: the values the site uses now, read back from the two colour files, for when the
+     * wpjp_set_theme_colors option is empty. Keys as in the option; a value not in a file is left
+     * out (the form then shows the default, which is also what the site uses without it).
+     *
+     * @return array
+     */
+    public static function wpjpLiveValuesFromFiles() {
+        $values = array();
+        $read = static function ($file) {
+            if (!is_readable($file)) {
+                return array();
+            }
+            $css = (string) file_get_contents($file);
+            $vars = array();
+            if (preg_match_all('/(--[a-z0-9-]+)\s*:\s*([^;]+);/i', $css, $m, PREG_SET_ORDER)) {
+                foreach ($m as $hit) {
+                    $vars[strtolower($hit[1])] = trim(preg_replace('#/\*.*?\*/#s', '', $hit[2]));
+                }
+            }
+            return $vars;
+        };
+        // Standard design (core): colours and sizes.
+        $core = $read(WPJOBPORTAL_PLUGIN_PATH . 'includes/css/job_portal_variables.css');
+        $map = array('color1' => '--wpjp-primary-color', 'color2' => '--wpjp-secondary-color', 'color3' => '--wpjp-body-font-color');
+        foreach ($map as $key => $var) {
+            if (isset($core[$var]) && preg_match('/^#[0-9a-f]{6}$/i', $core[$var])) {
+                $values[$key] = strtolower($core[$var]);
+            }
+        }
+        foreach (self::wpjpStandardFields() as $key => $rules) {
+            if ($rules['type'] === 'color' && isset($core[$rules['var']]) && preg_match('/^#[0-9a-f]{6}$/i', $core[$rules['var']])) {
+                $values[$key] = strtolower($core[$rules['var']]);
+            }
+        }
+        if (isset($core['--wpjp-primary-color'])) {
+            $css_all = (string) @file_get_contents(WPJOBPORTAL_PLUGIN_PATH . 'includes/css/job_portal_variables.css');
+            $values['std_corners'] = strpos($css_all, 'Corners: Square') !== false ? 'square' : (strpos($css_all, 'Corners: Round') !== false ? 'round' : 'normal');
+            $values['std_font'] = strpos($css_all, 'Font: System') !== false ? 'system' : 'theme';
+        }
+        $sizes = array('mainheading' => '--wpjp-main-heading', 'secondsubheading' => '--wpjp-second-sub-heading', 'subheading' => '--wpjp-sub-heading', 'bodyfontsize' => '--wpjp-body-font-size');
+        foreach ($sizes as $key => $var) {
+            if (isset($core[$var]) && preg_match('/^(\d+)px$/', $core[$var], $px)) {
+                $values[$key] = (int) $px[1];
+            }
+        }
+        // Elegant Design (Pro), when its file is there.
+        if (function_exists('wpjobportal_elegant_design_path') && wpjobportal_elegant_design_path() !== '') {
+            $ed = $read(wpjobportal_elegant_design_path() . 'includes/css/elegantdesignvariables.css');
+            foreach (self::wpjpElegantFields() as $key => $rules) {
+                if ($rules['type'] === 'choice') {
+                    foreach ($rules['choices'] as $choice => $choice_vars) {
+                        $first = key($choice_vars);
+                        if (isset($ed[$first]) && $ed[$first] === $choice_vars[$first]) {
+                            $values[$key] = $choice;
+                            break;
+                        }
+                    }
+                } elseif (isset($rules['var'], $ed[$rules['var']])) {
+                    if ($rules['type'] === 'color' && preg_match('/^#[0-9a-f]{6}$/i', $ed[$rules['var']])) {
+                        $values[$key] = strtolower($ed[$rules['var']]);
+                    } elseif ($rules['type'] === 'size' && preg_match('/^(\d+)px$/', $ed[$rules['var']], $px)) {
+                        $values[$key] = (int) $px[1];
+                    }
+                }
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * 2.9.3: fixed sample jobs for the Design page previews (the two design cards and the My Jobs preview).
+     *
+     * The same jobs on every site, so the preview only shows how the colours, sizes and corners
+     * look; it never shows a site's own (or test) data.
+     *
+     * @param int $limit How many jobs (1-4).
+     * @return array List of arrays: title, company, logo, category, location, city, jobtype,
+     *               jobtypecolor, salary, ago, applied, featured, is_sample.
+     */
+    public static function getDesignPreviewJobs($limit = 4) {
+        $limit = max(1, min(4, (int) $limit));
+        $now = current_time('timestamp');
+        $per_month = __('Per Month', 'wp-job-portal');
+        $company = __('Brightpath Solutions', 'wp-job-portal');
+        $logo = WPJOBPORTAL_PLUGIN_URL . 'includes/images/default_logo.png';
+        $fixed = array(
+            array(__('Senior PHP Developer', 'wp-job-portal'), __('Computer/IT', 'wp-job-portal'), __('Honolulu, Hawaii, United States', 'wp-job-portal'), __('Full-Time', 'wp-job-portal'), '#00abfa', '4,500 - 6,000 $ / ' . $per_month, 1, 3, true),
+            array(__('Front-End Developer', 'wp-job-portal'), __('Web Site Development', 'wp-job-portal'), __('Chula Vista, California, United States', 'wp-job-portal'), __('Full-Time', 'wp-job-portal'), '#00abfa', '3,000 - 4,200 $ / ' . $per_month, 2, 1, false),
+            array(__('UX Designer', 'wp-job-portal'), __('Design', 'wp-job-portal'), __('Yuma, Arizona, United States', 'wp-job-portal'), __('Full-Time', 'wp-job-portal'), '#00abfa', '3,800 - 5,000 $ / ' . $per_month, 3, 0, false),
+            array(__('Marketing Coordinator', 'wp-job-portal'), __('Marketing', 'wp-job-portal'), __('Chula Vista, California, United States', 'wp-job-portal'), __('Part-Time', 'wp-job-portal'), '#16803c', '1,800 - 2,400 $ / ' . $per_month, 4, 2, false),
+        );
+        $jobs = array();
+        foreach (array_slice($fixed, 0, $limit) as $job) {
+            $jobs[] = array(
+                'title' => $job[0],
+                'company' => $company,
+                'logo' => $logo,
+                'category' => $job[1],
+                'location' => $job[2],
+                'city' => trim((string) strtok($job[2], ',')),
+                'jobtype' => $job[3],
+                'jobtypecolor' => $job[4],
+                'salary' => $job[5],
+                /* translators: %s: how long ago, e.g. 3 days */
+                'ago' => sprintf(__('%s ago', 'wp-job-portal'), human_time_diff($now - $job[6] * DAY_IN_SECONDS, $now)),
+                'applied' => $job[7],
+                'featured' => $job[8],
+                'is_sample' => true,
+            );
+        }
+        return $jobs;
     }
 }
 

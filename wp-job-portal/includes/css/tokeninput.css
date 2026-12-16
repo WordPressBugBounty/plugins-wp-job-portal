@@ -74,3 +74,6 @@ p#auto1 ul.wpjobportal-input-list-wpjobportal{width:250px;}
 div#jsauto_comparevehiclelist table#wpjobportal_comparevehiclelisttable tr td{padding: 0;margin: 0;}
 ul.wpjobportal-input-list-wpjobportal {overflow: hidden;border: 1px solid #d4d4d5;cursor: text;font-family: Verdana;margin: 0;padding:7px 0;background-color: #fff;list-style-type: none;clear: left;width: auto;}
 .filter-buttons{width:100%;}
+/* 2.9.4 (12 Dec): the City box in a one-row search bar (style.css, wjportal-form-one-row) is as tall as the other fields, with their text size and its contents centred. Here and not in style.css: this sheet is outside Core's cascade layers, so it beats style.css when a design add-on layers Core's sheets. */
+.wjportal-search-mod.wjportal-form-one-row ul.wpjobportal-input-list-wpjobportal{display: flex;flex-wrap: wrap;align-items: center;min-height: 44px;box-sizing: border-box;}
+.wjportal-search-mod.wjportal-form-one-row ul.wpjobportal-input-list-wpjobportal li input{font-size: 16px;}

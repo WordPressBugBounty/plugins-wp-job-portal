@@ -14,6 +14,19 @@ echo '<div class="wjportal-resume-cnt-wrp">
                 $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
                 $wpjobportal_curdate = date_i18n('Y-m-d');
                 do_action('wpjobportal_addons_feature_resume_lable',$wpjobportal_myresume);
+                // 2.9.3: Elegant My Resumes status chips beside the name (board 7).
+                if (isset($wpjobportal_module) && $wpjobportal_module == 'myresumes' && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+                    $wpjobportal_status_chips = array(1 => array('published', __('Published', 'wp-job-portal')), 0 => array('pending', __('Waiting For Approval', 'wp-job-portal')), -1 => array('rejected', __('Rejected', 'wp-job-portal')));
+                    if (isset($wpjobportal_myresume->status) && isset($wpjobportal_status_chips[(int) $wpjobportal_myresume->status])) {
+                        $wpjobportal_chip = $wpjobportal_status_chips[(int) $wpjobportal_myresume->status];
+                        echo '<span class="wjportal-resume-chip wjportal-resume-chip-' . esc_attr($wpjobportal_chip[0]) . '">' . esc_html($wpjobportal_chip[1]) . '</span>';
+                    }
+                    if (isset($wpjobportal_myresume->searchable)) {
+                        echo ((int) $wpjobportal_myresume->searchable === 1)
+                            ? '<span class="wjportal-resume-chip wjportal-resume-chip-visible">' . esc_html(__('Visible To Employers', 'wp-job-portal')) . '</span>'
+                            : '<span class="wjportal-resume-chip wjportal-resume-chip-hidden">' . esc_html(__('Hidden From Employers', 'wp-job-portal')) . '</span>';
+                    }
+                }
             echo '</div>  ';
             $wpjobportal_hide_extra_fields = 0;
             if(isset($wpjobportal_myresume->quick_apply) && $wpjobportal_myresume->quick_apply == 1){
@@ -21,8 +34,14 @@ echo '<div class="wjportal-resume-cnt-wrp">
             }
             if($wpjobportal_hide_extra_fields == 0){
                 echo '
-                <div class="wjportal-resume-data">
-                    <span class="wjportal-resume-title">'. esc_html($wpjobportal_myresume->applicationtitle) .'</span>
+                <div class="wjportal-resume-data">';
+                // 2.9.3 Standard My Resumes (board 7): the resume title links to the resume, like the name.
+                if (isset($wpjobportal_module) && $wpjobportal_module == 'myresumes') { // both designs (Elegant board 7 too)
+                    echo '<a class="wjportal-resume-title-link" href="'.esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'viewresume', 'wpjobportalid'=>$wpjobportal_myresume->id, 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid()))).'"><span class="wjportal-resume-title">'. esc_html($wpjobportal_myresume->applicationtitle) .'</span></a>';
+                } else {
+                    echo '<span class="wjportal-resume-title">'. esc_html($wpjobportal_myresume->applicationtitle) .'</span>';
+                }
+                echo '
                 </div>
                 <div class="wjportal-resume-data">';
                     if(empty(wpjobportal::$_data['shortcode_option_hide_resume_location'])){
@@ -42,7 +61,15 @@ echo '<div class="wjportal-resume-cnt-wrp">
                                     <span class="wjportal-resume-data-title">';
                                     echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_listing_fields['salaryfixed'])) . ': ';
                             echo '</span>
-                                <span class="wjportal-resume-data-value">'. esc_html($wpjobportal_myresume->salary).'</span>
+                                <span class="wjportal-resume-data-value">'. esc_html(
+                                    // 2.9.3 Standard My Resumes (board 7): a plain number is shown as money ("3,500 $", currency
+                                    // where the site puts it); anything else the jobseeker typed is shown as typed.
+                                    // 3 Dec 2026 (owner): the employer's Resume List cards too (module 'resume'), both designs.
+                                    (isset($wpjobportal_module) && in_array($wpjobportal_module, array('myresumes', 'resume'), true)
+                                        && is_numeric(trim((string) $wpjobportal_myresume->salary)) && (float) $wpjobportal_myresume->salary > 0)
+                                        ? wp_strip_all_tags(wpjobportal::$_common->getSalaryRangeView(2, trim((string) $wpjobportal_myresume->salary), 0, wpjobportal::$_config->getConfigValue('job_currency')))
+                                        : $wpjobportal_myresume->salary
+                                ).'</span>
                             </div>';
                         }
                     }
@@ -168,8 +195,14 @@ echo '<div class="wjportal-resume-cnt-wrp">
       if(isset($wpjobportal_module) && $wpjobportal_module == "myresumes"){
           echo '<div class="wjportal-progress-bar-container">';
           echo '    <div class="wjportal-progress-bar-header">';
-          echo '        <span class="wjportal-progress-bar-title">' . esc_html(__('Profile Status', 'wp-job-portal')) . '</span>';
-          echo '        <span class="wjportal-progress-bar-percentage">' . esc_html($wpjobportal_percentage) . '%</span>';
+          if (WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+              // 2.9.3 Elegant My Resumes (board 7): "Profile 100% complete" as one line.
+              /* translators: %s: how complete the resume is, e.g. 100% */
+              echo '        <span class="wjportal-progress-bar-title">' . esc_html(sprintf(__('Profile %s complete', 'wp-job-portal'), $wpjobportal_percentage . '%')) . '</span>';
+          } else {
+              echo '        <span class="wjportal-progress-bar-title">' . esc_html(__('Profile Status', 'wp-job-portal')) . '</span>';
+              echo '        <span class="wjportal-progress-bar-percentage">' . esc_html($wpjobportal_percentage) . '%</span>';
+          }
           echo '    </div>';
           echo '    <div class="wjportal-progress-bar-wrapper">';
           echo '        <div class="wjportal-progress-bar-fill" style="width: ' . esc_attr($wpjobportal_percentage) . '%;"></div>';

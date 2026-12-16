@@ -17,6 +17,32 @@ $wpjobportal_inline_js_script = "
     jQuery(document).ready(function ($) {
         $.validate();
 
+        // 2.9.4 (audit J1): Apply With. My Resume hides the typed fields (and stops them being required or sent).
+        function wpjpApplyWith() {
+            var own = $('input[name=\"wpjp_apply_with\"]:checked').val() === 'resume';
+            $('.wjportal-qa-applywith-opt').each(function () {
+                $(this).toggleClass('is-active', $(this).find('input').is(':checked'));
+            });
+            $('.wjportal-qa-quickonly').each(function () {
+                $(this).toggle(!own);
+                $(this).find('input, select, textarea').each(function () {
+                    var f = $(this);
+                    if (own) {
+                        if (f.attr('data-validation') !== undefined) { f.attr('data-wpjp-validation', f.attr('data-validation')).removeAttr('data-validation'); }
+                    } else if (f.attr('data-wpjp-validation') !== undefined) {
+                        f.attr('data-validation', f.attr('data-wpjp-validation')).removeAttr('data-wpjp-validation');
+                    }
+                    f.prop('disabled', own);
+                });
+            });
+            $('.wjportal-qa-resume-pick').toggle(own);
+            $('.wjportal-qa-resume-pick').find('select').addBack('input').prop('disabled', !own);
+        }
+        if ($('input[name=\"wpjp_apply_with\"]').length) {
+            $(document).on('change', 'input[name=\"wpjp_apply_with\"]', wpjpApplyWith);
+            wpjpApplyWith();
+        }
+
         // Mode Switcher Logic for Cover Letter Copilot
         $('.wjportal-cl-mode-label').on('click', function() {
             $('.wjportal-cl-mode-label').removeClass('is-active');
@@ -65,7 +91,8 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
         <?php
             echo '<div class="wjportal-form-wrp wpjobportal-quickapply-form" >';
                 echo '<div class="wjportal-job-sec-title" >';
-                    echo esc_html(__('Apply On The Job', 'wp-job-portal'));
+                    // 2.9.4 §12.160 (owner, 8 Dec 2026): Standard heading = the button above it ("Apply on This Job").
+                    echo esc_html((!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && wpjobportal::$wpjobportal_theme_chk != 1) ? __('Apply on This Job', 'wp-job-portal') : __('Apply On The Job', 'wp-job-portal'));
                 echo '</div>';
 
                 $wpjobportal_show_job_apply_redirect_link_only = 0;
@@ -77,6 +104,9 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                 $wpjobportal_applied_note = (!empty(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]->id)) ? WPJOBPORTAL_Seeker_Start::applied_notice(wpjobportal::$_data[0]->id, WPJOBPORTALincluder::getObjectClass('user')->uid()) : '';
                 if ($wpjobportal_applied_note !== '') {
                     echo wp_kses($wpjobportal_applied_note, WPJOBPORTAL_ALLOWED_TAGS);
+                } elseif (WPJOBPORTALincluder::getObjectClass('user')->isemployer()) {
+                    // 2.9.3: an employer cannot apply, so one short note instead of a form they cannot send.
+                    echo '<p class="wjportal-apply-employer-note">' . esc_html(__('Only job seekers can apply to jobs.', 'wp-job-portal')) . '</p>';
                 } else {
                 echo '<form class="wjportal-form" id="wpjobportal-form" method="post" enctype="multipart/form-data" action="'. esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'task'=>'applyonjob'))).'">';
                     $wpjobportal_jobid =  (!empty(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]->id)) ? wpjobportal::$_data[0]->id : '';
@@ -92,9 +122,60 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                     if($wpjobportal_show_job_apply_redirect_link_only == 0){
                         if($wpjobportal_show_quick_apply_form == 1){
                             $wpjobportal_formfields = WPJOBPORTALincluder::getTemplate('quickapply/form-fields',array());
-                            foreach ($wpjobportal_formfields as $wpjobportal_formfield) {
-                                WPJOBPORTALincluder::getTemplate('templates/form-field', $wpjobportal_formfield);
+                            // 2.9.4 (audit J1): a signed-in job seeker with a resume picks "My Resume" (applies with it, no extra
+                            // resume is stored) or "Quick Apply" (the typed fields, as before). Visitors see the form as before.
+                            $wpjobportal_qa_resumes = array();
+                            if (!WPJOBPORTALincluder::getObjectClass('user')->isguest() && WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()) {
+                                $wpjobportal_qa_resumes = WPJOBPORTALincluder::getJSModel('resume')->getResumesForJobapply();
                             }
+                            $wpjobportal_qa_own = !empty($wpjobportal_qa_resumes);
+                            // shown only with "Quick Apply": who you are and your CV come from the resume otherwise
+                            $wpjobportal_qa_quickonly = array('full_name', 'email', 'phone', 'resume');
+                            if ($wpjobportal_qa_own) {
+                                $wpjobportal_qa_first = $wpjobportal_qa_resumes[0];
+                                echo '<div class="wjportal-qa-applywith">';
+                                    echo '<div class="wjportal-qa-applywith-tit" id="wjportal-qa-applywith-tit">' . esc_html(__('Apply With', 'wp-job-portal')) . '</div>';
+                                    echo '<div class="wjportal-qa-applywith-opts" role="radiogroup" aria-labelledby="wjportal-qa-applywith-tit">';
+                                        echo '<label class="wjportal-qa-applywith-opt is-active">';
+                                            echo '<input type="radio" name="wpjp_apply_with" value="resume" checked="checked" />';
+                                            echo '<span class="wjportal-qa-applywith-name">' . esc_html(__('My Resume', 'wp-job-portal')) . '</span>';
+                                            if (count($wpjobportal_qa_resumes) == 1) {
+                                                echo '<span class="wjportal-qa-applywith-desc">' . esc_html($wpjobportal_qa_first->text) . '</span>';
+                                            } else {
+                                                echo '<span class="wjportal-qa-applywith-desc">' . esc_html(__('Choose one of your resumes', 'wp-job-portal')) . '</span>';
+                                            }
+                                        echo '</label>';
+                                        echo '<label class="wjportal-qa-applywith-opt">';
+                                            echo '<input type="radio" name="wpjp_apply_with" value="quick" />';
+                                            echo '<span class="wjportal-qa-applywith-name">' . esc_html(__('Quick Apply', 'wp-job-portal')) . '</span>';
+                                            echo '<span class="wjportal-qa-applywith-desc">' . esc_html(__('Type your name and email, upload a CV', 'wp-job-portal')) . '</span>';
+                                        echo '</label>';
+                                    echo '</div>';
+                                    if (count($wpjobportal_qa_resumes) > 1) {
+                                        echo '<div class="wjportal-qa-resume-pick wjportal-form-row">';
+                                            echo '<label class="wjportal-form-title" for="cvid">' . esc_html(__('Resume', 'wp-job-portal')) . '</label>';
+                                            echo '<div class="wjportal-form-value">' . wp_kses(WPJOBPORTALformfield::select('cvid', $wpjobportal_qa_resumes, WPJOBPORTAL_Seeker_Start::new_resume(), '', array('class' => 'inputbox wjportal-form-select-field')), WPJOBPORTAL_ALLOWED_TAGS) . '</div>';
+                                        echo '</div>';
+                                    } else {
+                                        echo wp_kses(WPJOBPORTALformfield::hidden('cvid', $wpjobportal_qa_first->id, array('class' => 'wjportal-qa-resume-pick')), WPJOBPORTAL_ALLOWED_TAGS);
+                                    }
+                                echo '</div>';
+                            }
+                            // 2.9.3 Elegant (board 2): each field in a named box so the form can sit in two columns.
+                            $wpjobportal_qa_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+                            if ($wpjobportal_qa_eleg) { echo '<div class="wjportal-qa-grid">'; }
+                            foreach ($wpjobportal_formfields as $wpjobportal_formfield) {
+                                $wpjobportal_qa_fobj = $wpjobportal_formfield['wpjobportal_field'];
+                                $wpjobportal_qa_only = $wpjobportal_qa_own && (in_array($wpjobportal_qa_fobj->field, $wpjobportal_qa_quickonly, true) || (isset($wpjobportal_qa_fobj->userfieldtype) && $wpjobportal_qa_fobj->userfieldtype == 'file'));
+                                if ($wpjobportal_qa_eleg) {
+                                    echo '<div class="wjportal-qa-field wjportal-qa-field-' . esc_attr(sanitize_html_class($wpjobportal_qa_fobj->field)) . ($wpjobportal_qa_only ? ' wjportal-qa-quickonly' : '') . '">';
+                                } elseif ($wpjobportal_qa_only) {
+                                    echo '<div class="wjportal-qa-quickonly">';
+                                }
+                                WPJOBPORTALincluder::getTemplate('templates/form-field', $wpjobportal_formfield);
+                                if ($wpjobportal_qa_eleg || $wpjobportal_qa_only) { echo '</div>'; }
+                            }
+                            if ($wpjobportal_qa_eleg) { echo '</div>'; }
 
                             // -------------------------------------------------------------
                             // INTEGRATED COVER LETTER (QUICK APPLY)

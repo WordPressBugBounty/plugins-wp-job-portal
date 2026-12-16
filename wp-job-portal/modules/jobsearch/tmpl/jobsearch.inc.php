@@ -46,7 +46,7 @@ foreach(wpjobportal::$_data[2] AS $wpjobportal_key => $wpjobportal_value){
     $wpjobportal_inline_js_script = "
         jQuery(document).ready(function (jQuery) {
             addDatePicker();
-            jQuery('.wpjobportal-multiselect').chosen({
+            jQuery('select.wpjobportal-multiselect').chosen({
                 placeholder_text_multiple: \"". esc_html(__('Any', 'wp-job-portal'))."\"
             });
             //Token Input

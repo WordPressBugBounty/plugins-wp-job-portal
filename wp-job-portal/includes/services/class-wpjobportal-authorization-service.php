@@ -299,6 +299,12 @@ class WPJOBPORTAL_Authorization_Service {
         // An employer always reaches the resumes that applied to their own jobs
         // or that they already unlocked. Quick-apply and visitor resumes are
         // never searchable, so the contact-detail policy cannot cover them.
+        // Security (2.9.4, recheck 15 Dec 2026): an account the admin disabled gets no resume through a
+        // link (an application, an unlock, an add-on's team); published resumes follow the settings above.
+        if (is_object($user) && $user->isdisabled()) {
+            return self::deny('resume', 'object_access_denied', $record_denial);
+        }
+
         if ($is_employer
             && self::employer_has_resume_relationship(absint($resume_id), $internal_user_id)
         ) {
@@ -425,13 +431,17 @@ class WPJOBPORTAL_Authorization_Service {
             return false;
         }
 
+        // Security (2.9.4, Patchstack 14 Dec 2026): only an application the employer still sees
+        // (status 1, sent) counts. A withdrawn (4) or unpaid (3) one is not in their applicant
+        // list, so it must not open the candidate's current resume and files either.
         $query = wpjobportal::$_db->prepare(
             "SELECT COUNT(jobapply.id)
              FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
              INNER JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ON job.id = jobapply.jobid
              WHERE job.uid = %d
-               AND jobapply.cvid = %d",
+               AND jobapply.cvid = %d
+               AND jobapply.status = 1",
             $employer_id,
             $resume_id
         );

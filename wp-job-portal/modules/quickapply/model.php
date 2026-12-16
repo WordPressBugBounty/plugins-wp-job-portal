@@ -235,6 +235,46 @@ class WPJOBPORTALquickapplyModel {
 
 
 
+    /**
+     * 2.9.4 (audit F1): the Quick Apply fields set to required in Fields (Name, Email, Phone, Message) checked on the
+     * server too, and the email format. Custom fields keep their browser checks: a conditional field can be hidden on
+     * purpose. $wpjobportal_only limits the check to some of the four (the "apply with my resume" path sends Message only).
+     * Returns the message to show, or '' when all is well.
+     */
+    function getQuickApplyFieldError($wpjobportal_data, $wpjobportal_only = array()) {
+        $wpjobportal_fields = WPJOBPORTALincluder::getJSModel('fieldordering')->getFieldsOrderingforForm(5);
+        if (!is_array($wpjobportal_fields)) {
+            return '';
+        }
+        $wpjobportal_value = function ($wpjobportal_name) use ($wpjobportal_data) {
+            if (!is_array($wpjobportal_data) || !isset($wpjobportal_data[$wpjobportal_name]) || !is_scalar($wpjobportal_data[$wpjobportal_name])) {
+                return '';
+            }
+            return trim(str_replace('&nbsp;', ' ', wp_strip_all_tags((string) $wpjobportal_data[$wpjobportal_name])));
+        };
+        $wpjobportal_missing = array();
+        foreach (array('full_name', 'email', 'phone', 'message') as $wpjobportal_name) {
+            if (!empty($wpjobportal_only) && !in_array($wpjobportal_name, $wpjobportal_only, true)) {
+                continue;
+            }
+            if (!isset($wpjobportal_fields[$wpjobportal_name]) || (int) $wpjobportal_fields[$wpjobportal_name]->required !== 1) {
+                continue;
+            }
+            if ($wpjobportal_value($wpjobportal_name) === '') {
+                $wpjobportal_missing[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_fields[$wpjobportal_name]->fieldtitle);
+            }
+        }
+        if (!empty($wpjobportal_missing)) {
+            // translators: %s: the names of the empty required fields, comma separated.
+            return sprintf(__('Please fill in: %s', 'wp-job-portal'), implode(', ', $wpjobportal_missing));
+        }
+        if ((empty($wpjobportal_only) || in_array('email', $wpjobportal_only, true)) && isset($wpjobportal_fields['email'])
+            && $wpjobportal_value('email') !== '' && !is_email($wpjobportal_value('email'))) {
+            return __('Enter a valid email address.', 'wp-job-portal');
+        }
+        return '';
+    }
+
     function quickApplyOnJob(){
         $wpjobportal_data = WPJOBPORTALrequest::get('post'); // form data
         if(empty($wpjobportal_data)){
@@ -258,6 +298,14 @@ class WPJOBPORTALquickapplyModel {
             return false;
         }
 
+        // 2.9.4 (audit F2): the job checks (not published, closed, expired) run before a resume is stored, so a
+        // refused apply no longer leaves an extra resume behind. Same check and message as the regular apply.
+        $wpjobportal_refusal = WPJOBPORTALincluder::getJSModel('jobapply')->getJobApplyRefusal(WPJOBPORTALrequest::getVar('jobid'));
+        if ($wpjobportal_refusal != '') {
+            WPJOBPORTALMessages::setLayoutMessage($wpjobportal_refusal, 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+            return false;
+        }
+
         if(!$this->captchaValidate()){
             WPJOBPORTALMessages::setLayoutMessage(__('Incorrect Captcha code', 'wp-job-portal'), 'error',WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
             return false;
@@ -266,8 +314,22 @@ class WPJOBPORTALquickapplyModel {
         // captcha
 
         // make sure that minimum data is present
-        if($wpjobportal_data['full_name'] == '' || $wpjobportal_data['email'] == '' || $wpjobportal_data['jobid'] == ''){
-            //return WPJOBPORTAL_SAVE_ERROR;
+        // 2.9.4 (audit F1): this check had an empty body, so a post that skipped the browser checks saved a resume with
+        // no name or email. The fields set to required in Fields are checked here, before a resume is stored.
+        $wpjobportal_field_error = $this->getQuickApplyFieldError($wpjobportal_data);
+        if ($wpjobportal_field_error != '') {
+            WPJOBPORTALMessages::setLayoutMessage($wpjobportal_field_error, 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+            return false;
+        }
+
+        // 2.9.4 (audit F9): a visitor gets one application per job too, matched by email, before a resume is stored.
+        // 2.9.4 review: after the captcha and the field checks, so the answer cannot be used to test which
+        // e-mail addresses applied to a job without solving the captcha.
+        if ($wpjobportal_user->isguest()
+            && WPJOBPORTALincluder::getJSModel('jobapply')->guestAlreadyAppliedByEmail(WPJOBPORTALrequest::getVar('jobid'), isset($wpjobportal_data['email']) ? $wpjobportal_data['email'] : '')
+        ) {
+            WPJOBPORTALMessages::setLayoutMessage(__('You have already applied on this job.', 'wp-job-portal'), 'error', WPJOBPORTALincluder::getJSModel('job')->getMessagekey());
+            return false;
         }
 
         $wpjobportal_resume_data = array();
@@ -290,14 +352,17 @@ class WPJOBPORTALquickapplyModel {
         $wpjobportal_resume_data = wpjobportal::wpjobportal_sanitizeData($wpjobportal_resume_data);
         $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resume');
 
+        // 2.9.4 (audit F2): a database error returns the normal "problem" message instead of a white page (die()).
         if (!$wpjobportal_row->bind($wpjobportal_resume_data)) {
-            die('bind failed 393');
             return WPJOBPORTAL_SAVE_ERROR;
         }
         if (!$wpjobportal_row->store()) {
-            die('store failed 397');
             return WPJOBPORTAL_SAVE_ERROR;
         }
+
+        // 2.9.3: answers to the Quick Apply custom fields go into this resume's params
+        // (file uploads into its custom_uploads folder), so the employer sees them on View Resume.
+        wpjobportal::$_wpjpcustomfield->storeCustomFields(5, $wpjobportal_row->id, $wpjobportal_data);
 
         // uploading file to resume files
 

@@ -171,5 +171,10 @@ jQuery(document).ready(function ($) {
                 <?php } ?>
             });
         }
+        // 2.9.4 (LOW, 9 Dec 2026): the visible city box gets the field's placeholder (like Keywords / Zip Code).
+        var wpjpCityPh = jQuery("#city").attr("placeholder");
+        if (wpjpCityPh) {
+            jQuery("#wpjobportal-input-city").attr({"placeholder": wpjpCityPh, "aria-label": wpjpCityPh});
+        }
     }
 </script>

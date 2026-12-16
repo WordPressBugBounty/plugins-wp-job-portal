@@ -38,7 +38,7 @@ class WPJOBPORTAL_Application_Status {
     public static function employer_labels() {
         return array(
             self::INBOX => __('Inbox', 'wp-job-portal'),
-            self::SHORTLISTED => __('Short listed', 'wp-job-portal'),
+            self::SHORTLISTED => __('Shortlisted', 'wp-job-portal'),
             self::HIRED => __('Hired', 'wp-job-portal'),
             self::REJECTED => __('Rejected', 'wp-job-portal'),
             self::SPAM => __('Spam', 'wp-job-portal'),
@@ -83,11 +83,11 @@ class WPJOBPORTAL_Application_Status {
     public static function public_labels() {
         return array(
             'submitted' => __('Submitted', 'wp-job-portal'),
-            'review' => __('In review', 'wp-job-portal'),
+            'review' => __('In Review', 'wp-job-portal'), // Title Case = My Applied Jobs chips/tabs (owner yes, 9 Dec 2026)
             'interviewing' => __('Interviewing', 'wp-job-portal'),
             'offer' => __('Offer', 'wp-job-portal'),
             'hired' => __('Hired', 'wp-job-portal'),
-            'not_selected' => __('Not selected', 'wp-job-portal'),
+            'not_selected' => __('Not Selected', 'wp-job-portal'),
         );
     }
 

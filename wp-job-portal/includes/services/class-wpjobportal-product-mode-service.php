@@ -290,6 +290,12 @@ class WPJOBPORTAL_Product_Mode_Service {
     public static function filter_body_classes($classes) {
         $classes[] = 'wpjobportal-design-system';
         $classes[] = 'wpjobportal-mode-' . sanitize_html_class(self::get_mode());
+        // 2.9.3: which frontend design is on, so shared parts drawn outside a page wrapper
+        // (the popups) can follow it. Standard = the plugin's own look, without Elegant or the theme.
+        if (class_exists('WPJOBPORTALincluder') && class_exists('wpjobportal') && wpjobportal::$wpjobportal_theme_chk == 0
+            && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()) {
+            $classes[] = 'wpjobportal-design-standard';
+        }
         // A page that shows the portal: style.css hides the theme's page title
         // on it, because every portal screen prints its own heading.
         if (is_singular()) {

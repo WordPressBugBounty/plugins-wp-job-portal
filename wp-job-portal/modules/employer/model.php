@@ -10,9 +10,11 @@ class WPJOBPORTALEmployerModel {
             return false;
         // One row per job: apply.quick_apply was in this DISTINCT list, so a job with both a normal and
         // a quick application came back twice, filled both slots of the LIMIT and hid the other job.
+        // Security (2.9.4, recheck 15 Dec 2026): sent applications (status 1) only, as in the applicant
+        // lists; a withdrawn (4) or unpaid (3) applicant is no longer shown here.
         $query = "SELECT DISTINCT apply.jobid,company.id as companyid,jobs.title as title,company.uid as userid
                     FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` as apply
-                    JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` as jobs on apply.jobid=jobs.id
+                    JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` as jobs on apply.jobid=jobs.id AND apply.status = 1
                     ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` as company ON company.id=jobs.companyid
                     WHERE company.uid='".esc_sql($wpjobportal_uid)."' ORDER BY apply.jobid DESC limit 0,2 ";
         $wpjobportal_result = wpjobportaldb::get_results($query);
@@ -29,14 +31,14 @@ class WPJOBPORTALEmployerModel {
                 ,app.id AS appid,app.id AS id,app.first_name,app.last_name, app.email_address,app.gender,app.isfeaturedresume,app.endfeatureddate,app.params,
                 app.jobtype AS jobtype
                 ,app.id AS resumeid ,job.hits AS jobview,app.last_modified,app.salaryfixed AS salary,app.skills
-                ,(SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id) AS totalapply
+                ,(SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id AND status = 1) AS totalapply
                 ,(SELECT address_city FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeaddresses` WHERE resumeid = app.id ORDER BY created DESC LIMIT 1) AS resumecity,app.photo AS photo,app.application_title AS applicationtitle
                 ,CONCAT(app.alias,'-',app.id) resumealiasid, CONCAT(job.alias,'-',job.id) AS jobaliasid
                 ,( Select rinsitute.institute From`" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` AS rinsitute Where rinsitute.resumeid = app.id LIMIT 1 ) AS institute
                 ,( Select rinsitute.institute_study_area From`" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` AS rinsitute Where rinsitute.resumeid = app.id LIMIT 1 ) AS institute_study_area
                 ,job.companyid,jobtype.color as jobtypecolor,app.quick_apply
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
-                JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply  ON jobapply.jobid = job.id
+                JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply  ON jobapply.jobid = job.id AND jobapply.status = 1
                 JOIN `" . wpjobportal::$_db->prefix . "wj_portal_resume` AS app ON app.id = jobapply.cvid
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON cat.id = app.job_category
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = app.jobtype
@@ -203,7 +205,7 @@ class WPJOBPORTALEmployerModel {
         }
         $query = "SELECT count(jobapply.id) AS job,MONTH(jobapply.apply_date) AS MONTH, YEAR(jobapply.apply_date) AS YEAR ,type.id AS jobtype
             FROM `".wpjobportal::$_db->prefix."wj_portal_jobapply` AS jobapply
-            JOIN `".wpjobportal::$_db->prefix."wj_portal_jobs` AS job ON job.id=jobapply.jobid
+            JOIN `".wpjobportal::$_db->prefix."wj_portal_jobs` AS job ON job.id=jobapply.jobid AND jobapply.status = 1
             LEFT JOIN `".wpjobportal::$_db->prefix."wj_portal_jobtypes` AS type ON job.jobtype=type.id";
             /*
              * Whose applications this chart counts.
@@ -351,6 +353,142 @@ class WPJOBPORTALEmployerModel {
 
     function getMessagekey(){
         $wpjobportal_key = 'employer';if(wpjobportal::$_common->wpjp_isadmin()){$wpjobportal_key = 'admin_'.$wpjobportal_key;}return $wpjobportal_key;
+    }
+
+    /**
+     * 2.9.3 Employer Dashboard (board 5f, owner yes 4 Dec 2026): the numbers the new dashboard shows that the old one
+     * did not - notes under the four number cards, the Today rows, six of the employer's jobs, the five newest
+     * applications with their date and stage, and six months of applications by job type. Read only.
+     *
+     * @param int $wpjobportal_uid portal user id of the employer
+     * @return array
+     */
+    function getDashboardOverview($wpjobportal_uid) {
+        static $wpjobportal_cache = array();
+        $wpjobportal_uid = (int) $wpjobportal_uid;
+        if (isset($wpjobportal_cache[$wpjobportal_uid])) {
+            return $wpjobportal_cache[$wpjobportal_uid];
+        }
+        $wpjobportal_cache[$wpjobportal_uid] = $this->buildDashboardOverview($wpjobportal_uid);
+        return $wpjobportal_cache[$wpjobportal_uid];
+    }
+
+    private function buildDashboardOverview($wpjobportal_uid) {
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $out = array(
+            'name' => '', 'company' => '', 'jobs' => array(), 'jobs_all' => 0, 'jobs_open' => 0, 'jobs_attention' => 0,
+            'apps_month' => 0, 'companies_payment' => 0, 'companies_waiting' => 0, 'new_week' => 0, 'new_week_jobs' => array(),
+            'closing' => 0, 'closing_jobs' => array(), 'payment_jobs' => 0, 'apps' => array(), 'months' => array(), 'types' => array(),
+        );
+        if ($wpjobportal_uid < 1) {
+            return $out;
+        }
+        $profile = WPJOBPORTALincluder::getObjectClass('user')->getEmployerProfile();
+        if ($profile && isset($profile->first_name)) {
+            $out['name'] = trim(wpjobportal::wpjobportal_getVariableValue($profile->first_name) . ' ' . wpjobportal::wpjobportal_getVariableValue($profile->last_name));
+        }
+        $out['company'] = (string) $db->get_var($db->prepare("SELECT name FROM `{$p}companies` WHERE uid = %d AND status = 1 ORDER BY id ASC LIMIT 1", $wpjobportal_uid));
+
+        $closed = array_map('intval', (array) WPJOBPORTALincluder::getJSModel('jobstatus')->getClosedStatusIds());
+        $closed_in = $closed ? implode(',', $closed) : '0';
+        $open_sql = "job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE() AND COALESCE(job.jobstatus, 0) NOT IN ({$closed_in})";
+        $row = $db->get_row($db->prepare(
+            "SELECT COUNT(*) AS jobs_all, SUM(CASE WHEN {$open_sql} THEN 1 ELSE 0 END) AS jobs_open,
+                SUM(CASE WHEN job.status IN (0, -1, 3) THEN 1 ELSE 0 END) AS jobs_attention,
+                SUM(CASE WHEN job.status = 3 THEN 1 ELSE 0 END) AS payment_jobs,
+                SUM(CASE WHEN {$open_sql} AND job.stoppublishing < DATE_ADD(CURDATE(), INTERVAL 8 DAY) THEN 1 ELSE 0 END) AS closing
+             FROM `{$p}jobs` AS job WHERE job.uid = %d", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed SQL fragments, ids cast to int
+        if ($row) {
+            foreach (array('jobs_all', 'jobs_open', 'jobs_attention', 'payment_jobs', 'closing') as $k) {
+                $out[$k] = (int) $row->$k;
+            }
+        }
+        if ($out['closing'] > 0) {
+            $out['closing_jobs'] = (array) $db->get_col($db->prepare("SELECT job.title FROM `{$p}jobs` AS job WHERE job.uid = %d AND {$open_sql} AND job.stoppublishing < DATE_ADD(CURDATE(), INTERVAL 8 DAY) ORDER BY job.stoppublishing ASC LIMIT 3", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        }
+        $row = $db->get_row($db->prepare("SELECT SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS pay, SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS wait FROM `{$p}companies` WHERE uid = %d", $wpjobportal_uid));
+        if ($row) {
+            $out['companies_payment'] = (int) $row->pay;
+            $out['companies_waiting'] = (int) $row->wait;
+        }
+        $month_start = wp_date('Y-m-01 00:00:00');
+        $week_start = wp_date('Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS);
+        $out['apps_month'] = (int) $db->get_var($db->prepare("SELECT COUNT(ja.id) FROM `{$p}jobapply` AS ja JOIN `{$p}jobs` AS job ON job.id = ja.jobid WHERE job.uid = %d AND ja.status = 1 AND ja.apply_date >= %s", $wpjobportal_uid, $month_start));
+        $week = (array) $db->get_results($db->prepare("SELECT job.id, job.title, COUNT(ja.id) AS n FROM `{$p}jobapply` AS ja JOIN `{$p}jobs` AS job ON job.id = ja.jobid WHERE job.uid = %d AND ja.status = 1 AND ja.apply_date >= %s GROUP BY job.id, job.title ORDER BY n DESC, job.id ASC", $wpjobportal_uid, $week_start));
+        foreach ($week as $w) {
+            $out['new_week'] += (int) $w->n;
+        }
+        $out['new_week_jobs'] = $week;
+
+        // Six jobs: open ones first, most new applicants on top, then the soonest to close.
+        $jobs = (array) $db->get_results($db->prepare(
+            "SELECT job.id, job.title, job.status, job.jobstatus, job.startpublishing, job.stoppublishing, job.hits, job.is_urgent,
+                (SELECT COUNT(ja.id) FROM `{$p}jobapply` AS ja WHERE ja.jobid = job.id AND ja.status = 1) AS applicants,
+                (SELECT COUNT(ja.id) FROM `{$p}jobapply` AS ja WHERE ja.jobid = job.id AND ja.status = 1 AND ja.resumeview = 0) AS newapps,
+                CASE WHEN {$open_sql} THEN 1 ELSE 0 END AS isopen
+             FROM `{$p}jobs` AS job WHERE job.uid = %d
+             ORDER BY isopen DESC, newapps DESC, applicants DESC, job.stoppublishing ASC, job.id DESC LIMIT 6", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $today = strtotime(wp_date('Y-m-d') . ' 00:00:00');
+        foreach ($jobs as $j) {
+            $stop = strtotime(substr((string) $j->stoppublishing, 0, 10) . ' 00:00:00');
+            $start = strtotime(substr((string) $j->startpublishing, 0, 10) . ' 00:00:00');
+            $status = (int) $j->status;
+            if ($status === 0) {
+                $state = array('wait', __('Waiting For Approval', 'wp-job-portal'));
+            } elseif ($status === -1) {
+                $state = array('bad', __('Rejected', 'wp-job-portal'));
+            } elseif ($status === 3) {
+                $state = array('wait', __('Pending Payment', 'wp-job-portal'));
+            } elseif ($stop && $stop < $today) {
+                $state = array('bad', __('Expired', 'wp-job-portal'));
+            } elseif ($start && $start > $today) {
+                $state = array('wait', __('Not Published Yet', 'wp-job-portal'));
+            } elseif (in_array((int) $j->jobstatus, $closed, true)) {
+                $state = array('hold', __('Closed', 'wp-job-portal'));
+            } else {
+                $state = array('ok', __('Open', 'wp-job-portal'));
+            }
+            $j->state = $state[0];
+            $j->statelabel = $state[1];
+            $j->daysleft = $stop ? (int) round(($stop - $today) / DAY_IN_SECONDS) : null;
+            $j->closes = $stop ? date_i18n(wpjobportal::wpjobportal_dateFormat(), $stop) : '';
+            $out['jobs'][] = $j;
+        }
+
+        // Five newest applications, with the date and the employer's stage label.
+        $apps = (array) $db->get_results($db->prepare(
+            "SELECT ja.id AS applyid, ja.apply_date, ja.action_status, ja.resumeview, job.id AS jobid, job.title AS jobtitle,
+                resume.id AS resumeid, CONCAT(resume.alias, '-', resume.id) AS resumealiasid, resume.first_name, resume.last_name,
+                resume.application_title, resume.quick_apply, resume.photo
+             FROM `{$p}jobapply` AS ja
+             JOIN `{$p}jobs` AS job ON job.id = ja.jobid
+             LEFT JOIN `{$p}resume` AS resume ON resume.id = ja.cvid
+             WHERE job.uid = %d AND ja.status = 1 ORDER BY ja.apply_date DESC, ja.id DESC LIMIT 5", $wpjobportal_uid));
+        foreach ($apps as $a) {
+            $a->stage = class_exists('WPJOBPORTAL_Application_Status') ? WPJOBPORTAL_Application_Status::employer_label_for((int) $a->applyid, $a->action_status) : '';
+            $a->applied = $a->apply_date ? date_i18n(wpjobportal::wpjobportal_dateFormat(), strtotime($a->apply_date)) : '';
+            // 2.9.4 (owner, 11 Dec 2026 - tester): the resume photo for the avatar, as on Suggested Resumes.
+            $a->photourl = (!empty($a->photo) && !empty($a->resumeid)) ? wp_upload_dir()['baseurl'] . '/' . wpjobportal::$_config->getConfigurationByConfigName('data_directory') . '/data/jobseeker/resume_' . (int) $a->resumeid . '/photo/' . $a->photo : '';
+            $out['apps'][] = $a;
+        }
+
+        // Six months of applications by job type, from the numbers the old chart used (getGraphDataNew).
+        $types = isset(wpjobportal::$_data['jobtype']) ? array_slice((array) wpjobportal::$_data['jobtype'], 0, 3) : array();
+        foreach ($types as $t) {
+            $out['types'][] = array('id' => (int) $t->id, 'title' => wpjobportal::wpjobportal_getVariableValue($t->title));
+        }
+        for ($i = 5; $i >= 0; $i--) {
+            $ts = strtotime(wp_date('Y-m-01') . " -{$i} month");
+            $y = gmdate('Y', $ts);
+            $m = gmdate('m', $ts);
+            $vals = array();
+            foreach ($out['types'] as $t) {
+                $vals[] = isset(wpjobportal::$_data['datachart'][$t['id']][$y][$m]) ? (int) wpjobportal::$_data['datachart'][$t['id']][$y][$m] : 0;
+            }
+            $out['months'][] = array('label' => date_i18n('M', $ts) . '-' . gmdate('y', $ts), 'values' => $vals, 'total' => array_sum($vals));
+        }
+        return $out;
     }
 
 }

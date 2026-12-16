@@ -241,6 +241,7 @@ $wpjobportal_gender = array(
         }
         function saveToFolder(uid, resumeid, jobid) {
             var val = jQuery('#combobox').find('option:selected').val();
+            if (!val) { var w = jQuery('#combobox').parent().parent(); if (!w.find('.wjportal-popup-note').length) { jQuery('<div class=\"wjportal-popup-note is-error\" role=\"alert\"></div>').text(\"". esc_js(__('Choose a folder first.', 'wp-job-portal')) ."\").prependTo(w); } return; }
             var ajaxurl = \"". esc_url_raw(admin_url('admin-ajax.php')) ."\";
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'folderresume', task: 'saveToFolderResume', userid: uid, rid: resumeid, jid: jobid, folid: val, '_wpnonce':'". esc_attr(wp_create_nonce("save-to-folder-resume"))."'}, function (data) {
                 if (data) {
@@ -662,6 +663,10 @@ $wpjobportal_icon = function ($paths) {
                                     <?php if ((string) $wpjobportal_r->apply_message !== '') : ?>
                                         <p class="wjpl-apl-msg">“<?php echo esc_html(wp_html_excerpt((string) $wpjobportal_r->apply_message, 220, '…')); ?>”</p>
                                     <?php endif; ?>
+                                    <?php // 2.9.4 (audit J1): Quick Apply answers kept on the application (applied with an own resume).
+                                    if (!empty($wpjobportal_r->apply_params)) {
+                                        echo wp_kses(WPJOBPORTALincluder::getJSModel('jobapply')->getApplyAnswersHtml($wpjobportal_r->apply_params), WPJOBPORTAL_ALLOWED_TAGS);
+                                    } ?>
                                 </div>
                             </div>
                             <div class="wjpl-apl-side">

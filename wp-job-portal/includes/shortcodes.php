@@ -941,6 +941,10 @@ class WPJOBPORTALshortcodes {
     }
 
     function show_resumes($raw_args, $wpjobportal_content = null) {
+        // Security (2.9.4, map F8): follows "Allow Resume Search" like the resume list. Nothing is shown when it says no.
+        if (!wpjobportal::$_common->resumesAreVisible('visitorview_emp_resumesearch')) {
+            return '';
+        }
 
         ob_start();
 
@@ -1938,6 +1942,10 @@ function wpjobportal_resumes_block(){
 }
 
 function wpjobportal_resumes_block_widgets($attributes, $wpjobportal_content){
+    // Security (2.9.4, map F8): follows "Allow Resume Search" like the resume list. Nothing is shown when it says no.
+    if (!wpjobportal::$_common->resumesAreVisible('visitorview_emp_resumesearch')) {
+        return '';
+    }
     $wpjobportal_defaults = array(
         'wpjobportalpageid' => '0',
         'title' => esc_html(__('Latest Resumes','wp-job-portal')),

@@ -92,7 +92,28 @@ $wpjobportal_show_status = isset($wpjobportal_fields['status']) && isset($wpjobp
                                 ));
                             }
                             foreach ($wpjobportal_formfields as $wpjobportal_formfield) {
+                                // 2.9.4: the cover image is printed inside the Logo field (shared with the front-end form);
+                                // here it gets its own "Cover Image" row, like every other admin field.
+                                $wpjobportal_cover_row = null;
+                                $wpjobportal_ff_key = isset($wpjobportal_formfield['wpjobportal_field']->field) ? $wpjobportal_formfield['wpjobportal_field']->field : '';
+                                $wpjobportal_cover_at = $wpjobportal_ff_key === 'logo' ? strpos($wpjobportal_formfield['wpjobportal_content'], '<div class="wjportal-form-upload wjportal-form-cover-upload">') : false;
+                                if ($wpjobportal_cover_at !== false) {
+                                    $wpjobportal_cover_field = clone $wpjobportal_formfield['wpjobportal_field'];
+                                    $wpjobportal_cover_field->field = 'cover';
+                                    $wpjobportal_cover_field->required = 0;
+                                    $wpjobportal_cover_field->description = '';
+                                    $wpjobportal_cover_field->visibleparams = '';
+                                    $wpjobportal_cover_row = array(
+                                        'wpjobportal_field' => $wpjobportal_cover_field,
+                                        'title' => __('Cover Image', 'wp-job-portal'),
+                                        'wpjobportal_content' => substr($wpjobportal_formfield['wpjobportal_content'], $wpjobportal_cover_at)
+                                    );
+                                    $wpjobportal_formfield['wpjobportal_content'] = substr($wpjobportal_formfield['wpjobportal_content'], 0, $wpjobportal_cover_at);
+                                }
                                 WPJOBPORTAL_Admin_Form_UI::field($wpjobportal_formfield, $wpjobportal_company, $wpjobportal_foldable);
+                                if ($wpjobportal_cover_row) {
+                                    WPJOBPORTAL_Admin_Form_UI::field($wpjobportal_cover_row, $wpjobportal_company, $wpjobportal_foldable);
+                                }
                             }
                             ?>
                         </div>

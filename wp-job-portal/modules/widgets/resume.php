@@ -12,6 +12,16 @@ class WPJOBPORTALCORE_Resume_Listing_Widget extends WP_Widget {
     }
 
     public function widget($args, $instance) {
+        // Security (2.9.4, map F8): follows "Allow Resume Search" like the resume list. Nothing is printed when it says no.
+        if (!wpjobportal::$_common->resumesAreVisible('visitorview_emp_resumesearch')) {
+            return;
+        }
+        // 2.9.4 (12 Dec): a widget that was never saved has no settings - in Elementor, until its form is
+        // changed - and every option read as off, so it showed nothing. It now starts from the defaults
+        // its form shows (keep the two alike).
+        if (empty($instance)) {
+            $instance = array('title' => __('Latest Resumes', 'wp-job-portal'), 'typeofresume' => 1, 'noofresume' => 5, 'displaystyle' => 'list', 'showtitle' => 1, 'applicationtitle' => 1, 'name' => 1, 'category' => 1, 'jobtype' => 1, 'experience' => 1, 'available' => 1, 'gender' => 1, 'nationality' => 1, 'location' => 1, 'posted' => 1, 'resumephoto' => 1, 'photoheight' => 50, 'photowidth' => 50, 'columns' => 1, 'labelstyle' => 2);
+        }
         echo wp_kses_post($args['before_widget']);
 
         $settings = [

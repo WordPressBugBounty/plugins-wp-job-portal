@@ -235,12 +235,15 @@ class WPJOBPORTALJobapplyController {
         $page_id = WPJOBPORTALrequest::getVar('wpjobportalpageid');
         if($wpjobportal_result === false){
             // Refused, and the model has already said why (e.g. Incorrect Captcha code).
+        }elseif($wpjobportal_result === 2){
+            // 2.9.4 review: already applied (the quick apply form's "My Resume" choice); it read "sent".
+            WPJOBPORTALmessages::setLayoutMessage(__('You have already applied on this job.','wp-job-portal'),'error','job');
         }elseif($wpjobportal_result == WPJOBPORTAL_SAVE_ERROR){
-            WPJOBPORTALmessages::setLayoutMessage(__("There was some problem performing action",'wp-job-portal'),'error','job');
+            WPJOBPORTALmessages::setLayoutMessage(__('Your application could not be sent. Please try again.','wp-job-portal'),'error','job'); // 2.9.4 (audit F8)
         }elseif($wpjobportal_result == 3){
             WPJOBPORTALmessages::setLayoutMessage(__("Make Payment To Complete The Job Apply",'wp-job-portal'),'updated','job');
         }else{
-            WPJOBPORTALmessages::setLayoutMessage(__("Successfully applied on job",'wp-job-portal'),'updated','job');
+            WPJOBPORTALmessages::setLayoutMessage(__('Your application has been sent.','wp-job-portal'),'updated','job'); // 2.9.4 (audit F8)
         }
 
         $wpjobportal_url = array('wpjobportalme'=>'job','wpjobportallt'=>'viewjob','wpjobportalid'=>$wpjobportal_jobid,'wpjobportalpageid'=>$page_id);

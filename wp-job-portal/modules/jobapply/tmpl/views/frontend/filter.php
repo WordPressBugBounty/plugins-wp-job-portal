@@ -21,8 +21,23 @@
             break;
         case 'myjobapplfilter':
 
-                $wpjobportal_html.= '<div class="wjportal-filter-wrp">';
+                // 2.9.4 Elegant (owner yes, 7 Dec 2026): the My Resumes sort box - "Sort By", the field list, the order in words.
+                $wpjobportal_aj_eleg = WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+                $wpjobportal_aj_dir = '';
+                if ($wpjobportal_aj_eleg) {
+                    $wpjobportal_aj_on = isset(wpjobportal::$_data['combosort']) ? (string) wpjobportal::$_data['combosort'] : '';
+                    $wpjobportal_aj_asc = (isset(wpjobportal::$_data['sortby']) && wpjobportal::$_data['sortby'] == 1);
+                    if ($wpjobportal_aj_on === '' || $wpjobportal_aj_on === '6') {
+                        $wpjobportal_aj_dir = $wpjobportal_aj_asc ? __('Oldest First', 'wp-job-portal') : __('Newest First', 'wp-job-portal');
+                    } else {
+                        $wpjobportal_aj_dir = $wpjobportal_aj_asc ? __('Ascending', 'wp-job-portal') : __('Descending', 'wp-job-portal');
+                    }
+                }
+                $wpjobportal_html.= '<div class="wjportal-filter-wrp' . ($wpjobportal_aj_eleg ? ' wjportal-aj-sortbox' : '') . '">';
                 $wpjobportal_html.= '   <div class="wjportal-filter">';
+                if ($wpjobportal_aj_eleg) {
+                    $wpjobportal_html.= '<label class="wjportal-resume-sort-label" for="sorting">' . esc_html(__('Sort By', 'wp-job-portal')) . '</label>';
+                }
                 $wpjobportal_html.=         WPJOBPORTALformfield::select('sorting', $wpjobportal_sortbylist, isset(wpjobportal::$_data['combosort']) ? wpjobportal::$_data['combosort'] : null,esc_html(__("Default",'wp-job-portal')),array('aria-label'=>esc_attr__('Sort by', 'wp-job-portal'),'onchange'=>'changeCombo()'));
                 $wpjobportal_html.='    </div>';
                 $wpjobportal_html.= '   <div class="wjportal-filter-image">';
@@ -30,7 +45,7 @@
                 if (isset(wpjobportal::$_data['sortby'])) {
                     $wpjobportal_data_sortby = wpjobportal::$_data['sortby'];
                 }
-                $wpjobportal_html .= '<a class="sort-icon" href="#" data-image1="'. esc_attr($wpjobportal_image1).'" data-image2="'. esc_attr($wpjobportal_image2).'" data-sortby="'.$wpjobportal_data_sortby.'"><img alt="'.esc_attr__('Change sort order', 'wp-job-portal').'" id="sortingimage" src="'.  esc_url($wpjobportal_image).'"></a>';
+                $wpjobportal_html .= '<a class="sort-icon" href="#" data-image1="'. esc_attr($wpjobportal_image1).'" data-image2="'. esc_attr($wpjobportal_image2).'" data-sortby="'.esc_attr($wpjobportal_data_sortby).'"><img alt="'.esc_attr__('Change sort order', 'wp-job-portal').'" id="sortingimage" src="'.  esc_url($wpjobportal_image).'">' . ($wpjobportal_aj_dir !== '' ? '<span class="wjportal-resume-sort-dir">' . esc_html($wpjobportal_aj_dir) . '</span>' : '') . '</a>';
                 $wpjobportal_html .= '</div>';
                 $wpjobportal_html.= ' </div>';
         break;

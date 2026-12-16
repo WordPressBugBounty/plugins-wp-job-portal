@@ -21,7 +21,10 @@ if (!isset($wpjobportal_job->id)) {
 }
 $wpjobportal_list_item_status_extra_class = '';
 if(isset($wpjobportal_control)){
-	if($wpjobportal_control == 'myjobs'){
+	// 2.9.3: the pay page shows the My Jobs status edge too; so does a screen that asks for the owner card
+	// (Recruit Suite Assigned Jobs) in Standard (owner yes, 4 Dec 2026). Elegant cards have no edge.
+	if($wpjobportal_control == 'myjobs' || $wpjobportal_control == 'payjob'
+		|| (!WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && (bool) apply_filters('wpjobportal_job_list_owner_card', false, $wpjobportal_control))){
 	    // handling staus class for main wrap
 	    if($wpjobportal_job->status == -1){
 	        $wpjobportal_list_item_status_extra_class = ' wpjobportal-list-item-status-rejected ';
@@ -62,6 +65,50 @@ if(isset($wpjobportal_control)){
 		?>
 	</div>
 	<?php
+		/*
+		 * 2.9.3 Elegant design (mockup board 4, My Jobs): the applicant count in a box on the right,
+		 * and views and expiry in one quiet line under the job's details.
+		 */
+		/*
+		 * 'wpjobportal_job_list_owner_card' (4 Dec 2026): another screen that lists jobs for the people who run them
+		 * (the recruiter's Assigned Jobs) can ask for the same box. Default: My Jobs only.
+		 */
+		if (isset($wpjobportal_control)
+			&& ($wpjobportal_control == 'myjobs' || (bool) apply_filters('wpjobportal_job_list_owner_card', false, $wpjobportal_control))
+			&& WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled() && !empty($wpjobportal_job->id)) {
+			if (isset($wpjobportal_job->resumeapplied)) {
+				$wpjobportal_applied_n = (int) $wpjobportal_job->resumeapplied;
+			} else {
+				$wpjobportal_applied_n = isset($wpjobportal_job->application_count) ? (int) $wpjobportal_job->application_count : 0;
+			}
+			$wpjobportal_views_n = isset($wpjobportal_job->hits) ? (int) $wpjobportal_job->hits : 0;
+			$wpjobportal_expiry_txt = '';
+			if (!empty($wpjobportal_job->stoppublishing) && strtotime((string) $wpjobportal_job->stoppublishing)) {
+				$wpjobportal_stop_day = date_i18n('Y-m-d', strtotime((string) $wpjobportal_job->stoppublishing));
+				$wpjobportal_days_left = (int) floor((strtotime($wpjobportal_stop_day) - strtotime(date_i18n('Y-m-d'))) / DAY_IN_SECONDS);
+				$wpjobportal_expiry_date = date_i18n(wpjobportal::$_configuration['date_format'], strtotime((string) $wpjobportal_job->stoppublishing));
+				if ($wpjobportal_days_left >= 0) {
+					/* translators: 1: date, 2: number of days */
+					$wpjobportal_expiry_txt = sprintf(_n('Expires %1$s · %2$s day left', 'Expires %1$s · %2$s days left', $wpjobportal_days_left, 'wp-job-portal'), $wpjobportal_expiry_date, number_format_i18n($wpjobportal_days_left));
+				} else {
+					/* translators: %s: date */
+					$wpjobportal_expiry_txt = sprintf(__('Expired %s', 'wp-job-portal'), $wpjobportal_expiry_date);
+				}
+			}
+			?>
+			<a class="wjportal-myjob-applicants<?php echo $wpjobportal_applied_n === 0 ? ' is-zero' : ''; ?>" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobapply', 'wpjobportallt'=>'jobappliedresume', 'jobid'=>$wpjobportal_job->id))); ?>">
+				<strong><?php echo esc_html(number_format_i18n($wpjobportal_applied_n)); ?></strong>
+				<span><?php echo esc_html(_n('Applicant', 'Applicants', $wpjobportal_applied_n, 'wp-job-portal')); ?></span>
+			</a>
+			<div class="wjportal-myjob-insights">
+				<span class="wjportal-myjob-views"><?php
+					/* translators: %s: number of views */
+					echo esc_html(sprintf(_n('%s view', '%s views', $wpjobportal_views_n, 'wp-job-portal'), number_format_i18n($wpjobportal_views_n)));
+				?></span>
+				<?php if ($wpjobportal_expiry_txt !== '') { ?><span class="wjportal-myjob-expiry"><?php echo esc_html($wpjobportal_expiry_txt); ?></span><?php } ?>
+			</div>
+			<?php
+		}
 		/*
 		 * The description and the tag list used to exist only in the Elegant
 		 * Design add-on's copy of this card, which is why that add-on had to

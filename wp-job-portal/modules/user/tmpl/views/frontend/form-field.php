@@ -8,7 +8,10 @@
 if(isset($wpjobportal_user)){
 
 }
-function wpjobportal_printFormField($title, $wpjobportal_field, $wpjobportal_description) {
+// 2.9.3 (3 Dec 2026, owner yes): optional $wpjobportal_ufield = the custom field's ordering row. Its key and type go on the row as
+// data-wpjp-field / data-wpjp-userfield, like templates/form-field.php, so Check Box / Radio / Text Area / Multi Select / File take
+// the whole row on the profile form as they do on the job and company forms.
+function wpjobportal_printFormField($title, $wpjobportal_field, $wpjobportal_description, $wpjobportal_ufield = null) {
     $wpjobportal_uid = wp_unique_id('wpjp-user-field-');
     $wpjobportal_label_id = $wpjobportal_uid . '-label';
     $wpjobportal_help_id = !empty($wpjobportal_description) ? $wpjobportal_uid . '-help' : '';
@@ -24,7 +27,11 @@ function wpjobportal_printFormField($title, $wpjobportal_field, $wpjobportal_des
         ? '<label class="wjportal-form-title wpjp-ds-label" id="' . esc_attr($wpjobportal_label_id) . '" for="' . esc_attr($wpjobportal_control_id) . '">'
         : '<span class="wjportal-form-title wpjp-ds-label" id="' . esc_attr($wpjobportal_label_id) . '">';
     $wpjobportal_label_close = '' !== $wpjobportal_control_id ? '</label>' : '</span>';
-    $wpjobportal_html = '<div class="wjportal-form-row wpjp-ds-field">'
+    $wpjobportal_row_attr = '';
+    if (is_object($wpjobportal_ufield) && !empty($wpjobportal_ufield->field)) {
+        $wpjobportal_row_attr = ' data-wpjp-field="' . esc_attr($wpjobportal_ufield->field) . '" data-wpjp-userfield="' . esc_attr(isset($wpjobportal_ufield->userfieldtype) ? $wpjobportal_ufield->userfieldtype : '') . '"';
+    }
+    $wpjobportal_html = '<div class="wjportal-form-row wpjp-ds-field"' . $wpjobportal_row_attr . '>'
         . $wpjobportal_label_open
         . wp_kses(wpjobportal::wpjobportal_getVariableValue($title), WPJOBPORTAL_ALLOWED_TAGS)
         . $wpjobportal_label_close
@@ -181,8 +188,8 @@ foreach ($wpjobportal_fieldslist AS $wpjobportal_field) {
                     $wpjobportal_fieldvalue .=  '</div>';
                     $wpjobportal_logoformat = wpjobportal::$_config->getConfigurationByConfigName('image_file_type');
                     $wpjobportal_maxsize = wpjobportal::$_config->getConfigurationByConfigName('image_file_size');
-                    $wpjobportal_p_detail = '<div class="wjportal-form-help-txt"> ('.$wpjobportal_logoformat.') </div>';
-                    $wpjobportal_p_detail .= '<div class="wjportal-form-help-txt">  ('.esc_html(__("Max logo size allowed","wp-job-portal")).' '.$wpjobportal_maxsize.' Kb) </div>';
+                    // 2.9.4 (LOW, 9 Dec 2026): one line, same wording as the resume photo ("png,jpeg,gif,jpg · Max photo size allowed 2048 KB")
+                    $wpjobportal_p_detail = '<div class="wjportal-form-help-txt">'.esc_html($wpjobportal_logoformat).' · '.esc_html(__("Max photo size allowed","wp-job-portal")).' '.esc_html($wpjobportal_maxsize).' KB</div>';
                     if (!empty($wpjobportal_description)) {
                         $wpjobportal_p_detail .= '<div class="wjportal-form-help-txt">'.$wpjobportal_description.'</div>';
                     }
@@ -205,8 +212,9 @@ foreach ($wpjobportal_fieldslist AS $wpjobportal_field) {
                 $wpjobportal_req = 'required';
                 $title .= '<font class="required-notifier">*</font>';
             }
+            $wpjobportal_ufield_row = $wpjobportal_field;
             $wpjobportal_field = wpjobportal::$_wpjpcustomfield->formCustomFields($wpjobportal_field);
-            echo wp_kses(wpjobportal_printFormField($title, $wpjobportal_field, $wpjobportal_description), WPJOBPORTAL_ALLOWED_TAGS);
+            echo wp_kses(wpjobportal_printFormField($title, $wpjobportal_field, $wpjobportal_description, $wpjobportal_ufield_row), WPJOBPORTAL_ALLOWED_TAGS);
         }
         break;
     }

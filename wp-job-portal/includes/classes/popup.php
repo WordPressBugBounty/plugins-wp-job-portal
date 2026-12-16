@@ -612,7 +612,7 @@ class WPJOBPORTALpopup {
                 $return['value'] = $wpjobportal_creditsrequired;
                 break;
             case 'job_apply':
-                $return['popuptitle'] = esc_html(__('Apply On This Job', 'wp-job-portal'));
+                $return['popuptitle'] = esc_html(__('Apply on This Job', 'wp-job-portal'));
                 $wpjobportal_id = WPJOBPORTALRequest::getVar('id');
                 $wpjobportal_jobtile = WPJOBPORTALincluder::getJSModel('job')->getJobTitleById($wpjobportal_id);
                 $return['title-text'] = esc_html(__('Job Title', 'wp-job-portal'));

@@ -1,13 +1,64 @@
 <?php
 if (!defined('ABSPATH'))
     die('Restricted Access');
+/*
+ * 2.9.3 Job Seeker Dashboard, board 6a (owner yes, 4 Dec 2026): the new dashboard home, Standard and Elegant, in the
+ * Employer Dashboard family. Job seekers only; the bundled theme, visitors and admins keep the old dashboard below.
+ */
+$wpjobportal_dash_new = wpjobportal::$wpjobportal_theme_chk != 1
+    && (WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()
+        // 2.9.4 (owner, 10 Dec 2026): a site admin without a portal role gets the new dashboard too, not the old one.
+        || (wpjobportal::$_common->wpjp_isadmin() && !WPJOBPORTALincluder::getObjectClass('user')->isemployer()))
+    && wpjobportal::$_error_flag == null;
+$wpjobportal_dash_eleg = $wpjobportal_dash_new && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+/*
+ * 2.9.4 Visitor dashboard (owner, 7 Dec 2026), Elegant and Standard (each in its own design): the same frame, menu and
+ * header as the signed-in dashboard; Login / Register in the header instead of the blue band; Get Started + Newest Jobs
+ * + New Jobs By Month + Browse Jobs.
+ */
+$wpjobportal_dash_visitor = !$wpjobportal_dash_new && wpjobportal::$wpjobportal_theme_chk != 1 && wpjobportal::$_error_flag == null
+    && WPJOBPORTALincluder::getObjectClass('user')->isguest();
+$wpjobportal_dash_visitor_eleg = $wpjobportal_dash_visitor && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+$wpjobportal_dash_other = !$wpjobportal_dash_new && !$wpjobportal_dash_visitor && wpjobportal::$wpjobportal_theme_chk != 1 && wpjobportal::$_error_flag == null
+    && WPJOBPORTALincluder::getObjectClass('user')->isemployer() && WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
+// 2.9.4 (owner B, 9 Dec 2026): Standard - the employer gets Standard's "not allowed" box (page-for text + Employer Dashboard
+// button) instead of the job seeker menu and charts, as on the other job seeker pages.
+$wpjobportal_dash_other_std = !$wpjobportal_dash_new && !$wpjobportal_dash_visitor && !$wpjobportal_dash_other && wpjobportal::$wpjobportal_theme_chk != 1
+    && wpjobportal::$_error_flag == null && WPJOBPORTALincluder::getObjectClass('user')->isemployer()
+    && !WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled();
 ?>
-<div class="wjportal-main-up-wrapper">
+<div class="wjportal-main-up-wrapper<?php echo $wpjobportal_dash_new ? ($wpjobportal_dash_eleg ? ' wjportal-listpage wjportal-cpframe-eleg wjportal-dash-page-eleg wjportal-dash-page-seeker' : ' wjportal-cpframe-std wjportal-dash-page-std wjportal-dash-page-seeker') : ($wpjobportal_dash_visitor ? ($wpjobportal_dash_visitor_eleg ? ' wjportal-listpage wjportal-cpframe-eleg wjportal-dash-page-eleg wjportal-dash-page-seeker wjportal-dash-page-visitor' : ' wjportal-cpframe-std wjportal-dash-page-std wjportal-dash-page-seeker wjportal-dash-page-visitor') : ''); ?><?php echo $wpjobportal_dash_other ? ' wjportal-listpage wjportal-cpframe-eleg wjportal-dash-page-eleg wjportal-dash-page-other' : ''; ?>">
     <?php
     //$wpjobportal_protocol = is_ssl() ? "https://" : "http://";
     if ( !WPJOBPORTALincluder::getTemplate('templates/header',array('wpjobportal_module' => 'jobseeker')) ) {
         return;
     }
+    ?>
+    <?php
+    /* 2.9.4 (owner B, 9 Dec 2026): Elegant - a signed-in user of the other role sees a short notice in the new design and a
+       button to their own dashboard (the old dashboard showed menus they cannot use). */
+    if ($wpjobportal_dash_other_std) {
+        echo wp_kses(WPJOBPORTALLayout::setMessageFor(3, null, null, 1), WPJOBPORTAL_ALLOWED_TAGS);
+        echo '</div>';
+        return;
+    }
+    if ($wpjobportal_dash_other) {
+        ?>
+        <div class="wjportal-main-wrapper wjportal-clearfix">
+            <div class="wjportal-page-header"><h1 class="wjportal-page-heading"><?php echo esc_html__('Job Seeker Dashboard', 'wp-job-portal'); ?></h1></div>
+            <div class="wjportal-dash-other">
+                <span class="wjportal-dash-other-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 14 0v1"></path></svg></span>
+                <h2 class="wjportal-dash-other-title"><?php echo esc_html__('This Dashboard Is For Job Seekers', 'wp-job-portal'); ?></h2>
+                <p class="wjportal-dash-other-text"><?php echo esc_html__('You are signed in as an employer. Your jobs, applicants and company tools are on the Employer Dashboard.', 'wp-job-portal'); ?></p>
+                <a class="wjportal-dash-other-btn" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'employer', 'wpjobportallt'=>'controlpanel'))); ?>"><?php echo esc_html__('Go To Employer Dashboard', 'wp-job-portal'); ?></a>
+            </div>
+        </div>
+        </div>
+        <?php
+        return;
+    }
+    ?>
+    <?php
     $wpjobportal_application_title = isset(wpjobportal::$_data['application_title'][0]) ? wpjobportal::$_data['application_title'][0] :null;
     $wpjobportal_jobs = isset(wpjobportal::$_data['appliedjobs']) ? wpjobportal::$_data['appliedjobs']:null;
     $wpjobportal_newestjobs = isset(wpjobportal::$_data['latestjobs']) ? wpjobportal::$_data['latestjobs'] :null;
@@ -37,7 +88,45 @@ if (!defined('ABSPATH'))
         ?>
         <div class="wjportal-main-wrapper wjportal-clearfix">
             <div class="wjportal-page-header">
-                <?php WPJOBPORTALincluder::getTemplate('templates/pagetitle', array('wpjobportal_module' => 'employer','wpjobportal_layout' => 'employer_cp' )); ?>
+                <?php
+                if ($wpjobportal_dash_new) {
+                    // Board 6a: heading + "Welcome back, name" on the left, the old band's three links on the right.
+                    $wpjobportal_dash_profile_on = wpjobportal::$_config->getConfigurationByConfigName('job_seeker_profile_section') == 1 && empty(wpjobportal::$_data['shortcode_option_hide_profile_section']);
+                    $wpjobportal_dash_welcome = '';
+                    if ($wpjobportal_dash_profile_on && $wpjobportal_profile) {
+                        $wpjobportal_dash_name = trim(wpjobportal::wpjobportal_getVariableValue(isset($wpjobportal_profile->first_name) ? $wpjobportal_profile->first_name : '') . ' ' . wpjobportal::wpjobportal_getVariableValue(isset($wpjobportal_profile->last_name) ? $wpjobportal_profile->last_name : ''));
+                        if ($wpjobportal_dash_name !== '') {
+                            /* translators: %s: the job seeker's name */
+                            $wpjobportal_dash_welcome = sprintf(__('Welcome back, %s', 'wp-job-portal'), $wpjobportal_dash_name);
+                        }
+                    }
+                    echo '<div class="wjportal-page-header-cnt">';
+                    WPJOBPORTALincluder::getTemplate('templates/pagetitle', array('wpjobportal_module' => 'employer', 'wpjobportal_layout' => 'employer_cp', 'wpjobportal_pt_sub' => $wpjobportal_dash_welcome));
+                    echo '</div>';
+                    if ($wpjobportal_dash_profile_on) {
+                        $wpjobportal_dash_btns = array(
+                            array('M12 5v14M5 12h14', __('Add Resume', 'wp-job-portal'), wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => in_array('multiresume', wpjobportal::$_active_addons) ? 'multiresume' : 'resume', 'wpjobportallt' => 'addresume')), ' is-primary'),
+                            array('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', __('Search Job', 'wp-job-portal'), wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'jobsearch', 'wpjobportallt' => 'jobsearch')), ''),
+                            array('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', __('Edit Profile', 'wp-job-portal'), wpjobportal::wpjobportal_makeUrl(array('wpjobportalme' => 'user', 'wpjobportallt' => 'formprofile')), ''),
+                        );
+                        echo '<div class="wjportal-header-actions wjportal-dash-actions">';
+                        foreach ($wpjobportal_dash_btns as $wpjobportal_dash_b) {
+                            echo '<a class="wjportal-dash-btn' . esc_attr($wpjobportal_dash_b[3]) . '" href="' . esc_url($wpjobportal_dash_b[2]) . '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' . esc_attr($wpjobportal_dash_b[0]) . '"/></svg>' . esc_html($wpjobportal_dash_b[1]) . '</a>';
+                        }
+                        echo '</div>';
+                    }
+                } elseif ($wpjobportal_dash_visitor) {
+                    // 2.9.4 visitor: the band's words under the heading, its Login / Register as the header buttons.
+                    $wpjobportal_vis_cpurl = wpjobportalphplib::wpJP_safe_encoding(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'jobseeker','wpjobportallt'=>'controlpanel','wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())));
+                    $wpjobportal_vis_login = WPJOBPORTALincluder::getJSModel('configuration')->getLoginRegisterRedirectLink(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'wpjobportal','wpjobportallt'=>'login','wpjobportalredirecturl'=>$wpjobportal_vis_cpurl,'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())), 'login');
+                    $wpjobportal_vis_register = WPJOBPORTALincluder::getJSModel('configuration')->getLoginRegisterRedirectLink(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'user','wpjobportallt'=>'regjobseeker')), 'register');
+                    echo '<div class="wjportal-page-header-cnt">';
+                    WPJOBPORTALincluder::getTemplate('templates/pagetitle', array('wpjobportal_module' => 'employer', 'wpjobportal_layout' => 'employer_cp', 'wpjobportal_pt_sub' => __('Welcome, Visitor', 'wp-job-portal') . '! ' . __('Please log in or register to continue.', 'wp-job-portal')));
+                    echo '</div>';
+                    WPJOBPORTALincluder::getTemplate('templates/visitor-actions', array('wpjobportal_vis_login' => $wpjobportal_vis_login, 'wpjobportal_vis_register' => $wpjobportal_vis_register));
+                } else {
+                    WPJOBPORTALincluder::getTemplate('templates/pagetitle', array('wpjobportal_module' => 'employer','wpjobportal_layout' => 'employer_cp' ));
+                } ?>
             </div>
             <div id="wjportal-job-cp-wrp">
                 <?php
@@ -46,7 +135,7 @@ if (!defined('ABSPATH'))
                 if(WPJOBPORTALincluder::getObjectClass('user')->isjobseeker()){
                     $wpjobportal_print_jobseeker_stat_boxes = wpjobportal_jobseekercheckLinks('jobseekerstatboxes');
                 }
-                if(WPJOBPORTALincluder::getObjectClass('user')->isjobseeker() && ($wpjobportal_job_seeker_profile_section == 1 || $wpjobportal_print_jobseeker_stat_boxes)){ ?>
+                if(!$wpjobportal_dash_new && WPJOBPORTALincluder::getObjectClass('user')->isjobseeker() && ($wpjobportal_job_seeker_profile_section == 1 || $wpjobportal_print_jobseeker_stat_boxes)){ ?>
                     <div class="wjportal-cp-top">
                         <?php
                             // hide shortcode option to hide profile section
@@ -181,7 +270,7 @@ if (!defined('ABSPATH'))
                     <?php
                 }
 
-                if(WPJOBPORTALincluder::getObjectClass('user')->isguest()){ ?>
+                if(!$wpjobportal_dash_visitor && WPJOBPORTALincluder::getObjectClass('user')->isguest()){ ?>
                     <div class="wjportal-cp-guest-banner-wrap" >
                         <div class="wjportal-cp-guest-banner-left" >
                             <div class="wjportal-cp-guest-banner-left-icon-wrap">
@@ -224,7 +313,8 @@ if (!defined('ABSPATH'))
                 }
                 ?>
 	        <div class="wjportal-cp-content-mainwrp">
-                <div class="wjportal-cp-left">
+                <?php WPJOBPORTALincluder::getTemplate('templates/cp-menu-toggle', array()); // 2.9.4: phone / tablet Menu button ?>
+                <div class="wjportal-cp-left" id="wjportal-cp-menu">
                     <div class="wjportal-cp-short-links-wrp">
                         <div class="wjportal-cp-sec-title">
                             <?php echo esc_html(__('Short Links', 'wp-job-portal')); ?>
@@ -246,7 +336,25 @@ if (!defined('ABSPATH'))
                 </div>
                 <div class="wjportal-cp-right">
                     <?php
-                    
+                    if ($wpjobportal_dash_visitor) {
+                        WPJOBPORTALincluder::getTemplate('jobseeker/views/dashboard', array(
+                            'wpjobportal_dash_design' => $wpjobportal_dash_visitor_eleg ? 'eleg' : 'std',
+                            'wpjobportal_dash_visitor' => 1,
+                            'wpjobportal_dash_register_url' => $wpjobportal_vis_register,
+                            'wpjobportal_dash_graph' => empty(wpjobportal::$_data['shortcode_option_hide_graph']) && wpjobportal_jobseekercheckLinks('jsactivejobs_graph'),
+                            'wpjobportal_dash_newest' => empty(wpjobportal::$_data['shortcode_option_hide_newest_jobs']) && wpjobportal_jobseekercheckLinks('jobseekernewestjobs'),
+                        ));
+                    } elseif ($wpjobportal_dash_new) {
+                        WPJOBPORTALincluder::getTemplate('jobseeker/views/dashboard', array(
+                            'wpjobportal_dash_design' => $wpjobportal_dash_eleg ? 'eleg' : 'std',
+                            'wpjobportal_dash_stats' => empty(wpjobportal::$_data['shortcode_option_hide_stat_boxes']) && wpjobportal_jobseekercheckLinks('jobseekerstatboxes'),
+                            'wpjobportal_dash_graph' => empty(wpjobportal::$_data['shortcode_option_hide_graph']) && wpjobportal_jobseekercheckLinks('jsactivejobs_graph'),
+                            'wpjobportal_dash_recent' => empty(wpjobportal::$_data['shortcode_option_hide_job_applies']) && wpjobportal_jobseekercheckLinks('jobseekerjobapply'),
+                            'wpjobportal_dash_newest' => empty(wpjobportal::$_data['shortcode_option_hide_newest_jobs']) && wpjobportal_jobseekercheckLinks('jobseekernewestjobs'),
+                            // The old Resume Status switch (Dashboard settings) now drives Profile Status.
+                            'wpjobportal_dash_status' => wpjobportal::$_config->getConfigValue('jobseeker_show_resume_status_section') == 1,
+                        ));
+                    } else {
 
                     // handle shortcode option to hide this section
                     //if(empty(wpjobportal::$_data['shortcode_option_hide_job_applies'])){
@@ -378,6 +486,7 @@ if (!defined('ABSPATH'))
                             } ?>
                         <?php
                     }
+                    } // end old dashboard blocks
 
                     // suggested jobs
                     $wpjobportal_show_suggested_jobs_dashboard = wpjobportal::$_config->getConfigValue('show_suggested_jobs_dashboard');
@@ -426,12 +535,17 @@ if (!defined('ABSPATH'))
                         }
                     }
 
+                    // New dashboard: tell add-ons which layout they print into (Recruit Suite moves its numbers to Today).
+                    if ($wpjobportal_dash_new || $wpjobportal_dash_visitor) {
+                        wpjobportal::$_data['dash_layout'] = ($wpjobportal_dash_eleg || $wpjobportal_dash_visitor_eleg) ? 'eleg' : 'std';
+                    }
                     /** Native dashboard surface for candidate-facing premium extensions. */
                     do_action(
                         'wpjobportal_jobseeker_dashboard_extension_content',
                         WPJOBPORTALincluder::getObjectClass('user')->uid(),
                         wpjobportal::$_data
                     );
+                    unset(wpjobportal::$_data['dash_layout']);
 
 
                         ?>

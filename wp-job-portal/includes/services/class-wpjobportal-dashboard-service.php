@@ -690,7 +690,7 @@ class WPJOBPORTAL_Dashboard_Service {
         foreach ($funnel['steps'] as $step) {
             $rows[] = (array($step['label'], $step['count']));
         }
-        $rows[] = (array(__('Not selected', 'wp-job-portal'), $funnel['not_selected']));
+        $rows[] = (array(__('Not Selected', 'wp-job-portal'), $funnel['not_selected']));
         // Built in memory and sent once: no file handle on php://output.
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download, not HTML; every field is quoted by csv_line().
         echo "\xEF\xBB\xBF" . implode('', array_map(array(__CLASS__, 'csv_line'), $rows));

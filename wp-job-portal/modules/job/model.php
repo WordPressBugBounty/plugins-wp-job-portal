@@ -189,7 +189,7 @@ class WPJOBPORTALjobModel {
             $wpjobportal_inquery = " WHERE job.status = 1  AND job.stoppublishing >= CURDATE() ORDER BY job.hits DESC LIMIT " . absint($wpjobportal_noofjobs);
         } elseif ($typeofjobs == 3) { // hot jobs
             $col = ' COUNT(ja.jobid) as totalapply , ';
-            $wpjobportal_inquery = " JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS ja ON ja.jobid = job.id WHERE job.status = 1 AND job.stoppublishing >= CURDATE() GROUP BY ja.jobid ORDER BY totalapply DESC LIMIT " . absint($wpjobportal_noofjobs);
+            $wpjobportal_inquery = " JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS ja ON ja.jobid = job.id AND ja.status = 1 WHERE job.status = 1 AND job.stoppublishing >= CURDATE() GROUP BY ja.jobid ORDER BY totalapply DESC LIMIT " . absint($wpjobportal_noofjobs);
         }  elseif ($typeofjobs == 5) { // featured jobs
             $wpjobportal_inquery = " WHERE job.status = 1 AND DATE(job.endfeatureddate) >= CURDATE() AND job.isfeaturedjob = 1 AND job.stoppublishing >= CURDATE() ORDER BY job.created DESC LIMIT " . absint($wpjobportal_noofjobs);
         } else {
@@ -366,7 +366,7 @@ class WPJOBPORTALjobModel {
         if (is_numeric($wpjobportal_job_id) == false) return false;
         global $job_portal_theme_options;
         $query = "SELECT job.*,company.url AS companyurl,company.logofilename,company.city AS compcity,company.isfeaturedcompany,cat.cat_title , company.name as companyname, jobtype.title AS jobtypetitle, company.id As companyid, company.alias AS companyalias,company.description AS company_desc
-            ,(SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id) AS totalapply
+            ,(SELECT COUNT(id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` WHERE jobid = job.id AND status = 1) AS totalapply
                 , jobstatus.title AS jobstatustitle";
                  if(in_array('departments', wpjobportal::$_active_addons)){
                     $query .= ", department.name AS departmentname";
@@ -577,7 +577,7 @@ class WPJOBPORTALjobModel {
                         $wpjobportal_content .= '
                         <div class="wpj-jp-visitor-msg-btn-wrp">
                             <input type="hidden" id="wpjobportal_packageid" name="wpjobportal_packageid">
-                            <input type="submit" rel="button" id="jsre_featured_button" class="wpj-jp-visitor-msg-btn" onclick="getApplyNowByJobid('. esc_attr($wpjobportal_jobapplyid) .','.wpjobportal::wpjobportal_getPageid().','.$wpjobportal_package->id.')" value="'.esc_attr(__('Apply On This Job','wp-job-portal')).'"  data-dismiss="modal" disabled/>
+                            <input type="submit" rel="button" id="jsre_featured_button" class="wpj-jp-visitor-msg-btn" onclick="getApplyNowByJobid('. esc_attr($wpjobportal_jobapplyid) .','.wpjobportal::wpjobportal_getPageid().','.$wpjobportal_package->id.')" value="'.esc_attr(__('Apply on This Job','wp-job-portal')).'"  data-dismiss="modal" disabled/>
                         </div>';
                     }
                     $wpjobportal_content .= '
@@ -643,7 +643,7 @@ class WPJOBPORTALjobModel {
                     </div>
                     <div class="wjportal-visitor-msg-btn-wrp">
                         <input type="hidden" id="wpjobportal_packageid" name="wpjobportal_packageid">
-                        <input type="submit" selected_pack="0" rel="button" id="jsre_featured_button" class="wjportal-visitor-msg-btn disabled" onclick="hidePackagePopupForJobApply()" value="'.esc_html(__('Apply On This Job','wp-job-portal')).'"  data-dismiss="modal" disabled/>
+                        <input type="submit" selected_pack="0" rel="button" id="jsre_featured_button" class="wjportal-visitor-msg-btn disabled" onclick="hidePackagePopupForJobApply()" value="'.esc_html(__('Apply on This Job','wp-job-portal')).'"  data-dismiss="modal" disabled/>
                     </div>
                 </div>
             </div>';
@@ -1366,6 +1366,76 @@ class WPJOBPORTALjobModel {
     }
 
     /**
+     * 2.9.3 Short job form (board 10e, owner 30 Nov): the admin can give employers a short form.
+     * Admin pages always use the full form.
+     */
+    /**
+     * 2.9.4 (owner, 7 Dec 2026) Elegant job list, Grid or List: a signed-in user's own choice (kept on the account, so it
+     * follows them to any device), else the choice this browser made (cookie), else the default in Settings > Jobs.
+     * Read on the server, so the page is drawn in that view at once instead of switching after it has loaded.
+     */
+    function getJobListView() {
+        $wpjobportal_views = array('grid', 'list');
+        $wpjobportal_uid = get_current_user_id();
+        if ($wpjobportal_uid > 0) {
+            $wpjobportal_v = get_user_meta($wpjobportal_uid, 'wpjobportal_job_list_view', true);
+            if (in_array($wpjobportal_v, $wpjobportal_views, true)) {
+                return $wpjobportal_v;
+            }
+        }
+        if (isset($_COOKIE['wpjp_job_view'])) {
+            $wpjobportal_v = sanitize_key(wp_unslash($_COOKIE['wpjp_job_view']));
+            if (in_array($wpjobportal_v, $wpjobportal_views, true)) {
+                return $wpjobportal_v;
+            }
+        }
+        return wpjobportal::$_config->getConfigValue('job_list_default_view') === 'grid' ? 'grid' : 'list';
+    }
+
+    /** 2.9.4: saves the Grid / List choice of a signed-in user (admin-ajax, wpjobportal_job_list_view). */
+    function saveJobListViewAjax() {
+        check_ajax_referer('wpjobportal_job_list_view', 'nonce');
+        $wpjobportal_v = isset($_POST['view']) ? sanitize_key(wp_unslash($_POST['view'])) : '';
+        if (!is_user_logged_in() || !in_array($wpjobportal_v, array('grid', 'list'), true)) {
+            wp_send_json_error(null, 400);
+        }
+        update_user_meta(get_current_user_id(), 'wpjobportal_job_list_view', $wpjobportal_v);
+        wp_send_json_success();
+    }
+
+    function isShortJobForm() {
+        // Visitors (Visitor Add Job) always get the full form.
+        return !wpjobportal::$_common->wpjp_isadmin() && !WPJOBPORTALincluder::getObjectClass('user')->isguest() && wpjobportal::$_config->getConfigValue('employer_job_form') === 'short';
+    }
+
+    /** The fields the short form always shows (any field the admin makes required shows too). */
+    function getShortJobFormFields() {
+        return array('jobtitle', 'jobcategory', 'jobtype', 'company', 'city', 'jobsalaryrange', 'description', 'stoppublishing');
+    }
+
+    /** Is this Field Ordering field on the short form? */
+    function isOnShortJobForm($wpjobportal_field) {
+        if (!is_object($wpjobportal_field) || empty($wpjobportal_field->field)) {
+            return true;
+        }
+        return in_array($wpjobportal_field->field, $this->getShortJobFormFields(), true) || (int) $wpjobportal_field->required === 1 || $wpjobportal_field->field === 'termsandconditions';
+    }
+
+    /** Published job fields the employer does not see because of the short form (empty for the full form). */
+    function getShortJobFormHiddenFields() {
+        if (!$this->isShortJobForm()) {
+            return array();
+        }
+        $wpjobportal_hidden = array();
+        foreach ((array) wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(2) as $wpjobportal_field) {
+            if (!$this->isOnShortJobForm($wpjobportal_field)) {
+                $wpjobportal_hidden[] = $wpjobportal_field->field;
+            }
+        }
+        return $wpjobportal_hidden;
+    }
+
+    /**
      * Only what the job form may set, before the posted array reaches bind().
      *
      * The save used to take the whole POST, and bind() copies every key that is
@@ -1511,6 +1581,43 @@ class WPJOBPORTALjobModel {
             && !(isset($wpjobportal_data['workplace_type']) && (int) $wpjobportal_data['workplace_type'] === 3)) {
             WPJOBPORTALMessages::setLayoutMessage(__('Add a city, or set Workplace Type to Remote. Google for Jobs lists a job only when it has a location or is marked remote.', 'wp-job-portal'), 'error', $this->getMessagekey());
             return WPJOBPORTAL_SAVE_ERROR;
+        }
+
+        /*
+         * 2.9.4 (audit F1): Title, Description and Salary set to required in Fields were not checked here, so an empty
+         * Description (a rich editor the browser check cannot see) went live. Salary counts only when its field is
+         * required: Fixed needs the amount, Range at least one figure. The controller keeps what was typed.
+         */
+        if (is_array($wpjobportal_formfields)) {
+            $wpjobportal_missing = array();
+            $wpjobportal_is_required = function ($wpjobportal_key) use ($wpjobportal_formfields) {
+                return isset($wpjobportal_formfields[$wpjobportal_key]) && (int) $wpjobportal_formfields[$wpjobportal_key]->required === 1;
+            };
+            $wpjobportal_plain = function ($wpjobportal_value) {
+                return is_scalar($wpjobportal_value) ? trim(str_replace(array('&nbsp;', "\xC2\xA0"), ' ', wp_strip_all_tags((string) $wpjobportal_value))) : '';
+            };
+            if ($wpjobportal_is_required('jobtitle') && $wpjobportal_plain(isset($wpjobportal_data['title']) ? $wpjobportal_data['title'] : '') === '') {
+                $wpjobportal_missing[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_formfields['jobtitle']->fieldtitle);
+            }
+            if ($wpjobportal_is_required('description') && $wpjobportal_plain(WPJOBPORTALrequest::getVar('description', 'post', '', '', 1)) === '') {
+                $wpjobportal_missing[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_formfields['description']->fieldtitle);
+            }
+            if ($wpjobportal_is_required('jobsalaryrange')) {
+                $wpjobportal_stype = isset($wpjobportal_data['salarytype']) ? (int) $wpjobportal_data['salarytype'] : 0;
+                $wpjobportal_has = function ($wpjobportal_key) use ($wpjobportal_data) {
+                    return isset($wpjobportal_data[$wpjobportal_key]) && is_numeric($wpjobportal_data[$wpjobportal_key]) && (float) $wpjobportal_data[$wpjobportal_key] > 0;
+                };
+                if ($wpjobportal_stype < 1
+                    || ($wpjobportal_stype == WPJOBPORTAL_SALARY_FIXED && !$wpjobportal_has('salaryfixed'))
+                    || ($wpjobportal_stype == WPJOBPORTAL_SALARY_RANGE && !$wpjobportal_has('salarymin') && !$wpjobportal_has('salarymax'))) {
+                    $wpjobportal_missing[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_formfields['jobsalaryrange']->fieldtitle);
+                }
+            }
+            if (!empty($wpjobportal_missing)) {
+                // translators: %s: the names of the empty required fields, comma separated.
+                WPJOBPORTALMessages::setLayoutMessage(sprintf(__('Please fill in: %s', 'wp-job-portal'), implode(', ', $wpjobportal_missing)), 'error', $this->getMessagekey());
+                return WPJOBPORTAL_SAVE_ERROR;
+            }
         }
 
         if($wpjobportal_data['uid'] == false){
@@ -1673,7 +1780,28 @@ class WPJOBPORTALjobModel {
             }
         }
 
-        $wpjobportal_data['jobapplylink'] = isset($wpjobportal_data['jobapplylink']) ? 1 : 0;
+        // 2.9.3 short form: a field the employer did not see keeps its saved value (only on edit).
+        $wpjobportal_sf_hidden = $this->getShortJobFormHiddenFields();
+        $wpjobportal_sf_keep = function ($wpjobportal_key) use ($wpjobportal_sf_hidden, $wpjobportal_isnew) {
+            return !$wpjobportal_isnew && in_array($wpjobportal_key, $wpjobportal_sf_hidden, true);
+        };
+        if ($wpjobportal_sf_keep('joblink')) {
+            unset($wpjobportal_data['jobapplylink']);
+        } else {
+            $wpjobportal_data['jobapplylink'] = isset($wpjobportal_data['jobapplylink']) ? 1 : 0;
+        }
+        if ($wpjobportal_isnew && !empty($wpjobportal_sf_hidden)) {
+            // New job from the short form: the hidden fields start as the full form would preset them.
+            if (in_array('jobstatus', $wpjobportal_sf_hidden, true) && !isset($wpjobportal_data['jobstatus'])) {
+                $wpjobportal_data['jobstatus'] = WPJOBPORTALincluder::getJSModel('jobstatus')->getDefaultJobStatusId();
+            }
+            if (in_array('careerlevel', $wpjobportal_sf_hidden, true) && !isset($wpjobportal_data['careerlevel'])) {
+                $wpjobportal_data['careerlevel'] = WPJOBPORTALincluder::getJSModel('careerlevel')->getDefaultCareerlevelId();
+            }
+            if (in_array('emailsetting', $wpjobportal_sf_hidden, true) && !isset($wpjobportal_data['sendemail'])) {
+                $wpjobportal_data['sendemail'] = 1; // the form preselects this choice
+            }
+        }
         $wpjobportal_jobalias = wpjobportal::$_common->stringToAlias(!empty($wpjobportal_data['alias']) ? $wpjobportal_data['alias'] : $wpjobportal_data['title'], 'job');
         $wpjobportal_data['alias'] = $wpjobportal_jobalias;
         if( isset($wpjobportal_data['salarytype']) && $wpjobportal_data['salarytype'] == WPJOBPORTAL_SALARY_FIXED){ // min field issue
@@ -1733,7 +1861,7 @@ class WPJOBPORTALjobModel {
         // $params = wp_json_encode($params);
         // $wpjobportal_data['params'] = $params;
         //custom field code end
-        if(!isset($wpjobportal_data['jobapplylink'])){
+        if(!isset($wpjobportal_data['jobapplylink']) && !$wpjobportal_sf_keep('joblink')){
             $wpjobportal_data['jobapplylink'] = 0;
         }
         if(empty($wpjobportal_data['uid'])){
@@ -1751,11 +1879,22 @@ class WPJOBPORTALjobModel {
         // clean it first
         $wpjobportal_description = str_ireplace(['<script', '< script'], '-', $wpjobportal_description);
         $wpjobportal_data['description'] = wpautop(wptexturize(wp_kses_post($wpjobportal_description)));
+        // 2.9.3: Qualifications and Preferred Skills come from editors too (employer form): keep their formatting
+        // the same safe way as Description. Only when the form sent them, so a form without them leaves them alone.
+        foreach (array('qualifications', 'prefferdskills') as $wpjobportal_html_field) {
+            if (isset($_POST[$wpjobportal_html_field])) { // phpcs:ignore WordPress.Security.NonceVerification -- nonce checked by the controller before storeJob
+                $wpjobportal_html_value = WPJOBPORTALrequest::getVar($wpjobportal_html_field, 'post', '', '', 1);
+                $wpjobportal_html_value = str_ireplace(['<script', '< script'], '-', (string) $wpjobportal_html_value);
+                $wpjobportal_data[$wpjobportal_html_field] = wpautop(wptexturize(wp_kses_post($wpjobportal_html_value)));
+            }
+        }
         // remove slashes with quotes.
 
 
         // special case for is_urgent checkbox unchecked
-        if(empty($wpjobportal_data['is_urgent'])){ // unchecked value does not propogate properly
+        if ($wpjobportal_sf_keep('is_urgent')) {
+            unset($wpjobportal_data['is_urgent']); // short form: not on the form, keep the saved value
+        } elseif(empty($wpjobportal_data['is_urgent'])){ // unchecked value does not propogate properly
             $wpjobportal_data['is_urgent'] = 0;
         }
 
@@ -2091,10 +2230,35 @@ class WPJOBPORTALjobModel {
         # Sorting
         $this->sorting();
         $this->checkCall();
+        # 2.9.3 (mockup board 4): status tabs. All / Published / Waiting For Approval / Closed / Expired,
+        # with a count for each and the employer's applicant total. The tab comes from ?jobtab=.
+        $wpjobportal_closed_ids = array_map('intval', (array) WPJOBPORTALincluder::getJSModel('jobstatus')->getClosedStatusIds());
+        $wpjobportal_closed_in = !empty($wpjobportal_closed_ids) ? implode(',', $wpjobportal_closed_ids) : '0';
+        $wpjobportal_tab_sql = array(
+            'published' => " AND job.status = 1 AND job.stoppublishing >= CURDATE() AND COALESCE(job.jobstatus, 0) NOT IN (" . $wpjobportal_closed_in . ")",
+            'pending'   => " AND job.status = 0",
+            'closed'    => " AND COALESCE(job.jobstatus, 0) IN (" . $wpjobportal_closed_in . ")",
+            'expired'   => " AND job.status = 1 AND job.stoppublishing < CURDATE()",
+        );
+        $wpjobportal_tab = sanitize_key((string) WPJOBPORTALrequest::getVar('jobtab', 'get', ''));
+        $wpjobportal_tab_where = isset($wpjobportal_tab_sql[$wpjobportal_tab]) ? $wpjobportal_tab_sql[$wpjobportal_tab] : '';
+        wpjobportal::$_data['myjobs_tab'] = isset($wpjobportal_tab_sql[$wpjobportal_tab]) ? $wpjobportal_tab : 'all';
+        $wpjobportal_count_sql = array();
+        foreach ($wpjobportal_tab_sql as $wpjobportal_tab_key => $wpjobportal_tab_cond) {
+            $wpjobportal_count_sql[] = "SUM(CASE WHEN 1=1" . $wpjobportal_tab_cond . " THEN 1 ELSE 0 END) AS `" . $wpjobportal_tab_key . "`";
+        }
+        $query = "SELECT COUNT(job.id) AS `all`, " . implode(', ', $wpjobportal_count_sql) . ",
+                (SELECT COUNT(ja.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS ja
+                    JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS j2 ON j2.id = ja.jobid
+                    WHERE j2.uid = " . (int) $wpjobportal_uid . " AND ja.status = 1) AS applicants
+                FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
+                ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON job.companyid = company.id
+                WHERE job.uid =" . (int) ($wpjobportal_uid);
+        wpjobportal::$_data['myjobs_tabs'] = wpjobportaldb::get_row($query);
         # pagination
         $query = "SELECT COUNT(job.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON job.companyid = company.id
-                WHERE job.uid =" . (int) ($wpjobportal_uid);
+                WHERE job.uid =" . (int) ($wpjobportal_uid) . $wpjobportal_tab_where;
         $wpjobportal_total = wpjobportaldb::get_var($query);
         wpjobportal::$_data['total'] = $wpjobportal_total;
         wpjobportal::$_data[1] = WPJOBPORTALpagination::getPagination($wpjobportal_total,'myjobs');
@@ -2106,14 +2270,14 @@ class WPJOBPORTALjobModel {
                 cat.cat_title, jobtype.title AS jobtypetitle,salaryrangetype.title AS srangetypetitle,
                 (SELECT count(jobapply.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobapply` AS jobapply
                  WHERE jobapply.jobid = job.id and jobapply.status = 1) AS resumeapplied ,job.params,job.startpublishing,job.stoppublishing, job.description
-                 ,LOWER(jobtype.title) AS jobtypetit,jobtype.color AS jobtypecolor,job.is_urgent, job.workplace_type
+                 ,LOWER(jobtype.title) AS jobtypetit,jobtype.color AS jobtypecolor,job.is_urgent, job.workplace_type, job.hits
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
                 ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON company.id = job.companyid
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON cat.id = job.jobcategory
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_jobtypes` AS jobtype ON jobtype.id = job.jobtype
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_cities` AS city ON job.city = city.id
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salaryrangetype ON salaryrangetype.id = job.salaryduration
-                WHERE job.uid =" . (int) ($wpjobportal_uid) ;
+                WHERE job.uid =" . (int) ($wpjobportal_uid) . $wpjobportal_tab_where;
         # Sorting Merge In Query
         $query.= " ORDER BY" . wpjobportal::$_data['sorting'];
         $query .= wpjobportal::$_db->prepare(" LIMIT %d,%d", WPJOBPORTALpagination::$_offset, WPJOBPORTALpagination::$_limit);
@@ -2131,7 +2295,17 @@ class WPJOBPORTALjobModel {
         return;
     }
 
-    function getJobsByCompany($cid) {
+    /**
+     * 2.9.3: how many open (published, live) jobs a company has; same rules as getJobsByCompany().
+     */
+    function countOpenJobsByCompany($cid) {
+        if (!is_numeric($cid)) return 0;
+        $query = "SELECT COUNT(job.id) FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
+                WHERE job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE() AND job.companyid = " . (int) $cid;
+        return (int) wpjobportaldb::get_var($query);
+    }
+
+    function getJobsByCompany($cid, $wpjobportal_limit = 3) { // 2.9.3: optional limit (Elegant company page shows 6)
         if (!is_numeric($cid)) return false;
         
         $query = "SELECT job.endfeatureddate,job.id,job.uid,job.title,job.isfeaturedjob,job.city,job.status,
@@ -2146,7 +2320,7 @@ class WPJOBPORTALjobModel {
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salaryrangetype ON salaryrangetype.id = job.salaryduration
                 WHERE job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE() and company.id =" . (int) ($cid) ;
         # Sorting Merge In Query
-        $query.= " ORDER BY job.created DESC LIMIT 3";
+        $query.= " ORDER BY job.created DESC LIMIT " . max(1, (int) $wpjobportal_limit);
         $wpjobportal_results = wpjobportaldb::get_results($query);
         $wpjobportal_data = array();
         foreach ($wpjobportal_results AS $d) {
@@ -2177,6 +2351,7 @@ class WPJOBPORTALjobModel {
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS category
                 WHERE category.isactive = 1 AND category.parentid = " . (int) ($wpjobportal_category->categoryid)." ORDER BY category.ordering ASC ";
             $wpjobportal_subcats = wpjobportal::$_db->get_results($query);
+            $wpjobportal_category->subcat_count = is_array($wpjobportal_subcats) ? count($wpjobportal_subcats) : 0; // 2.9.3 Elegant tiles show the full number before the limit trims the list
             $wpjobportal_i = 0;
             foreach ($wpjobportal_subcats as $wpjobportal_id => $scat) {
                 $wpjobportal_total += $scat->totaljobs;
@@ -3961,7 +4136,7 @@ class WPJOBPORTALjobModel {
                 if(in_array('departments', wpjobportal::$_active_addons)){
                     $query .= " , department.name AS departmentname";
                 }
-                $query .= " , salarytype.id AS salarytype,LOWER(jobtype.title) AS jobtypetit,careerlevel.title AS careerleveltitle,salarytype.title AS srangetypetitle,jobtype.color AS jobtypecolor,company.contactemail AS companyemail
+                $query .= " , LOWER(jobtype.title) AS jobtypetit,careerlevel.title AS careerleveltitle,salarytype.title AS srangetypetitle,jobtype.color AS jobtypecolor,company.contactemail AS companyemail
         FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
         ".wpjobportal::$_company_job_table_join." JOIN `" . wpjobportal::$_db->prefix . "wj_portal_companies` AS company ON job.companyid = company.id
         LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON job.jobcategory = cat.id
@@ -3970,7 +4145,9 @@ class WPJOBPORTALjobModel {
             if(in_array('departments', wpjobportal::$_active_addons)){
                 $query .= " LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_departments` AS department ON job.departmentid = department.id";
             }
-        $query .= " LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salarytype ON job.salarytype = salarytype.id
+        // 2.9.4 (audit S2): the period (Per Month...) is job.salaryduration; it was joined on job.salarytype (Fixed/Range),
+        // so a monthly range read "Per Week", and the join id overwrote job.salarytype.
+        $query .= " LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_salaryrangetypes` AS salarytype ON job.salaryduration = salarytype.id
         LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_heighesteducation` AS education ON job.educationid = education.id
         LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_careerlevels` AS careerlevel ON careerlevel.id = job.careerlevel
         WHERE  job.id = %d";
@@ -3978,7 +4155,7 @@ class WPJOBPORTALjobModel {
         $wpjobportal_job = wpjobportaldb::get_row($query);
         if(isset($wpjobportal_job->id)){
             $wpjobportal_job->multicity = WPJOBPORTALincluder::getJSModel('wpjobportal')->getMultiCityDataForView($wpjobportal_job_id, 1);
-            $wpjobportal_job->salary = wpjobportal::$_common->getSalaryRangeView($wpjobportal_job->salarytype, $wpjobportal_job->salarymin, $wpjobportal_job->salarymax, $wpjobportal_job->srangetypetitle);
+            $wpjobportal_job->salary = wpjobportal::$_common->getSalaryRangeView($wpjobportal_job->salarytype, $wpjobportal_job->salarymin, $wpjobportal_job->salarymax, $wpjobportal_job->currency);
             $wpjobportal_job->location = WPJOBPORTALincluder::getJSModel('city')->getLocationDataForView($wpjobportal_job->city);
         }
         return $wpjobportal_job;
@@ -4053,8 +4230,8 @@ class WPJOBPORTALjobModel {
             wpjobportal::$_search['jobs']['datestart'] = isset($wpjobportal_jsjp_search_array['datestart']) ? $wpjobportal_jsjp_search_array['datestart'] : '';
             wpjobportal::$_search['jobs']['dateend'] = isset($wpjobportal_jsjp_search_array['dateend']) ? $wpjobportal_jsjp_search_array['dateend'] : '';
             wpjobportal::$_search['jobs']['location'] = isset($wpjobportal_jsjp_search_array['location']) ? $wpjobportal_jsjp_search_array['location'] : '';
-            wpjobportal::$_search['jobs']['sorton'] = isset($wpjobportal_jsjp_search_array['sorton']) ? $wpjobportal_jsjp_search_array['sorton'] : 6;
-            wpjobportal::$_search['jobs']['sortby'] = isset($wpjobportal_jsjp_search_array['sortby']) ? $wpjobportal_jsjp_search_array['sortby'] : 2;
+            wpjobportal::$_search['jobs']['sorton'] = (isset($wpjobportal_jsjp_search_array['sorton']) && $wpjobportal_jsjp_search_array['sorton'] !== '') ? (int) $wpjobportal_jsjp_search_array['sorton'] : 6;
+            wpjobportal::$_search['jobs']['sortby'] = (isset($wpjobportal_jsjp_search_array['sortby']) && $wpjobportal_jsjp_search_array['sortby'] !== '') ? ((int) $wpjobportal_jsjp_search_array['sortby'] === 1 ? 1 : 2) : 2;
             wpjobportal::$_search['jobs']['aijobsearcch'] = isset($wpjobportal_jsjp_search_array['aijobsearcch']) ? $wpjobportal_jsjp_search_array['aijobsearcch'] : null;
             wpjobportal::$_search['jobs']['workplace_type'] = isset($wpjobportal_jsjp_search_array['workplace_type']) ? $wpjobportal_jsjp_search_array['workplace_type'] : null;
             wpjobportal::$_search['jobs']['is_urgent'] = isset($wpjobportal_jsjp_search_array['is_urgent']) ? $wpjobportal_jsjp_search_array['is_urgent'] : null;
@@ -4153,7 +4330,7 @@ class WPJOBPORTALjobModel {
 
         $query="SELECT COUNT(job.id)
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job ";
-        $query .= " WHERE job.status = 1 AND job.startpublishing <= CURDATE() AND job.stoppublishing > CURDATE() " ;
+        $query .= " WHERE job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE() " ;
         $wpjobportal_totaljobs = wpjobportaldb::get_var($query);
         $query = "SELECT DISTINCT job.id AS jobid,job.id AS id,job.tags AS jobtags,job.title,job.created,job.city,job.endfeatureddate,job.isfeaturedjob,job.status,job.startpublishing,job.stoppublishing,job.currency,
                 CONCAT(job.alias,'-',job.id) AS jobaliasid,job.noofjobs,
@@ -4337,6 +4514,93 @@ class WPJOBPORTALjobModel {
         );
     }
 
+    /**
+     * 2.9.4 (audit S3): the job type as the code Google reads (FULL_TIME...). Job types are named by the
+     * administrator, so the name is matched by its words; anything else is OTHER. Filter: wpjobportal_schema_employment_type.
+     */
+    function getJobStructuredEmploymentType($wpjobportal_title) {
+        $wpjobportal_t = strtolower(preg_replace('/[^a-z]+/i', ' ', (string) $wpjobportal_title));
+        $wpjobportal_code = '';
+        if (trim($wpjobportal_t) !== '') {
+            $wpjobportal_code = 'OTHER';
+            $wpjobportal_map = array(
+                'FULL_TIME' => '/\bfull\s*time\b|\bfulltime\b|\bpermanent\b/',
+                'PART_TIME' => '/\bpart\s*time\b|\bparttime\b/',
+                'INTERN' => '/\bintern(ship)?\b|\btrainee\b/',
+                'CONTRACTOR' => '/\bcontract(or)?\b|\bfreelanc/',
+                'TEMPORARY' => '/\btemp(orary)?\b|\bseasonal\b/',
+                'VOLUNTEER' => '/\bvolunt/',
+                'PER_DIEM' => '/\bper\s*diem\b/',
+            );
+            foreach ($wpjobportal_map as $wpjobportal_key => $wpjobportal_re) {
+                if (preg_match($wpjobportal_re, $wpjobportal_t)) {
+                    $wpjobportal_code = $wpjobportal_key;
+                    break;
+                }
+            }
+        }
+        return apply_filters('wpjobportal_schema_employment_type', $wpjobportal_code, $wpjobportal_title);
+    }
+
+    /**
+     * 2.9.4 (audit S2, S3): baseSalary as Google reads it: an ISO currency code, numbers (Fixed = value, Range =
+     * minValue/maxValue) and the period as HOUR/DAY/WEEK/MONTH/YEAR. Nothing for Negotiable, no figures, or a
+     * currency that cannot be read as a code (filter: wpjobportal_schema_currency_code).
+     */
+    function getJobStructuredSalary($wpjobportal_job) {
+        $wpjobportal_type = isset($wpjobportal_job->salarytype) ? (int) $wpjobportal_job->salarytype : 0;
+        $wpjobportal_min = (isset($wpjobportal_job->salarymin) && is_numeric($wpjobportal_job->salarymin)) ? (float) $wpjobportal_job->salarymin : 0;
+        $wpjobportal_max = (isset($wpjobportal_job->salarymax) && is_numeric($wpjobportal_job->salarymax)) ? (float) $wpjobportal_job->salarymax : 0;
+        $wpjobportal_value = array('@type' => 'QuantitativeValue');
+        if ($wpjobportal_type == WPJOBPORTAL_SALARY_FIXED && $wpjobportal_min > 0) {
+            $wpjobportal_value['value'] = $wpjobportal_min + 0;
+        } elseif ($wpjobportal_type == WPJOBPORTAL_SALARY_RANGE && ($wpjobportal_min > 0 || $wpjobportal_max > 0)) {
+            if ($wpjobportal_min > 0 && $wpjobportal_max > 0 && $wpjobportal_max < $wpjobportal_min) {
+                list($wpjobportal_min, $wpjobportal_max) = array($wpjobportal_max, $wpjobportal_min);
+            }
+            if ($wpjobportal_min > 0) {
+                $wpjobportal_value['minValue'] = $wpjobportal_min + 0;
+            }
+            if ($wpjobportal_max > 0) {
+                $wpjobportal_value['maxValue'] = $wpjobportal_max + 0;
+            }
+        } else {
+            return array();
+        }
+        $wpjobportal_currency = trim((string) (isset($wpjobportal_job->currency) && $wpjobportal_job->currency !== '' ? $wpjobportal_job->currency : wpjobportal::$_config->getConfigValue('job_currency')));
+        $wpjobportal_codes = array(
+            '$' => 'USD', 'US$' => 'USD', 'USD' => 'USD', "\xE2\x82\xAC" => 'EUR', "\xC2\xA3" => 'GBP', "\xE2\x82\xB9" => 'INR',
+            "\xC2\xA5" => 'JPY', "\xE2\x82\xA9" => 'KRW', "\xE2\x82\xBA" => 'TRY', "\xE2\x82\xBD" => 'RUB', "\xE2\x82\xB1" => 'PHP',
+            "\xE2\x82\xA6" => 'NGN', "\xE0\xB8\xBF" => 'THB', "\xE2\x82\xAB" => 'VND', 'R$' => 'BRL', 'A$' => 'AUD', 'AU$' => 'AUD',
+            'C$' => 'CAD', 'CA$' => 'CAD', 'NZ$' => 'NZD', 'HK$' => 'HKD', 'S$' => 'SGD', 'RS' => 'PKR', 'RS.' => 'PKR',
+            'PKR' => 'PKR', 'CHF' => 'CHF', 'AED' => 'AED', 'SAR' => 'SAR', 'ZAR' => 'ZAR', 'R' => 'ZAR', 'KR' => 'SEK', "Z\xC5\x81" => 'PLN',
+        );
+        $wpjobportal_upper = function_exists('mb_strtoupper') ? mb_strtoupper($wpjobportal_currency, 'UTF-8') : strtoupper($wpjobportal_currency);
+        $wpjobportal_code = '';
+        if (isset($wpjobportal_codes[$wpjobportal_upper])) {
+            $wpjobportal_code = $wpjobportal_codes[$wpjobportal_upper];
+        } elseif (isset($wpjobportal_codes[$wpjobportal_currency])) {
+            $wpjobportal_code = $wpjobportal_codes[$wpjobportal_currency];
+        } elseif (preg_match('/^[A-Z]{3}$/', $wpjobportal_upper)) {
+            $wpjobportal_code = $wpjobportal_upper;
+        }
+        $wpjobportal_code = apply_filters('wpjobportal_schema_currency_code', $wpjobportal_code, $wpjobportal_currency);
+        if (!is_string($wpjobportal_code) || !preg_match('/^[A-Z]{3}$/', $wpjobportal_code)) {
+            return array();
+        }
+        $wpjobportal_period = strtolower((string) (isset($wpjobportal_job->srangetypetitle) ? $wpjobportal_job->srangetypetitle : ''));
+        foreach (array('HOUR' => 'hour', 'DAY' => 'day', 'WEEK' => 'week', 'MONTH' => 'month', 'YEAR' => 'year') as $wpjobportal_unit => $wpjobportal_word) {
+            if (strpos($wpjobportal_period, $wpjobportal_word) !== false) {
+                $wpjobportal_value['unitText'] = $wpjobportal_unit;
+                break;
+            }
+        }
+        if (!isset($wpjobportal_value['unitText']) && strpos($wpjobportal_period, 'annum') !== false) {
+            $wpjobportal_value['unitText'] = 'YEAR';
+        }
+        return array('@type' => 'MonetaryAmount', 'currency' => $wpjobportal_code, 'value' => $wpjobportal_value);
+    }
+
     function jobDataStructuredPostJSON($wpjobportal_job){
         $wpjobportal_wpdir = wp_upload_dir();
         $wpjobportal_data_directory = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('data_directory');
@@ -4355,17 +4619,12 @@ class WPJOBPORTALjobModel {
             )
         );
 
-        if(!empty($wpjobportal_job->multicity)){
-            $wpjobportal_job_location['address']['streetAddress'] = $wpjobportal_job->multicity;
-        }
 
         $wpjobportal_structured_addresses = $this->getJobStructuredAddressData($wpjobportal_job_id);
         if(!empty($wpjobportal_structured_addresses)){
             $wpjobportal_locations = array();
             foreach($wpjobportal_structured_addresses AS $wpjobportal_address){
-                if(!empty($wpjobportal_job->multicity)){
-                    $wpjobportal_address['streetAddress'] = $wpjobportal_job->multicity;
-                }
+                // 2.9.4 (audit S3): the city list was sent as streetAddress too; the address already names the city.
                 $wpjobportal_locations[] = array(
                     '@type' => 'Place',
                     'address' => $wpjobportal_address
@@ -4378,12 +4637,26 @@ class WPJOBPORTALjobModel {
         $wpjobportal_education_requirements = $this->getJobStructuredEducationRequirements($wpjobportal_job);
         $wpjobportal_experience_requirements = $this->getJobStructuredExperienceRequirements($wpjobportal_job);
 
+        /*
+         * 2.9.4 (audit S3, F13): Google reads these as codes and numbers. The salary went out as display text
+         * ("4,500 - 6,000 Per Week") with "$" as the currency, the job type as "Full-Time", every company was
+         * linked to facebook.com, and a remote job sent an empty address, description and salary.
+         */
+        $wpjobportal_description = trim((string) $wpjobportal_job->description);
+        if (trim(wp_strip_all_tags(str_replace('&nbsp;', ' ', $wpjobportal_description))) === '') {
+            $wpjobportal_description = trim((string) (isset($wpjobportal_job->metadescription) ? $wpjobportal_job->metadescription : ''));
+            if ($wpjobportal_description === '') {
+                // translators: 1: job title, 2: company name.
+                $wpjobportal_description = sprintf(__('%1$s at %2$s', 'wp-job-portal'), $wpjobportal_job->title, $wpjobportal_job->companyname);
+            }
+        }
+
         $schema_array = array(
             '@context' => 'https://schema.org/',
             '@type' => 'JobPosting',
             'url' => $wpjobportal_job_url,
             'title' => $wpjobportal_job->title,
-            'description' => $wpjobportal_job->description,
+            'description' => $wpjobportal_description,
             'identifier' => array(
                 '@type' => 'PropertyValue',
                 'name' => $wpjobportal_job->companyname,
@@ -4394,24 +4667,54 @@ class WPJOBPORTALjobModel {
             // only); the admin form stores the day at 00:00, which read to Google as a
             // day early. Send the end of that day in the site's time zone.
             'validThrough' => $wpjobportal_job->stoppublishing ? (new DateTime(gmdate('Y-m-d', strtotime((string) $wpjobportal_job->stoppublishing)) . ' 23:59:59', wp_timezone()))->format('c') : '',
-            'employmentType' => $wpjobportal_job->jobtypetitle,
+            'employmentType' => $this->getJobStructuredEmploymentType(isset($wpjobportal_job->jobtypetitle) ? $wpjobportal_job->jobtypetitle : ''),
             'hiringOrganization' => array(
                 '@type' => 'Organization',
                 'name' => $wpjobportal_job->companyname,
-                'sameAs' => 'https://www.facebook.com',
-                'logo' => $wpjobportal_path
             ),
-            'jobLocation' => $wpjobportal_job_location,
-            'baseSalary' => array(
-                '@type' => 'MonetaryAmount',
-                'currency' => $wpjobportal_job->currency,
-                'value' => array(
-                    '@type' => 'QuantitativeValue',
-                    'value' => $wpjobportal_job->salary,
-                    'unitText' => $wpjobportal_job->srangetypetitle
-                )
-            )
         );
+        foreach (array('datePosted', 'validThrough', 'employmentType') as $wpjobportal_key) {
+            if ($schema_array[$wpjobportal_key] === '') {
+                unset($schema_array[$wpjobportal_key]);
+            }
+        }
+        $wpjobportal_company_url = isset($wpjobportal_job->companyurl) ? esc_url_raw(trim((string) $wpjobportal_job->companyurl)) : '';
+        if ($wpjobportal_company_url !== '' && preg_match('#^https?://#i', $wpjobportal_company_url)) {
+            $schema_array['hiringOrganization']['sameAs'] = $wpjobportal_company_url;
+        }
+        if (!empty($wpjobportal_job->logofilename)) {
+            $schema_array['hiringOrganization']['logo'] = $wpjobportal_path;
+        }
+
+        // Location: an address only when there is one. A remote job is TELECOMMUTE, open to the
+        // countries of its locations when it has any.
+        $wpjobportal_has_address = false;
+        foreach ((isset($wpjobportal_job_location['@type']) ? array($wpjobportal_job_location) : $wpjobportal_job_location) as $wpjobportal_place) {
+            if (isset($wpjobportal_place['address']) && count($wpjobportal_place['address']) > 1) {
+                $wpjobportal_has_address = true;
+            }
+        }
+        if ($wpjobportal_has_address) {
+            $schema_array['jobLocation'] = $wpjobportal_job_location;
+        }
+        if (isset($wpjobportal_job->workplace_type) && (int) $wpjobportal_job->workplace_type === 3) {
+            $schema_array['jobLocationType'] = 'TELECOMMUTE';
+            $wpjobportal_countries = array();
+            foreach ((array) $wpjobportal_structured_addresses as $wpjobportal_address) {
+                if (!empty($wpjobportal_address['addressCountry'])) {
+                    $wpjobportal_countries[$wpjobportal_address['addressCountry']] = array('@type' => 'Country', 'name' => $wpjobportal_address['addressCountry']);
+                }
+            }
+            if (!empty($wpjobportal_countries)) {
+                $wpjobportal_countries = array_values($wpjobportal_countries);
+                $schema_array['applicantLocationRequirements'] = count($wpjobportal_countries) == 1 ? $wpjobportal_countries[0] : $wpjobportal_countries;
+            }
+        }
+
+        $wpjobportal_salary = $this->getJobStructuredSalary($wpjobportal_job);
+        if (!empty($wpjobportal_salary)) {
+            $schema_array['baseSalary'] = $wpjobportal_salary;
+        }
 
         if(empty($schema_array['url'])){
             unset($schema_array['url']);
