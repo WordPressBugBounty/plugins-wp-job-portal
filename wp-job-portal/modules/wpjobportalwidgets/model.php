@@ -1110,6 +1110,10 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                     ';
                 $wpjobportal_wpdir = wp_upload_dir();
                 $wpjobportal_data_directory = WPJOBPORTALincluder::getJSModel('configuration')->getConfigurationByConfigName('data_directory');
+                // 2.9.5: the card printed the words "Company Name" and "0 $ / Per Month"
+                // for every job. It now shows the job's own company and salary, and the
+                // salary only where the Jobs fields show it on listings, as the job list does.
+                $wpjobportal_listingfields = wpjobportal::$_wpjpfieldordering->getFieldsForListing(2);
                 if (isset($wpjobportal_jobs)) {
                     foreach ($wpjobportal_jobs as $wpjobportal_job) {
                         $wpjobportal_contents .= '<div id="wpjobportal-module-datalist" class="wjportal-jobs-list">';
@@ -1126,8 +1130,8 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                 $wpjobportal_contents .= '<div class="wjportal-jobs-cnt-wrp">
                                                 <div class="wjportal-jobs-middle-wrp">
                                                     <div class="wjportal-jobs-data">
-                                                        <a href="#" class="wjportal-companyname" title="'. esc_attr(__("Company Name",'wp-job-portal')) .'">
-                                                            '. esc_html(__("Company Name",'wp-job-portal')) .'
+                                                        <a href="' . esc_url($c_l) . '" class="wjportal-companyname">
+                                                            '. esc_html($wpjobportal_job->companyname) .'
                                                         </a>
                                                     </div>
                                                     <div class="wjportal-jobs-data">
@@ -1148,41 +1152,45 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                                 </div>
                                                 <div class="wjportal-jobs-right-wrp">
                                                     <div class="wjportal-jobs-info">';
-                                                        $wpjobportal_tagname = 'New';
+                                                        $wpjobportal_tagname = __('New', 'wp-job-portal');
                                                         $wpjobportal_tagcolor = '#00A859';
                                                         $wpjobportal_textcolor = '#fff';
                                                         if ($typetag == 1) {
-                                                            $wpjobportal_tagname = 'New';
+                                                            $wpjobportal_tagname = __('New', 'wp-job-portal');
                                                             $wpjobportal_tagcolor = '#00A859';
                                                             $wpjobportal_textcolor = '#fff';
                                                         } elseif ($typetag == 2) {
-                                                            $wpjobportal_tagname = 'Top';
+                                                            $wpjobportal_tagname = __('Top', 'wp-job-portal');
                                                             $wpjobportal_tagcolor = '#EFCEC5';
                                                             $wpjobportal_textcolor = '#0085BA';
                                                         } elseif ($typetag == 3) {
-                                                            $wpjobportal_tagname = 'Hot';
+                                                            $wpjobportal_tagname = __('Hot', 'wp-job-portal');
                                                             $wpjobportal_tagcolor = '#DC143C';
                                                             $wpjobportal_textcolor = '#fff';
                                                         } elseif ($typetag == 4) {
-                                                            $wpjobportal_tagname = 'Gold';
+                                                            $wpjobportal_tagname = __('Gold', 'wp-job-portal');
                                                             $wpjobportal_tagcolor = '#D6B043';
                                                             $wpjobportal_textcolor = '#fff';
                                                         } elseif ($typetag == 5) {
-                                                            $wpjobportal_tagname = 'Featured';
+                                                            $wpjobportal_tagname = __('Featured', 'wp-job-portal');
                                                             $wpjobportal_tagcolor = '#378AD8';
                                                             $wpjobportal_textcolor = '#fff';
                                                         }
-                                                        $wpjobportal_contents .= '<span class="wjportal-job-type" style="background:'.$wpjobportal_tagcolor.';color:'.$wpjobportal_textcolor.';">'. $wpjobportal_tagname .'</span>
+                                                        $wpjobportal_contents .= '<span class="wjportal-job-type" style="background:'.$wpjobportal_tagcolor.';color:'.$wpjobportal_textcolor.';">'. esc_html($wpjobportal_tagname) .'</span>
                                                     </div>
-
-                                                    <div class="wjportal-jobs-info">
+                                                    ';
+                                                    $wpjobportal_salaryview = isset($wpjobportal_listingfields['jobsalaryrange']) ? (string) wpjobportal::$_common->getSalaryRangeView($wpjobportal_job->salarytype, $wpjobportal_job->salarymin, $wpjobportal_job->salarymax, $wpjobportal_job->currency) : '';
+                                                    if ($wpjobportal_salaryview !== '') {
+                                                        $wpjobportal_contents .= '<div class="wjportal-jobs-info">
                                                         <div class="wjportal-jobs-salary">
-                                                            '. esc_html(__("0 $",'wp-job-portal')) .'
-                                                            <span class="wjportal-salary-type">
-                                                                '. " / " .esc_html(__("Per Month", 'wp-job-portal')) .'
-                                                            </span>
-                                                        </div>
-                                                    </div>
+                                                            '. esc_html($wpjobportal_salaryview);
+                                                        if (($wpjobportal_job->salarytype == 2 || $wpjobportal_job->salarytype == 3) && $wpjobportal_job->srangetypetitle != '') {
+                                                            $wpjobportal_contents .= '<span class="wjportal-salary-type"> / ' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->srangetypetitle)) . '</span>';
+                                                        }
+                                                        $wpjobportal_contents .= '</div>
+                                                    </div>';
+                                                    }
+                                                    $wpjobportal_contents .= '
                                                     <div class="wjportal-jobs-info">
                                                         '.esc_html(sprintf(/* translators: %s: how long ago, e.g. 3 days */ __('%s ago', 'wp-job-portal'), human_time_diff(strtotime($wpjobportal_job->created),strtotime(date_i18n("Y-m-d H:i:s")))))  .'
                                                     </div>
@@ -1361,10 +1369,15 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                                                         <span class="wjportal-resume-data-value">'. esc_html($wpjobportal_resume->location) .'</span>
                                                                     </div>';
                                                        }
+                                                    // 2.9.5: follows the Employer section's settings; no row when the resume lists no employers
+                                                    $wpjobportal_wd_exp = wpjobportal::$_common->canShowTotalExp() ? (string) wpjobportal::$_common->getTotalExp($wpjobportal_resume->resumeid) : '';
+                                                    if ($wpjobportal_wd_exp !== '') {
                                                     $wpjobportal_contents .='    <div class="wjportal-resume-data-text">
                                                             <span class="wjportal-resume-data-title">'. esc_html(__("Experience",'wp-job-portal')) .':</span>
-                                                            <span class="wjportal-resume-data-value">'.wpjobportal::$_common->getTotalExp($wpjobportal_resume->resumeid).'</span>
-                                                        </div>
+                                                            <span class="wjportal-resume-data-value">'. esc_html($wpjobportal_wd_exp) .'</span>
+                                                        </div>';
+                                                    }
+                                                    $wpjobportal_contents .='
                                                     </div>
                                                 </div>
                                                 <div class="wjportal-resume-right-wrp">
@@ -2223,11 +2236,12 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                 }
                 if(!empty($wpjobportal_show_no_of_jobs)){ //
                     $wpjobportal_html .= '<div class="wpjobportal-companies-list-copmany-noofjobs-wrap" >';// no of jobs
-                        $wpjobportal_html .=  '<span class="noofjobsdot"></span>'.$wpjobportal_company->noofjobs;
-                        if($wpjobportal_company->noofjobs > 0){
-                            $wpjobportal_html .=  __('Jobs', 'wp-job-portal');
+                        // 2.9.5: the count and the word had no space ("1Jobs"), and "Jobs" was used for 1 and "Job" for 0.
+                        $wpjobportal_html .=  '<span class="noofjobsdot"></span>'.esc_html((int) $wpjobportal_company->noofjobs).' ';
+                        if((int) $wpjobportal_company->noofjobs === 1){
+                            $wpjobportal_html .=  esc_html(__('Job', 'wp-job-portal'));
                         }else{
-                            $wpjobportal_html .=  __('Job', 'wp-job-portal');
+                            $wpjobportal_html .=  esc_html(__('Jobs', 'wp-job-portal'));
                         }
 
                     $wpjobportal_html .= '</div>';// no of jobs close
@@ -2345,11 +2359,12 @@ class WPJOBPORTALwpjobportalwidgetsModel {
 
                 if(!empty($wpjobportal_show_no_of_jobs)){
                     $wpjobportal_html .= '<div class="wpjobportal-companies-list-copmany-noofjobs-wrap" >';// no of jobs
-                        $wpjobportal_html .=  '<span class="noofjobsdot"></span>'.$wpjobportal_company->noofjobs;
-                        if($wpjobportal_company->noofjobs > 0){
-                            $wpjobportal_html .=  __('Jobs', 'wp-job-portal');
+                        // 2.9.5: the count and the word had no space ("1Jobs"), and "Jobs" was used for 1 and "Job" for 0.
+                        $wpjobportal_html .=  '<span class="noofjobsdot"></span>'.esc_html((int) $wpjobportal_company->noofjobs).' ';
+                        if((int) $wpjobportal_company->noofjobs === 1){
+                            $wpjobportal_html .=  esc_html(__('Job', 'wp-job-portal'));
                         }else{
-                            $wpjobportal_html .=  __('Job', 'wp-job-portal');
+                            $wpjobportal_html .=  esc_html(__('Jobs', 'wp-job-portal'));
                         }
 
                     $wpjobportal_html .= '</div>';// no of jobs close

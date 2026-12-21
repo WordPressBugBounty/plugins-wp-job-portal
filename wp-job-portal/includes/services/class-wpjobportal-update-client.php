@@ -541,6 +541,12 @@ class WPJOBPORTAL_Update_Client {
                 'released' => isset($details['released_at']) ? sanitize_text_field((string) $details['released_at']) : '',
                 'homepage' => isset($details['homepage']) ? esc_url_raw((string) $details['homepage']) : '',
                 'changelog' => isset($details['changelog']) ? wp_kses_post((string) $details['changelog']) : '',
+                // Why the server named a newer release but sent no download,
+                // e.g. "requires_core" when the release needs a newer WP Job
+                // Portal than this site runs. Without it the screen can only
+                // guess, and its guess was "renew your licence".
+                'blocked_by' => isset($details['blocked_by']) ? sanitize_key((string) $details['blocked_by']) : '',
+                'requires_core' => isset($details['requires_core']) ? sanitize_text_field((string) $details['requires_core']) : '',
             );
         }
 
@@ -577,6 +583,8 @@ class WPJOBPORTAL_Update_Client {
                     'released' => '',
                     'homepage' => '',
                     'changelog' => '',
+                    'blocked_by' => '',
+                    'requires_core' => '',
                     'reason' => $bucket,
                 );
             }

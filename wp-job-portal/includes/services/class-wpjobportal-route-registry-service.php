@@ -124,7 +124,7 @@ class WPJOBPORTAL_Route_Registry_Service {
             'systemerror' => array(),
             'systemstatus' => array(),
             'theme' => array('savetheme', 'savedesign'),
-            'thirdpartyimport' => array('importjobmanagerdata', 'getjobmanagerdatastats'),
+            'thirdpartyimport' => array('importjobmanagerdata', 'getjobmanagerdatastats', 'importcsv'), // 2.9.5: + importcsv (a file upload)
             'user' => array('saveuserrole', 'saveuser', 'assignuserrole', 'changeuserstatus', 'deleteuser', 'enforcedeleteuser', 'bulkusers'),
             'wpjobportal' => array('saveordering', 'savedocumenttitleoptions', 'savescreenoptions'),
             'zywrap' => array('save_zywrap_settings', 'save_ai_settings'),

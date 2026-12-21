@@ -2,8 +2,8 @@
 Contributors: wpjobportal
 Tags: job board, careers, recruitment, job listing, jobs
 Requires at least: 6.2
-Tested up to: 7.1
-Stable tag: 2.9.4
+Tested up to: 7.2
+Stable tag: 2.9.5
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -58,7 +58,8 @@ https://www.youtube.com/watch?v=UmO6EwsNMZo
 * Registration and login for employers and job seekers, protected by Google reCAPTCHA or Cloudflare Turnstile
 * An email template for every notification, and control over who receives which
 * Location data for 186 countries, in English or the local language
-* Import companies, jobs, resumes and applications from WP Job Manager
+* Import companies, jobs, resumes and applications from WP Job Manager, and jobs, companies and applications from Simple Job Board, HireZoot and Job Postings
+* Import jobs from a CSV file
 * Activity log and a system status page
 
 = Premium products =
@@ -68,7 +69,7 @@ Add what your site needs. Each product works with the free plugin on its own and
 * **Pro**: advanced resume builder, multiple resumes and cover letters, resume search, visitor applications, messaging, PDF and export, reports, instant job alerts and maps with radius search.
 * **Marketplace Suite**: sell job packages, credits and subscriptions through Stripe, PayPal or WooCommerce, with paid featured jobs, companies and resumes.
 * **Recruit Suite**: a hiring pipeline for teams, with stages, scorecards, shared notes, offers with approvals and e-signatures, and recruiting reports.
-* **Smart Search & Matching**: AI job and resume search, suggestions and match scores.
+* **Smart Search & Matching**: relevance-ranked job and resume search, suggested jobs and resumes, and match scores, run on your own server with no outside service.
 
 = Translations =
 
@@ -136,9 +137,9 @@ Each job page includes JobPosting structured data, which is what Google reads fo
 
 Yes, it works with any theme. Color presets, blocks and the Elementor widget help it match your design.
 
-= Can I move from WP Job Manager? =
+= Can I move from WP Job Manager, Simple Job Board, HireZoot or Job Postings? =
 
-Yes. The built-in import brings over companies, jobs, resumes and applications.
+Yes. The built-in import (Import in the WP Job Portal menu) brings over companies, jobs, resumes and applications from WP Job Manager, and jobs, companies and applications from Simple Job Board, HireZoot and Job Postings. Jobs from anywhere else can come from a CSV file (a sample is on the screen). Running it again skips what already came over.
 
 = I bought separate add-ons before 2.7.0. What happens to them? =
 
@@ -174,28 +175,34 @@ Through the Patchstack Vulnerability Disclosure Program, whose team validates an
 
 == Screenshots ==
 
-1. Admin dashboard
-2. Job seeker dashboard
-3. Newest jobs
-4. An applied resume
-5. Resume
-6. Credit packs (Marketplace Suite)
-7. Pay to view details (Marketplace Suite)
-8. Login
-9. Apply now
-10. Credit log (Marketplace Suite)
-11. Add a resume
-12. Add a job
-13. Color presets
-14. Activity log
-15. Reports
-16. Fields
-17. Admin: job listing
-18. Users
-19. User fields
-20. Settings
+1. Job list with keyword and city search, filters and sorting.
+2. Job page with company details, salary and an Apply button.
+3. Employer dashboard: open jobs, new applicants and applications by month.
+4. Employers post jobs from the front end, with a check of the required fields.
+5. Applicants for a job, with their stage and resume.
+6. Job seeker dashboard: resume status, applications and new jobs.
+7. A job seeker's resume.
+8. Admin dashboard: what needs attention, key numbers and trends.
+9. Admin job list with applicants, salary and status.
+10. AI writing tools for employers and job seekers (Zywrap, or your own Claude or OpenAI key).
+11. Setup wizard: a careers site for one company, or a job board for many employers.
+12. Blocks for the block editor: Jobs, Companies, Resumes and Job Search.
+13. Settings grouped by area, with search.
 
 == Changelog ==
+
+= 2.9.5 =
+* Fixed: Add-ons stay switched on after you update them from the Licences screen.
+* Fixed: The Licences screen says when an add-on update needs a newer WP Job Portal.
+* Fixed: Resume lists no longer show "No Experience" when the job seeker left the Employer section empty.
+* New: Show or hide the total experience on resume lists (Forms & Fields > Resume > Employer > Show on Listing).
+* New: Google for Jobs check. The admin Jobs list and the message after saving a job say what Google still needs, such as a description, a city or a salary.
+* New: A short request to review WP Job Portal on WordPress.org, in the admin notifications once your board has live jobs. You can postpone it or turn it off.
+* New: Import jobs, companies and applications from Simple Job Board, HireZoot (WP Job Openings) and Job Postings.
+* New: Import jobs from a CSV file, such as a spreadsheet or another job board's export. A sample file is on the Import screen.
+* Fixed: The WP Job Manager import brings over every company, keeps drafts and pending jobs waiting for approval, and no longer copies jobs twice.
+* Fixed: The Companies widget shows "1 Job" and "2 Jobs" instead of "1Jobs".
+* Fixed: The Jobs block shows each job's company and salary, and its cards are no longer cut off in themes such as Twenty Twenty-Five.
 
 = 2.9.4 =
 A major update with a fully redesigned front end.
@@ -291,6 +298,9 @@ The add-ons become four premium products, and twelve are now free.
 Older versions are listed in changelog.txt in the plugin folder.
 
 == Upgrade Notice ==
+
+= 2.9.5 =
+Fixes add-on updates from the Licences screen and the experience shown on resume lists. Adds a Google for Jobs check, a CSV import of jobs, and imports from Simple Job Board, HireZoot and Job Postings.
 
 = 2.9.4 =
 New front-end designs and dashboards, and important security fixes. Please update. Using Elegant Design? Also update WP Job Portal Pro to 1.1.3.

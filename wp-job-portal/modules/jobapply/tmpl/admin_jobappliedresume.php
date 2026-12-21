@@ -652,7 +652,7 @@ $wpjobportal_icon = function ($paths) {
                                             if (isset($wpjobportal_fields['job_category']) && (string) $wpjobportal_r->resume_category !== '') { $wpjobportal_bits[] = esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_r->resume_category)); }
                                             if (isset($wpjobportal_fields['jobtype']) && (string) $wpjobportal_r->jobtypetitle !== '') { $wpjobportal_bits[] = esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_r->jobtypetitle)); }
                                             if (isset($wpjobportal_fields['salaryfixed']) && (string) $wpjobportal_r->salary !== '') { /* translators: %s: expected salary */ $wpjobportal_bits[] = esc_html(sprintf(__('expects %s', 'wp-job-portal'), $wpjobportal_r->salary)); }
-                                            if (in_array('advanceresumebuilder', wpjobportal::$_active_addons)) {
+                                            if (in_array('advanceresumebuilder', wpjobportal::$_active_addons) && wpjobportal::$_common->canShowTotalExp()) {
                                                 $wpjobportal_exp = wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_r->resumeid));
                                                 if ((string) $wpjobportal_exp !== '') { /* translators: %s: total experience */ $wpjobportal_bits[] = esc_html(sprintf(__('%s experience', 'wp-job-portal'), $wpjobportal_exp)); }
                                             }

@@ -127,7 +127,7 @@ $wpjobportal_ff = (int) WPJOBPORTALrequest::getVar('ff','get','');
                         <?php echo wp_kses(WPJOBPORTALformfield::text('fieldtitle', isset(wpjobportal::$_data[0]['userfield']->fieldtitle) ? wpjobportal::$_data[0]['userfield']->fieldtitle : '', array('class' => 'inputbox one wpjobportal-form-input-field', 'data-validation' => 'required')),WPJOBPORTAL_ALLOWED_TAGS); ?>
                     </div>
                 </div>
-                <?php if(!isset(wpjobportal::$_data[0]['userfield']->id) || ((wpjobportal::$_data[0]['userfield']->isuserfield == 1 || wpjobportal::$_data[0]['userfield']->cannotshowonlisting == 0) && !((wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->section != 1 ))) || ( wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->field == 'skills' )){ ?>
+                <?php if(!isset(wpjobportal::$_data[0]['userfield']->id) || ((wpjobportal::$_data[0]['userfield']->isuserfield == 1 || wpjobportal::$_data[0]['userfield']->cannotshowonlisting == 0) && !((wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->section != 1 ))) || ( wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->field == 'skills' ) || ( wpjobportal::$_data[0]['userfield']->fieldfor == 3 && wpjobportal::$_data[0]['userfield']->field == 'section_employer' )){ ?>
                 <div class="wpjobportal-form-wrapper">
                     <div class="wpjobportal-form-title">
                         <?php echo esc_html(__('Show on Listing', 'wp-job-portal')); ?>
@@ -135,6 +135,11 @@ $wpjobportal_ff = (int) WPJOBPORTALrequest::getVar('ff','get','');
                     <div class="wpjobportal-form-value">
                         <?php echo wp_kses(WPJOBPORTALformfield::select('showonlisting', $wpjobportal_yesno, isset(wpjobportal::$_data[0]['userfield']->showonlisting) ? wpjobportal::$_data[0]['userfield']->showonlisting : 0, '', array('class' => 'inputbox one wpjobportal-form-select-field')),WPJOBPORTAL_ALLOWED_TAGS); ?>
                     </div>
+                    <?php if (isset(wpjobportal::$_data[0]['userfield']->field) && wpjobportal::$_data[0]['userfield']->field == 'section_employer' && wpjobportal::$_data[0]['userfield']->fieldfor == 3) { // 2.9.5 ?>
+                    <div class="wpjobportal-form-description">
+                        <?php echo esc_html(__('Shows the total experience, worked out from this section, on resume lists, applicant cards and widgets.', 'wp-job-portal')); ?>
+                    </div>
+                    <?php } ?>
                 </div>
                 <?php } ?>
                 <?php if (wpjobportal::$_data[0]['fieldfor'] == 3) { ?>

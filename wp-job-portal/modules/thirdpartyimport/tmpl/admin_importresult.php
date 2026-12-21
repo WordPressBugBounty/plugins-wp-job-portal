@@ -78,7 +78,8 @@ die('Restricted Access');
                     $wpjobportal_plugin_label = 'WP Job Manager';
                 }
             }
-
+            // 2.9.5: a CSV import also lists the rows that need a look (row number and why)
+            $wpjobportal_import_notes = (int) get_option('wpjobportal_import_for', 1) == 5 ? get_option('wpjobportal_import_notes', array()) : array();
             ?>
             <table class="wpjobportal-import-data-result-import-table">
                 <thead>
@@ -96,8 +97,9 @@ die('Restricted Access');
                         $wpjobportal_skipped  = (int) $wpjobportal_counts['skipped'];
                         $wpjobportal_failed   = (int) $wpjobportal_counts['failed'];
 
-                        if(strtolower($wpjobportal_label) == 'tag'){
-                            if(!in_array('tags', wpjobportal::$_active_addons)){
+                        // 2.9.5: the add-on is 'tag', and this count is WP Job Manager's; the other importers count tags themselves
+                        if(strtolower($wpjobportal_label) == 'tag' && (int) get_option('wpjobportal_import_for', 1) == 1){
+                            if(!in_array('tag', wpjobportal::$_active_addons)){
                                 $wpjobportal_query = "SELECT taxonomy.*, terms.*
                                             FROM `" . wpjobportal::$_db->prefix . "term_taxonomy` AS taxonomy
                                             JOIN `" . wpjobportal::$_db->prefix . "terms` AS terms ON terms.term_id = taxonomy.term_id
@@ -137,9 +139,45 @@ die('Restricted Access');
                 </tbody>
             </table>
 
+        <?php if (!empty($wpjobportal_import_notes) && is_array($wpjobportal_import_notes)) { ?>
+            <div class="wjim-csv-notes">
+                <h2><?php echo esc_html__('Rows to check', 'wp-job-portal'); ?></h2>
+                <ul>
+                    <?php foreach ($wpjobportal_import_notes as $wpjobportal_import_note) { ?>
+                        <li><?php echo esc_html($wpjobportal_import_note); ?></li>
+                    <?php } ?>
+                </ul>
+            </div>
+        <?php } ?>
         <div>
             <span class="wpjobportal-import-data-addon-message"><?php echo esc_html(__('Please verify Locations and salaries for imported data entities','wp-job-portal')); ?></span>
         </div>
+        <?php
+        // 2.9.5: after jobs came over from another plugin or a CSV file, the switch offer (not when Pro is active).
+        // Nothing is sent: the button only opens wpjobportal.com, where the offer, its code and the prices are kept.
+        $wpjobportal_switch = get_option('wpjobportal_imported_from');
+        $wpjobportal_switch_from = array(1 => 'wp-job-manager', 2 => 'simple-job-board', 3 => 'hirezoot', 4 => 'job-postings', 5 => 'csv');
+        $wpjobportal_switch_source = is_array($wpjobportal_switch) && isset($wpjobportal_switch['source']) ? (int) $wpjobportal_switch['source'] : 0;
+        if (isset($wpjobportal_switch_from[$wpjobportal_switch_source]) && $wpjobportal_switch_source === (int) get_option('wpjobportal_import_for', 1)
+            && is_array($wpjobportal_results_array) && !empty($wpjobportal_results_array['job']['imported'])
+            && !in_array('pro', wpjobportal::$_active_addons, true)
+            && time() <= (int) apply_filters('wpjobportal_switch_offer_until', 1806537599)) { // 31 Mar 2027, end of day UTC
+            $wpjobportal_switch_names = array(1 => 'WP Job Manager', 2 => 'Simple Job Board', 3 => 'HireZoot', 4 => 'Job Postings');
+            $wpjobportal_switch_url = add_query_arg(array('from' => $wpjobportal_switch_from[$wpjobportal_switch_source], 'utm_source' => 'wp-job-portal', 'utm_medium' => 'import-result', 'utm_campaign' => 'switch-offer'), 'https://wpjobportal.com/switch/');
+            ?>
+            <div class="wjim-switch">
+                <h2><?php
+                    if (isset($wpjobportal_switch_names[$wpjobportal_switch_source])) {
+                        /* translators: %s: the plugin the jobs came from, e.g. WP Job Manager */
+                        echo esc_html(sprintf(__('Moving from %s?', 'wp-job-portal'), $wpjobportal_switch_names[$wpjobportal_switch_source]));
+                    } else {
+                        echo esc_html__('Moving from another job board?', 'wp-job-portal');
+                    }
+                ?></h2>
+                <p><?php echo esc_html__('Sites that switch to WP Job Portal get a discount on their first year of Pro.', 'wp-job-portal'); ?></p>
+                <a class="button button-primary" href="<?php echo esc_url($wpjobportal_switch_url); ?>" target="_blank" rel="noopener"><?php echo esc_html__('See the offer', 'wp-job-portal'); ?><span class="screen-reader-text"> <?php echo esc_html__('(opens in a new tab)', 'wp-job-portal'); ?></span></a>
+            </div>
+        <?php } ?>
         </div>
     </div>
 </div>

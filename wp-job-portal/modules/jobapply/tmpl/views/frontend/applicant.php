@@ -44,7 +44,7 @@ $wpjobportal_ap_quick = (isset($wpjobportal_ap->quick_apply) && (int) $wpjobport
 $wpjobportal_ap_arb = in_array('advanceresumebuilder', wpjobportal::$_active_addons);
 $wpjobportal_ap_title = (!$wpjobportal_ap_quick && !empty($wpjobportal_ap->applicationtitle)) ? (string) $wpjobportal_ap->applicationtitle : '';
 $wpjobportal_ap_city = (!$wpjobportal_ap_quick && $wpjobportal_ap_arb && empty(wpjobportal::$_data['shortcode_option_hide_resume_location']) && isset($wpjobportal_ap_fields['address_city']) && trim((string) $wpjobportal_ap->location, ' ,') !== '') ? (string) $wpjobportal_ap->location : '';
-$wpjobportal_ap_exp = (!$wpjobportal_ap_quick && $wpjobportal_ap_arb) ? (string) wpjobportal::wpjobportal_getVariableValue(WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_ap->resumeid)) : '';
+$wpjobportal_ap_exp = (!$wpjobportal_ap_quick && $wpjobportal_ap_arb && WPJOBPORTALincluder::getJSModel('common')->canShowTotalExp()) ? (string) wpjobportal::wpjobportal_getVariableValue(WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_ap->resumeid)) : '';
 $wpjobportal_ap_catval = !empty($wpjobportal_ap->resume_category) ? $wpjobportal_ap->resume_category : (isset($wpjobportal_ap->cat_title) ? $wpjobportal_ap->cat_title : '');
 $wpjobportal_ap_cat = (!$wpjobportal_ap_quick && isset($wpjobportal_ap_fields['job_category']) && !empty($wpjobportal_ap_catval)) ? wpjobportal::wpjobportal_getVariableValue($wpjobportal_ap_catval) : '';
 $wpjobportal_ap_type = (isset($wpjobportal_ap_fields['jobtype']) && !empty($wpjobportal_ap->jobtypetitle)) ? wpjobportal::wpjobportal_getVariableValue($wpjobportal_ap->jobtypetitle) : '';

@@ -509,6 +509,12 @@ class WPJOBPORTALJobController {
             $wpjobportal_msg['message'] = esc_html(__('Emoji can\'t be saved yet. Remove them and save again.', 'wp-job-portal'));
         } elseif ($wpjobportal_result != WPJOBPORTAL_SAVED && get_current_user_id()) {
             $wpjobportal_msg['message'] .= ' ' . esc_html(__('What you typed has been kept below.', 'wp-job-portal'));
+        } elseif ($wpjobportal_result == WPJOBPORTAL_SAVED && isset(wpjobportal::$_data['id']) && is_numeric(wpjobportal::$_data['id'])) {
+            // 2.9.5: what Google for Jobs still wants, said once, right after saving (nothing when it has everything).
+            $wpjobportal_google = $mjob->getGoogleJobsCheckText($mjob->getGoogleJobsCheck((int) wpjobportal::$_data['id']));
+            if ($wpjobportal_google !== '') {
+                $wpjobportal_msg['message'] .= ' ' . esc_html($wpjobportal_google);
+            }
         }
         WPJOBPORTALMessages::setLayoutMessage($wpjobportal_msg['message'], $wpjobportal_msg['status'],$this->_msgkey);
         wp_safe_redirect($wpjobportal_url);

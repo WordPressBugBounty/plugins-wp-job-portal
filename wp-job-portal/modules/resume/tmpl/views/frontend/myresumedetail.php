@@ -40,13 +40,17 @@ $wpjobportal_listing_fields = WPJOBPORTALincluder::getJSModel('fieldordering')->
             </div>
         <?php } ?>
 
-        <?php if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){// same as some other files(exprince is calculated from the employers section) ?>
+        <?php
+        // exprince is calculated from the employers section; 2.9.5: it follows that section's settings and is left out when empty
+        $wpjobportal_mr_exp = (in_array('advanceresumebuilder', wpjobportal::$_active_addons) && WPJOBPORTALincluder::getJSModel('common')->canShowTotalExp())
+            ? (string) WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_myresume->id) : '';
+        if($wpjobportal_mr_exp !== ''){ ?>
             <div class="wpjp-resume-info">
                 <span class="wpjp-text">
                     <?php echo esc_html(__('Total Experience', 'wp-job-portal')) . ': '; ?>
                 </span>
                 <span class="wpjp-value">
-                    <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue(WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_myresume->id)));?>
+                    <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_mr_exp));?>
                 </span>
             </div>
         <?php } ?>

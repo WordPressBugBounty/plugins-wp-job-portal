@@ -536,7 +536,7 @@ class WPJOBPORTALjobapplyModel {
             }
             $wpjobportal_salary = (string) wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT salaryfixed FROM `" . wpjobportal::$_db->prefix . "wj_portal_resume` WHERE id = %d", $wpjobportal_rid));
             // Experience and education also come from the resume itself (same check as the salary).
-            $wpjobportal_exprince = (string) wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_rid));
+            $wpjobportal_exprince = wpjobportal::$_common->canShowTotalExp() ? (string) wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_rid)) : '';
             $wpjobportal_edu = wpjobportal::$_db->get_row(wpjobportal::$_db->prepare("SELECT institute, institute_study_area FROM `" . wpjobportal::$_db->prefix . "wj_portal_resumeinstitutes` WHERE resumeid = %d ORDER BY id ASC LIMIT 1", $wpjobportal_rid));
             $wpjobportal_insitute = $wpjobportal_edu ? (string) $wpjobportal_edu->institute : '';
             $wpjobportal_study = $wpjobportal_edu ? (string) $wpjobportal_edu->institute_study_area : '';

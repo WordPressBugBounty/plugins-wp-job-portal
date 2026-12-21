@@ -19,11 +19,13 @@ class WPJOBPORTALthirdpartyimportModel {
     private $job_manager_company_ids = array();
     private $job_manager_job_ids = array();
     private $job_manager_resume_ids = array();
+    private $salary_periods = null; // 2.9.5: salaryPeriodId()
     private $job_manager_jobapply_ids = array();
     private $job_manager_user_ids = array();
     private $job_manager_jobtype_ids = array();
     private $job_manager_category_ids = array();
     private $job_manager_tag_ids = array();
+    private $job_manager_job_map = array(); // 2.9.5: WP Job Manager job post id => WP Job Portal job id
 
     // values for counts
     private $job_manager_import_count = [];
@@ -165,7 +167,8 @@ class WPJOBPORTALthirdpartyimportModel {
 
         $wpjobportal_jobs = get_posts([
             'post_type'      => 'job_listing',
-            'post_status'    => 'any', // will include all except 'auto-draft'
+            // 2.9.5: 'any' leaves out WP Job Manager's expired jobs (and their applications); its 'preview' is an unfinished submission
+            'post_status'    => array('publish', 'expired', 'pending', 'draft', 'future', 'private'),
             'orderby'        => 'ID',
             'order'          => 'ASC',
             'numberposts'    => -1, // fetch all posts
@@ -288,6 +291,113 @@ class WPJOBPORTALthirdpartyimportModel {
         return;
     }
 
+    /**
+     * 2.9.5: Simple Job Board (2) and HireZoot (3). The import screen's counts, and the import itself.
+     */
+    function getOtherPluginImporter($wpjobportal_source) {
+        require_once __DIR__ . '/otherplugins.php';
+        $wpjobportal_sources = WPJOBPORTALthirdpartyimportOtherPlugins::sources();
+        if (!isset($wpjobportal_sources[(int) $wpjobportal_source])) {
+            return null;
+        }
+        return new WPJOBPORTALthirdpartyimportOtherPlugins($this, (int) $wpjobportal_source);
+    }
+
+    function getOtherPluginDataStats($wpjobportal_source) {
+        $wpjobportal_importer = $this->getOtherPluginImporter($wpjobportal_source);
+        if ($wpjobportal_importer) {
+            wpjobportal::$_data['entity_counts'] = $wpjobportal_importer->stats();
+        }
+    }
+
+    /**
+     * 2.9.5: the salary period (Per Year, Per Month...) a word names - year, month, week, day or hour, also as
+     * "yearly", "annual", "per hour"... - or the default period. A period the site does not have yet is added.
+     */
+    function salaryPeriodId($wpjobportal_text) {
+        $db = wpjobportal::$_db;
+        if (!isset($this->salary_periods)) {
+            $this->salary_periods = (array) $db->get_results("SELECT id, title, isdefault FROM `" . $db->prefix . "wj_portal_salaryrangetypes` WHERE status = 1 ORDER BY ordering");
+        }
+        $wpjobportal_words = array(
+            'year' => '/\b(year|years|yearly|annual|annually|annum|pa|yr)\b/i',
+            'month' => '/\b(month|months|monthly|mo|pm)\b/i',
+            'week' => '/\b(week|weeks|weekly|wk)\b/i',
+            'day' => '/\b(day|days|daily)\b/i',
+            'hour' => '/\b(hour|hours|hourly|hr)\b/i',
+        );
+        foreach ($wpjobportal_words as $wpjobportal_word => $wpjobportal_pattern) {
+            if (!preg_match($wpjobportal_pattern, (string) $wpjobportal_text)) {
+                continue;
+            }
+            foreach ($this->salary_periods as $wpjobportal_period) {
+                if (stripos($wpjobportal_period->title, $wpjobportal_word) !== false) {
+                    return (int) $wpjobportal_period->id;
+                }
+            }
+            $wpjobportal_id = (int) $this->getSalaryDuration(ucfirst($wpjobportal_word)); // adds "Per Hour" and so on
+            if ($wpjobportal_id > 0) {
+                $this->salary_periods[] = (object) array('id' => $wpjobportal_id, 'title' => 'Per ' . ucfirst($wpjobportal_word), 'isdefault' => 0);
+                return $wpjobportal_id;
+            }
+            break;
+        }
+        foreach ($this->salary_periods as $wpjobportal_period) {
+            if ((int) $wpjobportal_period->isdefault === 1) {
+                return (int) $wpjobportal_period->id;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * 2.9.5: a salary typed as text by the importers (0 when there is none). "45.000" and "1.250.000" are read with
+     * the dots grouping thousands, as most of Europe writes them; otherwise as the job form reads a salary.
+     */
+    function readSalary($wpjobportal_value) {
+        $wpjobportal_value = trim((string) $wpjobportal_value);
+        if (preg_match('/^[^\d.,]*\d{1,3}(\.\d{3})+[^\d.,]*$/', $wpjobportal_value)) {
+            $wpjobportal_value = str_replace('.', '', $wpjobportal_value);
+        }
+        $wpjobportal_number = wpjobportal::$_common->normaliseSalary($wpjobportal_value);
+        return $wpjobportal_number === null || $wpjobportal_number < 0 ? 0 : (float) $wpjobportal_number;
+    }
+
+    /** 2.9.5: jobs from a CSV file (see csvimport.php). Returns the counts, or a WP_Error when the file cannot be used. */
+    function importCsvData($wpjobportal_path) {
+        require_once __DIR__ . '/csvimport.php';
+        $wpjobportal_importer = new WPJOBPORTALthirdpartyimportCsv($this);
+        $wpjobportal_counts = $wpjobportal_importer->import($wpjobportal_path);
+        if (is_wp_error($wpjobportal_counts)) {
+            return $wpjobportal_counts;
+        }
+        update_option('wpjob_portal_import_counts', $wpjobportal_counts);
+        update_option('wpjobportal_import_for', 5, false); // 1-4 are the plugins
+        $this->markImport(5, $wpjobportal_counts);
+        return $wpjobportal_counts;
+    }
+
+    /**
+     * 2.9.5: remembers on this site that jobs came over from another plugin (1-4) or a CSV file (5), and when.
+     * Kept here only; nothing is sent anywhere. The import result uses it for the switch offer.
+     */
+    function markImport($wpjobportal_source, $wpjobportal_counts) {
+        if (is_array($wpjobportal_counts) && !empty($wpjobportal_counts['job']['imported'])) {
+            update_option('wpjobportal_imported_from', array('source' => (int) $wpjobportal_source, 'time' => time()), false);
+        }
+    }
+
+    function importOtherPluginData($wpjobportal_source) {
+        $wpjobportal_importer = $this->getOtherPluginImporter($wpjobportal_source);
+        if (!$wpjobportal_importer) {
+            return;
+        }
+        $wpjobportal_counts = $wpjobportal_importer->import();
+        update_option('wpjob_portal_import_counts', $wpjobportal_counts);
+        update_option('wpjobportal_import_for', (int) $wpjobportal_source, false);
+        $this->markImport($wpjobportal_source, $wpjobportal_counts);
+    }
+
     // delete data only for development
 
     function deletejobmanagerimporteddata(){
@@ -361,6 +471,8 @@ class WPJOBPORTALthirdpartyimportModel {
         // echo '<pre>';print_r($this->job_manager_import_count);
         // die('here in job manager import 1817');
         update_option('wpjob_portal_import_counts',$this->job_manager_import_count);
+        update_option('wpjobportal_import_for', 1, false); // 2.9.5: the result screen names the right plugin
+        $this->markImport(1, $this->job_manager_import_count);
         return;
     }
 
@@ -455,12 +567,13 @@ class WPJOBPORTALthirdpartyimportModel {
             $wpjobportal_data['emailaddress'] = $wpjobportal_user->user_email;
 
             // user role
-            $wpjobportal_role = $wpjobportal_user->roles;
-            if($wpjobportal_role == 'company'){
+            // 2.9.5: roles is an array, so the old string compare never matched and every user went by content
+            $wpjobportal_role = (array) $wpjobportal_user->roles;
+            if(in_array('company', $wpjobportal_role, true)){
                 $wpjobportal_data['roleid'] = 1;
-            }elseif($wpjobportal_role == 'employer'){
+            }elseif(in_array('employer', $wpjobportal_role, true)){
                 $wpjobportal_data['roleid'] = 1;
-            }elseif($wpjobportal_role == 'candidate'){
+            }elseif(in_array('candidate', $wpjobportal_role, true)){
                 $wpjobportal_data['roleid'] = 2;
             }else{ // if any other role
                 // handling the case of no role or wordpress dedfault role
@@ -492,13 +605,14 @@ class WPJOBPORTALthirdpartyimportModel {
             }
         }
         if(!empty($this->job_manager_user_ids)){
-            update_option('job_portal_jm_data_users', wp_json_encode($this->job_manager_user_ids) );
+            $this->saveImportedIds('job_portal_jm_data_users', $this->job_manager_user_ids);
         }
     }
 
 
     function importCompanies(){
-        $wpjobportal_args = array('post_type' => 'company_listings');
+        // 2.9.5: get_posts() returns only 5 posts unless told otherwise, so a sixth company never came over
+        $wpjobportal_args = array('post_type' => 'company_listings', 'post_status' => 'any', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC');
         $wpjobportal_companies = get_posts($wpjobportal_args);
 
         // check if company already processed for import
@@ -532,10 +646,10 @@ class WPJOBPORTALthirdpartyimportModel {
             // print_r($post_meta);
             //exit;
             $featured = 0;
-            if($post_meta["_company_email"][0]) $wpjobportal_email = $post_meta["_company_email"][0]; else $wpjobportal_email = "";
-            if($post_meta["_company_location"][0]) $wpjobportal_address = $post_meta["_company_location"][0]; else $wpjobportal_address = "";
-            if($post_meta["_company_website"][0]) $website = $post_meta["_company_website"][0]; else $website = "";
-            if($post_meta["_company_twitter"][0]) $twitter = $post_meta["_company_twitter"][0]; else $twitter = "";
+            if(!empty($post_meta["_company_email"][0])) $wpjobportal_email = $post_meta["_company_email"][0]; else $wpjobportal_email = "";
+            if(!empty($post_meta["_company_location"][0])) $wpjobportal_address = $post_meta["_company_location"][0]; else $wpjobportal_address = "";
+            if(!empty($post_meta["_company_website"][0])) $website = $post_meta["_company_website"][0]; else $website = "";
+            if(!empty($post_meta["_company_twitter"][0])) $twitter = $post_meta["_company_twitter"][0]; else $twitter = "";
             if(!empty($post_meta["_company_tagline"][0])) $wpjobportal_tagline = $post_meta["_company_tagline"][0]; else $wpjobportal_tagline = "";
 
             $wpjobportal_end_featured_date = '';
@@ -603,7 +717,7 @@ class WPJOBPORTALthirdpartyimportModel {
         }
         //print_r($wpjobportal_companies);
         if(!empty($this->job_manager_company_ids)){
-            update_option('job_portal_jm_data_companies', wp_json_encode($this->job_manager_company_ids) );
+            $this->saveImportedIds('job_portal_jm_data_companies', $this->job_manager_company_ids);
         }
     }
 
@@ -643,7 +757,12 @@ class WPJOBPORTALthirdpartyimportModel {
     }
 
 
-    function handleUploadFile($wpjobportal_uploadfor, $wpjobportal_enitity_id, $wpjobportal_upload_file){
+    /**
+     * Copies a file the other plugin keeps into WP Job Portal's folder for a company logo (1), resume photo (3) or
+     * resume file (4). 2.9.5: $wpjobportal_extra_base is one more folder files may come from (Job Postings keeps CVs
+     * outside the uploads folder), and $wpjobportal_name the name to keep instead of the file's own.
+     */
+    function handleUploadFile($wpjobportal_uploadfor, $wpjobportal_enitity_id, $wpjobportal_upload_file, $wpjobportal_extra_base = '', $wpjobportal_name = ''){
         // basic validation
         if(is_numeric($wpjobportal_uploadfor) && is_numeric($wpjobportal_enitity_id) && $wpjobportal_upload_file !=''){
             $wpjobportal_datadirectory = wpjobportal::$_config->getConfigurationByConfigName('data_directory');
@@ -669,7 +788,7 @@ class WPJOBPORTALthirdpartyimportModel {
 
             // remote path to relative path conversion
             $file_path = str_replace( $wpjobportal_upload_dir['baseurl'], $wpjobportal_upload_dir['basedir'], $wpjobportal_upload_file );
-            $file_name = basename($wpjobportal_upload_file);
+            $file_name = $wpjobportal_name !== '' ? sanitize_file_name($wpjobportal_name) : basename($wpjobportal_upload_file);
 
             $source = $file_path;
             $wpjobportal_destination = $folder_path . "/". $file_name;
@@ -682,11 +801,17 @@ class WPJOBPORTALthirdpartyimportModel {
             // value such as <uploads>/../../wp-config.php would have been copied in as a
             // resume file and could then be downloaded.
             $wpjobportal_real_source = realpath($source);
-            $wpjobportal_real_base = realpath($base_path);
+            $wpjobportal_inside = false;
+            foreach (array($base_path, $wpjobportal_extra_base) as $wpjobportal_base) {
+                $wpjobportal_real_base = $wpjobportal_base !== '' ? realpath($wpjobportal_base) : false;
+                if ($wpjobportal_real_source !== false && $wpjobportal_real_base !== false
+                    && strpos(wp_normalize_path($wpjobportal_real_source), trailingslashit(wp_normalize_path($wpjobportal_real_base))) === 0) {
+                    $wpjobportal_inside = true;
+                }
+            }
             $wpjobportal_type = wp_check_filetype($file_name);
-            if ($wpjobportal_real_source === false || $wpjobportal_real_base === false
-                || strpos(wp_normalize_path($wpjobportal_real_source), trailingslashit(wp_normalize_path($wpjobportal_real_base))) !== 0
-                || empty($wpjobportal_type['ext']) || !is_file($wpjobportal_real_source)) {
+            if (!$wpjobportal_inside || empty($wpjobportal_type['ext']) || !is_file($wpjobportal_real_source)
+                || !in_array(strtolower(pathinfo($wpjobportal_real_source, PATHINFO_EXTENSION)), array(strtolower($wpjobportal_type['ext'])), true)) {
                 return;
             }
             $source = $wpjobportal_real_source;
@@ -765,7 +890,8 @@ class WPJOBPORTALthirdpartyimportModel {
 
         $wpjobportal_jobs = get_posts([
             'post_type'      => 'job_listing',
-            'post_status'    => 'any', // will include all except 'auto-draft'
+            // 2.9.5: 'any' leaves out WP Job Manager's expired jobs (and their applications); its 'preview' is an unfinished submission
+            'post_status'    => array('publish', 'expired', 'pending', 'draft', 'future', 'private'),
             'orderby'        => 'ID',
             'order'          => 'ASC',
             'numberposts'    => -1, // fetch all posts
@@ -835,15 +961,17 @@ class WPJOBPORTALthirdpartyimportModel {
             }
 
 
+            // 2.9.5: $cityid was never reset, so a job without a known city took the city of the job before it
+            $cityid = null;
+            $wpjobportal_workplace_type = '';
             if(isset($post_meta["_job_location"][0])){
-                $city = $post_meta["_job_location"][0];
-                $city_arr = explode(",",$city);
-                if(count($city_arr) > 1){
-                    $cityid = $this->getCityId($city);
-                    //if(!$cityid) $wpjobportal_address = $city; // if no city case
-                }else{
-                    //$wpjobportal_address = $city; // if no city case
+                $cityid = $this->findCityId($post_meta["_job_location"][0]);
+                if ($this->isRemoteText($post_meta["_job_location"][0])) {
+                    $wpjobportal_workplace_type = 3;
                 }
+            }
+            if (!empty($post_meta["_remote_position"][0])) { // WP Job Manager's "Remote position" box
+                $wpjobportal_workplace_type = 3;
             }
 
             // custom fields handing
@@ -960,7 +1088,9 @@ class WPJOBPORTALthirdpartyimportModel {
                 "metakeywords" => '',
                 "ordering" => '',
                 "aboutjobfile" => '',
-                "status" => '1',
+                // 2.9.5: drafts and jobs waiting for approval went live; now they wait for approval here too
+                "status" => in_array($wpjobportal_job->post_status, array('publish', 'expired', 'future'), true) ? '1' : '0',
+                "workplace_type" => $wpjobportal_workplace_type,
                 "degreetitle" => '',
                 "careerlevel" => '',
                 "educationid" => '',
@@ -1005,6 +1135,7 @@ class WPJOBPORTALthirdpartyimportModel {
             }
 
             $wpjobportal_jobid = $wpjobportal_row->id;
+            $this->job_manager_job_map[$wpjobportal_job->ID] = $wpjobportal_jobid;
 
             if($cityid){
                 $wpjobportal_data = [
@@ -1025,8 +1156,47 @@ class WPJOBPORTALthirdpartyimportModel {
         }
         //print_r($wpjobportal_jobs);
         if(!empty($this->job_manager_job_ids)){
-            update_option('job_portal_jm_data_jobs', wp_json_encode($this->job_manager_job_ids) );
+            $this->saveImportedIds('job_portal_jm_data_jobs', $this->job_manager_job_ids);
         }
+    }
+
+    /**
+     * 2.9.5: add this run's ids to the stored list. The list was replaced, so after a run that
+     * brought only new posts the older ones were no longer known and the next run copied them again.
+     */
+    function saveImportedIds($wpjobportal_option, $wpjobportal_ids) {
+        $wpjobportal_old = json_decode((string) get_option($wpjobportal_option), true);
+        $wpjobportal_all = array_merge(is_array($wpjobportal_old) ? $wpjobportal_old : array(), (array) $wpjobportal_ids);
+        $wpjobportal_all = array_values(array_unique(array_map('intval', $wpjobportal_all)));
+        update_option($wpjobportal_option, wp_json_encode($wpjobportal_all), false);
+    }
+
+    /**
+     * 2.9.5: a city from free text. "City, Country" and "City, State, Country" as before; one word
+     * ("Honolulu") when exactly one city has that name.
+     */
+    function findCityId($wpjobportal_text) {
+        $wpjobportal_text = trim(wp_specialchars_decode((string) $wpjobportal_text, ENT_QUOTES));
+        if ($wpjobportal_text === '' || $this->isRemoteText($wpjobportal_text)) {
+            return null;
+        }
+        if (strpos($wpjobportal_text, ',') !== false) {
+            $wpjobportal_id = $this->getCityId($wpjobportal_text);
+            if ($wpjobportal_id) {
+                return $wpjobportal_id;
+            }
+            $wpjobportal_text = trim(strtok($wpjobportal_text, ','));
+        }
+        $db = wpjobportal::$_db;
+        $wpjobportal_name = strtolower($wpjobportal_text);
+        $wpjobportal_ids = $db->get_col($db->prepare("SELECT city.id FROM `" . $db->prefix . "wj_portal_cities` AS city
+            WHERE LOWER(city.name) = %s OR LOWER(city.localname) = %s OR LOWER(city.internationalname) = %s LIMIT 2", $wpjobportal_name, $wpjobportal_name, $wpjobportal_name));
+        return count($wpjobportal_ids) === 1 ? (int) $wpjobportal_ids[0] : null;
+    }
+
+    /** 2.9.5: "Remote", "Anywhere", "Work from home" as a place. */
+    function isRemoteText($wpjobportal_text) {
+        return (bool) preg_match('/\b(remote|anywhere|work from home|wfh|telecommute)\b/i', (string) $wpjobportal_text);
     }
 
     function getUserIDFromAuthorID($wordpres_uid){
@@ -1111,8 +1281,9 @@ class WPJOBPORTALthirdpartyimportModel {
                     $this->job_manager_import_count['company']['failed'] += 1;
                 }else{
                     // if no error then
-                    $this->job_manager_company_ids[] = $wpjobportal_company->ID; // create an array of company ids to store
                     $this->job_manager_import_count['company']['imported'] += 1;
+                    // 2.9.5: the new id was not returned, so the first job of each company came over without its company
+                    return $wpjobportal_row->id;
                 }
             }
         }
@@ -1170,10 +1341,10 @@ class WPJOBPORTALthirdpartyimportModel {
             $post_meta = get_post_meta($wpjobportal_resume->ID);
 
             $featured = 0;
-            if($post_meta["_candidate_title"][0]) $candidate_title = $post_meta["_candidate_title"][0]; else $candidate_title = "";
+            if(!empty($post_meta["_candidate_title"][0])) $candidate_title = $post_meta["_candidate_title"][0]; else $candidate_title = "";
             if(!empty($post_meta["_candidate_photo"][0])) $candidate_photo_url = $post_meta["_candidate_photo"][0]; else $candidate_photo_url = "";
-            if($post_meta["_candidate_email"][0]) $candidate_email = $post_meta["_candidate_email"][0]; else $candidate_email = "";
-            if($post_meta["_candidate_location"][0]) $candidate_location = $post_meta["_candidate_location"][0]; else $candidate_location = "";
+            if(!empty($post_meta["_candidate_email"][0])) $candidate_email = $post_meta["_candidate_email"][0]; else $candidate_email = "";
+            if(!empty($post_meta["_candidate_location"][0])) $candidate_location = $post_meta["_candidate_location"][0]; else $candidate_location = "";
 
             if(in_array('featureresume', wpjobportal::$_active_addons)){
                 if(isset($post_meta["_featured"][0])) $featured = $post_meta["_featured"][0];
@@ -1309,7 +1480,7 @@ class WPJOBPORTALthirdpartyimportModel {
 
                 }
                 // education section
-                if($post_meta["_candidate_education"][0]) {
+                if(!empty($post_meta["_candidate_education"][0])) {
                     $wpjobportal_educations = unserialize($post_meta["_candidate_education"][0], array('allowed_classes' => false));
                     $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeinstitutes');
                     foreach($wpjobportal_educations as $wpjobportal_education){
@@ -1332,7 +1503,7 @@ class WPJOBPORTALthirdpartyimportModel {
                     //print_r($wpjobportal_educations);
                 }
                 // employer section
-                if($post_meta["_candidate_experience"][0]) {
+                if(!empty($post_meta["_candidate_experience"][0])) {
                     $wpjobportal_experiences = unserialize($post_meta["_candidate_experience"][0], array('allowed_classes' => false));
                     $wpjobportal_row = WPJOBPORTALincluder::getJSTable('resumeemployers');
                     foreach($wpjobportal_experiences as $wpjobportal_experience){
@@ -1358,7 +1529,7 @@ class WPJOBPORTALthirdpartyimportModel {
         }
         //print_r($wpjobportal_companies);
         if(!empty($this->job_manager_resume_ids)){
-            update_option('job_portal_jm_data_resumes', wp_json_encode($this->job_manager_resume_ids) );
+            $this->saveImportedIds('job_portal_jm_data_resumes', $this->job_manager_resume_ids);
         }
     }
 
@@ -1489,11 +1660,15 @@ class WPJOBPORTALthirdpartyimportModel {
             }
         }
         if(!empty($this->job_manager_resume_ids)){
-            update_option('job_portal_jm_data_resumes', wp_json_encode($this->job_manager_resume_ids) );
+            $this->saveImportedIds('job_portal_jm_data_resumes', $this->job_manager_resume_ids);
         }
     }
 
     function getJobPortalJobIdByPost($postid){
+        // 2.9.5: two jobs with the same title from one employer sent every application to the first one
+        if (isset($this->job_manager_job_map[$postid])) {
+            return $this->job_manager_job_map[$postid];
+        }
         $wpjobportal_job = get_post( $postid );
 
         if(!empty($wpjobportal_job)){
@@ -1723,6 +1898,8 @@ class WPJOBPORTALthirdpartyimportModel {
                 } else {
                     $this->job_manager_category_ids[] = $wpjobportal_category->term_id;
                     $this->job_manager_import_count['category']['imported'] += 1;
+                    // 2.9.5: known from now on, so a job and a resume category with one name make one category, and a child finds its parent
+                    $jp_category_names[$wpjobportal_row->id] = $wpjobportal_compare_name;
                 }
                 $ordering++;
             }
@@ -1805,6 +1982,7 @@ class WPJOBPORTALthirdpartyimportModel {
                     // if no error then
                     //$this->job_manager_jobtype_ids[] = $wpjobportal_jobtype->id; // create an array of job type ids to store
                     $this->job_manager_import_count['jobtype']['imported'] += 1;
+                    $jp_job_types_array[] = $wpjobportal_compare_name; // 2.9.5: one job type per name
                 }
                 $ordering = $ordering + 1;
             }

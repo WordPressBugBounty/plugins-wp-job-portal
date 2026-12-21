@@ -4739,6 +4739,99 @@ class WPJOBPORTALjobModel {
         return wp_json_encode($schema_array, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }
 
+    /**
+     * 2.9.5: the Google for Jobs check. Reads the JSON-LD the job page prints (filters included), so it
+     * cannot disagree with what Google gets, and says what Google wants that the job lacks:
+     * - 'required': Google leaves the job out without it (title, description, company, posting date,
+     *   a location; a fully remote job needs at least one country, and every address its country);
+     * - 'recommended': Google lists the job, with less (salary, job type, a description that is more
+     *   than a line or two).
+     * Each item is a label for the admin and the employer. Null when there is no such job.
+     * Filter: wpjobportal_google_jobs_check ($check, $job_id, $schema).
+     */
+    function getGoogleJobsCheck($wpjobportal_job_id) {
+        $wpjobportal_job = $this->jobDataStructuredPost((int) $wpjobportal_job_id);
+        if (!isset($wpjobportal_job->id)) {
+            return null;
+        }
+        $wpjobportal_schema = json_decode((string) $this->jobDataStructuredPostJSON($wpjobportal_job), true);
+        if (!is_array($wpjobportal_schema)) {
+            $wpjobportal_schema = array();
+        }
+        $wpjobportal_text = function ($wpjobportal_value) {
+            return is_scalar($wpjobportal_value) ? trim(str_replace(array('&nbsp;', "\xC2\xA0"), ' ', wp_strip_all_tags(html_entity_decode((string) $wpjobportal_value, ENT_QUOTES, 'UTF-8')))) : '';
+        };
+        $wpjobportal_required = array();
+        $wpjobportal_recommended = array();
+
+        if ($wpjobportal_text(isset($wpjobportal_schema['title']) ? $wpjobportal_schema['title'] : '') === '') {
+            $wpjobportal_required[] = __('Job Title', 'wp-job-portal');
+        }
+        // An empty description goes out as the meta description or "Title at Company", which Google
+        // does not take as the whole job, so the job's own description is what counts.
+        $wpjobportal_description = preg_replace('/\s+/u', ' ', $wpjobportal_text($wpjobportal_job->description));
+        $wpjobportal_length = function_exists('mb_strlen') ? mb_strlen((string) $wpjobportal_description, 'UTF-8') : strlen((string) $wpjobportal_description);
+        if ($wpjobportal_length === 0) {
+            $wpjobportal_required[] = __('Description', 'wp-job-portal');
+        } elseif ($wpjobportal_length < 150) {
+            $wpjobportal_recommended[] = __('A longer description', 'wp-job-portal');
+        }
+        if ($wpjobportal_text(isset($wpjobportal_schema['hiringOrganization']['name']) ? $wpjobportal_schema['hiringOrganization']['name'] : '') === '') {
+            $wpjobportal_required[] = __('Company', 'wp-job-portal');
+        }
+        if (empty($wpjobportal_schema['datePosted'])) {
+            $wpjobportal_required[] = __('Posting date', 'wp-job-portal');
+        }
+        $wpjobportal_remote = isset($wpjobportal_schema['jobLocationType']) && 'TELECOMMUTE' === $wpjobportal_schema['jobLocationType'];
+        if (!empty($wpjobportal_schema['jobLocation'])) {
+            $wpjobportal_places = isset($wpjobportal_schema['jobLocation']['@type']) ? array($wpjobportal_schema['jobLocation']) : (array) $wpjobportal_schema['jobLocation'];
+            foreach ($wpjobportal_places as $wpjobportal_place) {
+                if (empty($wpjobportal_place['address']['addressCountry'])) {
+                    $wpjobportal_required[] = __('A country for each city', 'wp-job-portal');
+                    break;
+                }
+            }
+        } elseif (!$wpjobportal_remote) {
+            $wpjobportal_required[] = __('A city, or Workplace Type set to Remote', 'wp-job-portal');
+        }
+        if ($wpjobportal_remote && empty($wpjobportal_schema['applicantLocationRequirements']) && empty($wpjobportal_schema['jobLocation'])) {
+            $wpjobportal_required[] = __('A city, so Google knows the country remote applicants may live in', 'wp-job-portal');
+        }
+        if (empty($wpjobportal_schema['baseSalary'])) {
+            $wpjobportal_type = (int) $wpjobportal_job->salarytype;
+            $wpjobportal_min = is_numeric($wpjobportal_job->salarymin) ? (float) $wpjobportal_job->salarymin : 0;
+            $wpjobportal_max = is_numeric($wpjobportal_job->salarymax) ? (float) $wpjobportal_job->salarymax : 0;
+            $wpjobportal_figures = ($wpjobportal_type === WPJOBPORTAL_SALARY_FIXED && $wpjobportal_min > 0)
+                || ($wpjobportal_type === WPJOBPORTAL_SALARY_RANGE && ($wpjobportal_min > 0 || $wpjobportal_max > 0));
+            // Figures but no baseSalary: the currency could not be read as a code (USD, EUR...).
+            $wpjobportal_recommended[] = $wpjobportal_figures ? __('A salary currency Google can read, for example USD', 'wp-job-portal') : __('Salary', 'wp-job-portal');
+        }
+        if (empty($wpjobportal_schema['employmentType'])) {
+            $wpjobportal_recommended[] = __('Job Type', 'wp-job-portal');
+        }
+        $wpjobportal_check = array('required' => $wpjobportal_required, 'recommended' => $wpjobportal_recommended);
+        return apply_filters('wpjobportal_google_jobs_check', $wpjobportal_check, (int) $wpjobportal_job_id, $wpjobportal_schema);
+    }
+
+    /**
+     * 2.9.5: the Google for Jobs check in one sentence, for the admin job list and the message after
+     * saving a job. Empty when Google has everything.
+     */
+    function getGoogleJobsCheckText($wpjobportal_check) {
+        if (!is_array($wpjobportal_check)) {
+            return '';
+        }
+        if (!empty($wpjobportal_check['required'])) {
+            /* translators: %s: a list of what the job is missing, e.g. "Description and Company" */
+            return sprintf(__('Not on Google for Jobs yet. Missing: %s.', 'wp-job-portal'), wp_sprintf_l('%l', $wpjobportal_check['required']));
+        }
+        if (!empty($wpjobportal_check['recommended'])) {
+            /* translators: %s: a list of what would help, e.g. "Salary and Job Type" */
+            return sprintf(__('Google for Jobs shows more with: %s.', 'wp-job-portal'), wp_sprintf_l('%l', $wpjobportal_check['recommended']));
+        }
+        return '';
+    }
+
     // functino for ai addons get jobs by job ids for suggested and ai web search
 
     function getJobsByJobIds($wpjobportal_job_id_list){

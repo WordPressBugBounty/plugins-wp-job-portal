@@ -87,6 +87,31 @@ class WPJOBPORTAL_Update_Service {
     }
 
     /**
+     * Drop the cached answer and bring WordPress's own update list in line
+     * with a fresh one.
+     *
+     * forget() alone leaves Dashboard → Updates showing whatever it last built
+     * from the old answer - "all up to date" while the Licences screen offers
+     * an update, until WordPress next checks by itself up to 12 hours later.
+     * Saving the list again runs offer_updates(), which asks afresh.
+     *
+     * @return void
+     */
+    public static function resync() {
+        self::forget();
+
+        $current = get_site_transient('update_plugins');
+
+        // No list yet: WordPress builds one on its next check, and that runs
+        // offer_updates() too. Nothing to bring in line.
+        if (!is_object($current)) {
+            return;
+        }
+
+        set_site_transient('update_plugins', $current);
+    }
+
+    /**
      * Tell WordPress which of our plugins have a newer version.
      *
      * @param object $transient WordPress's update data.

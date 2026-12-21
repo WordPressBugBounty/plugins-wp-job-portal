@@ -386,7 +386,9 @@ final class WPJOBPORTAL_Feature_rssfeedback {
         }
 
         $this->append_feed_row($description, __('Category', 'wp-job-portal'), isset($result->cat_title) ? $result->cat_title : '');
-        $this->append_feed_row($description, __('Total Experience', 'wp-job-portal'), WPJOBPORTALincluder::getJSModel('common')->getTotalExp($result->id));
+        if (WPJOBPORTALincluder::getJSModel('common')->canShowTotalExp()) {
+            $this->append_feed_row($description, __('Total Experience', 'wp-job-portal'), WPJOBPORTALincluder::getJSModel('common')->getTotalExp($result->id));
+        }
 
         // Security (2.9.3): the e-mail is a contact detail, so it follows the same rule as the resume page
         // (Resume Contact Detail setting, paid unlocks, the employer's applicants).

@@ -229,9 +229,10 @@ class WPJOBPORTAL_Addon_Installer {
     /**
      * Update one installed product to what the server currently offers.
      *
-     * Runs WordPress's own updater, so maintenance mode, the active state and
-     * the upgrader_process_complete hooks behave exactly as on Dashboard →
-     * Updates. Only the question "what is the newest version" is asked fresh,
+     * Runs WordPress's own updater the way Dashboard → Updates does
+     * (bulk_upgrade), so maintenance mode, the active state and the
+     * upgrader_process_complete hooks behave exactly as they do there, and an
+     * active product stays active. Only the question "what is the newest version" is asked fresh,
      * because the cached answer may hold a download ticket that has expired.
      *
      * @param string $folder Plugin folder.
@@ -268,6 +269,26 @@ class WPJOBPORTAL_Addon_Installer {
         }
 
         if ($entry['package'] === '') {
+            // Say why there is no download, as the server gave it. A release
+            // held back for an older Core is not a licence problem.
+            $blocked = isset($entry['blocked_by']) ? (string) $entry['blocked_by'] : '';
+            $needs_core = isset($entry['requires_core']) ? (string) $entry['requires_core'] : '';
+            $state = WPJOBPORTAL_Licence_Client::state();
+
+            if ($blocked === 'requires_core' && $needs_core !== '') {
+                return self::result(false, sprintf(
+                    /* translators: 1: product name, 2: version, 3: WP Job Portal version it needs. */
+                    __('%1$s %2$s needs WP Job Portal %3$s or later. Update WP Job Portal on Dashboard → Updates first, then update %1$s.', 'wp-job-portal'),
+                    $label, $entry['version'], $needs_core));
+            }
+
+            if (!empty($state['ok']) && !empty($state['updates'])) {
+                return self::result(false, sprintf(
+                    /* translators: 1: product name, 2: version. */
+                    __('%1$s %2$s is available, but the licence server sent no download for it. Press Check Again and retry.', 'wp-job-portal'),
+                    $label, $entry['version']));
+            }
+
             return self::result(false, sprintf(
                 /* translators: 1: product name, 2: version. */
                 __('%1$s %2$s is available, but this licence does not include updates. Renew it to download.', 'wp-job-portal'),
@@ -284,13 +305,48 @@ class WPJOBPORTAL_Addon_Installer {
             return self::result(false, $upgrader->get_error_message());
         }
 
-        $done = $upgrader->upgrade($file);
+        $was_active = is_plugin_active($file);
+        $network_wide = is_multisite() && is_plugin_active_for_network($file);
+
+        // bulk_upgrade(), not upgrade(): it is what the Plugins screen's "update
+        // now" link and Dashboard → Updates run, and it leaves an active plugin
+        // active (with maintenance mode while the files are swapped). upgrade()
+        // switches the plugin off first and relies on a second browser request
+        // - update.php?action=activate-plugin - to switch it back on, which
+        // this screen never makes, so every update left the product off.
+        $results = $upgrader->bulk_upgrade(array($file));
+        $done = is_array($results) && array_key_exists($file, $results) ? $results[$file] : $results;
+
+        if (is_array($done)) {
+            // The upgrader's result for this plugin: it was installed.
+            $done = true;
+        } elseif ($done === true) {
+            // bulk_upgrade() reports true when WordPress found no update
+            // waiting for this plugin, which means nothing was installed.
+            $done = new WP_Error('wpjobportal_not_offered', __('WordPress did not see the update. Press Check Again and retry.', 'wp-job-portal'));
+        } elseif ($done === null || $done === false) {
+            $done = is_wp_error($upgrader->skin->result) ? $upgrader->skin->result : false;
+        }
 
         $failure = self::failure($done, $upgrader);
         if ($failure !== '') {
             return self::result(false, sprintf(
                 /* translators: 1: product name, 2: reason. */
                 __('%1$s could not be updated: %2$s', 'wp-job-portal'), $label, $failure));
+        }
+
+        // Belt and braces: whatever happened on the way, a product that was on
+        // before the update is on after it.
+        if ($was_active && !is_plugin_active($file)) {
+            wp_cache_delete('plugins', 'plugins');
+            $activated = activate_plugin($file, '', $network_wide, true);
+
+            if (is_wp_error($activated)) {
+                return self::result(false, sprintf(
+                    /* translators: 1: product name, 2: version, 3: reason. */
+                    __('%1$s is updated to %2$s but could not be switched back on: %3$s', 'wp-job-portal'),
+                    $label, $entry['version'], $activated->get_error_message()), $entry['version']);
+            }
         }
 
         return self::result(true, sprintf(

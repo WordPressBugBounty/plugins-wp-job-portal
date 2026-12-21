@@ -3603,3 +3603,31 @@ body #wjp-dashboard-wrapper .wjp-feed-group time { color: #6b7280; }
 #wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-remove{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:500;color:#374151;cursor:pointer}
 #wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-remove input{width:16px;height:16px;margin:0;accent-color:#4f46e5}
 #wpjobportaladmin-wrapper .wjpl-formpage .wjportal-form-cover-error{order:0}
+
+/* 2.9.5 Import: jobs from a CSV file - a white card like the plugin rows, the text on the left and the file field
+   with its button on the right; the column list opens below. "Rows to check" after a CSV import. */
+#wpjobportaladmin-wrapper form.wpjobportal-plugins-imprt-datasec.wjim-csv { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; width: auto; margin: 0 0 15px; padding: 18px 24px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(17, 24, 39, .06), 0 0 0 1px rgba(17, 24, 39, .06); }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-text { flex: 1 1 380px; min-width: 0; }
+#wpjobportaladmin-wrapper .wjim-csv h2.wpjobportal-plugins-imprt-data-plgnnme { display: block; margin: 0; padding: 0; font-size: 15px; font-weight: 700; line-height: 1.4; color: #111827; }
+#wpjobportaladmin-wrapper .wjim-csv p.wjim-help { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #4b5563; }
+#wpjobportaladmin-wrapper .wjim-csv p.wjim-help a { color: #4338ca; font-weight: 600; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns { margin-top: 8px; font-size: 13px; color: #374151; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns summary { cursor: pointer; width: max-content; color: #4338ca; font-weight: 600; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns p { margin: 8px 0 6px; line-height: 1.9; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns code { padding: 1px 5px; border-radius: 4px; background: #f3f4f6; font-size: 12px; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-columns li { margin: 0 0 4px; line-height: 1.5; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-action { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+#wpjobportaladmin-wrapper .wjim-csv input[type="file"] { max-width: 260px; font-size: 13px; }
+#wpjobportaladmin-wrapper .wjim-csv .wjim-csv-limit { flex-basis: 100%; order: 3; text-align: end; font-size: 12.5px; color: #6b7280; }
+#wpjobportaladmin-wrapper .wjim-csv button.wpjobportal-singleplugin-imprt-databtn { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+#wpjobportaladmin-wrapper .wjim-csv button.wpjobportal-singleplugin-imprt-databtn:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+#wpjobportaladmin-wrapper .wjim-csv-notes { margin: 16px 0; padding: 16px 20px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(17, 24, 39, .08); }
+#wpjobportaladmin-wrapper .wjim-csv-notes h2 { margin: 0 0 8px; padding: 0; font-size: 15px; font-weight: 700; color: #111827; }
+#wpjobportaladmin-wrapper .wjim-csv-notes ul { margin: 0; padding-inline-start: 18px; list-style: disc; }
+#wpjobportaladmin-wrapper .wjim-csv-notes li { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: #374151; }
+/* 2.9.5 Import: the switch offer under the import result (only after jobs came over, not with Pro). */
+#wpjobportaladmin-wrapper .wjim-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: 16px 0; padding: 16px 20px; border-radius: 12px; background: #eef2ff; box-shadow: 0 0 0 1px rgba(67, 56, 202, .18); }
+#wpjobportaladmin-wrapper .wjim-switch h2 { flex-basis: 100%; margin: 0; padding: 0; font-size: 15px; font-weight: 700; line-height: 1.4; color: #111827; }
+#wpjobportaladmin-wrapper .wjim-switch p { flex: 1 1 320px; margin: 0; font-size: 13px; line-height: 1.5; color: #374151; }
+#wpjobportaladmin-wrapper .wjim-switch .button { flex: none; }

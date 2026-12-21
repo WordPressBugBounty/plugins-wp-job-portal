@@ -62,14 +62,17 @@ $wpjobportal_listing_fields = WPJOBPORTALincluder::getJSModel('fieldordering')->
                                 </div>
                             <?php } ?>
                             <?php if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){ ?>
+                                <?php $wpjobportal_ad_exp = wpjobportal::$_common->canShowTotalExp() ? (string) wpjobportal::$_common->getTotalExp($wpjobportal_data->resumeid) : ''; // 2.9.5 ?>
+                                <?php if ($wpjobportal_ad_exp !== '') { ?>
                                 <div class="wpjobportal-resume-data-text">
                                     <span class="wpjobportal-resume-data-title">
                                         <?php echo esc_html(__('Total Experience', 'wp-job-portal')) . ': '; ?>
                                     </span>
                                     <span class="wpjobportal-resume-data-value">
-                                        <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_data->resumeid))); ?>
+                                        <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_ad_exp)); ?>
                                     </span>
                                 </div>
+                                <?php } ?>
                                 <?php if(isset($wpjobportal_listing_fields['address_city'])){ ?>
                                     <div class="wpjobportal-resume-data-text">
                                         <span class="wpjobportal-resume-data-title">

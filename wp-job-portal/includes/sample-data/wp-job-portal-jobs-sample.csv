@@ -1,0 +1,6 @@
+title,description,company,company_website,category,job_type,location,workplace,salary_min,salary_max,salary_currency,salary_period,positions,status,start_date,end_date,apply_url,reference,tags
+Senior PHP Developer,"<p>Build and look after our WordPress products.</p><ul><li>5+ years of PHP</li><li>Good written English</li></ul>",Example Software,https://example.com,Computer/IT,Full-Time,"New York, United States",On-site,90000,120000,USD,Year,2,published,2026-12-01,2027-01-31,,EX-101,"PHP, WordPress"
+Customer Support Agent,"Answer customer questions by e-mail and chat.
+
+Training is given in the first two weeks.",Example Software,,Customer Service,Part-Time,Remote,Remote,18,,USD,Hour,3,published,,,https://example.com/jobs/support,EX-102,Support
+Marketing Coordinator,Plan our events and newsletters.,Example Traders,https://example.org,Marketing,Full-Time,Chicago | Boston,Hybrid,4500,5500,USD,Month,1,draft,,,,ET-7,

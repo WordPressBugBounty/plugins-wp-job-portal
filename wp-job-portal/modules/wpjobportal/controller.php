@@ -269,7 +269,16 @@ class WPJOBPORTALwpjobportalController {
         // Whichever way it went, what this site is entitled to may have changed,
         // so the cached update manifest is no longer trustworthy.
         if (class_exists('WPJOBPORTAL_Update_Service')) {
-            WPJOBPORTAL_Update_Service::forget();
+            if (in_array($wpjobportal_action, array('install', 'install_all', 'update', 'activate_addon'), true)) {
+                // The installer asked afresh already, and an upgrade clears
+                // WordPress's update list itself.
+                WPJOBPORTAL_Update_Service::forget();
+            } else {
+                // Check Again, a saved key, activate or release: ask the
+                // server now and rebuild Dashboard → Updates from that answer,
+                // so both screens offer the same updates straight away.
+                WPJOBPORTAL_Update_Service::resync();
+            }
         }
     }
 

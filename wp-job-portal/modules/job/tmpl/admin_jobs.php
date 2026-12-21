@@ -289,6 +289,10 @@ $wpjobportal_import_url = admin_url('admin.php?page=wpjobportal_thirdpartyimport
                         echo esc_html(implode('  ·  ', $wpjobportal_summary));
                     }
                     ?></p>
+                    <?php // 2.9.5: Google for Jobs cannot read any job while WordPress asks search engines to stay away. ?>
+                    <?php if ((int) $wpjobportal_counts['all'] > 0 && '0' === (string) get_option('blog_public') && current_user_can('manage_options')) : ?>
+                        <p class="wjjl-summary wjjl-warn"><?php echo esc_html__('Search engines are blocked in Settings > Reading, so Google for Jobs cannot see any job.', 'wp-job-portal'); ?> <a href="<?php echo esc_url(admin_url('options-reading.php')); ?>"><?php echo esc_html__('Change it', 'wp-job-portal'); ?></a></p>
+                    <?php endif; ?>
                 </div>
                 <div class="wjjl-head-acts">
                     <div class="wjjl-dd">
@@ -456,6 +460,7 @@ $wpjobportal_import_url = admin_url('admin.php?page=wpjobportal_thirdpartyimport
                             <tbody>
                             <?php
                             $wpjobportal_previews = array();
+                            $wpjobportal_job_model = WPJOBPORTALincluder::getJSModel('job');
                             foreach ($wpjobportal_list['rows'] as $wpjobportal_job) :
                                 $wpjobportal_id = (int) $wpjobportal_job->id;
                                 $wpjobportal_status = (int) $wpjobportal_job->status;
@@ -510,6 +515,16 @@ $wpjobportal_import_url = admin_url('admin.php?page=wpjobportal_thirdpartyimport
                                     $wpjobportal_pill = array('hold', $wpjobportal_hiring !== '' ? $wpjobportal_hiring : __('Closed', 'wp-job-portal'), __('Closed to new applicants', 'wp-job-portal'));
                                 } else {
                                     $wpjobportal_pill = array('ok', $wpjobportal_hiring !== '' ? $wpjobportal_hiring : __('Open', 'wp-job-portal'), __('Accepting Applicants', 'wp-job-portal'));
+                                }
+
+                                // 2.9.5: the Google for Jobs check, for jobs that are on the site or on their way (not
+                                // rejected, expired or closed). Nothing when Google has everything.
+                                $wpjobportal_google = '';
+                                $wpjobportal_google_out = false;
+                                if (-1 !== $wpjobportal_status && !(int) $wpjobportal_job->isexpired && !$wpjobportal_closed) {
+                                    $wpjobportal_google_check = $wpjobportal_job_model->getGoogleJobsCheck($wpjobportal_id);
+                                    $wpjobportal_google = $wpjobportal_job_model->getGoogleJobsCheckText($wpjobportal_google_check);
+                                    $wpjobportal_google_out = !empty($wpjobportal_google_check['required']);
                                 }
 
                                 // Badges next to the title.
@@ -585,6 +600,9 @@ $wpjobportal_import_url = admin_url('admin.php?page=wpjobportal_thirdpartyimport
                                                         <?php endif; ?>
                                                     <?php endforeach; ?>
                                                 </div>
+                                                <?php if ($wpjobportal_google !== '') : ?>
+                                                    <div class="wjjl-signal<?php echo $wpjobportal_google_out ? ' wjjl-signal-warn' : ''; ?>"><?php if ($wpjobportal_google_out) { echo wp_kses($wpjobportal_icon('M12 8v5M12 16.5h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 13), $wpjobportal_icon_kses); } ?><span><?php echo esc_html($wpjobportal_google); ?></span></div>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </td>

@@ -435,6 +435,32 @@ class WPJOBPORTALCommonModel {
         return $wpjobportal_status;
     }
 
+    /**
+     * 2.9.5: may the total experience be shown here?
+     *
+     * It is worked out from the resume's Employer section only, so it follows that section in
+     * Forms & Fields > Resume: hidden when the section is switched off for the viewer (signed in
+     * or visitor), and on lists and cards also when the section's "Show on Listing" is No.
+     * Before, it showed wherever Advanced Resume Builder was active, with no setting.
+     *
+     * @param bool $wpjobportal_listing true on lists, cards, widgets and feeds; false on the resume page.
+     * @return bool
+     */
+    function canShowTotalExp($wpjobportal_listing = true) {
+        static $wpjobportal_row = false;
+        if ($wpjobportal_row === false) {
+            $wpjobportal_row = wpjobportal::$_db->get_row("SELECT `published`, `isvisitorpublished`, `showonlisting` FROM `" . wpjobportal::$_db->prefix . "wj_portal_fieldsordering` WHERE `fieldfor` = 3 AND `field` = 'section_employer' LIMIT 1");
+        }
+        if (!$wpjobportal_row) {
+            return true; // no Employer section row: as before
+        }
+        $wpjobportal_guest = WPJOBPORTALincluder::getObjectClass('user')->isguest();
+        if ((int) ($wpjobportal_guest ? $wpjobportal_row->isvisitorpublished : $wpjobportal_row->published) !== 1) {
+            return false;
+        }
+        return !$wpjobportal_listing || (int) $wpjobportal_row->showonlisting === 1;
+    }
+
     function getTotalExp(&$wpjobportal_resumeid){
         ///To get Total Experience From Resume Section's
         if(!is_numeric($wpjobportal_resumeid)){
@@ -462,7 +488,10 @@ class WPJOBPORTALCommonModel {
         }
         wpjobportal::$_data[3] = $wpjobportal_exp_rows[$wpjobportal_resumeid];
         if (empty(wpjobportal::$_data[3])) {
-            return __('No Experience', 'wp-job-portal'); // 2.9.4 (LOW): "Fresh" was unclear as a bare chip
+            // 2.9.5: an empty Employer section means the job seeker did not fill it in, not that they
+            // have no experience. It said "No Experience" (2.9.4) and "Fresh" before; now nothing is
+            // shown, so a site that asks for experience in a field of its own is not contradicted.
+            return '';
         }
         /*
          * D-2: a job marked "I currently work there" counts up to today (the form
@@ -472,6 +501,7 @@ class WPJOBPORTALCommonModel {
          */
         $wpjobportal_today = new DateTime(current_time('Y-m-d'));
         $wpjobportal_months = 0;
+        $wpjobportal_counted = 0;
         foreach (wpjobportal::$_data[3] as $wpjobportal_job) {
             $from = $this->parseExperienceDate($wpjobportal_job->fromdate);
             if (!$from) {
@@ -486,6 +516,11 @@ class WPJOBPORTALCommonModel {
             }
             $wpjobportal_diff = $from->diff($to);
             $wpjobportal_months += $wpjobportal_diff->y * 12 + $wpjobportal_diff->m;
+            $wpjobportal_counted++;
+        }
+        if ($wpjobportal_counted === 0) {
+            // 2.9.5: employers listed without readable dates say nothing about how long; not "Less than 1 year".
+            return '';
         }
         $wpjobportal_years = intdiv($wpjobportal_months, 12);
         if ($wpjobportal_years < 1) {

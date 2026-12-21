@@ -873,7 +873,7 @@ class WPJOBPORTALResumeViewlayout {
                     $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-city">' . esc_html(wp_strip_all_tags($wpjobportal_rv_loc)) . '</div>';
                 }
             }
-            if (in_array('advanceresumebuilder', wpjobportal::$_active_addons)) {
+            if (in_array('advanceresumebuilder', wpjobportal::$_active_addons) && WPJOBPORTALincluder::getJSModel('common')->canShowTotalExp(false)) {
                 $wpjobportal_rv_exp = (string) WPJOBPORTALincluder::getJSModel('common')->getTotalExp($wpjobportal_rv_ps->id);
                 if (trim($wpjobportal_rv_exp) !== '') {
                     $wpjobportal_html .= '<div class="wjportal-resume-info wjportal-resume-info-experience">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_rv_exp)) . '</div>';

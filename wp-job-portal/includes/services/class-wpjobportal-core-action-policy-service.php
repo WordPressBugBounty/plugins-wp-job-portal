@@ -421,6 +421,7 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
             'wpjobportal.savescreenoptions',
             'zywrap.save_zywrap_settings',
             'zywrap.save_ai_settings',
+            'thirdpartyimport.importcsv', // 2.9.5: the CSV upload form
         );
         $route = $module . '.' . $task;
 
@@ -705,7 +706,7 @@ class WPJOBPORTAL_Core_Action_Policy_Service {
             'resume.removeresume' => self::required_id_list('wpjobportal-cb'),
             'resume.addviewresumedetail' => self::required_id('wpjobportalid'),
             'thirdpartyimport.importjobmanagerdata' => array(
-                'selected_plugin' => array('type' => 'enum', 'required' => true, 'values' => array('1')),
+                'selected_plugin' => array('type' => 'enum', 'required' => true, 'values' => array('1', '2', '3', '4')), // 2.9.5: + Simple Job Board, HireZoot, Job Postings
             ),
             'user.saveuserrole' => array(
                 'id' => array('type' => 'id', 'required' => true),

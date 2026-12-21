@@ -5,7 +5,7 @@
   * Plugin URI: https://wpjobportal.com/
   * Description: WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations.
   * Author: WP Job Portal
-  * Version: 2.9.4
+  * Version: 2.9.5
   * Requires at least: 6.2
   * Requires PHP: 7.4
   * Text Domain: wp-job-portal
@@ -168,7 +168,7 @@ class wpjobportal {
         self::$_data = array();
         self::$_error_flag = null;
         self::$_error_flag_message = null;
-        self::$_currentversion = '294';
+        self::$_currentversion = '295';
         self::$_addon_query = array('select'=>'','join'=>'','where'=>'');
         self::$_common = WPJOBPORTALincluder::getJSModel('common');
         self::$_config = WPJOBPORTALincluder::getJSModel('configuration');
@@ -238,6 +238,7 @@ class wpjobportal {
         WPJOBPORTAL_Mode_Policy_Service::register();
         WPJOBPORTAL_Onboarding_Service::register();
         WPJOBPORTAL_Address_Setup_Notice::register();
+        WPJOBPORTAL_Review_Request::register(); // 2.9.5: ask for a review once the board works
         WPJOBPORTAL_Mail_Health_Notice::register();
         WPJOBPORTAL_Google_Maps::register();
         WPJOBPORTAL_Settings_Repair_Notice::register();
@@ -607,6 +608,7 @@ class wpjobportal {
         require_once 'includes/services/class-wpjobportal-mode-policy-service.php';
         require_once 'includes/services/class-wpjobportal-onboarding-service.php';
         require_once 'includes/services/class-wpjobportal-address-setup-notice.php';
+        require_once 'includes/services/class-wpjobportal-review-request.php';
         require_once 'includes/services/class-wpjobportal-mail-health-notice.php';
         require_once 'includes/services/class-wpjobportal-google-maps.php';
         require_once 'includes/services/class-wpjobportal-settings-repair-notice.php';
@@ -1733,7 +1735,7 @@ function wpjobportal_asset_version($wpjobportal_relative_path, $wpjobportal_base
             return (string) $wpjobportal_mtime;
         }
     }
-    return '2.9.4';
+    return '2.9.5';
 }
 
 /**

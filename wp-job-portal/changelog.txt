@@ -2,6 +2,19 @@
 
 == Changelog ==
 
+= 2.9.5 =
+* Fixed: Add-ons stay switched on after you update them from the Licences screen.
+* Fixed: The Licences screen says when an add-on update needs a newer WP Job Portal.
+* Fixed: Resume lists no longer show "No Experience" when the job seeker left the Employer section empty.
+* New: Show or hide the total experience on resume lists (Forms & Fields > Resume > Employer > Show on Listing).
+* New: Google for Jobs check. The admin Jobs list and the message after saving a job say what Google still needs, such as a description, a city or a salary.
+* New: A short request to review WP Job Portal on WordPress.org, in the admin notifications once your board has live jobs. You can postpone it or turn it off.
+* New: Import jobs, companies and applications from Simple Job Board, HireZoot (WP Job Openings) and Job Postings.
+* New: Import jobs from a CSV file, such as a spreadsheet or another job board's export. A sample file is on the Import screen.
+* Fixed: The WP Job Manager import brings over every company, keeps drafts and pending jobs waiting for approval, and no longer copies jobs twice.
+* Fixed: The Companies widget shows "1 Job" and "2 Jobs" instead of "1Jobs".
+* Fixed: The Jobs block shows each job's company and salary, and its cards are no longer cut off in themes such as Twenty Twenty-Five.
+
 = 2.9.4 =
 A major update with a fully redesigned front end.
 

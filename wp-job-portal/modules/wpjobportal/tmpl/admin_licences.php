@@ -173,10 +173,26 @@ foreach (WPJOBPORTAL_Addon_Installer::catalogue() as $wpjobportal_slug => $wpjob
             $wpjobportal_card['action'] = 'update';
             $wpjobportal_card['offered'] = $wpjobportal_entry['version'];
         } elseif ($wpjobportal_newer && $wpjobportal_entry['package'] === '') {
+            // No download came with the newer version. Say why, in the order
+            // the server tells us: a release held back for an older Core is not
+            // a licence problem, and neither is a licence that allows updates.
             $wpjobportal_card['tone'] = 'warning';
-            $wpjobportal_card['note'] = sprintf(
-                /* translators: %s: version number. */
-                __('Version %s is available. Renew your licence to download it.', 'wp-job-portal'), $wpjobportal_entry['version']);
+            $wpjobportal_blocked = isset($wpjobportal_entry['blocked_by']) ? (string) $wpjobportal_entry['blocked_by'] : '';
+            $wpjobportal_needs_core = isset($wpjobportal_entry['requires_core']) ? (string) $wpjobportal_entry['requires_core'] : '';
+            if ($wpjobportal_blocked === 'requires_core' && $wpjobportal_needs_core !== '') {
+                $wpjobportal_card['note'] = sprintf(
+                    /* translators: 1: add-on version, 2: WP Job Portal version it needs. */
+                    __('Version %1$s is available and needs WP Job Portal %2$s or later. Update WP Job Portal on Dashboard → Updates first; this update is offered straight after.', 'wp-job-portal'),
+                    $wpjobportal_entry['version'], $wpjobportal_needs_core);
+            } elseif ($wpjobportal_active && !empty($wpjobportal_state['updates'])) {
+                $wpjobportal_card['note'] = sprintf(
+                    /* translators: %s: version number. */
+                    __('Version %s is available, but the licence server sent no download for it. Press Check Again to ask again.', 'wp-job-portal'), $wpjobportal_entry['version']);
+            } else {
+                $wpjobportal_card['note'] = sprintf(
+                    /* translators: %s: version number. */
+                    __('Version %s is available. Renew your licence to download it.', 'wp-job-portal'), $wpjobportal_entry['version']);
+            }
         } elseif ($wpjobportal_newer) {
             $wpjobportal_card['tone'] = 'warning';
             $wpjobportal_card['note'] = sprintf(

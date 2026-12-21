@@ -1,10 +1,10 @@
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Job Portal 2.9.4\n"
+"Project-Id-Version: WP Job Portal 2.9.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-job-portal\n"
-"POT-Creation-Date: 2026-12-11 15:00+0000\n"
-"PO-Revision-Date: 2026-12-11 15:00+0000\n"
+"POT-Creation-Date: 2026-12-20 12:40+0000\n"
+"PO-Revision-Date: 2026-12-20 12:40+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -30685,4 +30685,163 @@ msgid "Address Line 2"
 msgstr ""
 
 msgid "Elegant Design needs WP Job Portal Pro %s or later. Until Pro is updated, your site shows the standard design."
+msgstr ""
+
+msgid "https://wpjobportal.com/"
+msgstr ""
+
+msgid "WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations."
+msgstr ""
+
+msgid "%1$s %2$s needs WP Job Portal %3$s or later. Update WP Job Portal on Dashboard → Updates first, then update %1$s."
+msgstr ""
+
+msgid "%1$s %2$s is available, but the licence server sent no download for it. Press Check Again and retry."
+msgstr ""
+
+msgid "WordPress did not see the update. Press Check Again and retry."
+msgstr ""
+
+msgid "%1$s is updated to %2$s but could not be switched back on: %3$s"
+msgstr ""
+
+msgid "Your job board is getting applications."
+msgstr ""
+
+msgid "Your job board is live."
+msgstr ""
+
+msgid "If WP Job Portal helps you, a short review on WordPress.org helps other site owners find it. It takes a minute."
+msgstr ""
+
+msgid "Leave a review"
+msgstr ""
+
+msgid "Maybe later"
+msgstr ""
+
+msgid "Don't ask again"
+msgstr ""
+
+msgid "Shows the total experience, worked out from this section, on resume lists, applicant cards and widgets."
+msgstr ""
+
+msgid "A longer description"
+msgstr ""
+
+msgid "Posting date"
+msgstr ""
+
+msgid "A country for each city"
+msgstr ""
+
+msgid "A city, or Workplace Type set to Remote"
+msgstr ""
+
+msgid "A city, so Google knows the country remote applicants may live in"
+msgstr ""
+
+msgid "A salary currency Google can read, for example USD"
+msgstr ""
+
+msgid "Not on Google for Jobs yet. Missing: %s."
+msgstr ""
+
+msgid "Google for Jobs shows more with: %s."
+msgstr ""
+
+msgid "Search engines are blocked in Settings > Reading, so Google for Jobs cannot see any job."
+msgstr ""
+
+msgid "Change it"
+msgstr ""
+
+msgid "Version %1$s is available and needs WP Job Portal %2$s or later. Update WP Job Portal on Dashboard → Updates first; this update is offered straight after."
+msgstr ""
+
+msgid "Version %s is available, but the licence server sent no download for it. Press Check Again to ask again."
+msgstr ""
+
+msgid "Top"
+msgstr ""
+
+msgid "Hot"
+msgstr ""
+
+msgid "Choose a CSV file first."
+msgstr ""
+
+msgid "The file is larger than this server takes (%s). Split it and import the parts one by one."
+msgstr ""
+
+msgid "The file did not arrive. Try again."
+msgstr ""
+
+msgid "This does not look like a CSV file. Save the spreadsheet as CSV and try again."
+msgstr ""
+
+msgid "The file has no Title column. The first row must name the columns; see the sample file."
+msgstr ""
+
+msgid "Only the first %s rows were read. Split the file and import the rest."
+msgstr ""
+
+msgid "And %s more."
+msgstr ""
+
+msgid "The file is empty or could not be read."
+msgstr ""
+
+msgid "The file is larger than %s. Split it and import the parts one by one."
+msgstr ""
+
+msgid "The file has no jobs: put the column names in the first row and one job in each row below."
+msgstr ""
+
+msgid "Row %d: no title, so it was not imported."
+msgstr ""
+
+msgid "Row %1$d: \"%2$s\" is not a city in WP Job Portal, so the job came over without it. Add the city, or write it as \"City, Country\"."
+msgstr ""
+
+msgid "Row %d: the job could not be saved."
+msgstr ""
+
+msgid "Import jobs from a CSV file"
+msgstr ""
+
+msgid "For jobs in a spreadsheet, another job board, or a plugin not listed above: save them as a CSV file with one job per row and the column names in the first row."
+msgstr ""
+
+msgid "Download the sample file"
+msgstr ""
+
+msgid "Only the title is required. Columns with other names are left out."
+msgstr ""
+
+msgid "Companies, categories and job types are matched by name and added when missing. Cities must already be in WP Job Portal; write \"City, Country\" when a name is in more than one country, separate several places with |, and write Remote for remote jobs."
+msgstr ""
+
+msgid "Importing the same file again skips the jobs it brought over before."
+msgstr ""
+
+msgid "CSV file"
+msgstr ""
+
+msgid "Up to %1$s and %2$s rows."
+msgstr ""
+
+msgid "Rows to check"
+msgstr ""
+
+msgid "Moving from %s?"
+msgstr ""
+
+msgid "Moving from another job board?"
+msgstr ""
+
+msgid "Sites that switch to WP Job Portal get a discount on their first year of Pro."
+msgstr ""
+
+msgid "See the offer"
 msgstr ""

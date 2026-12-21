@@ -63,6 +63,13 @@
     box-sizing: border-box;
     text-wrap: wrap;
 }
+/* 2.9.5: the Jobs, Companies and Resumes blocks sit outside .wjportal-main-up-wrapper,
+   so on a theme with no global border-box (Twenty Twenty-Five) a card's padding
+   pushed it 48px wider than its column and the right side was cut off. */
+#wpjobportal_module_wrapper,
+#wpjobportal_module_wrapper * {
+    box-sizing: border-box;
+}
 .wjportal-main-up-wrapper div.wjportal-cp-content-mainwrp{display: flex;width:100%;gap: 30px;}
 .wjportal-main-up-wrapper .wjportal-cp-right{min-width: unset;max-width:100%;width: calc(100% - 310px);flex: 1 1 auto;}
 /*

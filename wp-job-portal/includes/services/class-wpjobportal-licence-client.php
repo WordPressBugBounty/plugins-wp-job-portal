@@ -575,9 +575,46 @@ class WPJOBPORTAL_Licence_Client {
      * @return array
      */
     private function remember($state) {
+        $before = get_option(self::STATE_OPTION, array());
+
         update_option(self::STATE_OPTION, $state, false);
 
+        // The saved update answer was given for the licence as it was then.
+        // When what the licence allows changes - activated, expired, renewed,
+        // updates switched on, products added - that answer is out of date, and
+        // keeping it for its full 12 hours shows "renew your licence" to a site
+        // whose licence is fine. A routine token renewal changes none of these
+        // fields, so it does not cost an extra request.
+        if (self::entitlement_changed(is_array($before) ? $before : array(), $state)
+            && class_exists('WPJOBPORTAL_Update_Service')
+        ) {
+            WPJOBPORTAL_Update_Service::resync();
+        }
+
         return $state;
+    }
+
+    /**
+     * Did anything that decides what this site may download change?
+     *
+     * @param array $before State saved before.
+     * @param array $after  State about to be saved.
+     * @return bool
+     */
+    private static function entitlement_changed($before, $after) {
+        foreach (array('ok', 'reason', 'status', 'updates', 'expires_at', 'channel', 'plugins', 'products') as $field) {
+            $old = isset($before[$field]) ? $before[$field] : null;
+            $new = isset($after[$field]) ? $after[$field] : null;
+
+            if (is_array($old)) { sort($old); }
+            if (is_array($new)) { sort($new); }
+
+            if ($old != $new) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

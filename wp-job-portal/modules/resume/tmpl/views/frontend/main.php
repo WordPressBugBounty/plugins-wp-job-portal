@@ -73,13 +73,17 @@ echo '<div class="wjportal-resume-cnt-wrp">
                             </div>';
                         }
                     }
-                    if(in_array('advanceresumebuilder', wpjobportal::$_active_addons)){
+                    // 2.9.5: follows the Employer section in Forms & Fields (on, and Show on Listing), and no row
+                    // when the resume lists no employers (it said "No Experience").
+                    $wpjobportal_rl_exp = (in_array('advanceresumebuilder', wpjobportal::$_active_addons) && wpjobportal::$_common->canShowTotalExp())
+                        ? (string) wpjobportal::$_common->getTotalExp($wpjobportal_myresume->resumeid) : '';
+                    if($wpjobportal_rl_exp !== ''){
                         echo '<div class="wjportal-resume-data-text wjportal-jobs-data-icon-class-exprience">
                             <span class="wjportal-resume-data-title">';
                                 echo esc_html(__('Experience', 'wp-job-portal')) . ': ';
                             echo '</span>
                             <span class="wjportal-resume-data-value">'.
-                                esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$_common->getTotalExp($wpjobportal_myresume->resumeid))) .'
+                                esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_rl_exp)) .'
                             </span>';
                         echo '</div>';
                     }
