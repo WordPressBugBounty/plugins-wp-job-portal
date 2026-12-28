@@ -642,7 +642,7 @@ class WPJOBPORTALCommonModel {
         if ($wpjobportal_activejobs == 1) {
             $query = "SELECT count(job.id) AS totalactivejobs
                 FROM `" . wpjobportal::$_db->prefix . "wj_portal_jobs` AS job
-                WHERE job.status = 1 AND DATE(job.startpublishing) <= " . (int) ($wpjobportal_curdate) . " AND DATE(job.stoppublishing) >= " . (int) ($wpjobportal_curdate);
+                WHERE job.status = 1 AND DATE(job.startpublishing) <= '" . esc_sql($wpjobportal_curdate) . "' AND DATE(job.stoppublishing) >= '" . esc_sql($wpjobportal_curdate) . "'";
             $wpjobportal_data['tatalactivejobs'] = wpjobportaldb::get_var($query);
         }
         if ($wpjobportal_resumes == 1) {

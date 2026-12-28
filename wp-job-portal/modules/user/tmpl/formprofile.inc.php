@@ -59,7 +59,6 @@ $wpjobportal_js_scriptdateformat = wpjobportalphplib::wpJP_str_replace('Y', 'yy'
                             jQuery('span.wjportal-form-upload-btn-wrp-txt').text('');
                             jQuery('span.wjportal-form-upload-btn-wrp-txt').hide();
                         });
-                        jQuery('#password,#confirmpassword').on('change', validatePassword);
                     } else{
                         jQuery('input#photo').replaceWith(jQuery('input#photo').val('').clone(true));
                         alert(\"". esc_html(__("File size is greater than allowed file size", 'wp-job-portal'))."\");

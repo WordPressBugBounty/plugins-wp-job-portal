@@ -1,10 +1,10 @@
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Job Portal 2.9.5\n"
+"Project-Id-Version: WP Job Portal 2.9.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-job-portal\n"
-"POT-Creation-Date: 2026-12-20 12:40+0000\n"
-"PO-Revision-Date: 2026-12-20 12:40+0000\n"
+"POT-Creation-Date: 2026-12-26 03:20+0000\n"
+"PO-Revision-Date: 2026-12-26 03:20+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
@@ -30844,4 +30844,55 @@ msgid "Sites that switch to WP Job Portal get a discount on their first year of 
 msgstr ""
 
 msgid "See the offer"
+msgstr ""
+
+msgid "Show all %s cities"
+msgstr ""
+
+msgid "Show fewer cities"
+msgstr ""
+
+msgid "Job List Colours"
+msgstr ""
+
+msgid "Calm"
+msgstr ""
+
+msgid "Colourful"
+msgstr ""
+
+msgid "Print / Save As PDF"
+msgstr ""
+
+msgid "Back To Invoices"
+msgstr ""
+
+msgid "This invoice was not found."
+msgstr ""
+
+msgid "View Invoice"
+msgstr ""
+
+msgid "Print it, or save it as a PDF, for your records."
+msgstr ""
+
+msgid "View invoice #%d"
+msgstr ""
+
+msgid "#%1$d · %2$s"
+msgstr ""
+
+msgid "Billed To"
+msgstr ""
+
+msgid "This invoice is unavailable"
+msgstr ""
+
+msgid "The invoice may have been voided, or it belongs to another account. Your invoices are listed in My Invoices."
+msgstr ""
+
+msgid "Verified employer"
+msgstr ""
+
+msgid "Verified"
 msgstr ""

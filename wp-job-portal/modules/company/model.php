@@ -42,6 +42,54 @@ class WPJOBPORTALCompanyModel {
         return $wpjobportal_results;
     }
 
+    /**
+     * Has the site verified this company (for example Marketplace's Trust & Safety review)?
+     * Core keeps no verification of its own: add-ons answer through the
+     * 'wpjobportal_company_verified' filter. One answer per company per request.
+     *
+     * @param int $wpjobportal_companyid Company id.
+     * @return bool
+     */
+    function isCompanyVerified($wpjobportal_companyid) {
+        static $wpjobportal_cache = array();
+        $wpjobportal_companyid = absint($wpjobportal_companyid);
+        if ($wpjobportal_companyid < 1) {
+            return false;
+        }
+        if (!isset($wpjobportal_cache[$wpjobportal_companyid])) {
+            $wpjobportal_cache[$wpjobportal_companyid] = (bool) apply_filters('wpjobportal_company_verified', false, $wpjobportal_companyid);
+        }
+        return $wpjobportal_cache[$wpjobportal_companyid];
+    }
+
+    /**
+     * "Verified" label for a verified company ('' when not verified). Shield icon, unlike the Featured star.
+     *
+     * @param int $wpjobportal_companyid Company id.
+     * @return string Safe HTML.
+     */
+    function getVerifiedBadge($wpjobportal_companyid) {
+        if (!$this->isCompanyVerified($wpjobportal_companyid)) {
+            return '';
+        }
+        return '<span class="wjportal-verified" title="' . esc_attr__('Verified employer', 'wp-job-portal') . '">'
+            . '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>'
+            . esc_html__('Verified', 'wp-job-portal') . '</span>';
+    }
+
+    /**
+     * Tags the Verified label uses, for wp_kses() where it is printed.
+     *
+     * @return array
+     */
+    function getVerifiedBadgeTags() {
+        return array(
+            'span' => array('class' => true, 'title' => true),
+            'svg'  => array('width' => true, 'height' => true, 'viewbox' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true, 'aria-hidden' => true, 'focusable' => true),
+            'path' => array('d' => true),
+        );
+    }
+
     function getCompanybyIdForView($wpjobportal_companyid) {
         if (is_numeric($wpjobportal_companyid) == false)
             return false;
@@ -153,6 +201,9 @@ class WPJOBPORTALCompanyModel {
             if(wpjobportal::$_data[0] != ''){
                 wpjobportal::$_data[0]->multicity = wpjobportal::$_common->getMultiSelectEdit($c_id, 2);
             }
+        } else {
+            // A new company starts empty: a list higher up on the same page leaves its rows here.
+            unset(wpjobportal::$_data[0]);
         }
         wpjobportal::$_data[2] = wpjobportal::$_wpjpfieldordering->getFieldsOrderingforForm(WPJOBPORTAL_COMPANY); // company fields
         return;
@@ -2055,6 +2106,8 @@ class WPJOBPORTALCompanyModel {
                     $wpjobportal_inquery .= " AND ( $cityQuery ) ";
                 }
             }
+            // P-N4 (Nova): name / city search for themes that ask (see themeCompanySearchWhere()).
+            $wpjobportal_inquery .= $this->themeCompanySearchWhere();
             // if ($wpjobportal_searchcompcategory) {
             //     $wpjobportal_inquery .= " AND company.category = " . (int) ($wpjobportal_searchcompcategory);
             // }
@@ -2081,6 +2134,11 @@ class WPJOBPORTALCompanyModel {
                 if(isset(wpjobportal::$_data['shortcode_option_no_of_companies']) && wpjobportal::$_data['shortcode_option_no_of_companies'] > 0){
                     $wpjobportal_noofcompanies = wpjobportal::$_data['shortcode_option_no_of_companies'];
                 }
+            }
+
+            // P-N4 (Nova): the sort, unless a shortcode already chose the order.
+            if ($this->themeCompanySearchOn() && wpjobportal::$_ordering === "company.created DESC") {
+                wpjobportal::$_ordering = $this->themeCompanySearchOrder();
             }
 
             // --- NEW HOOK INTEGRATION START ---
@@ -2129,6 +2187,89 @@ class WPJOBPORTALCompanyModel {
             wpjobportal::$_data['config'] = wpjobportal::$_config->getConfigByFor('company');
             return;
         }
+
+    /*
+     * P-N4 (Nova, owner yes 21 Dec 2026). A theme that declares 'wpjobportal-company-search' gets a working
+     * front-end search on the Companies list: company name, one city and a sort (GET: searchcompany,
+     * wpjobportal-city, sortby = jobs|newest|name, default jobs). Used by this model's getCompanies() and by the
+     * Multi Company add-on's. It also fills wpjobportal::$_data['company_search'] for the theme: the values,
+     * the cities approved companies are in, and the open jobs of approved companies. Other themes and the
+     * admin see no change.
+     */
+    private $wpjobportal_theme_search = null;
+
+    function themeCompanySearchOn() {
+        return !is_admin() && current_theme_supports('wpjobportal-company-search');
+    }
+
+    private function themeCompanySearchValues() {
+        if ($this->wpjobportal_theme_search === null) {
+            $v = array('searchcompany' => '', 'city' => 0, 'sortby' => 'jobs');
+            // phpcs:disable WordPress.Security.NonceVerification.Recommended -- public search form, read only
+            if (isset($_GET['searchcompany'])) {
+                $v['searchcompany'] = trim(sanitize_text_field(wp_unslash($_GET['searchcompany'])));
+            }
+            if (isset($_GET['wpjobportal-city'])) {
+                $v['city'] = absint(wp_unslash($_GET['wpjobportal-city']));
+            }
+            if (isset($_GET['sortby']) && in_array(sanitize_key(wp_unslash($_GET['sortby'])), array('jobs', 'newest', 'name'), true)) {
+                $v['sortby'] = sanitize_key(wp_unslash($_GET['sortby']));
+            }
+            // phpcs:enable
+            $this->wpjobportal_theme_search = $v;
+        }
+        return $this->wpjobportal_theme_search;
+    }
+
+    function themeCompanySearchWhere() {
+        if (!$this->themeCompanySearchOn()) {
+            return '';
+        }
+        global $wpdb;
+        $v = $this->themeCompanySearchValues();
+        $where = '';
+        if ($v['searchcompany'] !== '') {
+            $where .= $wpdb->prepare(" AND company.name LIKE %s", '%' . $wpdb->esc_like($v['searchcompany']) . '%');
+        }
+        if ($v['city'] > 0) {
+            $where .= $wpdb->prepare(" AND FIND_IN_SET(%d, company.city) > 0", $v['city']);
+        }
+
+        // Data for the theme's search bar.
+        $cities = array();
+        $ids = array();
+        foreach ((array) $wpdb->get_col("SELECT city FROM `" . $wpdb->prefix . "wj_portal_companies` WHERE status = 1 AND city IS NOT NULL AND city <> ''") as $c) {
+            foreach (explode(',', (string) $c) as $cid) {
+                $cid = absint($cid);
+                if ($cid > 0) {
+                    $ids[$cid] = true;
+                }
+            }
+        }
+        foreach (array_slice(array_keys($ids), 0, 300) as $cid) {
+            $label = trim(wp_strip_all_tags((string) WPJOBPORTALincluder::getJSModel('city')->getLocationDataForView($cid)));
+            if ($label !== '') {
+                $cities[$cid] = $label;
+            }
+        }
+        natcasesort($cities);
+        $v['cities'] = $cities;
+        $v['openjobs'] = (int) $wpdb->get_var("SELECT COUNT(job.id) FROM `" . $wpdb->prefix . "wj_portal_jobs` AS job JOIN `" . $wpdb->prefix . "wj_portal_companies` AS company ON company.id = job.companyid WHERE company.status = 1 AND job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE()");
+        wpjobportal::$_data['company_search'] = $v;
+        return $where;
+    }
+
+    function themeCompanySearchOrder() {
+        global $wpdb;
+        $v = $this->themeCompanySearchValues();
+        if ($v['sortby'] === 'newest') {
+            return "company.created DESC";
+        }
+        if ($v['sortby'] === 'name') {
+            return "company.name ASC";
+        }
+        return "(SELECT COUNT(sortjob.id) FROM `" . $wpdb->prefix . "wj_portal_jobs` AS sortjob WHERE sortjob.companyid = company.id AND sortjob.status = 1 AND sortjob.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND sortjob.stoppublishing >= CURDATE()) DESC, company.created DESC";
+    }
 
         function processShortcodeAttributesCompany(){
             $wpjobportal_inquery = '';

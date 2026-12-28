@@ -124,7 +124,7 @@ if (wpjobportal::$_error_flag == null) {
                             <p class="wjportal-ar-jobmeta">
                                 <?php if ($wpjobportal_ar_show_comp) { ?><a href="<?php echo esc_url($wpjobportal_ar_comp_url); ?>"><?php echo esc_html($wpjobportal_ar_job->companyname); ?></a><?php } ?>
                                 <?php if ($wpjobportal_ar_cat !== '') { ?><span><?php echo esc_html($wpjobportal_ar_cat); ?></span><?php } ?>
-                                <?php if ($wpjobportal_ar_city !== '') { ?><span><?php echo esc_html($wpjobportal_ar_city); ?></span><?php } ?>
+                                <?php if ($wpjobportal_ar_city !== '') { ?><span><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_ar_city); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span><?php } ?>
                                 <?php if ($wpjobportal_ar_type !== '') { ?><span><?php echo esc_html($wpjobportal_ar_type); ?></span><?php } ?>
                                 <?php if ($wpjobportal_ar_salary !== '') { ?><strong><?php echo esc_html($wpjobportal_ar_salary . ($wpjobportal_ar_per !== '' ? ' / ' . $wpjobportal_ar_per : '')); ?></strong><?php } ?>
                             </p>
@@ -140,7 +140,7 @@ if (wpjobportal::$_error_flag == null) {
                         <div class="wjportal-ar-jobmain">
                             <p class="wjportal-ar-topline">
                                 <?php if ($wpjobportal_ar_show_comp) { ?><a class="wjportal-ar-company" href="<?php echo esc_url($wpjobportal_ar_comp_url); ?>"><?php echo esc_html($wpjobportal_ar_job->companyname); ?></a><?php } ?>
-                                <?php if ($wpjobportal_ar_city !== '') { ?><span class="wjportal-ar-city"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><?php echo esc_html($wpjobportal_ar_city); ?></span><?php } ?>
+                                <?php if ($wpjobportal_ar_city !== '') { ?><span class="wjportal-ar-city"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_ar_city); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span><?php } ?>
                             </p>
                             <h2 class="wjportal-ar-jobtitle"><a href="<?php echo esc_url($wpjobportal_ar_job_url); ?>"><?php echo esc_html($wpjobportal_ar_job->title); ?></a><?php echo wp_kses($wpjobportal_ar_new_tag, WPJOBPORTAL_ALLOWED_TAGS); ?></h2>
                             <p class="wjportal-ar-jobmeta">

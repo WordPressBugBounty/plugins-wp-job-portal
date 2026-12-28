@@ -11,6 +11,11 @@
  * window.wpjpMultiSelect(select, { text: {...}, onChange: fn }) - builds one picker.
  * Words: window.wpjobportalMultiSelectText = { select, addMore, remove } (remove has %s).
  * The site builds every custom multi-select (name contains "ufield_") on load.
+ *
+ * 23 Dec 2026: also select.wpjobportal-multiselect (Category, Company, Job Type ... of the job search)
+ * on phones. Chosen draws those on a computer but switches itself off for iPhone and Android phones,
+ * where the browser then showed every option in a tall open box. opts.line = one line when closed:
+ * the picked names in the field instead of chips.
  */
 (function ($) {
     'use strict';
@@ -19,6 +24,11 @@
     var uid = 0;
 
     function fmt(s, v) { return String(s || '').replace('%s', v); }
+    // 2.9.6: Category lists mark sub-categories "|- Payroll" (deeper: "|- |- ..."). The picker shows the
+    // level as an indent instead, and the name alone in the field, chips and labels.
+    var TREE = /^[\s|\-]+/;
+    function plain(t) { return $.trim(String(t).replace(TREE, '')); }
+    function level(t) { var m = TREE.exec(String(t)); return m ? Math.min((m[0].match(/\|/g) || []).length, 4) : 0; }
 
     function build(sel, opts) {
         var $sel = $(sel);
@@ -32,11 +42,13 @@
         $.each(sel.options, function (i, o) { if (o.value === '' && !placeholder) { placeholder = $.trim(o.text); } });
         placeholder = placeholder || T.select;
 
+        var line = !!opts.line;
+
         $sel.data('wpjpMsel', 1).addClass('wpjp-msel-native').attr({ tabindex: '-1', 'aria-hidden': 'true' });
         var id = 'wpjp-msel-' + (++uid);
         var label = $.trim($('label').filter(function () { return this.htmlFor === sel.id; }).first().text()) || placeholder;
 
-        var $wrap = $('<div class="wpjp-msel"></div>').insertAfter($sel);
+        var $wrap = $('<div class="wpjp-msel"></div>').toggleClass('is-line', line).insertAfter($sel);
         var $box = $('<div class="wpjp-msel-box"></div>').appendTo($wrap);
         var $chips = $('<span class="wpjp-msel-chips"></span>').appendTo($box);
         var $toggle = $('<button type="button" class="wpjp-msel-toggle" aria-haspopup="listbox" aria-expanded="false"></button>')
@@ -47,10 +59,11 @@
         // the list (built once; only its ticks change, so a click never lands on a removed button)
         $.each(sel.options, function (i, o) {
             if (o.value === '') { return; }
-            $('<button type="button" role="option" class="wpjp-msel-opt"></button>')
+            var $o = $('<button type="button" role="option" class="wpjp-msel-opt"></button>')
                 .data('opt', o)
-                .append('<span class="wpjp-msel-tick" aria-hidden="true"></span>', $('<span class="wpjp-msel-txt"></span>').text(o.text))
+                .append('<span class="wpjp-msel-tick" aria-hidden="true"></span>', $('<span class="wpjp-msel-txt"></span>').text(plain(o.text)))
                 .appendTo($menu);
+            if (level(o.text)) { $o.attr('data-level', level(o.text)); }
         });
 
         function isOpen() { return !$menu.prop('hidden'); }
@@ -74,13 +87,14 @@
             recheck(true); // leaving the field = blur, as for any other field
         }
         function draw() {
-            var any = false;
+            var any = false, names = [];
             $chips.empty();
             $.each(sel.options, function (i, o) {
                 if (!o.selected || o.value === '') { return; }
                 any = true;
-                var $c = $('<span class="wpjp-msel-chip"></span>').append($('<span class="wpjp-msel-chip-txt"></span>').text(o.text));
-                $('<button type="button" class="wpjp-msel-x"></button>').attr('aria-label', fmt(T.remove, o.text)).html(X)
+                if (line) { names.push(plain(o.text)); return; } // no "|- " tree marks in the field
+                var $c = $('<span class="wpjp-msel-chip"></span>').append($('<span class="wpjp-msel-chip-txt"></span>').text(plain(o.text)));
+                $('<button type="button" class="wpjp-msel-x"></button>').attr('aria-label', fmt(T.remove, plain(o.text))).html(X)
                     .on('click', function (e) {
                         e.stopPropagation();
                         o.selected = false;
@@ -93,7 +107,8 @@
                 $chips.append($c);
             });
             $wrap.toggleClass('is-empty', !any);
-            $toggle.text(any ? T.addMore : placeholder);
+            $toggle.text(line && any ? names.join(', ') : (any ? T.addMore : placeholder));
+            if (line) { $toggle.attr('aria-label', any ? label + ': ' + names.join(', ') : label); }
             $menu.children('.wpjp-msel-opt').each(function () {
                 $(this).attr('aria-selected', $(this).data('opt').selected ? 'true' : 'false');
             });
@@ -130,6 +145,8 @@
         }
         // a script that changes the select (reset, edit form fill) - redraw
         $sel.on('change.wpjpMsel', function (e, own) { if (!own) { draw(); } });
+        $sel.on('chosen:updated', draw); // what the pages' reset buttons send
+        if (sel.form) { $(sel.form).on('reset', function () { setTimeout(draw, 0); }); }
         draw();
         return $wrap;
     }
@@ -140,5 +157,14 @@
     $(function () {
         if (document.body.classList.contains('wp-admin')) { return; }
         $('select[multiple]').filter(function () { return /ufield_/.test(this.name || ''); }).each(function () { build(this); });
+
+        // Phones: ask Chosen itself whether it runs here (it answers by drawing its box, or not).
+        var $lists = $('select.wpjobportal-multiselect[multiple]');
+        if (!$lists.length || !$.fn.chosen) { return; }
+        var $probe = $('<div><select multiple><option>1</option></select></div>');
+        $probe.children('select').chosen();
+        if (!$probe.children('.chosen-container').length) {
+            $lists.each(function () { build(this, { line: true }); });
+        }
     });
 })(jQuery);

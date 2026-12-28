@@ -970,6 +970,9 @@ span.wjportal-job-title {
     text-decoration: underline !important;
 }
 
+/* Verified employer (Marketplace review): a blue shield, unlike the Featured star. */
+.wjportal-verified { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 6px; padding: 1px 8px 1px 6px; border-radius: 999px; background: #E0F2FE; color: #075985; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.wjportal-verified svg { flex: none; }
 .wjportal-companyname {
     display: flex;
     flex-wrap: wrap;
@@ -1855,6 +1858,37 @@ a.wjportal-apply-as-visitor-btn:hover {
 
 a.wjportal-jobs-act-btn.wjportal-job-act-btn-shortlist {
     font-weight: 500;
+}
+
+/*
+ * 2.9.6: one-tap Save in job lists is a <button> (aria-pressed). It looks like
+ * the links beside it, whatever the theme does to buttons; a saved job shows
+ * filled, and "Saved" says so in words too.
+ */
+button.wjportal-jobs-act-btn.wjportal-job-act-btn-shortlist {
+    font-family: inherit;
+    font-weight: 500;
+    line-height: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+    box-shadow: none;
+    min-height: 0;
+    width: auto;
+    margin: 0;
+}
+.wjportal-jobs-act-btn.wjportal-job-act-btn-shortlist.is-saved,
+.wjportal-jobs-list-btm-wrp .wjportal-jobs-act-btn.wjportal-job-act-btn-shortlist.is-saved {
+    background-color: var(--wpjp-secondary-color);
+    border-color: var(--wpjp-secondary-color);
+    /* not --wpjp-hover-text: a list design sets that dark for its pale hover */
+    color: #fff;
+}
+.wjportal-job-act-btn-shortlist[aria-busy="true"] {
+    cursor: progress;
+}
+.wjportal-jobs-salary.is-empty {
+    font-weight: 500;
+    opacity: .75;
 }
 
 .wjportal-form-wrp.wpjobportal-quickapply-form .wjportal-form.has-validation-callback .wjportal-form-btn-wrp {
@@ -4862,7 +4896,7 @@ span.wjportal-folder-data-tit {
     /* Aligns company and date side-by-side */
     margin-right: 1rem;
     font-size: var(--wpjp-body-font-size);
-    color: #6c757d;
+    color: #5f6872;
     padding: 3px 0;
 }
 
@@ -8759,7 +8793,7 @@ This would align them to the left with a different color.
 /* The creation date */
 .wjportal-msg-history-created {
     font-size: 13px;
-    color: #6c757d;
+    color: #5f6872;
     /* Muted color for secondary info */
     white-space: nowrap;
     margin-left: auto;
@@ -14720,6 +14754,13 @@ color: #fff;
     margin-inline-start: 0.5rem;
 }
 
+/* On a phone the long badge wraps instead of running out of the card or under the logo. One line keeps its height. */
+@media (max-width: 640px) {
+    .wjportal-featured-tag-wrp { max-width: 100%; min-width: 0; margin-inline-start: 0; }
+    .wjportal-featured-waiting { padding-block: 3px; letter-spacing: 0.3px; line-height: 1.3; white-space: normal; }
+    .wjportal-featured-waiting::before { flex-shrink: 0; }
+}
+
 /* --wpjp-- Collapsible control panel menu sections --wpjp-- */
 /*
  * The heading is now the control that opens its section, so it keeps the
@@ -15091,7 +15132,7 @@ color: #fff;
 /* W-4: job seeker first run */
 .wjportal-job-applied-note { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--wpjp-border-color); border-radius: 8px; background: var(--wpjp-card-background); color: var(--wpjp-body-font-color); font-weight: 600; }
 .wjportal-job-applied-note a { color: var(--wpjp-primary-color); text-decoration: underline; }
-.wjportal-form-optional { color: var(--wpjp-body-font-color); font-weight: 400; opacity: .75; }
+.wjportal-form-optional { color: var(--wpjp-body-font-color); font-weight: 400; opacity: .85; } /* .75 read below AA (4:1) */
 
 /* W-1: application status in the candidate's words */
 .wjportal-app-status{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.5;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
@@ -16007,7 +16048,7 @@ color: #fff;
 .wjportal-appliedjobs-std .wjportal-aj-posted { color: #a15c00; }
 .wjportal-appliedjobs-std .wjportal-aj-match .wpjp-ai-match-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; border: 0; background: none; }
 .wjportal-appliedjobs-std .wjportal-aj-match .wpjp-ai-badge { margin: 0; }
-.wjportal-appliedjobs-std .wjportal-aj-match .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #6c757d; }
+.wjportal-appliedjobs-std .wjportal-aj-match .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #5f6872; }
 .wjportal-appliedjobs-std .wjportal-aj-resume { margin: 0; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); line-height: 1.5; color: var(--wpjp-body-font-color); }
 .wjportal-appliedjobs-std .wjportal-aj-resume strong { color: #000; }
 .wjportal-appliedjobs-std .wjportal-aj-resume a { color: var(--wpjp-primary-color); }
@@ -16114,7 +16155,7 @@ color: #fff;
 .wjportal-applicants-std .wjportal-ap-matchrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .wjportal-applicants-std .wjportal-ap-match .wpjp-ai-match-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; border: 0; background: none; }
 .wjportal-applicants-std .wjportal-ap-match .wpjp-ai-badge { margin: 0; }
-.wjportal-applicants-std .wjportal-ap-match .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #6c757d; }
+.wjportal-applicants-std .wjportal-ap-match .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #5f6872; }
 .wjportal-applicants-std .wjportal-ap-stars { margin-inline-start: auto; }
 .wjportal-applicants-std .wjportal-ap-stars .wjportal-container-small { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .wjportal-applicants-std .wjportal-ap-cover { font-size: 15px; font-weight: 600; color: var(--wpjp-primary-color); }
@@ -16168,7 +16209,7 @@ color: #fff;
 div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section-heading { margin: 8px 0 0; font-size: calc(var(--wpjp-second-sub-heading, 27px) * 24 / 27); line-height: 1.3; }
 /* 2. Match badge and reasons on one line (Matching Suite prints .wjportal-jobs-info on this page). */
 .wjportal-applicants-std .wjportal-ap-match .wjportal-jobs-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 0; border: 0; background: none; }
-.wjportal-applicants-std .wjportal-ap-match .wjportal-jobs-info .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #6c757d; }
+.wjportal-applicants-std .wjportal-ap-match .wjportal-jobs-info .wpjp-ai-reasons { margin: 0 !important; font-size: 14px !important; opacity: 1 !important; color: #5f6872; }
 /* 3. No empty strip at the card bottom when there is no AI toolbar. */
 .wjportal-applicants-std .wjportal-ap-ai:empty { display: none; }
 /* 8. Advanced Search panel: white card, 3 columns of 44px fields, no dashed lines, Reset (outline) + Search (solid) on the right. Opens and closes as before. */
@@ -16251,7 +16292,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-jfs-layout .wjportal-jf-fields .wjportal-form-title { width: auto !important; margin: 0 !important; padding: 0 !important; float: none !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17) !important; font-weight: 600 !important; line-height: 1.3 !important; color: var(--wpjp-std-ink, #000) !important; text-align: left !important; }
 .wjportal-jfs-layout .wjportal-jf-fields .wpjp-ds-required { color: #c52a35 !important; }
 .wjportal-jfs-layout .wjportal-jf-fields .wjportal-form-value { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; float: none !important; min-width: 0; }
-.wjportal-jfs-layout .wjportal-jf-fields .wjportal-form-help-txt { margin: 8px 0 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #6c757d !important; }
+.wjportal-jfs-layout .wjportal-jf-fields .wjportal-form-help-txt { margin: 8px 0 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #5f6872 !important; }
 /* controls */
 .wjportal-jfs-layout .wjportal-jf-fields input[type="text"],
 .wjportal-jfs-layout .wjportal-jf-fields input[type="email"],
@@ -16294,11 +16335,11 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-jfs-layout .wjportal-form-email-field-wrp .wjportal-form-email-field label::before { left: 0 !important; top: 50% !important; margin: 0 !important; } /* the design system centres it with a transform */
 .wjportal-jfs-layout .wjportal-form-email-field-wrp .wjportal-form-email-field label::after { left: 9px !important; top: 50% !important; margin: 0 !important; }
 .wjportal-jobform-std.wjportal-main-up-wrapper { overflow: visible !important; } /* the sticky bar needs it (overflow: hidden stops position: sticky) */
-.wjportal-jfs-layout .wjportal-form-email-field-wrp .wjportal-form-email-field-txt { flex-basis: 100%; margin: 0 !important; padding: 0 0 0 28px !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #6c757d !important; }
+.wjportal-jfs-layout .wjportal-form-email-field-wrp .wjportal-form-email-field-txt { flex-basis: 100%; margin: 0 !important; padding: 0 0 0 28px !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #5f6872 !important; }
 .wjportal-jfs-layout .wjportal-form-row-is_urgent input[type="checkbox"], .wjportal-jfs-layout .wjportal-form-email-field-wrp input[type="radio"] { width: 18px !important; height: 18px !important; margin: 0 !important; flex-shrink: 0; accent-color: var(--wpjp-primary-color, #2f6fc4); }
 /* Stop Publishing: calendar icon + "N days from today." */
 .wjportal-jfs-layout #stoppublishing { padding-right: 40px !important; background: #fff no-repeat right 12px center / 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") !important; }
-.wjportal-jfs-layout .wjportal-jf-dayshelp { display: block; margin-top: 8px; font-size: 13px; color: #6c757d; }
+.wjportal-jfs-layout .wjportal-jf-dayshelp { display: block; margin-top: 8px; font-size: 13px; color: #5f6872; }
 .wjportal-jfs-layout .wjportal-jf-dayshelp:empty { display: none; }
 /* editors */
 .wjportal-jfs-layout .wp-editor-wrap { width: 100% !important; border: 1px solid #ced4da; border-radius: 8px; overflow: hidden; box-sizing: border-box; }
@@ -16341,7 +16382,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-jfs-layout .wjportal-jf-countwrap { position: relative; display: block; }
 .wjportal-jfs-layout .wjportal-jf-fields .wjportal-jf-countwrap > input[type="text"] { padding-right: 72px !important; }
 .wjportal-deptform-std .wjportal-jf-fields > .wjportal-form-row { grid-column: 1 / -1; } /* board 11: one field per row */
-.wjportal-jfs-layout .wjportal-jf-count { position: absolute; right: 14px; top: 13px; font-size: 13px; line-height: 18px; color: #6c757d; pointer-events: none; }
+.wjportal-jfs-layout .wjportal-jf-count { position: absolute; right: 14px; top: 13px; font-size: 13px; line-height: 18px; color: #5f6872; pointer-events: none; }
 .wjportal-deptform-std .wjportal-add-department-form, .wjportal-deptform-std #department_form { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 @media (max-width: 640px) {
     .wjportal-jfs-layout .wjportal-jfs-note { order: 0; }
@@ -16426,7 +16467,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-sendmsg-std .wjportal-msg-history.mesend .wjportal-msg-history-cnt { background: #e7f1fb !important; border-color: #d6e2f3 !important; }
 .wjportal-sendmsg-std .wjportal-msg-history-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 6px !important; }
 .wjportal-sendmsg-std .wjportal-msg-history-name { font-size: 14px !important; font-weight: 600 !important; color: #000 !important; }
-.wjportal-sendmsg-std .wjportal-msg-history-created { font-size: 13px !important; color: #6c757d !important; }
+.wjportal-sendmsg-std .wjportal-msg-history-created { font-size: 13px !important; color: #5f6872 !important; }
 .wjportal-sendmsg-std .wjportal-msg-history-text { font-size: 15px; line-height: 1.6; color: #575757; }
 @media (max-width: 640px) {
     .wjportal-sendmsg-std .wjportal-page-heading { font-size: 26px !important; }
@@ -16456,19 +16497,19 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wpjobportal-design-standard .wpjp-native-recruit-view[data-recruit-view="team"] .wpjp-team-company-picker > label { margin: 0 !important; line-height: 1.3 !important; }
 .wpjobportal-design-standard .wpjp-native-recruit-view[data-recruit-view="team"] .wpjp-team-company-picker > label:not(:first-of-type) { margin-top: 8px !important; }
 .wpjobportal-design-standard .wpjp-native-recruit-view[data-recruit-view="team"] .wpjp-team-company-picker > label strong { font-size: 14px !important; font-weight: 600 !important; line-height: 1.3 !important; color: #000 !important; }
-.wjp-team-member-form--std .wjp-team-optional { font-weight: 400 !important; color: #6c757d !important; }
+.wjp-team-member-form--std .wjp-team-optional { font-weight: 400 !important; color: #5f6872 !important; }
 .wjp-team-member-form--std input[type="text"] { width: 100% !important; max-width: none !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 12px !important; border: 1px solid #ced4da !important; border-radius: 8px !important; background: #fff !important; font-size: 15px !important; color: #000 !important; box-shadow: none !important; box-sizing: border-box; }
 .wjp-team-member-form--std input[type="text"]:focus { border-color: var(--wpjp-primary-color, #2f6fc4) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--wpjp-primary-color, #2f6fc4) 18%, transparent) !important; outline: none !important; }
-.wjp-team-member-form--std .description { margin: 0 !important; font-size: 13px !important; line-height: 1.5 !important; color: #6c757d !important; }
+.wjp-team-member-form--std .description { margin: 0 !important; font-size: 13px !important; line-height: 1.5 !important; color: #5f6872 !important; }
 .wjp-team-member-form--std .wjp-team-roles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; min-width: 0; }
 .wjp-team-member-form--std .wjp-team-roles legend { float: left; width: 100%; margin-bottom: 8px !important; }
 .wjp-team-member-form--std .wjp-team-role { position: relative; display: flex !important; align-items: flex-start; gap: 12px; margin: 0 !important; padding: 12px 40px 12px 14px !important; border: 1px solid #ced4da !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; cursor: pointer; font-weight: 400 !important; }
 .wjp-team-member-form--std .wjp-team-role:hover { border-color: #adb5bd !important; }
-.wjp-team-member-form--std .wjp-team-role-ico { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #f1f3f5; color: #6c757d; }
+.wjp-team-member-form--std .wjp-team-role-ico { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #f1f3f5; color: #5f6872; }
 .wjp-team-member-form--std .wjp-team-role input[type="radio"] { position: absolute !important; top: 14px; right: 14px; width: 18px !important; height: 18px !important; margin: 0 !important; accent-color: var(--wpjp-primary-color, #2f6fc4); }
 .wjp-team-member-form--std .wjp-team-role-text { display: flex !important; flex-direction: column; gap: 4px; min-width: 0; }
 .wjp-team-member-form--std .wjp-team-role-name { font-size: 15px !important; font-weight: 600 !important; line-height: 1.3 !important; color: #000 !important; }
-.wjp-team-member-form--std .wjp-team-role-desc { font-size: 13px !important; line-height: 1.5 !important; color: #6c757d !important; }
+.wjp-team-member-form--std .wjp-team-role-desc { font-size: 13px !important; line-height: 1.5 !important; color: #5f6872 !important; }
 .wjp-team-member-form--std .wjp-team-role.wjpl-is-checked { border-color: var(--wpjp-primary-color, #2f6fc4) !important; background: #f2f6fc !important; }
 .wjp-team-member-form--std .wjp-team-role.wjpl-is-checked .wjp-team-role-ico { background: #e7f1fb; color: var(--wpjp-primary-color, #2f6fc4); }
 @supports selector(:has(*)) {
@@ -16531,7 +16572,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-auth-std .wjportal-register-form .wjportal-form { display: flex !important; flex-direction: column; gap: 18px; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
 .wjportal-auth-std .wjportal-register-form .wjportal-form-row { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 8px; width: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; float: none !important; }
 .wjportal-auth-std .wjportal-register-form .wjportal-form-value { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; float: none !important; }
-.wjportal-auth-std .wjportal-register-form .wjportal-form-help-txt { margin: 8px 0 0 !important; font-size: 13px !important; color: #6c757d !important; }
+.wjportal-auth-std .wjportal-register-form .wjportal-form-help-txt { margin: 8px 0 0 !important; font-size: 13px !important; color: #5f6872 !important; }
 /* role line ("I am a…") */
 .wjportal-auth-std .wjportal-register-form .wjportal-form-roles { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; gap: 6px 10px; padding: 12px 14px !important; border: 1px solid #ced4da !important; border-radius: 8px !important; background: #f8f9fa !important; }
 .wjportal-auth-std .wjportal-register-form .wjportal-form-roles .wjportal-form-title label { margin: 0 !important; font-size: 14px !important; font-weight: 600 !important; color: #000 !important; }
@@ -16600,7 +16641,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-rf-card .wjportal-form-title font,
 .wjportal-resumeform-std .wjportal-rf-card .wpjp-ds-required { margin-left: 2px; color: #c52a35 !important; }
 .wjportal-resumeform-std .wjportal-rf-card .wjportal-form-value { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; float: none !important; min-width: 0; }
-.wjportal-resumeform-std .wjportal-rf-card .wjportal-form-help-txt { display: block; margin: 8px 0 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #6c757d !important; }
+.wjportal-resumeform-std .wjportal-rf-card .wjportal-form-help-txt { display: block; margin: 8px 0 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.5 !important; color: #5f6872 !important; }
 /* controls */
 .wjportal-resumeform-std .wjportal-rf-card input[type="text"],
 .wjportal-resumeform-std .wjportal-rf-card input[type="email"],
@@ -16630,7 +16671,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-rf-option-ico { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #e7f1fb; color: var(--wpjp-primary-color, #2f6fc4); }
 .wjportal-resumeform-std .wjportal-rf-option-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .wjportal-resumeform-std .wjportal-rf-option-txt strong { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); font-weight: 700; color: #000; }
-.wjportal-resumeform-std .wjportal-rf-option-help { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); color: #6c757d; }
+.wjportal-resumeform-std .wjportal-rf-option-help { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); color: #5f6872; }
 .wjportal-resumeform-std .wjportal-rf-option .wjportal-rf-option-box,
 .wjportal-resumeform-std .wjportal-rf-option .wjportal-rf-option-box .wpjobportal-form-chkbox-field { display: flex !important; align-items: center; flex-shrink: 0; width: auto !important; max-width: 24px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; border: 0 !important; background: none !important; float: none !important; }
 .wjportal-resumeform-std .wjportal-rf-option-box input[type="checkbox"] { position: static !important; display: block !important; width: 20px !important; height: 20px !important; margin: 0 !important; opacity: 1 !important; clip: auto !important; -webkit-appearance: auto !important; appearance: auto !important; accent-color: var(--wpjp-primary-color, #2f6fc4); cursor: pointer; }
@@ -16676,12 +16717,12 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-rf-card .wjportal-resume-section.wjportal-rf-entry.is-open { border-color: var(--wpjp-primary-color, #2f6fc4) !important; background: #f2f6fc !important; }
 .wjportal-resumeform-std .wjportal-rf-sum { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
 .wjportal-resumeform-std .wjportal-rf-entry.is-open > .wjportal-rf-sum { display: none; }
-.wjportal-resumeform-std .wjportal-rf-sum-ico { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #f1f3f5; color: #6c757d; }
+.wjportal-resumeform-std .wjportal-rf-sum-ico { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #f1f3f5; color: #5f6872; }
 .wjportal-resumeform-std .wjportal-rf-sum-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .wjportal-resumeform-std .wjportal-rf-sum-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .wjportal-resumeform-std .wjportal-rf-sum-title { font-size: 16px; font-weight: 700; line-height: 1.35; color: #000; overflow-wrap: anywhere; }
 .wjportal-resumeform-std .wjportal-rf-current { padding: 3px 9px; border-radius: 6px; background: #e6f4ea; color: #1e7e34; font-size: 12px; font-weight: 700; line-height: 1.2; }
-.wjportal-resumeform-std .wjportal-rf-sum-meta { font-size: 13px; color: #6c757d; overflow-wrap: anywhere; }
+.wjportal-resumeform-std .wjportal-rf-sum-meta { font-size: 13px; color: #5f6872; overflow-wrap: anywhere; }
 .wjportal-resumeform-std .wjportal-rf-sum-acts { display: flex; gap: 8px; flex-shrink: 0; }
 .wjportal-resumeform-std .wjportal-rf-removed { display: none; align-items: center; gap: 10px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #b02a37; }
 .wjportal-resumeform-std .wjportal-rf-entry.is-removed .wjportal-rf-sum-acts { display: none; }
@@ -16698,7 +16739,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-rf-skills .wjportal-form-row { grid-column: 1 / -1; }
 .wjportal-resumeform-std .wjportal-rf-editing { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: -4px; }
 .wjportal-resumeform-std .wjportal-rf-editing-title { font-size: 16px; font-weight: 700; color: #000; overflow-wrap: anywhere; }
-.wjportal-resumeform-std .wjportal-rf-editing-lbl { flex-shrink: 0; font-size: 13px; color: #6c757d; }
+.wjportal-resumeform-std .wjportal-rf-editing-lbl { flex-shrink: 0; font-size: 13px; color: #5f6872; }
 .wjportal-resumeform-std .wjportal-rf-entry-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .wjportal-resumeform-std .wjportal-rf-btn { display: inline-flex !important; align-items: center; gap: 6px; height: 34px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px !important; border: 1px solid #d5dbe3 !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; color: #000 !important; font: inherit; font-size: 13px !important; font-weight: 700 !important; line-height: 1 !important; text-transform: none !important; cursor: pointer; }
 .wjportal-resumeform-std .wjportal-rf-btn:hover { background: #f2f6fc !important; border-color: #adb5bd !important; }
@@ -16713,14 +16754,14 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-rf-chips > .wjportal-resume-section.wjportal-rf-entry.is-open { flex: 1 1 100%; width: 100% !important; float: none !important; }
 .wjportal-resumeform-std .wjportal-rf-chip { gap: 2px; padding: 0 6px 0 0; }
 .wjportal-resumeform-std .wjportal-rf-chip-txt { height: 34px !important; min-height: 0 !important; margin: 0 !important; padding: 0 6px 0 14px !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #000 !important; font: inherit; font-size: 15px !important; font-weight: 700 !important; line-height: 1 !important; cursor: pointer; }
-.wjportal-resumeform-std .wjportal-rf-chip-x { display: inline-flex !important; align-items: center; justify-content: center; width: 26px !important; height: 26px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 4px !important; background: none !important; box-shadow: none !important; color: #6c757d !important; cursor: pointer; }
+.wjportal-resumeform-std .wjportal-rf-chip-x { display: inline-flex !important; align-items: center; justify-content: center; width: 26px !important; height: 26px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 4px !important; background: none !important; box-shadow: none !important; color: #5f6872 !important; cursor: pointer; }
 .wjportal-resumeform-std .wjportal-rf-chip-x:hover { background: #fdf2f3 !important; color: #b02a37 !important; }
 .wjportal-resumeform-std .wjportal-rf-chip .wjportal-rf-removed { padding-left: 4px; }
 .wjportal-resumeform-std .wjportal-rf-chip .wjportal-rf-btn-undo { height: 28px !important; }
 /* add buttons + empty line */
 .wjportal-resumeform-std .wjportal-rf-card .wjportal-resume-add-new-section-btn { display: inline-flex !important; align-items: center; align-self: flex-start; gap: 8px; height: 40px; margin: 0 !important; padding: 0 16px !important; border: 1px dashed #adb5bd !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; color: var(--wpjp-primary-color, #2f6fc4) !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17) !important; font-weight: 700 !important; line-height: 1 !important; text-decoration: none !important; cursor: pointer; box-sizing: border-box; float: none !important; width: auto !important; }
 .wjportal-resumeform-std .wjportal-rf-card .wjportal-resume-add-new-section-btn:hover { background: #f2f6fc !important; border-color: var(--wpjp-primary-color, #2f6fc4) !important; }
-.wjportal-resumeform-std .wjportal-rf-empty { margin: 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); color: #6c757d; }
+.wjportal-resumeform-std .wjportal-rf-empty { margin: 0 !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); color: #5f6872; }
 /* bottom bar: required count | Cancel  Save Resume */
 .wjportal-resumeform-std .wjportal-rf-bar .wjportal-jfs-actions .wjportal-form-btn-wrp { display: flex !important; flex-direction: row-reverse; align-items: center; gap: 10px; width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; float: none !important; }
 .wjportal-resumeform-std .wjportal-rf-bar .wjportal-form-2-btn,
@@ -16766,7 +16807,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-jobs-cnt-wrp { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-start !important; flex: 1 1 auto; min-width: 0; row-gap: 3px; column-gap: 0 !important; margin: 0 !important; padding: 0 !important; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-jobs-cnt-wrp::after { content: ""; order: 4; flex-basis: 100%; height: 0; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-jobs-middle-wrp, .wjportal-jobs-right-wrp, .wjportal-jobs-data, .wjportal-jobs-info, .wjportal-jobs-bottom-full-wrp) { display: contents !important; }
-.wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-job-title, .wjportal-companyname, .wjportal-jobs-data-text, .wjportal-job-type, .wjportal-jobs-salary, .wjportal-jobs-posted, .wjportal-custom-field-wrp) { display: inline-flex !important; align-items: center; flex: 0 0 auto; gap: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; font-weight: 400 !important; line-height: 1.45 !important; color: #6c757d !important; text-decoration: none !important; }
+.wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-job-title, .wjportal-companyname, .wjportal-jobs-data-text, .wjportal-job-type, .wjportal-jobs-salary, .wjportal-jobs-posted, .wjportal-custom-field-wrp) { display: inline-flex !important; align-items: center; flex: 0 0 auto; gap: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; font-weight: 400 !important; line-height: 1.45 !important; color: #5f6872 !important; text-decoration: none !important; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-job-title { order: 1; flex-basis: 100%; font-size: 17px !important; font-weight: 700 !important; line-height: 1.3 !important; color: #000 !important; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-job-title a { color: #000 !important; font: inherit !important; text-decoration: none !important; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-companyname { order: 2; font-size: 14px !important; }
@@ -16781,7 +16822,7 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list .wjportal-custom-field-wrp:empty { display: none !important; }
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-jobs-data-text, .wjportal-job-type, .wjportal-jobs-data)::before,
 .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-jobs-data-text, .wjportal-job-type) svg { display: none !important; }
-.wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-companyname, .wjportal-job-type, .wjportal-jobs-data-icon-class-category, .wjportal-jobs-salary)::after { content: "\00b7" !important; display: inline-block !important; position: static !important; width: auto !important; height: auto !important; margin: 0 6px !important; background: none !important; -webkit-mask: none !important; mask: none !important; color: #6c757d !important; }
+.wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list :is(.wjportal-companyname, .wjportal-job-type, .wjportal-jobs-data-icon-class-category, .wjportal-jobs-salary)::after { content: "\00b7" !important; display: inline-block !important; position: static !important; width: auto !important; height: auto !important; margin: 0 6px !important; background: none !important; -webkit-mask: none !important; mask: none !important; color: #5f6872 !important; }
 @media (max-width: 640px) {
     .wjportal-resumeform-std .wjportal-main-wrapper > .wjportal-jobs-list > .wjportal-jobs-list-top-wrp { align-items: flex-start; }
 }
@@ -16831,8 +16872,9 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wjportal-alertform-std .wjportal-job-alert-form, .wjportal-alertform-std #alert_form { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
 .wjportal-alertform-std .wjportal-page-header { flex-direction: row !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .wjportal-alertform-std .wjportal-page-header-cnt { flex: 1 1 auto; width: auto !important; min-width: 0; }
-.wjportal-alertform-std .wjportal-header-actions { flex: 0 0 auto; width: auto !important; margin: 0 !important; }
+.wjportal-alertform-std .wjportal-header-actions { flex: 0 0 auto; width: auto !important; max-width: 100%; margin: 0 !important; }
 .wjportal-alertform-std .wjportal-header-actions .wjportal-act-btn-wrp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 !important; }
+@media (max-width: 640px) { .wjportal-alertform-std .wjportal-header-actions .wjportal-act-btn-wrp { justify-content: flex-start; } }
 .wjportal-alertform-std .wjportal-header-actions .wjportal-unsubscribed-btn-wrp { display: inline-flex !important; align-items: center; height: 44px !important; margin: 0 !important; padding: 0 16px !important; border: 1px solid #ced4da !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important; color: #c52a35 !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1 !important; text-decoration: none !important; white-space: nowrap; }
 .wjportal-alertform-std .wjportal-header-actions .wjportal-unsubscribed-btn-wrp:hover { border-color: #c52a35 !important; background: #fdf2f3 !important; }
 .wjportal-alertform-std .wjportal-header-actions .wjportal-unsubscribed-btn-wrp::before { display: none !important; }
@@ -16901,6 +16943,8 @@ div.wjportal-applicants-std div.wjportal-job-applied-resume div.wjportal-section
 .wpjobportal-design-standard .wjportal-applied-job-actions-popup .wjportal-job-actions-detail-tit { font-size: 14px; font-weight: 600; color: var(--wpjp-secondary-color); }
 .wpjobportal-design-standard .wjportal-applied-job-actions-popup .wjportal-job-actions-detail-val { color: var(--wpjp-body-font-color); }
 .wpjobportal-design-standard .wjportal-applied-job-actions-popup-norec-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E"); }
+/* 2.9.4 (owner yes, 21 Dec): the same folder-plus icon in every design - Elegant showed an empty white square */
+.wjportal-applied-job-actions-popup-norec-link::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E"); }
 /* 2.9.4 (owner, 9 Dec): the Copy To Folder empty-state button (My Folders / Add Folder) = its twins Save / Send / Add in the same box (was 51px, 17px, 12px 24px) */
 .wpjobportal-design-standard .wjportal-applied-job-actions-popup-norec-link { box-sizing: border-box; height: 44px; min-width: 110px; padding: 0 20px; justify-content: center; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 42px; }
 /* phone: fields were 144px wide at 390 (card margin 24 + padding 24 + 48 kept for the close) - fields go full width under the close */
@@ -17272,7 +17316,7 @@ body:not(.wp-admin) .wpjp-msel.is-empty .wpjp-msel-toggle {
     text-overflow: ellipsis !important;
     font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17) !important;
     font-weight: 400 !important;
-    color: #6c757d !important;
+    color: #5f6872 !important;
 }
 body:not(.wp-admin) .wpjp-msel-menu {
     position: absolute !important;
@@ -17341,6 +17385,53 @@ body:not(.wp-admin) .wpjp-msel-txt {
     min-width: 0 !important;
     overflow-wrap: anywhere !important;
 }
+/* 23 Dec 2026: .is-line - the job search lists on phones: one line when closed, the picked names in the field */
+body:not(.wp-admin) .wpjp-msel.is-line .wpjp-msel-box { flex-wrap: nowrap !important; }
+body:not(.wp-admin) .wpjp-msel.is-line .wpjp-msel-toggle {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+}
+body:not(.wp-admin) .wpjp-msel.is-line:not(.is-empty) .wpjp-msel-toggle { font-weight: 500 !important; color: var(--wpjp-secondary-color, #333) !important; }
+body:not(.wp-admin) .wpjp-msel.is-line .wpjp-msel-opt { min-height: 44px !important; }
+/* 2.9.6: sub-categories indented (the picker drops the "|- " marks) */
+body:not(.wp-admin) .wpjp-msel-opt[data-level="1"] { padding-inline-start: 30px !important; }
+body:not(.wp-admin) .wpjp-msel-opt[data-level="2"] { padding-inline-start: 50px !important; }
+body:not(.wp-admin) .wpjp-msel-opt[data-level="3"],
+body:not(.wp-admin) .wpjp-msel-opt[data-level="4"] { padding-inline-start: 70px !important; }
+/* the job list search box in Elegant: as tall as its other fields, room for the icon */
+body:not(.wp-admin) .wjportal-joblist-search-card .wpjp-msel.is-line .wpjp-msel-box { min-height: 52px !important; padding-inline-start: 36px !important; }
+
+/* 23 Dec 2026: phones - the job list search fields are 44px (their 55px is !important, so this is too) */
+@media (max-width: 782px) {
+    .wjportal-main-up-wrapper:is(.wjportal-joblist-page, .wjportal-joblist-std) .wjportal-filter-search-field-wrp input.wjportal-filter-search-input-field,
+    .wjportal-main-up-wrapper:is(.wjportal-joblist-page, .wjportal-joblist-std) .wjportal-filter-search-field-wrp ul.wpjobportal-input-list-wpjobportal { height: 44px !important; min-height: 44px !important; }
+    body:not(.wp-admin) .wjportal-joblist-search-card .wpjp-msel.is-line .wpjp-msel-box { min-height: 44px !important; }
+    body:not(.wp-admin) .wjportal-main-up-wrapper .wjportal-joblist-search-card .chosen-container-multi .chosen-choices { min-height: 44px !important; }
+    /* links and lists that were under 24px to tap */
+    .wjportal-main-up-wrapper :is(.wjportal-page-back, .wjportal-jf-back, .wjportal-ar-back) { min-height: 26px; }
+    .wjportal-main-up-wrapper :is(.wjportal-breadcrumbs-link, .wjportal-aj-company, .wjportal-ar-company, .wjportal-resume-title-link, .wjportal-companyinfo-data a) { padding-block: 3px; }
+    .wjportal-main-up-wrapper select#sorting { min-height: 40px !important; }
+    #loginform-custom .wjportal-form-lost-password { padding-block: 3px !important; }
+    #loginform-custom .login-remember label { display: inline-flex; align-items: center; min-height: 32px; }
+}
+
+/* 23 Dec 2026: jobs in several cities - "Mumbai, Maharashtra +13 more" on cards, a list on the job page */
+.wjportal-loc-short { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; }
+.wjportal-loc-first { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wjportal-loc-more { flex: 0 0 auto; white-space: nowrap; }
+:is(.wjportal-mycompanies-page .wjportal-mc-meta-city, .wjportal-ar-city) .wjportal-loc-short { flex-wrap: wrap; gap: 0 5px; } /* My Companies, Applicants: it ran under the logo on phones */
+:is(.wjportal-mycompanies-page .wjportal-mc-meta-city, .wjportal-ar-city) .wjportal-loc-first { white-space: normal; }
+.wjportal-loc-list, .wjportal-loc-country { display: block; }
+.wjportal-loc-country { font-weight: 400; opacity: .8; }
+.wjportal-loc-all { margin: 0; padding: 0; border: 0; background: none; }
+.wjportal-loc-all > summary { display: inline-flex; align-items: center; min-height: 32px; margin: 0; padding: 0; font: inherit; font-weight: 600; color: var(--wpjp-primary-color, #2f6fc4); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.wjportal-loc-all > summary::-webkit-details-marker { display: none; }
+.wjportal-loc-all > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+.wjportal-loc-all .wjportal-loc-close, .wjportal-loc-all[open] .wjportal-loc-open { display: none; }
+.wjportal-loc-all[open] .wjportal-loc-close { display: inline; }
 
 /* ==========================================================================
    2.9.3 Card custom values as chips (owner A, 2 Dec 2026) - both designs.
@@ -17547,7 +17638,7 @@ div.wjportal-add-job-form .wjportal-form-row[data-wpjp-userfield="multiple"] .wj
    ========================================================================== */
 .wjportal-jfs-layout .wjportal-jf-fields > .wjportal-form-row.wjportal-jf-solo { grid-column: 1 / -1; }
 .wjportal-jfs-layout textarea[name*="ufield_"] { height: 120px !important; min-height: 120px !important; max-height: none !important; padding: 10px 12px !important; resize: vertical !important; font-family: inherit !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17) !important; line-height: 1.5 !important; box-sizing: border-box; }
-.wjportal-jfs-layout input[type="file"].cf_uploadfile { display: block; width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-family: inherit; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); color: #6c757d; }
+.wjportal-jfs-layout input[type="file"].cf_uploadfile { display: block; width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-family: inherit; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); color: #5f6872; }
 .wjportal-jfs-layout input[type="file"].cf_uploadfile::file-selector-button { display: inline-block !important; width: auto !important; height: 40px !important; min-height: 40px !important; margin: 0 12px 0 0 !important; padding: 0 16px !important; border: 1px solid #d5dbe3 !important; border-radius: 8px !important; background: #fff !important; color: #000 !important; font-family: inherit !important; font-size: 14px !important; font-weight: 600 !important; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .wjportal-jfs-layout input[type="file"].cf_uploadfile:hover::file-selector-button { border-color: var(--wpjp-primary-color, #2f6fc4) !important; background: #f2f6fc !important; }
 .wjportal-jfs-layout input[type="file"].cf_uploadfile:focus-visible { outline: 2px solid var(--wpjp-primary-color, #2f6fc4) !important; outline-offset: 2px; border-radius: 8px !important; }
@@ -18525,7 +18616,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
    bold labels, neutral column headings (white, small stage-colour square, grey count) and the stage colour only on the
    card's 4px left edge. Markup: Standard branches in recruit_pipeline_eleg.php / recruit_pipeline_card_eleg.php.
    ========================================================================== */
-.wpjobportal-design-standard .wjp-pl-std { --wjp-pl-line: #e9ecef; --wjp-pl-btnline: #ced4da; --wjp-pl-muted: #6c757d; --wjp-pl-warn: #a15c00; --wjp-pl-good: #1e7e34; color: var(--wpjp-body-font-color); }
+.wpjobportal-design-standard .wjp-pl-std { --wjp-pl-line: #e9ecef; --wjp-pl-btnline: #ced4da; --wjp-pl-muted: #5f6872; --wjp-pl-warn: #a15c00; --wjp-pl-good: #1e7e34; color: var(--wpjp-body-font-color); }
 .wpjobportal-design-standard .wjp-pl-std h2.wjp-pl-sectitle { margin: 0 auto 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 24px !important; line-height: 1.2 !important; font-weight: 700 !important; color: var(--wpjp-secondary-color) !important; }
 /* buttons */
 .wpjobportal-design-standard .wjp-pl-std button.wjp-pl-btn, .wpjobportal-design-standard .wjp-pl-std .wjp-pl-panel button.wjp-pl-btn { --wpjp-hover-text: var(--wpjp-primary-color); border: 1px solid var(--wjp-pl-btnline) !important; border-radius: 8px !important; background: #fff !important; font-size: 15px !important; font-weight: 700 !important; color: var(--wpjp-secondary-color) !important; }
@@ -19069,7 +19160,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form > label > span { margin: 0 !important; font-size: 15px !important; font-weight: 700 !important; color: #000 !important; }
 .wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form :is(select, input[type="datetime-local"], input[type="text"]) { width: 100% !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px !important; border: 1px solid #ced4da !important; border-radius: 8px !important; background-color: #fff !important; font-size: 15px !important; box-shadow: none !important; box-sizing: border-box; }
 .wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form select { padding-right: 36px !important; }
-.wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form select:disabled { background-color: #f8f9fa !important; color: #6c757d !important; }
+.wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form select:disabled { background-color: #f8f9fa !important; color: #5f6872 !important; }
 .wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form small { margin: 0 !important; font-size: 14px !important; line-height: 1.45 !important; color: var(--wpjp-body-font-color) !important; }
 .wpjobportal-design-standard .wjportal-cpframe-marketplace form.wpjp-marketplace-commerce-form > button { grid-column: 1 / -1 !important; justify-self: start; width: auto !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 22px !important; border-radius: 8px !important; font-size: 15px !important; font-weight: 700 !important; }
 .wpjobportal-design-standard .wjportal-cpframe-marketplace .wpjp-marketplace-commerce-panel .wpjp-marketplace-empty { margin: 20px 24px 24px !important; padding: 24px !important; border: 1px dashed #ced4da !important; border-radius: 8px !important; background: #f8f9fa !important; text-align: center; font-size: 15px; color: var(--wpjp-body-font-color); }
@@ -19213,7 +19304,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-num-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-num-val { font-size: calc(var(--wpjp-body-font-size, 17px) * 30 / 17); line-height: 1.05; font-weight: 700; color: var(--wpjp-std-ink, #000); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-num-lab { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); line-height: 1.3; font-weight: 700; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-num-note { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.35; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-num-note { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.35; color: #5f6872; }
 /* panels */
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-two.is-apps { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
@@ -19221,11 +19312,11 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--wpjp-border-color, #e3e6ea); border-radius: 12px; background: var(--wpjp-card-background, #fff); box-shadow: 0 4px 15px rgba(0, 0, 0, .05); overflow: hidden; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 56px; padding: 10px 20px; border-bottom: 1px solid var(--wpjp-border-color, #e3e6ea); background: #f6f7f9; box-sizing: border-box; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead h2 { margin: 0 !important; padding: 0; border: 0; font-size: calc(var(--wpjp-second-sub-heading, 27px) * 19 / 27) !important; line-height: 1.3 !important; font-weight: 700; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead-note { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead-note { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sbtn { display: inline-flex; align-items: center; justify-content: center; height: 34px; margin: 0; padding: 0 12px; border: 1px solid #d5dbe3; border-radius: 8px; background: #fff; color: #000; font-family: inherit; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; box-shadow: none; box-sizing: border-box; flex: 0 0 auto; transition: background-color .15s, border-color .15s; }
 .wpjobportal-design-standard .wjportal-dash-std :is(a, button).wjportal-dash-sbtn:is(:hover, :focus-visible),
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-trow:is(:hover, :focus-visible) .wjportal-dash-sbtn { background: #f1f5fb; border-color: #b9c6d8; color: #000; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-empty { margin: 0; padding: 24px 20px; font-size: 15px; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-empty { margin: 0; padding: 24px 20px; font-size: 15px; color: #5f6872; }
 /* Today */
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-today-list { margin: 0; padding: 0; list-style: none; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-today-list li { margin: 0; padding: 0; }
@@ -19240,7 +19331,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-tval.is-long { font-size: 17px; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ttxt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ttxt strong { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); line-height: 1.35; font-weight: 700; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ttxt span { overflow: hidden; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #6c757d; white-space: nowrap; text-overflow: ellipsis; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ttxt span { overflow: hidden; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #5f6872; white-space: nowrap; text-overflow: ellipsis; }
 /* Applications By Month */
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-chart-body { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; padding: 16px 20px 20px; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-chart-body > .wjportal-dash-empty { padding: 8px 0; }
@@ -19253,14 +19344,14 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .is-t3 { background: #1b9e77; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-bars { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; margin-top: auto; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-axis { position: relative; height: 170px; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-axis span { position: absolute; right: 0; transform: translateY(50%); font-size: calc(var(--wpjp-body-font-size, 17px) * 12 / 17); line-height: 1; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-axis span { position: absolute; right: 0; transform: translateY(50%); font-size: calc(var(--wpjp-body-font-size, 17px) * 12 / 17); line-height: 1; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-plot { position: relative; display: flex; align-items: flex-end; gap: 14px; height: 170px; padding: 0 10px; border-left: 1px solid #ced4da; border-bottom: 1px solid #ced4da; box-sizing: border-box; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-grid { position: absolute; left: 0; right: 0; border-top: 1px solid #eef0f2; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-bar { position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-bar b { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1; font-weight: 700; color: var(--wpjp-std-ink, #000); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-stack { display: flex; flex-direction: column; width: 100%; max-width: 48px; border-radius: 2px 2px 0 0; overflow: hidden; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-stack > span { display: block; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months { display: flex; gap: 14px; padding: 0 10px 0 44px; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months { display: flex; gap: 14px; padding-block: 0; padding-inline: 44px 10px; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months span { flex: 1 1 0; min-width: 0; font-size: calc(var(--wpjp-body-font-size, 17px) * 12 / 17); font-weight: 600; color: var(--wpjp-body-font-color, #575757); text-align: center; white-space: nowrap; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-chart.is-table :is(.wjportal-dash-bars, .wjportal-dash-months) { display: none; }
 .wpjobportal-design-standard .wjportal-dash-std table.wjportal-dash-mtable { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: 14px; }
@@ -19291,12 +19382,12 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable .wjportal-dash-ac-t > .wjportal-dash-urgent { display: flex; width: max-content; max-width: none; margin: 3px 0 0; overflow: visible; color: #fff; font-size: 11px; line-height: 1.2; -webkit-line-clamp: none; } /* own line under the title; beats the name/company span rules */
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ja { white-space: nowrap; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ja-n { margin-right: 8px; font-size: calc(var(--wpjp-body-font-size, 17px) * 16 / 17); font-weight: 700; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ja-n.is-zero { color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ja-n.is-zero { color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jv { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); font-weight: 600; color: var(--wpjp-body-font-color, #575757); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-cell-lab { display: none; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc { white-space: nowrap; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc-d { display: block; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); line-height: 1.35; font-weight: 600; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc-l { display: block; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.35; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc-l { display: block; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.35; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc-l.is-soon { font-weight: 700; color: #9a5800; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jc-l.is-ended { font-weight: 700; color: #b42318; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jo { width: 32px; text-align: right; }
@@ -19314,7 +19405,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ac-t strong { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); line-height: 1.35; font-weight: 700; color: var(--wpjp-std-ink, #000); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-af { max-width: 0; width: 33%; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-af strong { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); line-height: 1.35; font-weight: 600; color: var(--wpjp-std-ink, #000); }
-.wpjobportal-design-standard .wjportal-dash-std :is(.wjportal-dash-ac-t, .wjportal-dash-af) span { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std :is(.wjportal-dash-ac-t, .wjportal-dash-af) span { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ar { text-align: right; white-space: nowrap; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-ext { min-width: 0; }
 /* old blocks that follow the new ones (Suggested Resumes, Invoices) keep their markup */
@@ -19332,7 +19423,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
     .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-tval { flex-basis: 52px; width: 52px; font-size: 22px; }
     .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-tval.is-long { font-size: 13px; white-space: normal; }
     .wpjobportal-design-standard .wjportal-dash-std a.wjportal-dash-trow { gap: 12px; padding: 14px 16px 14px 12px; }
-    .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months span { font-size: 10px; }
+    .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months span { font-size: 12px; line-height: 1.2; white-space: normal; }
     .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months,
     .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-plot { gap: 6px; }
     /* tables become stacked rows */
@@ -19378,7 +19469,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-ic { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 8px; background: var(--wpjp-primary-color); color: #fff; }
 .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-lab { flex: 1 1 auto; min-width: 0; font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17); font-weight: 700; color: var(--wpjp-std-ink, #000); }
 .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-count { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; background: #b42318; color: #fff; font-size: calc(var(--wpjp-body-font-size, 17px) * 12 / 17); font-weight: 700; }
-.wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-chev { display: inline-flex; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-chev { display: inline-flex; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-note { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 20px 20px; }
 .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-note p { margin: 0; font-size: 14px; line-height: 1.5; }
 /* Suggested Resumes + Invoices (old blocks under the new dashboard): the same panel and head bar as the cards above */
@@ -19399,7 +19490,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left .wjportal-section-title:not(summary)::after,
 .wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left .wjportal-section-title::before { display: none !important; }
 /* the fold's chevron (core rule .wjportal-cp-group > summary::after) stays: grey, after the count */
-.wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left .wjportal-cp-group > summary.wjportal-section-title::after { margin: 0 4px 0 2px; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left .wjportal-cp-group > summary.wjportal-section-title::after { margin: 0 4px 0 2px; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left a.wjportal-list-anchor { display: flex !important; align-items: center; gap: 8px !important; min-height: 32px; margin: 0 !important; padding: 4px 8px !important; border: 0 !important; border-radius: 6px !important; background: none; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17) !important; line-height: 1.4 !important; font-weight: 400 !important; color: var(--wpjp-body-font-color, #575757) !important; text-decoration: none !important; box-sizing: border-box; transition: background-color .15s, color .15s; }
 .wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left a.wjportal-list-anchor:hover,
 .wpjobportal-design-standard .wjportal-cpframe-std .wjportal-cp-left a.wjportal-list-anchor:focus-visible { background: #e7f1fb !important; color: var(--wpjp-primary-color) !important; }
@@ -19439,14 +19530,14 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 56px; margin: 0 !important; padding: 10px 20px; border-bottom: 1px solid var(--wpjp-border-color, #e3e6ea); background: #f6f7f9; box-sizing: border-box; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-head h2 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: calc(var(--wpjp-second-sub-heading, 27px) * 19 / 27) !important; line-height: 1.3 !important; font-weight: 700 !important; color: var(--wpjp-std-ink, #000) !important; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-head h2::after { display: none !important; }
-.wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-head span { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17) !important; color: #6c757d !important; }
+.wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-head span { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17) !important; color: #5f6872 !important; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-steps { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; margin: 0 !important; padding: 20px !important; list-style: none; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-steps li { display: grid !important; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 12px !important; margin: 0 !important; padding: 16px !important; border: 1px solid var(--wpjp-border-color, #e3e6ea) !important; border-radius: 8px !important; background: #f6f7f9 !important; box-shadow: none !important; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-get-started-steps li.is-next { border-color: var(--wpjp-primary-color) !important; background: #fff !important; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-gs-num { width: 30px; height: 30px; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-gs-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .wpjobportal-design-standard .wjportal-dash-page-std .wjportal-gs-text strong { font-size: calc(var(--wpjp-body-font-size, 17px) * 15 / 17) !important; line-height: 1.35; font-weight: 700 !important; color: var(--wpjp-std-ink, #000) !important; }
-.wpjobportal-design-standard .wjportal-dash-page-std .wjportal-gs-text small { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.45; color: #6c757d !important; }
+.wpjobportal-design-standard .wjportal-dash-page-std .wjportal-gs-text small { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17) !important; line-height: 1.45; color: #5f6872 !important; }
 .wpjobportal-design-standard .wjportal-dash-page-std a.wjportal-gs-btn { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 34px; max-width: 100%; padding: 6px 14px !important; border-radius: 8px !important; background: var(--wpjp-primary-color) !important; color: #fff !important; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17) !important; font-weight: 600 !important; line-height: 1.2; text-decoration: none !important; white-space: normal; } /* 2.9.4 review: wraps in its column; a long label ran past the card */
 .wpjobportal-design-standard .wjportal-dash-page-std a.wjportal-gs-btn:hover { filter: brightness(.92); }
 .wpjobportal-design-standard .wjportal-dash-page-std a.wjportal-gs-btn:focus-visible { outline: 2px solid var(--wpjp-primary-color); outline-offset: 2px; }
@@ -19469,7 +19560,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std.wjportal-dash-seeker .wjportal-dash-two.is-newest { grid-template-columns: minmax(0, 1fr) 360px; align-items: stretch; }
 .wpjobportal-design-standard .wjportal-dash-std.wjportal-dash-seeker .wjportal-dash-two.is-newest.is-one { grid-template-columns: minmax(0, 1fr); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead-t { min-width: 0; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead-t p { margin: 2px 0 0 !important; padding: 0; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); line-height: 1.4; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-phead-t p { margin: 2px 0 0 !important; padding: 0; background: none; font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); line-height: 1.4; color: #5f6872; }
 /* Std buttons: solid primary (Apply Now, Add Resume) */
 .wpjobportal-design-standard .wjportal-dash-std a.wjportal-dash-sbtn.is-primary { border-color: var(--wpjp-primary-color); background: var(--wpjp-primary-color); color: #fff; }
 .wpjobportal-design-standard .wjportal-dash-std a.wjportal-dash-sbtn.is-primary:is(:hover, :focus-visible) { border-color: #255aa0; background: #255aa0; color: #fff; }
@@ -19485,7 +19576,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable td { padding-top: 12px; padding-bottom: 12px; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable .wjportal-dash-ac { width: auto; max-width: none; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable .wjportal-dash-ac-t { display: flex; flex-direction: column; gap: 1px; min-height: 40px; justify-content: center; padding: 0; overflow: hidden; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable .wjportal-dash-ac-t span { display: block; overflow: hidden; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #6c757d; white-space: nowrap; text-overflow: ellipsis; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sapptable .wjportal-dash-ac-t span { display: block; overflow: hidden; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.4; color: #5f6872; white-space: nowrap; text-overflow: ellipsis; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-sd { font-size: calc(var(--wpjp-body-font-size, 17px) * 14 / 17); font-weight: 600; color: var(--wpjp-body-font-color, #575757); white-space: nowrap; }
 /* stage badges (square Std badge from above, colour by stage, no dot) */
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-badge.is-stage { background: #f1f3f7; color: #475569; }
@@ -19515,7 +19606,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-meter { grid-row: 2; display: block; height: 8px; border-radius: 4px; background: #eef0f2; overflow: hidden; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-meter > i { display: block; height: 100%; border-radius: 4px; background: var(--wpjp-primary-color); }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-meter.is-full > i { background: #1a7f45; }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-profile-txt > span { grid-column: 1 / -1; grid-row: 3; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.45; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-profile-txt > span { grid-column: 1 / -1; grid-row: 3; font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.45; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-profile-btns { grid-row: 4; display: flex; flex-wrap: wrap; gap: 10px; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-profile-body > .wjportal-dash-empty + .wjportal-dash-profile-btns { grid-row: auto; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-profile-btns a.wjportal-dash-sbtn { flex: 1 1 auto; }
@@ -19531,7 +19622,7 @@ html body.wpjobportal-design-standard .wjportal-companyview-std .wjportal-compan
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jtop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .wpjobportal-design-standard .wjportal-dash-std a.wjportal-dash-jname { font-size: calc(var(--wpjp-sub-heading, 22px) * 16 / 22); line-height: 1.35; font-weight: 700; color: var(--wpjp-std-ink, #000); text-decoration: none; overflow-wrap: anywhere; }
 .wpjobportal-design-standard .wjportal-dash-std a.wjportal-dash-jname:hover { color: var(--wpjp-primary-color); }
-.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jmeta { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.45; color: #6c757d; }
+.wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jmeta { font-size: calc(var(--wpjp-body-font-size, 17px) * 13 / 17); line-height: 1.45; color: #5f6872; }
 .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-jact { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 8px; }
 .wpjobportal-design-standard .wjportal-dash-std button.wjportal-dash-ibtn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 1px solid #d5dbe3; border-radius: 8px; background: #fff; color: #000; cursor: pointer; box-shadow: none; box-sizing: border-box; transition: background-color .15s, border-color .15s; }
 .wpjobportal-design-standard .wjportal-dash-std button.wjportal-dash-ibtn:is(:hover, :focus-visible) { border-color: #b9c6d8; background: #f1f5fb; color: #000; }
@@ -20543,3 +20634,58 @@ div.wjportal-search-mod.wjportal-form-one-row form.wjportal-form div.wjportal-fo
    "Dashboard / Recruiting Overview" BELOW the heading, linking to itself. Home dashboards (employer, seeker) and the
    Elegant overview show no trail -> hidden. Only this page prints this markup inside the page header (scan 14 Dec). */
 .wpjobportal-design-standard .wjportal-page-header > .wjportal-breadcrumbs-wrp { display: none !important; }
+
+/* 23 Dec 2026, deep test: phones - Standard links and small text the first pass missed (24px to tap, 12px to read), as in Elegant */
+@media (max-width: 782px) {
+    .wjportal-main-up-wrapper :is(.wjportal-breadcrumbs-link, .wjportal-job-applied-note a, .wjportal-jf-req-missing a, .wjportal-rf-missing a, .wjportal-resume-data > a, .wjportal-aj-fact a, .wjportal-aj-resume a) { padding-block: 5px; }
+    .wpjobportal-design-standard .wjportal-dash-std :is(.wjportal-dash-jt > a, a.wjportal-dash-jname) { padding-block: 4px; }
+    .wpjobportal-design-standard .wjportal-dash-std a.wpjp-dash-rc-open { min-height: 24px; }
+    :is(.wjportal-auth-std, .wjportal-auth-eleg) #loginform-custom .wjportal-form-lost-password { padding-block: 5px !important; }
+    .wpjobportal-design-standard .wjportal-main-up-wrapper .wjportal-container-small ul { zoom: 1.1; } /* rating stars: 22px -> 24px */
+    .wpjobportal-design-standard .wjportal-dash-std :is(.wjportal-dash-jt, .wjportal-dash-jtop, .wjportal-dash-sapptable .wjportal-dash-ac-t) .wjportal-dash-urgent,
+    .wpjobportal-design-standard .wjportal-dash-std .wpjp-dash-rc-bar span,
+    .wpjobportal-design-standard .wjportal-main-up-wrapper :is(.wjportal-jobs-list, .wjportal-job-company-wrp, .wjportal-page-header, .wjportal-aj-card) .wpjp-badge-urgent-flag { font-size: 12px; }
+    /* a long word in a card title breaks with a hyphen, not anywhere */
+    .wpjobportal-design-standard .wjportal-main-up-wrapper .wjportal-mc-card .wjportal-mc-name { overflow-wrap: break-word; hyphens: auto; }
+}
+
+/* 23 Dec 2026, deep test: phones - long words (German and other languages) stay inside headings, labels and cards */
+@media (max-width: 640px) {
+    .wjportal-main-up-wrapper :is(h1, h2, .wjportal-page-heading, .wjportal-jfs-title, .wjportal-featured-waiting) { overflow-wrap: break-word; }
+    .wjportal-main-up-wrapper :is(.wjportal-pkg-list-item-row-tit, .wpjp-dash-rc-lab, .wjportal-progress-bar-title) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    .wjportal-main-up-wrapper .wjportal-page-header-cnt { max-width: 100%; }
+    .wjportal-main-up-wrapper :is(.wjportal-jfs-title, .wjportal-jf-card-title) { min-width: 0; overflow-wrap: anywhere; }
+    .wjportal-alertform-std .wjportal-header-actions .wjportal-act-btn-wrp { max-width: 100%; }
+    .wjportal-alertform-std .wjportal-header-actions .wjportal-act-btn-wrp > * { max-width: 100%; height: auto !important; min-height: 44px !important; white-space: normal !important; }
+    .wpjobportal-design-standard .wjportal-main-up-wrapper .wjportal-pkg-list-item-title-txt { overflow-wrap: break-word; }
+    .wpjobportal-design-standard .wjportal-main-up-wrapper .wjportal-form-upload-btn { box-sizing: border-box; max-width: 100%; white-space: normal; }
+    :is(:lang(de), :lang(nl), :lang(da), :lang(sv), :lang(nb), :lang(nn), :lang(fi), :lang(hu)) .wjportal-main-up-wrapper :is(h1, h2, .wjportal-page-heading, .wjportal-jfs-title, .wjportal-jf-card-title, .wjportal-featured-waiting, .wjportal-pkg-list-item-title-txt, .wjportal-pkg-list-item-row-tit, .wpjp-dash-rc-lab, .wjportal-progress-bar-title) { hyphens: auto; }
+}
+
+/* 24 Dec 2026, deep test: phones - Elementor widgets "Latest Jobs" and "Companies": salary, city and button use the full card width */
+@media (max-width: 340px) {
+    /* six month names need 27px each and have 25px: every second one, the current month stays */
+    .wpjobportal-design-standard .wjportal-dash-std .wjportal-dash-months span:nth-last-child(2n) { visibility: hidden; }
+}
+@media (max-width: 768px) {
+    .wpjobportal-job-widget-multi-style-wrapper[class*="wpjobportal-cols-"] .wpjobportal-job-box { width: 100%; margin-inline: 0; }
+}
+@media (max-width: 640px) {
+    .wpjobportal-job-widget-multi-style-wrapper .wpjobportal-job-details-right { width: 100%; }
+    .wpjobportal-job-widget-multi-style-wrapper .wpjobportal-job-details-right .wpjobportal-job-details-right-view-button { align-items: center; min-height: 40px; box-sizing: border-box; white-space: nowrap; }
+    .wpjobportal-job-widget-multi-style-wrapper.wpjobportal-layout-list .wpjobportal-job-title { flex-wrap: wrap; justify-content: center; gap: 6px; text-align: center; }
+    .wpjobportal-job-widget-multi-style-wrapper.wpjobportal-layout-list .wpjobportal-job-details-right .wpjobportal-job-details-right-location-salary-wrap { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .wpjobportal-job-widget-multi-style-wrapper.wpjobportal-layout-list .wpjobportal-job-details-right .wpjobportal-job-details-right-view-button-wrap { justify-content: center; }
+    .wpjobportal-job-widget-multi-style-wrapper.wpjobportal-layout-card .wpjobportal-job-details { text-align: start; }
+    .wpjobportal-companies-widget-wrapper .wpjobportal-companies-list-row .wpjobportal-companies-list-col-title { width: 100%; padding-inline: 0; text-align: center; }
+    .wpjobportal-companies-widget-wrapper .wpjobportal-companies-list-row .wpjobportal-companies-list-col-title a { justify-content: center; text-align: center; }
+    .wpjobportal-companies-widget-wrapper .wpjobportal-companies-list-row .wpjobportal-companies-list-copmany-detail-wrap { width: 100%; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .wpjobportal-companies-widget-wrapper .wpjobportal-companies-list-row .wpjobportal-companies-list-copmany-detail-wrap :is(a, .wpjobportal-company-field) { white-space: nowrap; }
+    /* [wpjobportal_jobbycategory] and [wpjobportal_jobbytypes]: three columns ran into each other; one row each, as the cities list */
+    div.wjportal-job-by-mod div.wjportal-job-by div.wjportal-job-by-item { width: 100% !important; padding: 0 0 6px; }
+    div.wjportal-job-by-mod div.wjportal-job-by div.wjportal-job-by-item .wjportal-job-by-item-cnt { gap: 8px; min-width: 0; padding: 14px 20px; overflow-wrap: anywhere; }
+    div.wjportal-job-by-mod div.wjportal-job-by div.wjportal-job-by-item .wjportal-job-by-item-cnt span.wjportal-job-by-item-num { flex-shrink: 0; }
+}
+/* right-to-left: the arrow of the multi-select boxes on the left, as the drop-downs (stylertl.css). It has to be in this file: Elegant loads it in a layer, whose !important wins over other files. */
+html[dir="rtl"] body:not(.wp-admin) .wpjp-msel-box.wpjp-msel-box { background-position: left 14px center !important; padding: 5px 6px 5px 40px !important; }
+html[dir="rtl"] .wjportal-main-up-wrapper.wjportal-main-up-wrapper .chosen-container-multi .chosen-choices { background-position: left 16px center !important; padding-left: 40px !important; padding-right: 6px !important; }

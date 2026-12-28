@@ -161,10 +161,16 @@ class WPJOBPORTALactivation {
         // (only those: a page the owner trashed stays trashed).
         $wpjobportal_trashed = get_posts(array('post_type' => 'page', 'post_status' => 'trash', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_wpjobportal_uninstall_trashed'));
         if (!empty($wpjobportal_trashed)) {
+            include_once WPJOBPORTAL_PLUGIN_PATH . 'includes/deactivation.php';
             add_filter('wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10, 3);
             foreach ($wpjobportal_trashed as $wpjobportal_trashed_id) {
                 wp_untrash_post($wpjobportal_trashed_id);
                 delete_post_meta($wpjobportal_trashed_id, '_wpjobportal_uninstall_trashed');
+                // Deactivation put the plugin's own pages in draft before the delete, and its list of
+                // them went with the data. Without this they stay in draft: "page not found" for visitors.
+                if (get_post_status($wpjobportal_trashed_id) === 'draft' && WPJOBPORTALdeactivation::wpjobportal_only_plugin_shortcodes(get_post_field('post_content', $wpjobportal_trashed_id))) {
+                    wp_update_post(array('ID' => $wpjobportal_trashed_id, 'post_status' => 'publish'));
+                }
             }
             remove_filter('wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10);
         }
@@ -1370,7 +1376,7 @@ class WPJOBPORTALactivation {
             (30, 'sendmeresume', 'Send Me Resume', 25, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
             (31, 'description', 'Description', 18, '', 0, NULL, NULL, 2, 1, 1, 0, 1, 1, 0, '', '', 0, 0, NULL, 1, 0, 0, '', 0, 0, 0, 0, 0, '', NULL, NULL),
             (32, 'qualifications', 'Qualifications', 19, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
-            (33, 'prefferdskills', 'Prefered Skills', 20, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
+            (33, 'prefferdskills', 'Preferred Skills', 20, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
             (34, 'agreement', 'Agreement', 26, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
             (35, 'filter', 'Filter', 27, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),
             (36, 'emailsetting', 'Email Setting', 23, '', 0, NULL, NULL, 2, 1, 1, 0, 0, 0, 0, '', '', 0, 0, NULL, 1, 0, 1, '', 0, 0, 0, 0, 0, '', NULL, NULL),

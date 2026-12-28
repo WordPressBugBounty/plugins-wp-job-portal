@@ -236,6 +236,16 @@
         height: auto !important;
         clip: auto !important;
     }
+
+    /* 23 Dec 2026: not the multi-select fields. A native one is an open list about 200px tall (small tablets, iPad in
+       split view), so they keep the Chosen box; it hides its select with an inline display: none. */
+    :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select[multiple].wpjp-ds-control + .chosen-container {
+        display: inline-block !important;
+    }
+
+    :where(#wpjobportal-wrapper, #wpjobportaladmin-wrapper, #wpjobportal-admin-wrapper, .wjportal-main-up-wrapper) .wpjp-ds-form select[multiple].wpjp-ds-control[style*="display: none"] {
+        display: none !important;
+    }
 }
 
 @media (max-width: 480px) {

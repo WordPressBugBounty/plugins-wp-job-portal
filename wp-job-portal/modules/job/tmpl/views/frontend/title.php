@@ -120,7 +120,12 @@ switch ($wpjobportal_layout) {
 
                     if(empty(wpjobportal::$_data['shortcode_option_hide_company_name'])){ // if this value is set means hide this company name is set in shortcode
                         if (wpjobportal::$_config->getConfigValue('comp_name')) { ?>
-                            <a class="wjportal-companyname" href="<?php echo esc_url($wpjobportal_url) ; ?>"><?php echo esc_html($wpjobportal_job->companyname); ?></a><?php ?>
+                            <a class="wjportal-companyname" href="<?php echo esc_url($wpjobportal_url) ; ?>"><?php echo esc_html($wpjobportal_job->companyname);
+                            // "Verified" sits inside the link, so it stays beside the name in every card design (they reorder the row).
+                            if (!empty($wpjobportal_job->companyid)) {
+                                $wpjobportal_company_model = WPJOBPORTALincluder::getJSModel('company');
+                                echo wp_kses($wpjobportal_company_model->getVerifiedBadge($wpjobportal_job->companyid), $wpjobportal_company_model->getVerifiedBadgeTags());
+                            } ?></a>
                         <?php
                         }
                     }
@@ -131,7 +136,7 @@ switch ($wpjobportal_layout) {
                     if(isset($wpjobportal_print[0]) && $wpjobportal_print[0] == 1){// field publihsed check
                         if(isset($wpjobportal_job) && !empty($wpjobportal_job->cat_title)){ ?>
                             <span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-category">
-                                <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->cat_title)); ?>
+                                <?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title); ?>
                             </span>
                         <?php
                         }
@@ -141,7 +146,7 @@ switch ($wpjobportal_layout) {
                     if(isset($wpjobportal_print[0]) && $wpjobportal_print[0] == 1){// field publihsed check
                         if(isset($wpjobportal_job) && !empty($wpjobportal_job->location)){ ?>
                         <span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-location">
-                            <?php echo esc_html($wpjobportal_job->location); ?>
+                            <?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_job->location); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?>
                         </span>
                     <?php
                         }
@@ -216,6 +221,19 @@ switch ($wpjobportal_layout) {
                                 </div>
                             </div>
                         <?php
+                        } elseif (isset($wpjobportal_print[0]) && $wpjobportal_print[0] == 1) {
+                            /*
+                             * 2.9.6: no salary on the job. A theme may say so in plain words
+                             * ("Pay not listed"), so every card reads the same way; by default
+                             * nothing is printed, as before.
+                             */
+                            $wpjobportal_nopay = (string) apply_filters('wpjobportal_job_card_no_salary_text', '', $wpjobportal_job);
+                            if ($wpjobportal_nopay !== '') { ?>
+                                <div class="wjportal-jobs-info">
+                                    <div class="wjportal-jobs-salary is-empty"><?php echo esc_html($wpjobportal_nopay); ?></div>
+                                </div>
+                            <?php
+                            }
                         }
                         ?>
                         <div class="wjportal-jobs-info wjportal-jobs-posted">
@@ -452,7 +470,7 @@ switch ($wpjobportal_layout) {
                             echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-category">
                                     <span class="wjportal-jobinfo-data">
                                         <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/category.png" alt="'.esc_attr(__("category",'wp-job-portal')).'" title="'.esc_attr(__("category",'wp-job-portal')).'" />
-                                        '. esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->cat_title)) .'
+                                        '. wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title) .'
                                      </span>
                                     </div>';
                         }
@@ -497,7 +515,7 @@ switch ($wpjobportal_layout) {
                             echo '<div class="wjportal-jobinfo  wjportal-jobinfo-right-data-location">
                                     <span class="wjportal-jobinfo-data">
                                         <img src="' . esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/images/locationn.png" alt="'.esc_attr(__("Location",'wp-job-portal')).'" title="'.esc_attr(__("Location",'wp-job-portal')).'"/>
-                                        '. esc_html($wpjobportal_job->multicity) .'
+                                        '. WPJOBPORTALincluder::getJSModel('city')->getLocationListHtml($wpjobportal_job->multicity) .'
                                      </span>
                                     </div>';
                         }

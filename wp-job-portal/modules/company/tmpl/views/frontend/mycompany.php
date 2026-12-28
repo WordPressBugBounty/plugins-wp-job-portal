@@ -83,7 +83,7 @@ $wpjobportal_mc_show_desc = (isset($wpjobportal_mc_fields['description']) && $wp
                         ?></span>
                     <?php }
                     if (!empty($wpjobportal_mc->location) && !empty($wpjobportal_mc_config['comp_city']) && $wpjobportal_mc_config['comp_city'] == 1 && isset($wpjobportal_mc_fields['city']) && $wpjobportal_mc_fields['city'] != '') { ?>
-                        <span class="wjportal-mc-meta-city"><?php echo esc_html($wpjobportal_mc->location); ?></span>
+                        <span class="wjportal-mc-meta-city"><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_mc->location); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span>
                     <?php }
                     if (!empty($wpjobportal_mc->url) && !empty($wpjobportal_mc_config['comp_show_url']) && $wpjobportal_mc_config['comp_show_url'] == 1 && isset($wpjobportal_mc_fields['url']) && $wpjobportal_mc_fields['url'] != '') { ?>
                         <span class="wjportal-mc-meta-url"><?php echo esc_html($wpjobportal_mc->url); ?></span>
@@ -107,7 +107,7 @@ $wpjobportal_mc_show_desc = (isset($wpjobportal_mc_fields['description']) && $wp
             <div class="wjportal-mc-meta">
                 <?php
                 if (!empty($wpjobportal_mc->location) && !empty($wpjobportal_mc_config['comp_city']) && $wpjobportal_mc_config['comp_city'] == 1 && isset($wpjobportal_mc_fields['city']) && $wpjobportal_mc_fields['city'] != '') { ?>
-                    <span class="wjportal-mc-meta-city"><?php echo esc_html($wpjobportal_mc->location); ?></span>
+                    <span class="wjportal-mc-meta-city"><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_mc->location); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span>
                 <?php }
                 if (!empty($wpjobportal_mc->url) && !empty($wpjobportal_mc_config['comp_show_url']) && $wpjobportal_mc_config['comp_show_url'] == 1 && isset($wpjobportal_mc_fields['url']) && $wpjobportal_mc_fields['url'] != '') { ?>
                     <span class="wjportal-mc-meta-url"><?php echo esc_html($wpjobportal_mc->url); ?></span>

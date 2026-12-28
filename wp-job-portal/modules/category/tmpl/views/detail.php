@@ -17,7 +17,7 @@ $wpjobportal_islastordershow = WPJOBPORTALpagination::isLastOrdering(wpjobportal
     </td>
     <td class="wpjobportal-text-left">
         <a href="<?php echo esc_url_raw(admin_url('admin.php?page=wpjobportal_category&wpjobportallt=formcategory&wpjobportalid='.$wpjobportal_row->id)); ?>" title="<?php echo esc_attr(__('Category Title','wp-job-portal')); ?>">
-            <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_row->cat_title)); ?>
+            <?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_row->cat_title); ?>
         </a>
     </td>
     <td>

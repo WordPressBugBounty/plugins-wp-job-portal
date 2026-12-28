@@ -373,12 +373,7 @@ jQuery(document).ready(function($) {
 wp_add_inline_script('wpjobportal-inline-handle', $wpjobportal_inline_js_script);
 
 // Enqueue job portal variables CSS
-wp_enqueue_style(
-    'wpjobportal-variables',
-    WPJOBPORTAL_PLUGIN_URL . 'includes/css/job_portal_variables.css',
-    array(),
-    wpjobportal_asset_version('includes/css/job_portal_variables.css')
-);
+wpjobportal_enqueue_colours('wpjobportal-variables');
 ?>
 
 <?php

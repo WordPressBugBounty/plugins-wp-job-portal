@@ -320,7 +320,19 @@ class WPJOBPORTALthemeModel {
                 'comfortable' => array('--wpjp-ed-user-gap-1' => '6px', '--wpjp-ed-user-gap-2' => '10px', '--wpjp-ed-user-gap-3' => '16px', '--wpjp-ed-user-gap-4' => '24px', '--wpjp-ed-user-gap-5' => '32px'),
                 'compact'     => array('--wpjp-ed-user-gap-1' => '4px', '--wpjp-ed-user-gap-2' => '8px', '--wpjp-ed-user-gap-3' => '12px', '--wpjp-ed-user-gap-4' => '16px', '--wpjp-ed-user-gap-5' => '24px'),
             )),
+            // 2.9.6: colour on the job cards. The rules are in elegant-theme.css behind the body class
+            // wpjobportal-joblist-colourful; the variable only records the choice in the colour file.
+            'ed_joblist'          => array('type' => 'choice', 'default' => 'calm', 'choices' => array(
+                'calm'      => array('--wpjp-ed-user-joblist' => 'calm'),
+                'colourful' => array('--wpjp-ed-user-joblist' => 'colourful'),
+            )),
         );
+    }
+
+    /** Did the site choose Colourful for Job List Colours on the Design screen (Elegant)? */
+    public static function wpjpJobListColourful() {
+        $wpjobportal_saved = json_decode((string) get_option('wpjp_set_theme_colors', ''), true);
+        return is_array($wpjobportal_saved) && isset($wpjobportal_saved['ed_joblist']) && $wpjobportal_saved['ed_joblist'] === 'colourful';
     }
 
     /**
@@ -470,6 +482,26 @@ class WPJOBPORTALthemeModel {
     }
 
     function wpjpGenerateColorVariablesFile($wpjobportal_data) {
+        $css_content = $this->wpjpColorVariablesCss($wpjobportal_data);
+        if ($css_content === false) {
+            return false; // nothing to do
+        }
+        $css_file = WPJOBPORTAL_PLUGIN_PATH . 'includes/css/job_portal_variables.css';
+
+        // Initialize WordPress filesystem API
+        global $wp_filesystem;
+        $wp_filesystem = wpjobportal::wpjobportal_filesystem();
+
+        // 2.9.3 (audit D5): report whether the file was really written; a failed write used to say "saved".
+        if ($wp_filesystem && $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE)) {
+            return true;
+        }
+        $this->wpjp_failed_files[] = $css_file;
+        return false;
+    }
+
+    /** @return string|false What job_portal_variables.css holds for these settings; false without the three colours. */
+    function wpjpColorVariablesCss($wpjobportal_data) {
         if (empty($wpjobportal_data['color1']) || empty($wpjobportal_data['color2']) || empty($wpjobportal_data['color3'])) {
             return false; // nothing to do
         }
@@ -477,9 +509,6 @@ class WPJOBPORTALthemeModel {
         $wpjobportal_data['color1'] = self::wpjpHexColor($wpjobportal_data['color1'], '#2f6fc4');
         $wpjobportal_data['color2'] = self::wpjpHexColor($wpjobportal_data['color2'], '#333333');
         $wpjobportal_data['color3'] = self::wpjpHexColor($wpjobportal_data['color3'], '#575757');
-
-        // Define the file path
-        $css_file = WPJOBPORTAL_PLUGIN_PATH . 'includes/css/job_portal_variables.css';
 
         /*
          * The focus ring follows the colour that was actually chosen.
@@ -559,6 +588,15 @@ class WPJOBPORTALthemeModel {
         if (strtolower($wpjobportal_std['std_background']) !== strtolower($wpjobportal_std_fields['std_background']['default'])) {
             $css_content .= "\n        /* Page Background: changed from the default */\n        body.wpjobportal-design-standard .wjportal-main-up-wrapper { background: var(--wpjp-background-color); padding: 24px !important; }\n";
         }
+        return $css_content;
+    }
+
+    function wpjpGenerateColorVariablesFileElegant($wpjobportal_data) {
+        $css_content = $this->wpjpColorVariablesCssElegant($wpjobportal_data);
+        if ($css_content === false) {
+            return false; // nothing to do
+        }
+        $css_file = wpjobportal_elegant_design_path().'includes/css/elegantdesignvariables.css';
 
         // Initialize WordPress filesystem API
         global $wp_filesystem;
@@ -572,7 +610,51 @@ class WPJOBPORTALthemeModel {
         return false;
     }
 
-    function wpjpGenerateColorVariablesFileElegant($wpjobportal_data) {
+    /**
+     * The saved colours, when the colour file does not hold them.
+     *
+     * The colours are written into files inside the plugin folders, so an update brings the stock
+     * files back, and on a server where PHP may not write there the restore after it fails. The
+     * pages then print the saved colours themselves, in place of the file. While the file is right
+     * it is used as before. A file written by an Elementor page (its own colours, on purpose) is
+     * left alone: it does not carry the line below.
+     *
+     * @param string $wpjobportal_sheet 'core' or 'elegant'.
+     * @return string CSS, or '' to use the file.
+     */
+    function wpjpMissingColoursCss($wpjobportal_sheet) {
+        static $wpjobportal_done = array();
+        if (isset($wpjobportal_done[$wpjobportal_sheet])) {
+            return $wpjobportal_done[$wpjobportal_sheet];
+        }
+        $wpjobportal_done[$wpjobportal_sheet] = '';
+        $wpjobportal_saved = json_decode((string) get_option('wpjp_set_theme_colors', ''), true);
+        if (!is_array($wpjobportal_saved) || empty($wpjobportal_saved)) {
+            return '';
+        }
+        if ($wpjobportal_sheet === 'elegant') {
+            $wpjobportal_file = wpjobportal_elegant_design_path() . 'includes/css/elegantdesignvariables.css';
+            $wpjobportal_css = $this->wpjpColorVariablesCssElegant($wpjobportal_saved);
+        } else {
+            $wpjobportal_file = WPJOBPORTAL_PLUGIN_PATH . 'includes/css/job_portal_variables.css';
+            $wpjobportal_css = $this->wpjpColorVariablesCss($wpjobportal_saved);
+        }
+        if ($wpjobportal_css === false) {
+            return '';
+        }
+        $wpjobportal_now = is_readable($wpjobportal_file) ? (string) file_get_contents($wpjobportal_file) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file of this plugin
+        if (preg_replace('/\s+/', '', $wpjobportal_now) === preg_replace('/\s+/', '', $wpjobportal_css)) {
+            return '';
+        }
+        if ($wpjobportal_sheet === 'elegant' && trim($wpjobportal_now) !== '' && strpos($wpjobportal_now, 'Set on WP Job Portal > Colors') === false) {
+            return ''; // from an Elementor page
+        }
+        $wpjobportal_done[$wpjobportal_sheet] = wp_strip_all_tags($wpjobportal_css);
+        return $wpjobportal_done[$wpjobportal_sheet];
+    }
+
+    /** @return string|false What elegantdesignvariables.css holds for these settings; false without the three colours. */
+    function wpjpColorVariablesCssElegant($wpjobportal_data) {
         if (empty($wpjobportal_data['color1']) || empty($wpjobportal_data['color2']) || empty($wpjobportal_data['color3'])) {
             return false; // nothing to do
         }
@@ -583,9 +665,6 @@ class WPJOBPORTALthemeModel {
         $wpjobportal_color1 = self::wpjpElegantValue(isset($wpjobportal_data['ed_color1']) ? $wpjobportal_data['ed_color1'] : null, $wpjobportal_fields['ed_color1']);
         $wpjobportal_color2 = self::wpjpElegantValue(isset($wpjobportal_data['ed_color2']) ? $wpjobportal_data['ed_color2'] : null, $wpjobportal_fields['ed_color2']);
         $wpjobportal_color3 = self::wpjpElegantValue(isset($wpjobportal_data['ed_color3']) ? $wpjobportal_data['ed_color3'] : null, $wpjobportal_fields['ed_color3']);
-
-        // Define the file path
-        $css_file = wpjobportal_elegant_design_path().'includes/css/elegantdesignvariables.css';
 
         // The Colors screen's Elegant Design settings, each held to its type
         // before it reaches the stylesheet. Only those changed from their
@@ -632,17 +711,7 @@ class WPJOBPORTALthemeModel {
         if (isset($wpjobportal_data['ed_shadow']) && $wpjobportal_data['ed_shadow'] === 'none') {
             $css_content .= "\n        /* Shadows: None */\n        " . self::wpjpElegantNoShadowCss() . "\n";
         }
-
-        // Initialize WordPress filesystem API
-        global $wp_filesystem;
-        $wp_filesystem = wpjobportal::wpjobportal_filesystem();
-
-        // 2.9.3 (audit D5): report whether the file was really written; a failed write used to say "saved".
-        if ($wp_filesystem && $wp_filesystem->put_contents($css_file, $css_content, FS_CHMOD_FILE)) {
-            return true;
-        }
-        $this->wpjp_failed_files[] = $css_file;
-        return false;
+        return $css_content;
     }
 
     /**

@@ -290,8 +290,9 @@ body.wjpm-focus #wpcontent, body.wjpm-focus #wpfooter { margin-left: 0; }
     #wpjobportaladmin-leftmenu .wjpm-burger { display: grid; }
     #wpjobportaladmin-leftmenu .wjpm-bt { display: grid !important; }
     #wpjobportaladmin-wrapper:not(.menu-collasped-active) #wpjobportaladmin-leftmenu .wjpm-brand { padding-inline: 16px; }
-    #wpjobportaladmin-wrapper:not(.menu-collasped-active) #wpjobportaladmin-leftmenu .wjpm,
-    #wpjobportaladmin-wrapper:not(.menu-collasped-active) #wpjobportaladmin-leftmenu .wjpm-foot { display: none; }
+    /* Closed until the burger opens it (wjpm-m-open), whatever width was chosen on a computer. */
+    #wpjobportaladmin-wrapper:not(.wjpm-m-open) #wpjobportaladmin-leftmenu .wjpm,
+    #wpjobportaladmin-wrapper:not(.wjpm-m-open) #wpjobportaladmin-leftmenu .wjpm-foot { display: none; }
     #wpjobportaladmin-leftmenu .wjpm-foot { position: static; }
     #wpjobportaladmin-leftmenu .wjpm-foot #wpjobportaladmin-menu-toggle { display: none; }
     #wpjobportaladmin-wrapper.menu-collasped-active #wpjobportaladmin-leftmenu .wjpm-sub { margin-left: 30px; }

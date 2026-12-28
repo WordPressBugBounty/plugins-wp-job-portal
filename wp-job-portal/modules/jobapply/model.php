@@ -847,7 +847,7 @@ class WPJOBPORTALjobapplyModel {
 
                     if(isset($wpjobportal_listing_fields['city'])){
                         if(isset($wpjobportal_job) && !empty($wpjobportal_job->location)){
-                            $wpjobportal_content .= '<span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-location">'. $wpjobportal_job->location.'</span>';
+                            $wpjobportal_content .= '<span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-location">'. WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_job->location).'</span>';
                         }
                     }
                     $wpjobportal_content .=     '</div>';

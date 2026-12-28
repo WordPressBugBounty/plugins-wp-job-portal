@@ -58,6 +58,9 @@ function wpjobportal_save_post_job_portal_shortcode_element($post_id) {
     // An unregistered type is never an Elementor page anyway.
     if (!post_type_exists(get_post_type($post_id))) return;
     if (!current_user_can('edit_post', $post_id)) return;
+    // Security (2.9.6, 25 Dec 2026): saving the widget rewrites the site-wide design CSS, so only users who may
+    // change the design (the Design page's capability) can do it; a Contributor's own post must not.
+    if (!current_user_can('wpjobportal')) return;
 
     // Check if Elementor data exists(is elementor page)
     $elementor_data = get_post_meta($post_id, '_elementor_data', true);
@@ -89,6 +92,9 @@ function wpjobportal_save_post_job_portal_shortcode_element($post_id) {
 
     // 'jp_shortcodes_wigdet' widget name to find
     $widget_settings = wpjobportal_find_elementor_widget($elements, 'jp_shortcodes_wigdet');
+    if (is_array($widget_settings)) { // colours and type settings go into CSS files: plain CSS values only
+        $widget_settings = wpjobportal_elementor_clean_css_settings($widget_settings);
+    }
     if (!empty($widget_settings) && isset($widget_settings['jp_shortcode']) && $widget_settings['jp_shortcode'] == 'wpjobportal_jobseeker_controlpanel')  { // only run beloe code for specific shortcode
         $elementor_css = wpjobportal_create_css_from_widget_settings($widget_settings);
         if($elementor_css != ''){
@@ -144,6 +150,34 @@ function wpjobportal_save_post_job_portal_shortcode_element($post_id) {
     }
 }
 
+
+/**
+ * Security (2.9.6): the widget's colour and typography settings are written into CSS files. Keep colours that are
+ * colours and type values made of CSS value characters only, so a value can never end a rule (; { } < > \ /*).
+ */
+function wpjobportal_elementor_clean_css_settings($settings) {
+    foreach ($settings as $key => $value) {
+        if (in_array($key, array('jp_primarycolor', 'jp_secondarycolor', 'jp_contentcolor'), true)) {
+            $value = is_string($value) ? trim($value) : '';
+            $ok = preg_match('/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $value)
+                || preg_match('/^(?:rgb|rgba|hsl|hsla)\(\s*[0-9.%\s,\/]+\)$/i', $value);
+            $settings[$key] = $ok ? $value : '';
+        } elseif (strpos((string) $key, 'typography_') === 0) {
+            $settings[$key] = wpjobportal_elementor_clean_css_value($value);
+        }
+    }
+    return $settings;
+}
+
+function wpjobportal_elementor_clean_css_value($value) {
+    if (is_array($value)) { // e.g. font size: array('unit' => 'px', 'size' => 16)
+        foreach ($value as $k => $v) { $value[$k] = wpjobportal_elementor_clean_css_value($v); }
+        return $value;
+    }
+    if (!is_scalar($value)) { return ''; }
+    $value = trim((string) $value);
+    return preg_match('/^[A-Za-z0-9 #%.,\'"()+_-]*$/', $value) ? $value : '';
+}
 
 function wpjobportal_create_css_from_widget_settings_for_elegant($wpjobportal_settings){
 

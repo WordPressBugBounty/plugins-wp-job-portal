@@ -45,7 +45,7 @@ $wpjobportal_dateformat = wpjobportal::$_configuration['date_format'];
 		</div>
 		<div class="custom-field-wrapper">
 		    <span class="js-bold"><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue(wpjobportal::$wpjobportal_data['fields']['job_category'])) . ': '; ?></span>
-		    <span class="get-text"><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_myresume->cat_title)); ?></span>
+		    <span class="get-text"><?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_myresume->cat_title); ?></span>
 		</div>
 		<div class="custom-field-wrapper">
 		    <span class="js-bold">

@@ -870,45 +870,6 @@ $wpjobportal_resume = isset(wpjobportal::$_data[0]) ? isset(wpjobportal::$_data[
     }
 
 
-        function cancelresumesection1(section, sectionid){
-            jQuery('div#resume-wating').show();
-            var resumeid = jQuery('input#resume_temp').val();
-            var params = {};
-            params['action'] = 'wpjobportal_ajax';
-            params['wpjobportalme'] = 'resume';
-            params['task'] = 'cancelResumeSectionAjax';
-            params['section'] = section;
-            params['sectionid'] = sectionid;
-            params['resumeid'] = resumeid;
-            formdata.append('_wpnonce', '". esc_attr(wp_create_nonce("cancel-resume-section-ajax"))."');
-            jQuery.post(ajaxurl, params, function(data){
-                if (section == 'resume'){
-                    tinyMCE.remove();
-                }
-                var object = jQuery.parseJSON(data);
-                if (section != 'resume'){
-                    if(section != 'skills'){
-                        if(section != 'personal'){
-                            if (object.canadd == 1){
-                                jQuery('div[data-section=\"' + section + '\"][data-sectionid=\"' + sectionid + '\"]').after(object.anchor);
-                            }
-                        }
-                    }
-                }
-                jQuery('div[data-section=\"' + section + '\"][data-sectionid=\"' + sectionid + '\"]').replaceWith(object.html);
-                if (section == 'addresses'){
-                    var htmlobject = jQuery.parseHTML(object.html);
-                    var id = jQuery(htmlobject).find('div.map').attr('id');
-                    if (document.getElementById('script_' + id) != 'undefined'){
-                        if(document.getElementById('script_' + id) != null){
-                            eval(document.getElementById('script_' + id).innerHTML);
-                        }
-                    }
-                }
-                jQuery('div#resume-wating').hide();
-            });
-        }
-
         function getTokenInput(fieldname, fieldeditname) {
             var citylink = \"". esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'city', 'task'=>'getaddressdatabycityname', 'action'=>'wpjobportaltask', 'wpjobportalpageid'=>wpjobportal::wpjobportal_getPageid())))."\";
 

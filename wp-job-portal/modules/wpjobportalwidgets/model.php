@@ -498,7 +498,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                         }
                         if ($wpjobportal_category != 0) {
                             $wpjobportal_class = $this->getClasses($wpjobportal_category);
-                            $wpjobportal_contents .= '<span id="wpjobportal_modulelist_databar" class="desktop_w-' . esc_attr($wpjobportal_desktop_w) . ' tablet_w-' . esc_attr($wpjobportal_tablet_w) . ' mobile_w-' . esc_attr($mobile_w) . ' ' . esc_attr($wpjobportal_class) . '">' . esc_html($wpjobportal_resume->cat_title) . '</span>';
+                            $wpjobportal_contents .= '<span id="wpjobportal_modulelist_databar" class="desktop_w-' . esc_attr($wpjobportal_desktop_w) . ' tablet_w-' . esc_attr($wpjobportal_tablet_w) . ' mobile_w-' . esc_attr($mobile_w) . ' ' . esc_attr($wpjobportal_class) . '">' . wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_resume->cat_title, false) . '</span>';
                         }
                         if ($wpjobportal_jobtype != 0) {
                             $wpjobportal_class = $this->getClasses($wpjobportal_jobtype);
@@ -629,7 +629,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                             $wpjobportal_contents .= '
                                                 <div id="wpjobportal_module_data_fieldwrapper" class="' . esc_attr($colwidthclass) . esc_attr($wpjobportal_class) . ' wjportal-res-data">
                                                     <span id="wpjobportal_module_data_fieldtitle" class="wjportal-res-data-tit">' . esc_html(__('Category', 'wp-job-portal')) . ' : </span>
-                                                    <span id="wpjobportal_module_data_fieldvalue" class="wjportal-res-data-val">' . esc_html($wpjobportal_resume->cat_title) . '</span>
+                                                    <span id="wpjobportal_module_data_fieldvalue" class="wjportal-res-data-val">' . wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_resume->cat_title, false) . '</span>
                                                 </div>
                                               ';
                         }
@@ -1143,7 +1143,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
                                                     </div>
                                                     <div class="wjportal-jobs-data">
                                                         <span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-category">
-                                                            '. esc_html($wpjobportal_job->cat_title) .'
+                                                            '. wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title, false) .'
                                                         </span>
                                                         <span class="wjportal-jobs-data-text wjportal-jobs-data-icon-class-category">
                                                             '. $wpjobportal_job->location .'
@@ -1739,7 +1739,7 @@ class WPJOBPORTALwpjobportalwidgetsModel {
             }
             if ($wpjobportal_show_location && !empty($wpjobportal_job->location)) {
                 $wpjobportal_html .= '<div class="wpjobportal-job-details-right-location">';
-                    $wpjobportal_html .= $wpjobportal_job->location;;
+                    $wpjobportal_html .= WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_job->location);
                 $wpjobportal_html .= '</div>';
             }
         $wpjobportal_html .= '</div>';

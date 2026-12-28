@@ -230,6 +230,7 @@ $wpjobportal_look_hide = $wpjobportal_look_active ? 'display:none' : '';
                                 'ed_font'    => array(__('Font', 'wp-job-portal'), $wpjobportal_font_opts, false),
                                 'ed_shadow'  => array(__('Shadows', 'wp-job-portal'), array('none' => __('None', 'wp-job-portal'), 'soft' => __('Soft', 'wp-job-portal'), 'strong' => __('Strong', 'wp-job-portal')), true),
                                 'ed_density' => array(__('Density', 'wp-job-portal'), array('comfortable' => __('Comfortable', 'wp-job-portal'), 'compact' => __('Compact', 'wp-job-portal')), true),
+                                'ed_joblist' => array(__('Job List Colours', 'wp-job-portal'), array('calm' => __('Calm', 'wp-job-portal'), 'colourful' => __('Colourful', 'wp-job-portal')), true),
                             );
                             foreach ($wpjobportal_ed_choices as $wpjobportal_ed_key => $wpjobportal_ch) {
                                 $wpjobportal_r = $wpjobportal_ed_fields[$wpjobportal_ed_key];
@@ -901,6 +902,7 @@ $wpjobportal_inline_js_script = "
                 '--pv-font': val(M.font, 'theme') === 'system' ? 'system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif' : 'inherit',
                 '--pv-shadow': ed ? (SHADOW[val('ed_shadow', 'soft')] || SHADOW.soft) : '0 1px 2px rgba(0,0,0,.05)'
             };
+            if (ed) { pv.attr('data-wpjp-joblist', val('ed_joblist', 'calm')); }
             var key = JSON.stringify(vars);
             if (key === last) { return; }
             last = key;

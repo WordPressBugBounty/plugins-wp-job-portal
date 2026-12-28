@@ -718,6 +718,66 @@ function saveJobShortlist() {
     });
 }
 
+/*
+ * 2.9.6: one tap saves a job from a list, a second tap unsaves it. The button
+ * changes at once (aria-pressed + its label); the server's answer confirms it,
+ * and a failed request puts it back.
+ */
+function wpjobportalToggleSaveJob(btn) {
+    if (!btn || btn.getAttribute('aria-busy') === 'true') {
+        return false;
+    }
+    var jobid = parseInt(btn.getAttribute('data-wpjp-save'), 10);
+    if (!jobid) {
+        return false;
+    }
+    // Every button for this job on the page (a list can show a job twice, e.g. featured + newest).
+    var show = function (saved) {
+        var all = document.querySelectorAll('[data-wpjp-save="' + jobid + '"]');
+        for (var i = 0; i < all.length; i++) {
+            all[i].setAttribute('aria-pressed', saved ? 'true' : 'false');
+            all[i].classList.toggle('is-saved', saved);
+            var label = all[i].querySelector('.wjportal-save-label');
+            var text = all[i].getAttribute(saved ? 'data-label-saved' : 'data-label-save');
+            if (label && text) {
+                label.textContent = text;
+            }
+        }
+    };
+    var was = btn.getAttribute('aria-pressed') === 'true';
+    show(!was);
+    btn.setAttribute('aria-busy', 'true');
+    jQuery.post(common.ajaxurl, { action: 'wpjobportal_ajax', wpjobportalme: 'shortlist', task: 'toggleJobShortlist', jobid: jobid, js_nonce: common.js_nonce })
+        .done(function (data) {
+            var d = null;
+            try { d = JSON.parse(data); } catch (e) { d = null; }
+            if (!d || 1 !== d.ok) {
+                show(was);
+                return;
+            }
+            if (1 === d.note) {
+                // Saved with a note or rating: the popup is where it changes, a tap never removes it.
+                show(true);
+                if (typeof getShortlistViewByJobid === 'function') {
+                    getShortlistViewByJobid(jobid);
+                }
+                return;
+            }
+            var saved = 1 === d.saved;
+            show(saved);
+            if (window.CustomEvent) {
+                btn.dispatchEvent(new CustomEvent('wpjobportal:jobsaved', { bubbles: true, detail: { jobid: jobid, saved: saved } }));
+            }
+        })
+        .fail(function () {
+            show(was);
+        })
+        .always(function () {
+            btn.removeAttribute('aria-busy');
+        });
+    return false;
+}
+
 function getApplyNowByJobid(jobid, pageid ,package = '') {
     if (jQuery("#jsre_featured_button").hasClass('disabled')) {
         return;

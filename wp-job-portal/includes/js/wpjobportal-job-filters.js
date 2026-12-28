@@ -122,7 +122,7 @@
                         if (jQuery(this).val() !== '') {
                             hasValidCategory = true;
                             catHtml += '<span class="wpjp-filter-tag wpjp-filter-tag-category" data-val="' + escapeHTML(jQuery(this).val()) + '">';
-                            catHtml += escapeHTML(jQuery(this).text()); // SECURITY FIX
+                            catHtml += escapeHTML(jQuery.trim(jQuery(this).text().replace(/^[\s|\-]+/, ''))); // SECURITY FIX; 2.9.6: no "|- " sub-category mark in the tag
                             catHtml += '<span class="wpjp-filter-tag-remove">&times;</span>';
                             catHtml += '</span>';
                         }
@@ -203,17 +203,19 @@
                 if (salaryTypeVal && salaryTypeVal !== '') {
                     hasFilters = true;
                     var salaryTagText = "Applied";
-                    var curSym = wpjpJobFilters.currencySymbol;
+                    var curSym = escapeHTML(String(wpjpJobFilters.currencySymbol || ''));
+                    // the currency before or after the amount, as on the cards (Configurations > Currency align)
+                    var withCurrency = function(amount) { return wpjpJobFilters.currencyAfter ? amount + ' ' + curSym : curSym + amount; };
 
                     if (salaryTypeVal == '1') {
                         salaryTagText = "Negotiable";
                     } else if (salaryTypeVal == '2') {
                         var fVal = jQuery('.wpjp-joblisting-filter-salaryfixed').val();
-                        salaryTagText = "Fixed" + (fVal ? ": " + curSym + escapeHTML(fVal) : ""); // SECURITY FIX
+                        salaryTagText = "Fixed" + (fVal ? ": " + withCurrency(escapeHTML(fVal)) : ""); // SECURITY FIX
                     } else if (salaryTypeVal == '3') {
                         var sMinDisp = $displayMin.val();
                         var sMaxDisp = $displayMax.val();
-                        if (sMinDisp || sMaxDisp) salaryTagText = curSym + escapeHTML(sMinDisp || '0') + " - " + curSym + escapeHTML(sMaxDisp || 'Max');
+                        if (sMinDisp || sMaxDisp) salaryTagText = withCurrency(escapeHTML(sMinDisp || '0')) + " - " + withCurrency(escapeHTML(sMaxDisp || 'Max'));
                         else salaryTagText = "Range";
                     }
 
@@ -438,6 +440,12 @@
                 jQuery.post(ajaxurl, postData, function(data) {
                     $wrapper.html(data);
                     $wrapper2.replaceWith(data);
+                    // The number above the list ("2 jobs found") comes with the new list.
+                    var $found = jQuery('.wjportal-jobs-count-new');
+                    if ($found.length) {
+                        jQuery('.wjportal-jobs-count').text($found.first().text());
+                        $found.remove();
+                    }
                     $wrapper.removeClass('wpjp-ajax-loading-active');
                     $wrapper2.removeClass('wpjp-ajax-loading-active');
                 }).fail(function() {

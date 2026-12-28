@@ -413,7 +413,7 @@ if (!$wpjobportal_dash_visitor) { // 2.9.4: a visitor has no Today, applications
                         $wpjobportal_dash_ju = $wpjobportal_dash_job_url($wpjobportal_dash_j->jobaliasid);
                         $wpjobportal_dash_bits = array();
                         if (!empty($wpjobportal_dash_j->companyname)) { $wpjobportal_dash_bits[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_dash_j->companyname); }
-                        if (!empty($wpjobportal_dash_j->location)) { $wpjobportal_dash_bits[] = wp_strip_all_tags((string) $wpjobportal_dash_j->location); }
+                        if (!empty($wpjobportal_dash_j->location)) { $wpjobportal_dash_bits[] = wp_strip_all_tags(WPJOBPORTALincluder::getJSModel('city')->getLocationShort($wpjobportal_dash_j->location)); }
                         if (!empty($wpjobportal_dash_j->jobtypetitle)) { $wpjobportal_dash_bits[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_dash_j->jobtypetitle); }
                         if (!empty($wpjobportal_dash_j->created)) {
                             /* translators: %s: time, e.g. 3 days */

@@ -131,7 +131,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                     </span>
                 </div>
                 <div class="wjportal-form-cover-preview" style="display: <?php echo ($wpjobportal_cover_url != '') ? 'block' : 'none'; ?>;">
-                    <img src="<?php echo esc_url($wpjobportal_cover_url); ?>" alt="<?php echo esc_attr(__('Cover Image','wp-job-portal')); ?>" />
+                    <img<?php if ($wpjobportal_cover_url != '') { echo ' src="' . esc_url($wpjobportal_cover_url) . '"'; } // no src="" without a cover (the browser would load the page again) ?> alt="<?php echo esc_attr(__('Cover Image','wp-job-portal')); ?>" />
                     <span class="wjportal-form-cover-filename" style="display: none;"></span>
                     <?php if ($wpjobportal_cover_url != '') { ?>
                         <label class="wjportal-form-cover-remove"><input type="checkbox" name="company_cover_deleted" value="1" class="wpjp-own-label" aria-labelledby="wjportal-cover-remove-label"> <span id="wjportal-cover-remove-label"><?php echo esc_html(__('Remove cover image','wp-job-portal')); ?></span></label>
@@ -178,7 +178,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                         input.value = '';
                         error.textContent = problem;
                         // Back to the saved cover (or nothing): the refused file will not be sent.
-                        if (img) { img.setAttribute('src', savedSrc.get(img)); }
+                        if (img) { if (savedSrc.get(img)) { img.setAttribute('src', savedSrc.get(img)); } else { img.removeAttribute('src'); } }
                         if (preview && img && !img.getAttribute('src')) { preview.style.display = 'none'; }
                         if (name) { name.textContent = ''; name.style.display = 'none'; }
                         return;

@@ -102,8 +102,24 @@
     }
 
 
+    // Security (2.9.6, Patchstack 25 Dec 2026): values read from the page (data-wpjp-bind, href) are only
+    // used to find elements, never handed to $(): jQuery builds a string that starts with "<" as HTML, and
+    // post content (any author) can carry these attributes. Selectors: ids, classes, tags, spaces, commas only.
+    var SAFE_SELECTOR = /^[A-Za-z0-9_\-#.\s,]+$/;
+    function findBySelector(sel) {
+        sel = $.trim(String(sel || ''));
+        if (!sel || !SAFE_SELECTOR.test(sel)) { return $(); }
+        try { return $(document).find(sel); } catch (err) { return $(); }
+    }
+    function findByHash(href) { // "#some-id" -> that element; anything else -> nothing
+        href = String(href || '');
+        var el = href.charAt(0) === '#' && href.length > 1 ? document.getElementById(href.slice(1)) : null;
+        return el ? $(el) : $();
+    }
+
     $(function () {
-        var $page = $('.wjportal-jobform-eleg'), std = false;
+        // narrower root (hardening only: the real protection is that page values never reach $() above)
+        var $page = $('.wjportal-main-up-wrapper.wjportal-jobform-eleg'), std = false;
         if (!$page.length) { // Standard (board 10c Standard): numbered cards + bar; none of the Elegant extras
             var $stdLayout = $('.wjportal-jfs-layout').first();
             if (!$stdLayout.length) { return; }
@@ -299,7 +315,7 @@
         // ---------- Generic preview (other forms): [data-wpjp-bind="<field selector>"] shows that field ----------
         var syncBound = function () {
             $page.find(NB).each(function () {
-                var $el = $(this), $all = $($el.attr('data-wpjp-bind')), $src = $all.first(), v = '';
+                var $el = $(this), $all = findBySelector($el.attr('data-wpjp-bind')), $src = $all.first(), v = '';
                 if ($all.length > 1 && $all.filter('input').length === $all.length) { // several text fields (e.g. First + Last name) read as one
                     v = $.trim($.map($all.get(), function (x) { return $.trim(x.value || ''); }).join(' ').replace(/\s+/g, ' '));
                 } else if ($src.is('select')) {
@@ -450,7 +466,7 @@
         };
         $(window).on('scroll resize', function () { window.requestAnimationFrame ? window.requestAnimationFrame(setCurrent) : setCurrent(); });
         $pills.on('click', function (e) {
-            var $t = $($(this).attr('href'));
+            var $t = findByHash($(this).attr('href'));
             if (!$t.length) { return; }
             e.preventDefault();
             $('html, body').animate({ scrollTop: $t.offset().top - gapOf($t) }, 250);
@@ -460,7 +476,8 @@
         $req.on('click', 'a', function (e) {
             // 2.9.3: go to the missing FIELD (not only its card) and put the cursor in it
             var $row = $(this).data('row');
-            var $t = ($row && $row.length) ? $row : $($(this).attr('href'));
+            if (!($row && $row.jquery)) { $row = null; } // only the row the list was built with, never a page string
+            var $t = ($row && $row.length) ? $row : findByHash($(this).attr('href'));
             if (!$t.length) { return; }
             e.preventDefault();
             $('html, body').animate({ scrollTop: $t.offset().top - gapOf($t) }, 250);

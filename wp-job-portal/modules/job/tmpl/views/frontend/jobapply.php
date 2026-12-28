@@ -480,7 +480,12 @@ wp_add_inline_script( 'wpjobportal-inline-handle', $wpjobportal_inline_js_script
                         $wpjobportal_hide_apply_btn = 1;
                     } elseif (WPJOBPORTALincluder::getObjectClass('user')->isguest()) {
                         if($wpjobportal_show_quick_apply_form != 1){
-                            echo '<div class="frontend error"><p>'.esc_html(__('You are not a logged in member.', 'wp-job-portal')).'</p></div>';
+                            // 2.9.6: a visitor has done nothing wrong. Where the log-in button below
+                            // shows, it says what to do; the red "not a logged in member" box only
+                            // stays where there is no such button (a job that applies on another site).
+                            if ($wpjobportal_show_job_apply_redirect_link_only == 1) {
+                                echo '<div class="frontend error"><p>'.esc_html(__('You are not a logged in member.', 'wp-job-portal')).'</p></div>';
+                            }
                             $wpjobportal_hide_apply_btn = 1;
                             $wpjobportal_hide_login_and_apply_btn = 0;
                         }

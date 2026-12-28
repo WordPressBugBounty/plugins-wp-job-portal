@@ -284,27 +284,23 @@ class WPJOBPORTALCityModel {
                     $wpjobportal_data[] = $returndata;
                 }
             }
+            // Grouped by country: "City-State, City-State, Country"; two countries are kept apart by ";".
             $wpjobportal_databycountry = array();
             foreach ($wpjobportal_data AS $d) {
-                $wpjobportal_databycountry[$d->countryname][] = array('cityname' => $d->cityname, 'statename' => $d->statename);
-            }
-            foreach ($wpjobportal_databycountry AS $wpjobportal_countryname => $locdata) {
-                $call = 0;
-                foreach ($locdata AS $dl) {
-                    if ($call == 0) {
-                        $location .= '[' . wpjobportal::wpjobportal_getVariableValue($dl['cityname']);
-                        if ($dl['statename']) {
-                            $location .= '-' . wpjobportal::wpjobportal_getVariableValue($dl['statename']);
-                        }
-                    } else {
-                        $location .= ', ' . $dl['cityname'];
-                        if ($dl['statename']) {
-                            $location .= '-' . wpjobportal::wpjobportal_getVariableValue($dl['statename']);
-                        }
-                    }
-                    $call++;
+                $wpjobportal_place = wpjobportal::wpjobportal_getVariableValue($d->cityname);
+                if ($d->statename) {
+                    $wpjobportal_place .= '-' . wpjobportal::wpjobportal_getVariableValue($d->statename);
                 }
-                $location .= ', ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_countryname) . '] ';
+                $wpjobportal_databycountry[$d->countryname][] = $wpjobportal_place;
+            }
+            $wpjobportal_groups = array();
+            foreach ($wpjobportal_databycountry AS $wpjobportal_countryname => $wpjobportal_places) {
+                $wpjobportal_places[] = wpjobportal::wpjobportal_getVariableValue($wpjobportal_countryname);
+                $wpjobportal_groups[] = implode(', ', $wpjobportal_places);
+            }
+            $location = implode('; ', $wpjobportal_groups);
+            if (count($wpjobportal_data) > 1) {
+                self::$wpjobportal_many_cities[$location] = $wpjobportal_data; // see getLocationNames()
             }
         } else { // single city id
             $wpjobportal_data = $this->getDataForLocationByCityID($cityids);
@@ -312,6 +308,108 @@ class WPJOBPORTALCityModel {
                 $location = WPJOBPORTALincluder::getJSModel('common')->getLocationForView($wpjobportal_data->cityname, $wpjobportal_data->statename, $wpjobportal_data->countryname);
         }
         return $location;
+    }
+
+    /** Texts getLocationDataForView() made for more than one city => the places in them. */
+    private static $wpjobportal_many_cities = array();
+
+    /**
+     * The places in a text getLocationDataForView() made for several cities, one by one:
+     * "City, State", with the country added only when the cities are not all in one country.
+     *
+     * @param string $location Text from getLocationDataForView().
+     * @return array 'names' (empty for a single city or any other text) and 'country' (the one they share, or '').
+     */
+    function getLocationNames($location) {
+        $wpjobportal_key = trim((string) $location);
+        if (!isset(self::$wpjobportal_many_cities[$wpjobportal_key])) {
+            return array('names' => array(), 'country' => '');
+        }
+        $wpjobportal_countries = array();
+        foreach (self::$wpjobportal_many_cities[$wpjobportal_key] as $wpjobportal_place) {
+            $wpjobportal_countries[(string) $wpjobportal_place->countryname] = 1;
+        }
+        $wpjobportal_one = count($wpjobportal_countries) === 1;
+        $wpjobportal_names = array();
+        foreach (self::$wpjobportal_many_cities[$wpjobportal_key] as $wpjobportal_place) {
+            $wpjobportal_name = wpjobportal::wpjobportal_getVariableValue($wpjobportal_place->cityname);
+            if ($wpjobportal_place->statename) {
+                $wpjobportal_name .= ', ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_place->statename);
+            }
+            if (!$wpjobportal_one && $wpjobportal_place->countryname) {
+                $wpjobportal_name .= ', ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_place->countryname);
+            }
+            $wpjobportal_names[] = $wpjobportal_name;
+        }
+        return array(
+            'names' => $wpjobportal_names,
+            'country' => $wpjobportal_one ? wpjobportal::wpjobportal_getVariableValue(key($wpjobportal_countries)) : '',
+        );
+    }
+
+    /**
+     * A job's location in one short line, as plain text: "Mumbai, Maharashtra +13 more".
+     * A single city is returned as it is.
+     *
+     * @param string $location Text from getLocationDataForView().
+     * @return string Not escaped.
+     */
+    function getLocationShort($location) {
+        $wpjobportal_loc = $this->getLocationNames($location);
+        if (empty($wpjobportal_loc['names'])) {
+            return trim((string) $location);
+        }
+        /* translators: %s: number */
+        return $wpjobportal_loc['names'][0] . ' ' . sprintf(__('+%s more', 'wp-job-portal'), number_format_i18n(count($wpjobportal_loc['names']) - 1));
+    }
+
+    /**
+     * The same short line as HTML for the cards; screen readers get every city.
+     *
+     * @param string $location Text from getLocationDataForView().
+     * @return string Escaped HTML.
+     */
+    function getLocationShortHtml($location) {
+        $wpjobportal_loc = $this->getLocationNames($location);
+        if (empty($wpjobportal_loc['names'])) {
+            return esc_html(trim((string) $location));
+        }
+        $wpjobportal_all = implode('; ', $wpjobportal_loc['names']);
+        /* translators: %s: number */
+        $wpjobportal_more = sprintf(__('+%s more', 'wp-job-portal'), number_format_i18n(count($wpjobportal_loc['names']) - 1));
+        return '<span class="wjportal-loc-short" aria-hidden="true" title="' . esc_attr($wpjobportal_all) . '">'
+            . '<span class="wjportal-loc-first">' . esc_html($wpjobportal_loc['names'][0]) . '</span> '
+            . '<span class="wjportal-loc-more">' . esc_html($wpjobportal_more) . '</span></span>'
+            . '<span class="wpjp-ds-visually-hidden">' . esc_html($wpjobportal_all) . '</span>';
+    }
+
+    /**
+     * Every city for the job page: up to four on their own lines, else the first three and
+     * "Show all N cities" (details/summary, so it needs no script).
+     *
+     * @param string $location Text from getLocationDataForView().
+     * @return string Escaped HTML.
+     */
+    function getLocationListHtml($location) {
+        $wpjobportal_loc = $this->getLocationNames($location);
+        if (empty($wpjobportal_loc['names'])) {
+            return esc_html(trim((string) $location));
+        }
+        $wpjobportal_names = array_map('esc_html', $wpjobportal_loc['names']);
+        $wpjobportal_total = count($wpjobportal_names);
+        $wpjobportal_first = $wpjobportal_total > 4 ? 3 : $wpjobportal_total;
+        $wpjobportal_html = '<span class="wjportal-loc-list">' . implode('<br>', array_slice($wpjobportal_names, 0, $wpjobportal_first)) . '</span>';
+        if ($wpjobportal_total > $wpjobportal_first) {
+            $wpjobportal_html .= '<details class="wjportal-loc-all"><summary class="wjportal-loc-toggle">'
+                /* translators: %s: number of cities */
+                . '<span class="wjportal-loc-open">' . esc_html(sprintf(__('Show all %s cities', 'wp-job-portal'), number_format_i18n($wpjobportal_total))) . '</span>'
+                . '<span class="wjportal-loc-close">' . esc_html(__('Show fewer cities', 'wp-job-portal')) . '</span></summary>'
+                . '<span class="wjportal-loc-list">' . implode('<br>', array_slice($wpjobportal_names, $wpjobportal_first)) . '</span></details>';
+        }
+        if ($wpjobportal_loc['country'] !== '') {
+            $wpjobportal_html .= '<span class="wjportal-loc-country">' . esc_html($wpjobportal_loc['country']) . '</span>';
+        }
+        return $wpjobportal_html;
     }
 
     function getAddressDataByCityName($cityname, $wpjobportal_id = 0) {

@@ -101,7 +101,7 @@ if (wpjobportal::$_error_flag == null) {
                                 <li>
                                     <a class="wjportal-company-open-job" href="<?php echo esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'viewjob', 'wpjobportalid'=>$wpjobportal_cjob->jobaliasid))); ?>">
                                         <span class="wjportal-company-open-job-title"><?php echo esc_html($wpjobportal_cjob->title); ?></span>
-                                        <span class="wjportal-company-open-job-meta"><?php echo esc_html(trim(wp_strip_all_tags((string) $wpjobportal_cjob->location) . (!empty($wpjobportal_cjob->jobtypetitle) ? ' · ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_cjob->jobtypetitle) : ''), ' ·')); ?></span>
+                                        <span class="wjportal-company-open-job-meta"><?php echo esc_html(trim(wp_strip_all_tags(WPJOBPORTALincluder::getJSModel('city')->getLocationShort($wpjobportal_cjob->location)) . (!empty($wpjobportal_cjob->jobtypetitle) ? ' · ' . wpjobportal::wpjobportal_getVariableValue($wpjobportal_cjob->jobtypetitle) : ''), ' ·')); ?></span>
                                     </a>
                                 </li>
                             <?php } ?>

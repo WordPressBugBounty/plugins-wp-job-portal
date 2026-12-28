@@ -2246,9 +2246,12 @@ class WPJOBPORTALResumeModel {
                             wpjobportal::$wpjobportal_data['resumecontactdetail'] = true;
                         }
                     }elseif($wpjobportal_subType == 3){
-                        $wpjobportal_uid = !empty($wpjobportal_uid) ? $wpjobportal_uid : WPJOBPORTALincluder::getObjectClass('user')->uid();
-                        if(is_numeric($wpjobportal_uid) && $wpjobportal_uid > 0){
-                            $hasPackage = WPJOBPORTALincluder::getJSModel('credits')->checkIfPackageDefinedForUserRole($wpjobportal_uid);
+                        // 2.9.6: the packages of the viewer's role decide (the employer), not those of the
+                        // resume's owner. $wpjobportal_uid is the owner here, so with no job-seeker package
+                        // every employer saw paid contacts without using a package.
+                        $wpjobportal_viewer_uid = WPJOBPORTALincluder::getObjectClass('user')->uid();
+                        if(is_numeric($wpjobportal_viewer_uid) && $wpjobportal_viewer_uid > 0){
+                            $hasPackage = WPJOBPORTALincluder::getJSModel('credits')->checkIfPackageDefinedForUserRole($wpjobportal_viewer_uid);
                             if($hasPackage == 0) {
                                 // No package system
                                 wpjobportal::$wpjobportal_data['resumecontactdetail'] = true;

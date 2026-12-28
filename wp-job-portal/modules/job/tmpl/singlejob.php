@@ -22,10 +22,10 @@
                 </div>
                 <div class="js-dash-fields">
                 <?php if($wpjobportal_jobfields['jobcategory']->showonlisting == 1){ ?>
-                    <span class="get-text"><?php echo  esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->cat_title)); ?></span>
+                    <span class="get-text"><?php echo  wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title); ?></span>
                 <?php } ?>
                 <?php if($wpjobportal_jobfields['city']->showonlisting == 1){ ?>
-                    <span class="get-text"><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->location)); ?></span>
+                    <span class="get-text"><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_job->location); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span>
                 <?php } ?>
                 </div>
             </div>

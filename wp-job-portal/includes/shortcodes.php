@@ -60,7 +60,7 @@ class WPJOBPORTALshortcodes {
         * Support Blog template
         * add_shortcodes widget
         */
-        add_shortcode('wpjobportal_jobs', array($this, 'show_jobs'));
+        add_shortcode('wpjobportal_jobs', array($this, 'show_job')); // same list as [wpjobportal_job]; show_jobs() never existed
         add_shortcode('wpjobportal_resumes', array($this, 'show_resumes'));
         add_shortcode('wpjobportal_companies', array($this, 'show_companies'));
         add_shortcode('wpjobportal_searchjob', array($this, 'show_searchjob'));
@@ -1028,7 +1028,7 @@ class WPJOBPORTALshortcodes {
                 $wpjobportal_classname = $wpjobportal_layoutName;
 
                 $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
-                $wpjobportal_color2 = $wpjobportal_arr->titleborderbottom;
+                $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->titleborderbottom);
                 $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->backgroundcolor);
                 $wpjobportal_color4 = $this->cssColor($wpjobportal_arr->bordercolor);
                 $wpjobportal_color5 = $this->cssColor($wpjobportal_arr->datalabelcolor);
@@ -1116,7 +1116,7 @@ class WPJOBPORTALshortcodes {
                 $wpjobportal_classname = $wpjobportal_layoutName;
 
                 $wpjobportal_color1 = $this->cssColor($wpjobportal_arr->titlecolor);
-                $wpjobportal_color2 = $wpjobportal_arr->titleborderbottom;
+                $wpjobportal_color2 = $this->cssColor($wpjobportal_arr->titleborderbottom);
                 $wpjobportal_color3 = $this->cssColor($wpjobportal_arr->backgroundcolor);
                 $wpjobportal_color4 = $this->cssColor($wpjobportal_arr->bordercolor);
                 $wpjobportal_color5 = $this->cssColor($wpjobportal_arr->datalabelcolor);

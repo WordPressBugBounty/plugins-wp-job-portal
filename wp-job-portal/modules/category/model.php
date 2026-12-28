@@ -482,7 +482,7 @@ class WPJOBPORTALCategoryModel {
                 $wpjobportal_html .= '  <div data-id="' . $cat->aliasid . '" class="'.esc_attr($wpjobportal_prefix).'by-category-wrp" style="width:calc(50% - 0.5rem);">
                                 <a href="' . esc_url($wpjobportal_link) . '">
                                 <div class="'.esc_attr($wpjobportal_prefix).'by-category-item">
-                                    <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($cat->cat_title)) . '</span>';
+                                    <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . wpjobportal::wpjobportal_categoryNameHtml($cat->cat_title) . '</span>';
                         if ($wpjobportal_resume == 1) {
                             if($wpjobportal_config_array['categories_numberofresumes'] == 1){
                                 $wpjobportal_html .= '<span class="'.esc_attr($wpjobportal_prefix).'by-category-item-number">(' . esc_html($cat->totaljobs) . ')</span>';
@@ -507,7 +507,7 @@ class WPJOBPORTALCategoryModel {
                         $wpjobportal_html .= '  <div class="'.esc_attr($wpjobportal_prefix).'by-category-wrp" style="width:100%;">
                                         <a href="' . esc_url($wpjobportal_link) . '">
                                         <div class="'.esc_attr($wpjobportal_prefix).'by-category-item">
-                                            <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_sub_cat->cat_title)) . '</span>';
+                                            <span class="'.esc_attr($wpjobportal_prefix).'by-category-item-title">' . wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_sub_cat->cat_title) . '</span>';
                         if ($wpjobportal_resume == 1) {
                             if($wpjobportal_config_array['categories_numberofresumes'] == 1){
                                 $wpjobportal_html .= '<span class="'.esc_attr($wpjobportal_prefix).'by-category-item-number">(' . $wpjobportal_sub_cat->totaljobs . ')</span>';

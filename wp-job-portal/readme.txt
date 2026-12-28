@@ -3,7 +3,7 @@ Contributors: wpjobportal
 Tags: job board, careers, recruitment, job listing, jobs
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 2.9.5
+Stable tag: 2.9.6
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -21,7 +21,7 @@ You are live in minutes: the setup wizard prepares the site for a company or a j
 
 [View demo](https://demo.wpjobportal.com/) | [Documentation](https://docs.wpjobportal.com/) | [Videos](https://www.youtube.com/channel/UCk_qYTzV6gusKmMHxTrgU2Q) | [Support](https://wpjobportal.com/support/)
 
-https://www.youtube.com/watch?v=UmO6EwsNMZo
+https://www.youtube.com/watch?v=4dPFZfv_9Uo
 
 = Smarter hiring with AI =
 
@@ -191,18 +191,28 @@ Through the Patchstack Vulnerability Disclosure Program, whose team validates an
 
 == Changelog ==
 
+= 2.9.6 =
+One-tap job saving, a better experience on phones, and support for the new Job Portal Nova theme.
+
+* New: Save a job in one tap from the job list.
+* New: A "Verified" label for companies verified in Marketplace Suite.
+* New: Calm or Colourful job lists in the Elegant design.
+* New: Support for the Job Portal Nova theme.
+* Improved: Easier to use on phones and in right-to-left languages such as Arabic.
+* Improved: Ready for jQuery 4, which WordPress plans to ship.
+* Fixed: Your own colours are kept after an update, and the salary filter shows your currency.
+* Fixed: Many smaller issues.
+* Security: important fixes. Please update.
+
 = 2.9.5 =
-* Fixed: Add-ons stay switched on after you update them from the Licences screen.
-* Fixed: The Licences screen says when an add-on update needs a newer WP Job Portal.
-* Fixed: Resume lists no longer show "No Experience" when the job seeker left the Employer section empty.
-* New: Show or hide the total experience on resume lists (Forms & Fields > Resume > Employer > Show on Listing).
-* New: Google for Jobs check. The admin Jobs list and the message after saving a job say what Google still needs, such as a description, a city or a salary.
-* New: A short request to review WP Job Portal on WordPress.org, in the admin notifications once your board has live jobs. You can postpone it or turn it off.
-* New: Import jobs, companies and applications from Simple Job Board, HireZoot (WP Job Openings) and Job Postings.
-* New: Import jobs from a CSV file, such as a spreadsheet or another job board's export. A sample file is on the Import screen.
-* Fixed: The WP Job Manager import brings over every company, keeps drafts and pending jobs waiting for approval, and no longer copies jobs twice.
-* Fixed: The Companies widget shows "1 Job" and "2 Jobs" instead of "1Jobs".
-* Fixed: The Jobs block shows each job's company and salary, and its cards are no longer cut off in themes such as Twenty Twenty-Five.
+New imports and a Google for Jobs check.
+
+* New: Import jobs from a CSV file, or from Simple Job Board, HireZoot (WP Job Openings) and Job Postings.
+* New: Google for Jobs check: see what Google still needs for each job.
+* New: Show or hide the total experience on resume lists.
+* Improved: The WP Job Manager import brings over every company and job.
+* Fixed: Add-ons stay switched on after an update from the Licences screen.
+* Fixed: Many smaller issues.
 
 = 2.9.4 =
 A major update with a fully redesigned front end.
@@ -299,8 +309,11 @@ Older versions are listed in changelog.txt in the plugin folder.
 
 == Upgrade Notice ==
 
+= 2.9.6 =
+Security fixes, one-tap job saving and support for the Job Portal Nova theme. Please update, and also update Pro to 1.1.4 and Marketplace Suite to 1.1.6.
+
 = 2.9.5 =
-Fixes add-on updates from the Licences screen and the experience shown on resume lists. Adds a Google for Jobs check, a CSV import of jobs, and imports from Simple Job Board, HireZoot and Job Postings.
+New CSV import, imports from other job plugins and a Google for Jobs check.
 
 = 2.9.4 =
 New front-end designs and dashboards, and important security fixes. Please update. Using Elegant Design? Also update WP Job Portal Pro to 1.1.3.

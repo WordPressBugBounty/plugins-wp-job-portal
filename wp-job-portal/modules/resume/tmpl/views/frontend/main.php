@@ -93,7 +93,7 @@ echo '<div class="wjportal-resume-cnt-wrp">
                                 echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_listing_fields['job_category'])) . ': ';
                             echo '</span>
                             <span class="wjportal-resume-data-value">'.
-                                esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_myresume->cat_title)) .'
+                                wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_myresume->cat_title) .'
                             </span>';
                         echo '</div>';
                     }

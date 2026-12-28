@@ -97,7 +97,7 @@ class WPJOBPORTALbreadcrumbs {
                                 break;
                             case 'featuredcompanies':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>$wpjobportal_mod, 'wpjobportallt'=>'featuredcompanies')), 'text' => esc_html(__('Featured Companies', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'featuredcompany', 'wpjobportallt'=>'featuredcompanies')), 'text' => esc_html(__('Featured Companies', 'wp-job-portal')));
                                 break;
                             case 'viewcompany':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
@@ -195,7 +195,7 @@ class WPJOBPORTALbreadcrumbs {
                                 break;
                             case 'featuredjobs':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'featuredjobs')), 'text' => esc_html(__('Featured Jobs', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'featuredjob', 'wpjobportallt'=>'featuredjobs')), 'text' => esc_html(__('Featured Jobs', 'wp-job-portal')));
                                 break;
                         }
                             break;
@@ -395,7 +395,7 @@ class WPJOBPORTALbreadcrumbs {
                                 break;
                             case 'featuredresumes':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;
-                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'resume', 'wpjobportallt'=>'featuredresumes')), 'text' => esc_html(__('Featured Resumes', 'wp-job-portal')));
+                                $wpjobportal_array[] = array('link' => wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'featureresume', 'wpjobportallt'=>'featuredresumes')), 'text' => esc_html(__('Featured Resumes', 'wp-job-portal')));
                                 break;
                             case 'resumebycategory':
                                 $wpjobportal_array[] = $wpjobportal_staticUrl;

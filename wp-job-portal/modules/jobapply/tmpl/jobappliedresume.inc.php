@@ -428,6 +428,7 @@ $wpjobportal_jobid = absint(WPJOBPORTALrequest::getVar('jobid','',''));
             jQuery('a#print-link').click(function (e) {
                 e.preventDefault();
                 var printurl = jQuery(this).attr('data-print-url');
+                try { if (!/^https?:$/.test(new URL(printurl, window.location.href).protocol)) { return; } } catch (err) { return; } /* web links only, never javascript: (security, 2.9.6) */
                 print = window.open(printurl, 'print_win', 'width=1024, height=800, scrollbars=yes');
             });
         });

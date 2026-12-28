@@ -165,8 +165,12 @@ if( !empty(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_se
                     // Handling Advance Resume Builder's Addons
                     if($wpjobportal_resume_section->section > 8){ // to make sure this code only executes for custom resume sections.
                         $wpjobportal_resume_section->fieldtitle = wpjobportal::wpjobportal_getVariableValue($wpjobportal_resume_section->fieldtitle);
-                        $wpjobportal_add_section('custom', apply_filters('wpjobportal_addons_view_resume_by_section_custom',false,'getCustomSection',$wpjobportal_resume_section));
-
+                        $wpjobportal_section_html = apply_filters('wpjobportal_addons_view_resume_by_section_custom',false,'getCustomSection',$wpjobportal_resume_section);
+                        // 2.9.6: a custom section with nothing to show (switched off, or no fields) printed an empty box;
+                        // in Elegant that box also held the main column open, so the Details box did not take the full width.
+                        if (is_string($wpjobportal_section_html) && trim($wpjobportal_section_html) !== '') {
+                            $wpjobportal_add_section('custom', $wpjobportal_section_html);
+                        }
                     }
                 }
             break;
@@ -177,19 +181,21 @@ if( !empty(wpjobportal::$_data[0]) && !empty(wpjobportal::$_data[0]['personal_se
     $wpjobportal_rv_tags_done = false; // 2.9.4: set when Elegant printed the tags in the main column
     // 2.9.3: close the Elegant main column and add the side column.
     if ($wpjobportal_resume_two_col) {
+        // 2.9.4 Elegant (owner A, 11 Dec 2026): Tags is the last card of the main column, under Skills (it was printed
+        // after the whole two-column layout, full width with the old look).
+        // 2.9.6: added before the "no main column" check, so a resume whose only main-column card is Tags keeps that card
+        // (it fell back to the old look under a full-width Details box).
+        if (isset(wpjobportal::$wpjobportal_data['fieldtitles']['tags']) && isset(wpjobportal::$_data[0]['personal_section']) && trim((string) wpjobportal::$_data[0]['personal_section']->viewtags) !== '') {
+            $wpjobportal_rv_tags = apply_filters('wpjobportal_addons_makeanchor_for_tags', false, wpjobportal::$_data[0]['personal_section']->viewtags);
+            if (is_string($wpjobportal_rv_tags) && trim($wpjobportal_rv_tags) !== '') {
+                $wpjobportal_html .= $wpjobportal_rv_tags;
+                $wpjobportal_rv_tags_done = true;
+            }
+        }
         if (strlen($wpjobportal_html) == $wpjobportal_rv_main_at && $wpjobportal_side_html != '') {
             // 2.9.4 Elegant: nothing went into the main column (a quick apply) -> no empty column; the side box takes the full width.
             $wpjobportal_html = substr($wpjobportal_html, 0, $wpjobportal_rv_wrap_at) . '<div class="wjportal-resume-right-wrapper wjportal-resume-two-col wjportal-resume-no-main">';
         } else {
-            // 2.9.4 Elegant (owner A, 11 Dec 2026): Tags is the last card of the main column, under Skills (it was printed
-            // after the whole two-column layout, full width with the old look).
-            if (isset(wpjobportal::$wpjobportal_data['fieldtitles']['tags']) && isset(wpjobportal::$_data[0]['personal_section']) && trim((string) wpjobportal::$_data[0]['personal_section']->viewtags) !== '') {
-                $wpjobportal_rv_tags = apply_filters('wpjobportal_addons_makeanchor_for_tags', false, wpjobportal::$_data[0]['personal_section']->viewtags);
-                if (is_string($wpjobportal_rv_tags) && trim($wpjobportal_rv_tags) !== '') {
-                    $wpjobportal_html .= $wpjobportal_rv_tags;
-                    $wpjobportal_rv_tags_done = true;
-                }
-            }
             $wpjobportal_html .= '</div>';
         }
         if ($wpjobportal_side_html != '') {

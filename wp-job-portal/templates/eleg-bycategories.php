@@ -259,13 +259,13 @@ if ($wpjobportal_bc_isresume) {
                             <span class="wjportal-rc-folder is-large"><?php echo wp_kses(str_replace(array('width="18"', 'height="18"'), array('width="24"', 'height="24"'), $wpjobportal_bc_folder), $wpjobportal_bc_svg_tags); ?></span>
                             <div class="wjportal-rc-card-body">
                                 <div class="wjportal-rc-card-head">
-                                    <a class="wjportal-rc-card-title" href="<?php echo esc_url($wpjobportal_bc_url); ?>"><?php echo esc_html($wpjobportal_bc_title); ?></a>
+                                    <a class="wjportal-rc-card-title" href="<?php echo esc_url($wpjobportal_bc_url); ?>"><?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_bc_title, false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?></a>
                                     <span class="wjportal-rc-card-meta"><strong><?php echo esc_html($wpjobportal_bc_items($wpjobportal_bc_c->rc_count)); ?></strong><?php if ($wpjobportal_bc_subn > 0) { echo ' · ' . esc_html($wpjobportal_bc_subs_label($wpjobportal_bc_subn)); } ?></span>
                                 </div>
                                 <?php if (!empty($wpjobportal_bc_subs)) { ?>
                                     <div class="wjportal-rc-chips">
                                         <?php foreach ($wpjobportal_bc_subs as $wpjobportal_bc_s) { ?>
-                                            <a class="wjportal-rc-chip" href="<?php echo esc_url($wpjobportal_bc_link($wpjobportal_bc_s->aliasid)); ?>"><span><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_bc_s->cat_title)); ?></span><span class="wjportal-rc-count<?php echo ((int) $wpjobportal_bc_s->totaljobs > 0) ? ' is-filled' : ''; ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_bc_s->totaljobs)); ?></span></a>
+                                            <a class="wjportal-rc-chip" href="<?php echo esc_url($wpjobportal_bc_link($wpjobportal_bc_s->aliasid)); ?>"><span><?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_bc_s->cat_title); ?></span><span class="wjportal-rc-count<?php echo ((int) $wpjobportal_bc_s->totaljobs > 0) ? ' is-filled' : ''; ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_bc_s->totaljobs)); ?></span></a>
                                         <?php } ?>
                                     </div>
                                 <?php } ?>
@@ -292,7 +292,7 @@ if ($wpjobportal_bc_isresume) {
                         <div class="wjportal-rc-tile<?php echo $wpjobportal_bc_isfilled ? ' is-filled' : ''; ?>" data-rc-search="<?php echo esc_attr($wpjobportal_bc_search); ?>" data-rc-filled="<?php echo ($wpjobportal_bc_c->rc_count > 0) ? '1' : '0'; ?>">
                             <span class="wjportal-rc-folder"><?php echo wp_kses($wpjobportal_bc_folder, $wpjobportal_bc_svg_tags); ?></span>
                             <div class="wjportal-rc-tile-body">
-                                <a class="wjportal-rc-name" href="<?php echo esc_url($wpjobportal_bc_url); ?>"><?php echo esc_html($wpjobportal_bc_title); ?></a>
+                                <a class="wjportal-rc-name" href="<?php echo esc_url($wpjobportal_bc_url); ?>"><?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_bc_title, false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper ?></a>
                                 <?php if (!empty($wpjobportal_bc_subs)) { ?>
                                     <button type="button" class="wjportal-rc-subtoggle" aria-expanded="false" aria-controls="<?php echo esc_attr($wpjobportal_bc_menuid); ?>"><?php echo esc_html($wpjobportal_bc_subs_label($wpjobportal_bc_subn)); ?><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
                                 <?php } ?>
@@ -303,7 +303,7 @@ if ($wpjobportal_bc_isresume) {
                             <?php if (!empty($wpjobportal_bc_subs)) { ?>
                                 <div class="wjportal-rc-menu" id="<?php echo esc_attr($wpjobportal_bc_menuid); ?>" hidden>
                                     <?php foreach ($wpjobportal_bc_subs as $wpjobportal_bc_s) { ?>
-                                        <a class="wjportal-rc-item" href="<?php echo esc_url($wpjobportal_bc_link($wpjobportal_bc_s->aliasid)); ?>"><span><?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_bc_s->cat_title)); ?></span><?php if ($wpjobportal_bc_showcount) { ?><span class="wjportal-rc-count<?php echo ((int) $wpjobportal_bc_s->totaljobs > 0) ? ' is-filled' : ''; ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_bc_s->totaljobs)); ?></span><?php } ?></a>
+                                        <a class="wjportal-rc-item" href="<?php echo esc_url($wpjobportal_bc_link($wpjobportal_bc_s->aliasid)); ?>"><span><?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_bc_s->cat_title); ?></span><?php if ($wpjobportal_bc_showcount) { ?><span class="wjportal-rc-count<?php echo ((int) $wpjobportal_bc_s->totaljobs > 0) ? ' is-filled' : ''; ?>"><?php echo esc_html(number_format_i18n((int) $wpjobportal_bc_s->totaljobs)); ?></span><?php } ?></a>
                                     <?php } ?>
                                     <?php if (count($wpjobportal_bc_subs) >= $wpjobportal_bc_limit) { ?>
                                         <span class="wjportal-rc-menu-line" aria-hidden="true"></span>

@@ -459,3 +459,20 @@ div#wpjobportaladmin-wrapper .wpjobportal-jobs-middle-wrp{ padding-right: 0rem;}
     div#wpjobportal-admin-wrapper .wpjobportal-help-btm .wpjobportal-help-btm-wrp .wpjobportal-help-btm-cnt a img {margin-left: unset !important;}
 }
 
+/* View Resume: First Name and Last Name stood outside the card (sideways scroll). */
+#wpjobportaladmin-wrapper .wjportal-resume-sec-row { clear: both; }
+#wpjobportaladmin-wrapper .wjportal-resume-sec-row > .wjportal-custom-field.wjportal-resume-sec-data { float: none !important; margin-right: 0 !important; margin-left: 0 !important; }
+/* Phone tables: the hidden head row waits at left:-9999px (wpjobportaladmin_desktop.css). In RTL that side scrolls, and Statistics / Recruiting Team opened blank. */
+@media (max-width: 768px) {
+    .wpjobportal-table thead tr { right: -9999px !important; left: auto !important; }
+}
+/* 24 Dec 2026, deep test: the drop-down arrow on the left (forms, Recruiting Team, notifications, sample data), as on the other screens */
+html[dir="rtl"] #wpjobportaladmin-wrapper :is(.wpjobportal-form-wrapper, .wjpl-publish, .wjp-auto-panel, .wpjobportal-sample-owner-row) select:not([multiple]),
+html[dir="rtl"] #wpjobportaladmin-wrapper #wpjobportalform > select.wpjp-ds-control:not([multiple]) { background-position: left 12px center !important; padding-left: 36px !important; padding-right: 12px !important; }
+html[dir="rtl"] #wpjobportaladmin-wrapper .wpjp-msel-box { background-position: left 12px center; padding: 4px 6px 4px 36px; }
+/* 24 Dec 2026, deep test: phones - the pages moved a few pixels sideways (report boxes, Translations, Action Hooks). */
+@media (max-width: 782px) {
+    div#wpjobportaladmin-wrapper div.wpjobportal-report.halfwidth:nth-child(n) { margin-left: 0; margin-right: 0; }
+    #wpjobportaladmin-wrapper .wjp-licences { grid-template-columns: minmax(0, 1fr); }
+    #wpjobportaladmin-wrapper .wjp-hook-title-group { min-width: 0; overflow-wrap: anywhere; }
+}

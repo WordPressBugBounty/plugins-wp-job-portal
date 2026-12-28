@@ -203,7 +203,10 @@ $wpjobportal_designs = array(
     #wpjobportaladmin-wrapper .wpjp-design-chip .wpjp-design-switch:focus-visible { background: var(--wjp-color-primary, #4f46e5); color: #fff; }
     #wpjobportaladmin-wrapper .wpjp-design-chip .wpjp-design-switch[disabled] { opacity: .55; cursor: not-allowed; }
     @media (max-width: 600px) {
-        .wpjp-design-chip { flex-basis: 100%; }
+        /* 23 Dec 2026: the buttons go under the text; beside it the text had about 50px */
+        .wpjp-design-chip { flex-basis: 100%; flex-wrap: wrap; }
+        .wpjp-design-chip-text { flex: 1 1 calc(100% - 76px); }
+        .wpjp-design-chip-action { margin-inline-start: 76px; }
         .wpjp-design-chip-points { white-space: normal; }
     }
 </style>

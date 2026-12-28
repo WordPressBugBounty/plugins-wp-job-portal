@@ -5,7 +5,7 @@
   * Plugin URI: https://wpjobportal.com/
   * Description: WP Job Portal is WordPress’s best job board plugin — easy to use, highly configurable, and built to support both job seekers and employers. AI-powered add-ons offers smart job & resume search, and personalized recommendations.
   * Author: WP Job Portal
-  * Version: 2.9.5
+  * Version: 2.9.6
   * Requires at least: 6.2
   * Requires PHP: 7.4
   * Text Domain: wp-job-portal
@@ -168,7 +168,7 @@ class wpjobportal {
         self::$_data = array();
         self::$_error_flag = null;
         self::$_error_flag_message = null;
-        self::$_currentversion = '295';
+        self::$_currentversion = '296';
         self::$_addon_query = array('select'=>'','join'=>'','where'=>'');
         self::$_common = WPJOBPORTALincluder::getJSModel('common');
         self::$_config = WPJOBPORTALincluder::getJSModel('configuration');
@@ -531,6 +531,7 @@ class wpjobportal {
             include_once 'includes/wpjobportaladmin.php';
         }
         include_once 'includes/wpjobportal-hooks.php';
+        include_once 'includes/jquery-compat.php';
         include_once 'includes/captcha.php';
         include_once 'includes/recaptchalib.php';
         include_once 'includes/layout.php';
@@ -1101,6 +1102,11 @@ class wpjobportal {
                 $wpjobportal_layout = '';
                 ///echo $wpjobportal_args['wpjobportallt'].'-';
                 $wpjobportal_layout = WPJOBPORTALincluder::getJSModel('slug')->getSlugFromFileName($wpjobportal_args['wpjobportallt'],$wpjobportal_args['wpjobportalme']);
+                // 2.9.6 (owner yes, 21 Dec 2026): a layout with no slug (e.g. package/packagedetail) gave ".../page//2",
+                // which opened the wrong page. Such a layout gets the query-string address instead, which the page reads.
+                if ($wpjobportal_layout === null || $wpjobportal_layout === '') {
+                    return add_query_arg($wpjobportal_args, $wpjobportal_permalink);
+                }
                 global $wp_rewrite;
                 $wpjobportal_slug_prefix = WPJOBPORTALincluder::getJSModel('configuration')->getConfigValue('home_slug_prefix');
                 if($_redirect == site_url()){
@@ -1492,6 +1498,21 @@ class wpjobportal {
         return $wpjobportal_translation;
     }
 
+    /**
+     * 2.9.6: a category (or other) name as safe HTML that wraps after each "/".
+     * Browsers don't break "Airlines/Avionics/Aerospace" at the slash, so on phones a long name
+     * ran out of its card or broke inside a word ("Accounting/Fina|nce"). Translated, escaped,
+     * with <wbr> after each "/". Print it with echo or through wp_kses(WPJOBPORTAL_ALLOWED_TAGS).
+     */
+    static function wpjobportal_categoryNameHtml($wpjobportal_name, $wpjobportal_translate = true) {
+        $wpjobportal_name = (string) $wpjobportal_name;
+        if ($wpjobportal_translate) {
+            $wpjobportal_name = (string) self::wpjobportal_getVariableValue($wpjobportal_name);
+        }
+        $wpjobportal_name = esc_html($wpjobportal_name);
+        return str_replace('/', '/<wbr>', $wpjobportal_name);
+    }
+
     function wpjobportal_LoadWpCoreFiles() {
         add_action('wpjobportal_load_wp_plugin_file', array($this,'wpjobportal_load_wp_plugin_file') );
         add_action('wpjobportal_load_wp_admin_file', array($this,'wpjobportal_load_wp_admin_file') );
@@ -1735,7 +1756,7 @@ function wpjobportal_asset_version($wpjobportal_relative_path, $wpjobportal_base
             return (string) $wpjobportal_mtime;
         }
     }
-    return '2.9.5';
+    return '2.9.6';
 }
 
 /**
@@ -1773,6 +1794,21 @@ function wpjobportal_layered_import($src, $layer, $media = '', $ver = '') {
         $layer !== '' ? ' layer(' . $layer . ')' : '',
         $media !== '' ? ' ' . wp_strip_all_tags($media) : ''
     );
+}
+
+/**
+ * The chosen colours (job_portal_variables.css), or, when that file does not hold them, the
+ * colours themselves printed in the page.
+ */
+function wpjobportal_enqueue_colours($wpjobportal_handle = 'wpjobportal-design-tokens') {
+    $wpjobportal_colours = WPJOBPORTALincluder::getJSModel('theme')->wpjpMissingColoursCss('core');
+    if ($wpjobportal_colours !== '') {
+        wp_register_style($wpjobportal_handle, false, array(), WPJOBPORTAL_VERSION); // no file of its own
+        wp_enqueue_style($wpjobportal_handle);
+        wp_add_inline_style($wpjobportal_handle, $wpjobportal_colours);
+        return;
+    }
+    wp_enqueue_style($wpjobportal_handle, esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/job_portal_variables.css', array(), wpjobportal_asset_version('includes/css/job_portal_variables.css'));
 }
 
 function wpjobportal_register_plugin_styles(){
@@ -1822,15 +1858,29 @@ function wpjobportal_register_plugin_styles(){
     $wpjobportal_layered = !empty($wpjobportal_look['theme']['src']);
 
     if ($wpjobportal_layered) {
-        wp_register_style( 'wpjobportal-look-layers', false, array(), WPJOBPORTAL_VERSION );
+        wp_register_style( 'wpjobportal-look-colours', false, array(), WPJOBPORTAL_VERSION );
+        wp_register_style( 'wpjobportal-look-layers', false, array('wpjobportal-look-colours'), WPJOBPORTAL_VERSION );
         wp_enqueue_style('wpjobportal-look-layers');
 
         $wpjobportal_layer_css = '@layer wpjp-legacy, wpjp-foundation;' . "\n";
-        $wpjobportal_layer_css .= wpjobportal_layered_import('includes/css/job_portal_variables.css', 'wpjp-legacy');
+        // Colours the files do not hold (after an update, or a folder PHP may not write to) are printed before
+        // the sheets, in the same layer and the same order the files would have had.
+        $wpjobportal_theme_model = WPJOBPORTALincluder::getJSModel('theme');
+        $wpjobportal_core_colours = $wpjobportal_theme_model->wpjpMissingColoursCss('core');
+        $wpjobportal_design_colours = $wpjobportal_theme_model->wpjpMissingColoursCss('elegant');
+        if ($wpjobportal_core_colours !== '') {
+            wp_add_inline_style('wpjobportal-look-colours', $wpjobportal_layer_css . "@layer wpjp-legacy {" . $wpjobportal_core_colours . "}");
+        } else {
+            $wpjobportal_layer_css .= wpjobportal_layered_import('includes/css/job_portal_variables.css', 'wpjp-legacy');
+        }
         $wpjobportal_layer_css .= wpjobportal_layered_import('includes/css/style.css', 'wpjp-legacy');
         $wpjobportal_layer_css .= wpjobportal_layered_import('includes/css/jobseekercp.css', 'wpjp-legacy');
         $wpjobportal_layer_css .= wpjobportal_layered_import('includes/css/employercp.css', 'wpjp-legacy');
         foreach ((array) (isset($wpjobportal_look['legacy']) ? $wpjobportal_look['legacy'] : array()) as $wpjobportal_sheet) {
+            if ($wpjobportal_design_colours !== '' && !empty($wpjobportal_sheet['src']) && strpos($wpjobportal_sheet['src'], '/elegantdesignvariables.css') !== false) {
+                wp_add_inline_style('wpjobportal-look-colours', "@layer wpjp-legacy {" . $wpjobportal_design_colours . "}");
+                continue;
+            }
             if (!empty($wpjobportal_sheet['src'])) {
                 $wpjobportal_layer_css .= wpjobportal_layered_import(
                     $wpjobportal_sheet['src'],
@@ -1861,7 +1911,7 @@ function wpjobportal_register_plugin_styles(){
         wp_enqueue_style('wpjobportal-style');
     } else {
         // Shared Release 3 design tokens and low-specificity component contract.
-        wp_enqueue_style('wpjobportal-design-tokens', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/job_portal_variables.css', array(), wpjobportal_asset_version('includes/css/job_portal_variables.css'));
+        wpjobportal_enqueue_colours();
         wp_enqueue_style('wpjobportal-design-system', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportal-design-system.css', array('wpjobportal-design-tokens'), wpjobportal_asset_version('includes/css/wpjobportal-design-system.css'));
         /*
          * Elegant Design keeps its palette under its own variable names, which the
@@ -1930,7 +1980,7 @@ function wpjobportal_register_plugin_styles(){
 add_action( 'wp_enqueue_scripts', 'wpjobportal_register_plugin_styles' );
 
 function wpjobportal_admin_register_plugin_styles() {
-    wp_enqueue_style('wpjobportal-design-tokens', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/job_portal_variables.css', array(), wpjobportal_asset_version('includes/css/job_portal_variables.css'));
+    wpjobportal_enqueue_colours();
     wp_enqueue_style('wpjobportal-design-system', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportal-design-system.css', array('wpjobportal-design-tokens'), wpjobportal_asset_version('includes/css/wpjobportal-design-system.css'));
     wp_enqueue_style('wpjobportal-admin-desktop-css', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportaladmin_desktop.css',array('wpjobportal-design-system'),wpjobportal_asset_version('includes/css/wpjobportaladmin_desktop.css'),'all');
     wp_enqueue_style('wpjobportal-admin-menu', esc_url(WPJOBPORTAL_PLUGIN_URL) . 'includes/css/wpjobportal-admin-menu.css', array('wpjobportal-admin-desktop-css'), wpjobportal_asset_version('includes/css/wpjobportal-admin-menu.css'));
@@ -3081,10 +3131,10 @@ function wpjobportal_upgrade_completed( $wpjobportal_upgrader_object, $wpjobport
                 if($wpjobportal_color_string_values != ''){
                     $wpjobportal_json_values = json_decode($wpjobportal_color_string_values,true);
                     if(is_array($wpjobportal_json_values) && !empty($wpjobportal_json_values)){
-                        if(WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()){ // in case of elegent leave the color variable as is.
+                        // Core's own file always (it is the one this update replaced); the design's too while it is on, as a save does.
+                        WPJOBPORTALincluder::getJSModel('theme')->wpjpGenerateColorVariablesFile($wpjobportal_json_values);
+                        if(WPJOBPORTALincluder::getJSModel('common')->isElegantDesignEnabled()){
                             WPJOBPORTALincluder::getJSModel('theme')->wpjpGenerateColorVariablesFileElegant($wpjobportal_json_values);
-                        }else{
-                            WPJOBPORTALincluder::getJSModel('theme')->wpjpGenerateColorVariablesFile($wpjobportal_json_values);
                         }
                     }
                 }

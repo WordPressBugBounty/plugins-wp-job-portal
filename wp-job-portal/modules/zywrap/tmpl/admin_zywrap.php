@@ -103,6 +103,7 @@ $wpjobportal_allowed_form = array(
 .wpjp-ai-sub summary{cursor:pointer;color:var(--wpjp-ai-primary);font-weight:500}
 .wpjp-ai-card .wpjp-ai-consent > label{display:block;position:relative;padding-left:26px;line-height:1.55}
 .wpjp-ai-card .wpjp-ai-consent > label input{position:absolute;left:0;top:3px}
+@media (max-width:782px){.wpjp-ai-card .wpjp-ai-consent > label{padding-left:34px}} /* WordPress makes the box 25px on phones */
 .wpjp-ai-badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--wjp-color-primary-bg,#eef2ff);color:var(--wpjp-ai-primary);font-size:12px;font-weight:600;line-height:18px}
 .wpjp-ai-badge.is-green{background:var(--wjp-color-success-bg,#d1fae5);color:var(--wjp-color-success-text,#065f46)}.wpjp-ai-badge.is-warn{background:var(--wjp-color-warning-bg,#fef3c7);color:var(--wjp-color-warning-text,#b45309)}
 .wpjp-ai-table{width:100%;border-collapse:collapse}.wpjp-ai-table th,.wpjp-ai-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--wpjp-ai-border);vertical-align:top}

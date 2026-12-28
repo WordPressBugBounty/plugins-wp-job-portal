@@ -199,6 +199,7 @@ if(isset(wpjobportal::$_data[2][$wpjobportal_mapfield]) && wpjobportal::$_data[2
     }
 </style>
 <?php
+    WPJOBPORTALincluder::getObjectClass('customfields')->enqueueMultiSelect(); // the phone picker for the lists below
     $wpjobportal_inline_js_script = "
         jQuery(document).ready(function ($) {
             jQuery('select.wpjobportal-multiselect').chosen({

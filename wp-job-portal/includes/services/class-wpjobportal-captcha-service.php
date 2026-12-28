@@ -327,9 +327,11 @@ class WPJOBPORTAL_Captcha_Service {
 
         // Hidden from people by position rather than by type="hidden", which a
         // form-filling script skips, and marked so assistive technology ignores
-        // it as well.
+        // it as well. In a right-to-left page the left side scrolls, so there the box waits on the right.
+        $side = is_rtl() ? 'right' : 'left';
+
         return '<div class="wpjp-captcha wpjp-captcha-builtin" aria-hidden="true"'
-            . ' style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">'
+            . ' style="position:absolute;' . $side . ':-9999px;top:auto;width:1px;height:1px;overflow:hidden;">'
             . '<label>' . esc_html__('Leave this field empty', 'wp-job-portal')
             . '<input type="text" name="' . esc_attr(self::honeypot_field()) . '" value="" tabindex="-1" autocomplete="off" />'
             . '</label>'

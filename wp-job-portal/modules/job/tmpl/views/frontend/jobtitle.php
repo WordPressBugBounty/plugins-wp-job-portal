@@ -78,7 +78,7 @@ if (!$wpjobportal_jp_elegant) { echo $wpjobportal_page_header_html; // phpcs:ign
         if (!empty($wpjobportal_job->jobcategory) && !empty($wpjobportal_job->cat_title)) {
             $wpjobportal_bc_alias = wpjobportal::$_db->get_var(wpjobportal::$_db->prepare("SELECT alias FROM `" . wpjobportal::$_db->prefix . "wj_portal_categories` WHERE id = %d", (int) $wpjobportal_job->jobcategory));
             if (!empty($wpjobportal_bc_alias)) {
-                $wpjobportal_bc_cat = '<a href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'category'=>$wpjobportal_bc_alias . '-' . (int) $wpjobportal_job->jobcategory))) . '">' . esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->cat_title)) . '</a>';
+                $wpjobportal_bc_cat = '<a href="' . esc_url(wpjobportal::wpjobportal_makeUrl(array('wpjobportalme'=>'job', 'wpjobportallt'=>'jobs', 'category'=>$wpjobportal_bc_alias . '-' . (int) $wpjobportal_job->jobcategory))) . '">' . wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title) . '</a>';
             }
         } ?>
         <div class="wjportal-job-hero">
@@ -203,7 +203,7 @@ if (!$wpjobportal_jp_elegant) { echo $wpjobportal_page_header_html; // phpcs:ign
                     $wpjobportal_pf = isset(wpjobportal::$wpjobportal_data['published_fields']) ? wpjobportal::$wpjobportal_data['published_fields'] : array();
                     $wpjobportal_tiles = array();
                     if (isset($wpjobportal_pf['city']) && !empty($wpjobportal_job->multicity)) {
-                        $wpjobportal_tiles[] = array('location', __('Location', 'wp-job-portal'), esc_html($wpjobportal_job->multicity));
+                        $wpjobportal_tiles[] = array('location', __('Location', 'wp-job-portal'), WPJOBPORTALincluder::getJSModel('city')->getLocationListHtml($wpjobportal_job->multicity));
                     }
                     if (isset($wpjobportal_pf['jobtype']) && !empty($wpjobportal_job->jobtypetitle)) {
                         $wpjobportal_tiles[] = array('jobtype', __('Job Type', 'wp-job-portal'), esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->jobtypetitle)));
@@ -219,14 +219,14 @@ if (!$wpjobportal_jp_elegant) { echo $wpjobportal_page_header_html; // phpcs:ign
                         }
                     }
                     if (isset($wpjobportal_pf['jobcategory']) && !empty($wpjobportal_job->cat_title)) {
-                        $wpjobportal_tiles[] = array('category', __('Category', 'wp-job-portal'), esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_job->cat_title)));
+                        $wpjobportal_tiles[] = array('category', __('Category', 'wp-job-portal'), wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_job->cat_title));
                     }
                     if (!empty($wpjobportal_tiles)) { ?>
                         <div class="wjportal-job-fact-tiles">
                             <?php foreach ($wpjobportal_tiles as $wpjobportal_tile) { ?>
                                 <div class="wjportal-job-fact-tile wjportal-job-fact-tile-<?php echo esc_attr($wpjobportal_tile[0]); ?>">
                                     <span class="wjportal-job-fact-tile-tit"><?php echo esc_html($wpjobportal_tile[1]); ?></span>
-                                    <span class="wjportal-job-fact-tile-val"><?php echo wp_kses($wpjobportal_tile[2], WPJOBPORTAL_ALLOWED_TAGS); ?></span>
+                                    <span class="wjportal-job-fact-tile-val"><?php echo wp_kses($wpjobportal_tile[2], WPJOBPORTAL_ALLOWED_TAGS + array('details' => array('class' => array()), 'summary' => array('class' => array()))); ?></span>
                                 </div>
                             <?php } ?>
                         </div>

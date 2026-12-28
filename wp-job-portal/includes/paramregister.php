@@ -437,7 +437,8 @@ if (!defined('ABSPATH'))
                 }
                 break;
               case 'companies':
-                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'multicompany';
+                // Without the Marketplace Suite the list is the plugin's own page (it was "This Page Is Not Available").
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = in_array('multicompany', wpjobportal::$_active_addons) ? 'multicompany' : 'allcompanies';
                 wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'companies';
                 $wpjobportal1 = wpjobportalphplib::wpJP_str_replace('/', '',$q->query_vars['wpjobportal1']);
                 if(!empty($wpjobportal1)){
@@ -928,7 +929,7 @@ if (!defined('ABSPATH'))
                 }
                 break;
                 case 'companies':
-                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = 'company';
+                wpjobportal::$_data['sanitized_args']['wpjobportalme'] = in_array('multicompany', wpjobportal::$_active_addons) ? 'multicompany' : 'allcompanies';
                 wpjobportal::$_data['sanitized_args']['wpjobportallt'] = 'companies';
                 $wpjobportal1 = wpjobportalphplib::wpJP_str_replace('/', '',$q->query_vars['wpjobportal1']);
                 if(!empty($wpjobportal1)){

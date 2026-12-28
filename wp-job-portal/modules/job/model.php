@@ -487,6 +487,10 @@ class WPJOBPORTALjobModel {
             }
             wpjobportal::$_data['relatedjobs'] = $finaljobs;
         }
+        // P-N3 (Nova, 21 Dec 2026): similar open jobs for a theme that asks for them (read only).
+        if (current_theme_supports('wpjobportal-similar-jobs')) {
+            $this->fillSimilarJobs($wpjobportal_job_id);
+        }
         //update the job view counter
         $query = "UPDATE `" . wpjobportal::$_db->prefix . "wj_portal_jobs` SET hits = hits + 1 WHERE id = " . (int) ($wpjobportal_job_id);
         wpjobportal::$_db->query($query);
@@ -714,6 +718,9 @@ class WPJOBPORTALjobModel {
                 LEFT JOIN `" . wpjobportal::$_db->prefix . "wj_portal_categories` AS cat ON job.jobcategory = cat.id
                 WHERE job.id = " . (int) ($wpjobportal_jobid);
             wpjobportal::$_data[0] = wpjobportaldb::get_row($query);
+        } else {
+            // A new job starts empty: a job list higher up on the same page leaves its jobs here.
+            unset(wpjobportal::$_data[0]);
         }
         $this->restoreJobDraft($wpjobportal_jobid);
         if (isset(wpjobportal::$_data[0])) {
@@ -5386,6 +5393,10 @@ class WPJOBPORTALjobModel {
                 $norecord_html = $this->renderNoRecordFoundHtmlForAjax();
                 echo $norecord_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered output of the no-record template.
             }
+            // Elegant: the number above the list. The script moves it there (wpjobportal-job-filters.js).
+            $jobs_found = isset(wpjobportal::$_data['total']) ? (int) wpjobportal::$_data['total'] : 0;
+            /* translators: %s: number of jobs */
+            echo '<span class="wjportal-jobs-count-new" hidden>' . esc_html(sprintf(_n('%s job found', '%s jobs found', $jobs_found, 'wp-job-portal'), number_format_i18n($jobs_found))) . '</span>';
         }else{ // in case of theme this code will generate listing html
             include_once( get_template_directory() . '/wp-job-portal/fullwidthlist.php');
 
@@ -5482,6 +5493,47 @@ class WPJOBPORTALjobModel {
         // }
         //$wpjobportal_results = $wpjobportal_data;
         return $wpjobportal_results;
+    }
+
+
+    /**
+     * P-N3 (Nova, 21 Dec 2026): up to 4 open jobs like this one - same category first, then the same
+     * job type, then the same city - for themes that declare add_theme_support('wpjobportal-similar-jobs').
+     * Sets wpjobportal::$_data['similarjobs'] (rows) and ['similarjobs_category_total'] (open jobs in the
+     * category, this one included). Read only; nothing else changes.
+     */
+    private function fillSimilarJobs($wpjobportal_job_id) {
+        wpjobportal::$_data['similarjobs'] = array();
+        wpjobportal::$_data['similarjobs_category_total'] = 0;
+        $wpjobportal_job = isset(wpjobportal::$_data[0]) ? wpjobportal::$_data[0] : null;
+        if (!is_object($wpjobportal_job) || !is_numeric($wpjobportal_job_id)) {
+            return;
+        }
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $wpjobportal_id = (int) $wpjobportal_job_id;
+        $cat = (int) $wpjobportal_job->jobcategory;
+        $type = (int) $wpjobportal_job->jobtype;
+        $open = "job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE()";
+        $samecity = "EXISTS (SELECT 1 FROM `{$p}jobcities` AS jc WHERE jc.jobid = job.id AND jc.cityid IN
+                (SELECT jc2.cityid FROM `{$p}jobcities` AS jc2 WHERE jc2.jobid = %d))";
+        $query = $db->prepare("SELECT job.id, job.title, job.alias, CONCAT(job.alias, '-', job.id) AS jobaliasid, job.created,
+                job.is_urgent, job.workplace_type, job.salarytype, job.salarymin, job.salarymax, job.currency,
+                salarytype.title AS srangetypetitle, jobtype.title AS jobtypetitle,
+                company.id AS companyid, company.name AS companyname, company.logofilename,
+                (SELECT city.name FROM `{$p}jobcities` AS jc JOIN `{$p}cities` AS city ON city.id = jc.cityid
+                    WHERE jc.jobid = job.id ORDER BY jc.id LIMIT 1) AS cityname
+            FROM `{$p}jobs` AS job
+            " . wpjobportal::$_company_job_table_join . " JOIN `{$p}companies` AS company ON company.id = job.companyid
+            LEFT JOIN `{$p}jobtypes` AS jobtype ON jobtype.id = job.jobtype
+            LEFT JOIN `{$p}salaryrangetypes` AS salarytype ON salarytype.id = job.salaryduration
+            WHERE {$open} AND job.id <> %d AND (job.jobcategory = %d OR job.jobtype = %d OR {$samecity})
+            ORDER BY (job.jobcategory = %d) DESC, (job.jobtype = %d) DESC, job.is_urgent DESC, job.created DESC, job.id DESC
+            LIMIT 4", $wpjobportal_id, $cat, $type, $wpjobportal_id, $cat, $type);
+        wpjobportal::$_data['similarjobs'] = (array) $db->get_results($query);
+        if ($cat > 0) {
+            wpjobportal::$_data['similarjobs_category_total'] = (int) $db->get_var($db->prepare("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open} AND job.jobcategory = %d", $cat));
+        }
     }
 
 }

@@ -238,7 +238,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
             wp_register_script('wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false);
             wp_enqueue_script('wpjobportal-inline-handle');
             wp_add_inline_script('wpjobportal-inline-handle', 'jQuery(function ($) {
-                var $city = $("#city"), $form = $city.closest("form"), text = ' . wp_json_encode(__('Add a city, or set Workplace Type to Remote. Google for Jobs lists a job only when it has a location or is marked remote.', 'wp-job-portal')) . ';
+                var $city = $(".wpjobportal-job-form-city-field"), $form = $city.closest("form"), text = ' . wp_json_encode(__('Add a city, or set Workplace Type to Remote. Google for Jobs lists a job only when it has a location or is marked remote.', 'wp-job-portal')) . ';
                 $form.on("submit", function (e) {
                     var $mode = $("#workplace_type");
                     if ($.trim($city.val() || "") !== "" || ($mode.length && $mode.val() === "3")) { return; }
@@ -251,7 +251,7 @@ foreach($wpjobportal_fields AS $wpjobportal_field){
                     $note.text(text);
                     $("html, body").animate({ scrollTop: $note.offset().top - 140 }, 200);
                 });
-                $(document).on("change", "#workplace_type, #city", function () { $("#wpjobportal-location-required").remove(); });
+                $(document).on("change", "#workplace_type, .wpjobportal-job-form-city-field", function () { $("#wpjobportal-location-required").remove(); });
             });');
             break;
         case 'tags':

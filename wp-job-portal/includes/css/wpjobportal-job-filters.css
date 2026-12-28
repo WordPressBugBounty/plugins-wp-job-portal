@@ -480,6 +480,16 @@
      .wpjp-input-wrapper { position: relative; }
      .wpjp-currency-symbol { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-weight: 700; z-index: 2; }
      .wpjp-display-input { width: 100%; padding: 10px 10px 10px 25px; background: var(--wpjp-background-color, #f8fafc); border: 1px solid var(--wpjp-border-color, #e2e8f0); border-radius: 8px; font-size: 14px; font-weight: 800; color: var(--wpjp-secondary-color, #1e293b); outline: none; box-sizing: border-box; }
+     /* room for the currency: it sat on the number (the designs' field padding won). A longer one ("Rs.", "USD") gets more.
+        After the amount when Currency align says right. The ids and the wrapper beat the designs' field rules. */
+     .wpjp-inputs-grid .wpjp-input-wrapper :is(#wpjp-min-display, #wpjp-max-display) { padding-left: calc(29px + (var(--wpjp-cur-len, 1) - 1) * 0.72em); padding-right: 10px; }
+     .wpjp-input-wrapper.is-after .wpjp-currency-symbol { left: auto; right: 14px; }
+     .wpjp-inputs-grid .wpjp-input-wrapper.is-long :is(#wpjp-min-display, #wpjp-max-display, .wpjp-currency-symbol) { font-size: 13px; }
+     .wpjp-inputs-grid .wpjp-input-wrapper.is-long :is(#wpjp-min-display, #wpjp-max-display) { padding-left: calc(13px + var(--wpjp-cur-len, 1) * 0.72em); padding-right: 6px; }
+     .wpjp-inputs-grid .wpjp-input-wrapper.is-long.is-after :is(#wpjp-min-display, #wpjp-max-display) { padding-left: 6px; padding-right: calc(13px + var(--wpjp-cur-len, 1) * 0.72em); }
+     .wpjp-input-wrapper.is-long .wpjp-currency-symbol { left: 10px; }
+     .wpjp-input-wrapper.is-long.is-after .wpjp-currency-symbol { left: auto; right: 10px; }
+     .wpjp-inputs-grid .wpjp-input-wrapper.is-after :is(#wpjp-min-display, #wpjp-max-display) { padding-left: 10px; padding-right: calc(29px + (var(--wpjp-cur-len, 1) - 1) * 0.72em); }
      .wpjp-slider-label { display: block; font-size: 13px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
 
      .wpjp-range-area { position: relative; width: 100%; height: 35px; margin-top: 15px; margin-bottom: 10px; display: block; }

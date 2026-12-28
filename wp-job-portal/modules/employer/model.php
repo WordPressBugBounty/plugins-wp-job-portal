@@ -488,7 +488,136 @@ class WPJOBPORTALEmployerModel {
             }
             $out['months'][] = array('label' => date_i18n('M', $ts) . '-' . gmdate('y', $ts), 'values' => $vals, 'total' => array_sum($vals));
         }
+        $this->fillNovaDashboard($out, $wpjobportal_uid, $open_sql);
         return $out;
+    }
+
+    /**
+     * Job Portal Nova theme dashboard (owner yes, 21 Dec 2026). Read only. Adds:
+     * apps_total, pipeline (new/shortlisted/interview/hired/rejected), companies_total, companies (with open jobs),
+     * jobs_recent (5 newest, with company name/logo/workplace), jobs_urgent, jobs_ended, folders, resume_searches,
+     * resumes_public, package (credits add-on: newest active package and what is left), apps_by_month (six months,
+     * oldest first: label + count), new_ids (application ids still in the New stage).
+     *
+     * @param array  $out             buildDashboardOverview() result, by reference
+     * @param int    $wpjobportal_uid portal user id of the employer
+     * @param string $open_sql        the open-job SQL condition used above
+     */
+    private function fillNovaDashboard(&$out, $wpjobportal_uid, $open_sql) {
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $out['apps_total'] = 0;
+        $out['pipeline'] = array('new' => 0, 'shortlisted' => 0, 'interview' => 0, 'hired' => 0, 'rejected' => 0);
+        $out['companies_total'] = 0;
+        $out['companies'] = array();
+        $out['jobs_recent'] = array();
+        $out['jobs_urgent'] = 0;
+        $out['jobs_ended'] = 0;
+        $out['folders'] = 0;
+        $out['resume_searches'] = 0;
+        $out['resumes_public'] = 0;
+        $out['package'] = null;
+        $out['apps_by_month'] = array();
+        $out['new_ids'] = array();
+
+        // Pipeline: every live application on this employer's jobs (spam left out).
+        $hasStatus = class_exists('WPJOBPORTAL_Application_Status');
+        $rows = (array) $db->get_results($db->prepare("SELECT ja.id, ja.action_status FROM `{$p}jobapply` AS ja JOIN `{$p}jobs` AS job ON job.id = ja.jobid WHERE job.uid = %d AND ja.status = 1", $wpjobportal_uid));
+        foreach ($rows as $r) {
+            $status = (int) $r->action_status;
+            $stage = $hasStatus ? sanitize_key(WPJOBPORTAL_Application_Status::stage_slug((int) $r->id)) : '';
+            if ($stage === 'spam' || ($stage === '' && $status === 2)) {
+                continue;
+            }
+            $out['apps_total']++;
+            if ($stage === 'interviewing' || $stage === 'offer') {
+                $out['pipeline']['interview']++;
+            } elseif ($stage === 'hired' || ($stage === '' && $status === 3)) {
+                $out['pipeline']['hired']++;
+            } elseif ($stage === 'rejected' || ($stage === '' && $status === 4)) {
+                $out['pipeline']['rejected']++;
+            } elseif ($stage === 'shortlisted' || ($stage === '' && $status === 5)) {
+                $out['pipeline']['shortlisted']++;
+            } else {
+                $out['pipeline']['new']++;
+                $out['new_ids'][] = (int) $r->id;
+            }
+        }
+
+        // Applications in each of the last six months.
+        $first = wp_date('Y-m-01', strtotime(wp_date('Y-m-01') . ' -5 month'));
+        $by = (array) $db->get_results($db->prepare("SELECT DATE_FORMAT(ja.apply_date, '%%Y-%%m') AS ym, COUNT(ja.id) AS n FROM `{$p}jobapply` AS ja JOIN `{$p}jobs` AS job ON job.id = ja.jobid WHERE job.uid = %d AND ja.status = 1 AND ja.apply_date >= %s GROUP BY ym", $wpjobportal_uid, $first . ' 00:00:00'));
+        $map = array();
+        foreach ($by as $b) {
+            $map[$b->ym] = (int) $b->n;
+        }
+        for ($i = 5; $i >= 0; $i--) {
+            $ts = strtotime(wp_date('Y-m-01') . " -{$i} month");
+            $ym = gmdate('Y-m', $ts);
+            $out['apps_by_month'][] = array('label' => date_i18n('M', $ts), 'count' => isset($map[$ym]) ? $map[$ym] : 0);
+        }
+
+        // Companies, most open jobs first.
+        $out['companies'] = (array) $db->get_results($db->prepare(
+            "SELECT c.id, c.name, CONCAT(c.alias, '-', c.id) AS aliasid, c.logofilename, c.status,
+                (SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE job.companyid = c.id AND {$open_sql}) AS openjobs
+             FROM `{$p}companies` AS c WHERE c.uid = %d ORDER BY openjobs DESC, c.name ASC", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed SQL fragment
+        $out['companies_total'] = count($out['companies']);
+
+        // Five newest jobs with their company.
+        $out['jobs_recent'] = (array) $db->get_results($db->prepare(
+            "SELECT job.id, job.title, CONCAT(job.alias, '-', job.id) AS aliasid, job.status, job.jobstatus, job.startpublishing, job.stoppublishing,
+                job.hits, job.is_urgent, job.workplace_type, job.companyid, c.name AS companyname, c.logofilename,
+                (SELECT COUNT(ja.id) FROM `{$p}jobapply` AS ja WHERE ja.jobid = job.id AND ja.status = 1) AS applicants,
+                CASE WHEN {$open_sql} THEN 1 ELSE 0 END AS isopen
+             FROM `{$p}jobs` AS job LEFT JOIN `{$p}companies` AS c ON c.id = job.companyid
+             WHERE job.uid = %d ORDER BY job.created DESC, job.id DESC LIMIT 5", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        foreach ($out['jobs_recent'] as $j) {
+            $j->companyname = wpjobportal::wpjobportal_getVariableValue((string) $j->companyname);
+        }
+
+        $row = $db->get_row($db->prepare(
+            "SELECT SUM(CASE WHEN {$open_sql} AND job.is_urgent = 1 THEN 1 ELSE 0 END) AS urgent,
+                SUM(CASE WHEN job.status = 1 AND job.stoppublishing < CURDATE() THEN 1 ELSE 0 END) AS ended
+             FROM `{$p}jobs` AS job WHERE job.uid = %d", $wpjobportal_uid)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        if ($row) {
+            $out['jobs_urgent'] = (int) $row->urgent;
+            $out['jobs_ended'] = (int) $row->ended;
+        }
+
+        // Pro creates these two tables, so they are only counted while its feature is on.
+        if (in_array('folder', wpjobportal::$_active_addons)) {
+            $out['folders'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}folders` WHERE uid = %d", $wpjobportal_uid));
+        }
+        if (in_array('resumesearch', wpjobportal::$_active_addons)) {
+            $out['resume_searches'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}resumesearches` WHERE uid = %d", $wpjobportal_uid));
+        }
+        $out['resumes_public'] = (int) $db->get_var("SELECT COUNT(id) FROM `{$p}resume` WHERE status = 1 AND searchable = 1 AND COALESCE(quick_apply, 0) = 0");
+
+        // Credits add-on: the newest active package and what is left in it (same counting as My Packages).
+        if (in_array('credits', wpjobportal::$_active_addons)) {
+            $pak = $db->get_row($db->prepare(
+                "SELECT upak.id, upak.enddate, package.title, package.job, package.featuredjob
+                 FROM `{$p}userpackages` AS upak JOIN `{$p}packages` AS package ON package.id = upak.packageid
+                 WHERE upak.status = 1 AND upak.uid = %d AND (upak.enddate IS NULL OR upak.enddate = '0000-00-00 00:00:00' OR upak.enddate >= NOW())
+                 ORDER BY upak.created DESC LIMIT 1", $wpjobportal_uid));
+            if ($pak) {
+                $left = function ($total, $type) use ($db, $p, $pak) {
+                    if ((int) $total === -1) {
+                        return -1;
+                    }
+                    $used = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}transactionlog` WHERE userpackageid = %d AND status = 1 AND `type` = %s", (int) $pak->id, $type));
+                    return max(0, (int) $total - $used);
+                };
+                $end = (!empty($pak->enddate) && $pak->enddate !== '0000-00-00 00:00:00') ? date_i18n(wpjobportal::wpjobportal_dateFormat(), strtotime($pak->enddate)) : '';
+                $out['package'] = array(
+                    'title' => wpjobportal::wpjobportal_getVariableValue((string) $pak->title),
+                    'ends' => $end,
+                    'jobs_left' => $left($pak->job, 'job'),
+                    'featured_left' => $left($pak->featuredjob, 'featuredjob'),
+                );
+            }
+        }
     }
 
 }

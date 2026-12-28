@@ -382,3 +382,11 @@ div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size { grid-t
 div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp { justify-content: center; width: 72px; }
 div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp input[type="number"] { flex: 0 0 auto; width: calc(2ch + 1px) !important; max-width: calc(2ch + 1px); min-width: 0; padding: 0 !important; text-align: center; } /* !important: an admin input rule forces width 100% !important */
 div#wpjobportaladmin-wrapper #theme_heading .color_portion.wpjp-dp-size > .color_wrp .wpjp-font-size-unit { padding: 0; padding-inline-start: 3px; }
+
+/* 2.9.5 preview, Job List Colours (Elegant): Calm draws the job cards as visitors see them, grey with an
+   outlined Apply button; Colourful adds the colours, as elegant-theme.css does on the site. */
+.wpjp-pv:not([data-wpjp-joblist="colourful"]) .wpjp-pv-gcard .wpjp-pv-company { color: inherit; font-weight: 400; }
+.wpjp-pv:not([data-wpjp-joblist="colourful"]) .wpjp-pv-gcard .wpjp-pv-type { background: var(--pv-page, #f6f7fb); color: var(--pv-text, #4d5566); font-weight: 400; }
+.wpjp-pv:not([data-wpjp-joblist="colourful"]) .wpjp-pv-gcard .wpjp-pv-btn { box-sizing: border-box; border: 1px solid var(--pv-primary, #2f6fc4); background: transparent; color: var(--pv-primary, #2f6fc4); }
+.wpjp-pv[data-wpjp-joblist="colourful"] .wpjp-pv-gcard .wpjp-pv-chip { color: color-mix(in srgb, #16803c 76%, var(--pv-heading, #12172b)); }
+.wpjp-pv[data-wpjp-joblist="colourful"] .wpjp-pv-gcard .wpjp-pv-ago { color: color-mix(in srgb, #a15c00 76%, var(--pv-heading, #12172b)); }

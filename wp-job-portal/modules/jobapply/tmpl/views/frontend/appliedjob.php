@@ -192,7 +192,7 @@ if ($wpjobportal_aj_elegant) {
                 <p class="wjportal-aj-meta">
                     <?php if ($wpjobportal_aj_show_company) { ?><a href="<?php echo esc_url($wpjobportal_aj_company_url); ?>"><?php echo esc_html($wpjobportal_aj->companyname); ?></a><?php } ?>
                     <?php if ($wpjobportal_aj_cat !== '') { ?><span><?php echo esc_html($wpjobportal_aj_cat); ?></span><?php } ?>
-                    <?php if ($wpjobportal_aj_city !== '') { ?><span><?php echo esc_html($wpjobportal_aj_city); ?></span><?php } ?>
+                    <?php if ($wpjobportal_aj_city !== '') { ?><span><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_aj_city); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span><?php } ?>
                     <?php if ($wpjobportal_aj_type !== '') { ?><span><?php echo esc_html($wpjobportal_aj_type); ?></span><?php } ?>
                     <?php if ($wpjobportal_aj_posted !== '') { ?><span><?php echo esc_html($wpjobportal_aj_posted); ?></span><?php } ?>
                     <?php if ($wpjobportal_aj_closes !== '') { ?><span><?php echo esc_html($wpjobportal_aj_closes); ?> · <strong class="wjportal-aj-left"><?php echo esc_html($wpjobportal_aj_daysleft); ?></strong></span><?php } ?>
@@ -254,7 +254,7 @@ if ($wpjobportal_aj_elegant) {
                     <?php if ($wpjobportal_aj_show_status) { // 2.9.4 (owner, 8 Dec 2026): an unpaid application shows "Pending Due To Payment" (as on its pay page and My Cover Letters), so every card starts with a pill ?><span class="wjportal-aj-pill"><?php echo esc_html($wpjobportal_aj_withdrawn ? __('Withdrawn', 'wp-job-portal') : ($wpjobportal_aj_unpaid ? __('Pending Due To Payment', 'wp-job-portal') : $wpjobportal_aj_labels[$wpjobportal_aj_key])); ?></span><?php } ?>
                     <?php if ($wpjobportal_aj_applied !== '') { ?><span><?php echo esc_html__('Applied On', 'wp-job-portal'); ?>: <?php echo esc_html($wpjobportal_aj_applied); ?></span><?php } ?>
                     <?php if ($wpjobportal_aj_show_company) { ?><a class="wjportal-aj-company" href="<?php echo esc_url($wpjobportal_aj_company_url); ?>"><?php echo esc_html($wpjobportal_aj->companyname); ?></a><?php } ?>
-                    <?php if ($wpjobportal_aj_city !== '') { ?><span class="wjportal-aj-city"><?php echo wp_kses($wpjobportal_aj_icon_pin, $wpjobportal_aj_svg); ?><?php echo esc_html($wpjobportal_aj_city); ?></span><?php } ?>
+                    <?php if ($wpjobportal_aj_city !== '') { ?><span class="wjportal-aj-city"><?php echo wp_kses($wpjobportal_aj_icon_pin, $wpjobportal_aj_svg); ?><?php echo WPJOBPORTALincluder::getJSModel('city')->getLocationShortHtml($wpjobportal_aj_city); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the city model ?></span><?php } ?>
                     <?php // 2.9.4 §12.171 (owner A, 8 Dec 2026): the pay price moved from row 1 (it wrapped to a line of its own) to the button bar, before Proceed To Payment. ?>
                     <?php
                     // 2.9.4 (owner, 8 Dec 2026): the match badge at the end of row 1, like the Standard Job List (Newest Jobs);

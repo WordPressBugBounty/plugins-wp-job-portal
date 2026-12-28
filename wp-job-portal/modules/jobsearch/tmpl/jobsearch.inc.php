@@ -43,6 +43,7 @@ foreach(wpjobportal::$_data[2] AS $wpjobportal_key => $wpjobportal_value){
     wp_register_script( 'wpjobportal-inline-handle', '', array(), WPJOBPORTAL_VERSION, false );
     wp_enqueue_script( 'wpjobportal-inline-handle' );
 
+    WPJOBPORTALincluder::getObjectClass('customfields')->enqueueMultiSelect(); // the phone picker for the lists below
     $wpjobportal_inline_js_script = "
         jQuery(document).ready(function (jQuery) {
             addDatePicker();

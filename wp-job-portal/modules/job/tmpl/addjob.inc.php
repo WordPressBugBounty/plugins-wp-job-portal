@@ -146,7 +146,6 @@ if($wpjobportal_mapfield):
                     }
                 }
                 function addMarker(latlang,cityid){
-                    var markers = null;
                     if(!map){
                          return false;
                      }

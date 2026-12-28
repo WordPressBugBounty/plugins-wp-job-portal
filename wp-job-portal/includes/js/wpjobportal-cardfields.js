@@ -16,6 +16,7 @@
     var more = T.more || '+%s more';
 
     function limitFor(wrap) {
+        if (wrap.closest('.wjportal-joblist-page, .wjportal-shortlisted-jobs-wrp') && window.matchMedia('(max-width: 782px)').matches) { return 2; } // phone job cards
         return wrap.closest('.wjportal-view-grid') ? LIMIT_GRID : LIMIT;
     }
 

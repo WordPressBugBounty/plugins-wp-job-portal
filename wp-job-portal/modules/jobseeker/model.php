@@ -510,7 +510,126 @@ class WPJOBPORTALJobseekerModel {
             $out['resume_pct'] = 100;
         }
         $out['resume'] = $res ? $res : null;
+
+        // Nova theme: applications per step (Applied, Viewed, Shortlisted, Interview, Decision); withdrawn ones are left out.
+        $out['apps_steps'] = array('applied' => 0, 'viewed' => 0, 'shortlisted' => 0, 'interview' => 0, 'decision' => 0);
+        foreach ($rows as $r) {
+            if ($r->stagekey === 'withdrawn') {
+                continue;
+            }
+            if ($hasStatus && (int) $r->action_status === WPJOBPORTAL_Application_Status::SHORTLISTED) {
+                $out['apps_steps']['shortlisted']++;
+            } elseif ($r->stagekey === 'submitted') {
+                $out['apps_steps']['applied']++;
+            } elseif ($r->stagekey === 'review') {
+                $out['apps_steps']['viewed']++;
+            } elseif ($r->stagekey === 'interviewing') {
+                $out['apps_steps']['interview']++;
+            } else {
+                $out['apps_steps']['decision']++;
+            }
+        }
+        // Nova theme: the resume card (status, views, last change, category).
+        $out['resume_info'] = null;
+        if ($res) {
+            $out['resume_info'] = $db->get_row($db->prepare(
+                "SELECT r.status, r.hits, r.created, r.last_modified, r.first_name, r.last_name, c.cat_title AS category FROM `{$p}resume` AS r
+                 LEFT JOIN `{$p}categories` AS c ON c.id = r.job_category WHERE r.id = %d AND r.uid = %d", (int) $res->id, $wpjobportal_uid));
+            if ($out['resume_info']) {
+                $out['resume_info']->category = wpjobportal::wpjobportal_getVariableValue((string) $out['resume_info']->category);
+            }
+        }
+
+        $this->fillDashboardExplore($out, $wpjobportal_uid);
         return $out;
+    }
+
+    /**
+     * Job Portal Nova theme dashboard (owner yes, 21 Dec 2026): "Explore all jobs" and "Hiring in your field".
+     * Open jobs only, by the same rule as new_jobs above (published, started, not stopped).
+     *
+     * $out['explore'] = array('total' => n, 'workplace' => array(1 => n, 2 => n, 3 => n), 'cities' => array(array('id','name','count'), ...))
+     * $out['hiring']  = array(array('id','name','aliasid','logofilename','count'), ...) - companies with open jobs in this
+     *                   seeker's resume category (the first resume's), most open jobs first.
+     *
+     * @param array $out getDashboardOverview() result, by reference
+     * @param int   $wpjobportal_uid portal user id
+     */
+    private function fillDashboardExplore(&$out, $wpjobportal_uid) {
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $open = "job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE()";
+        $out['explore'] = array('total' => 0, 'workplace' => array(), 'cities' => array());
+        $out['hiring'] = array();
+        $out['hiring_total'] = 0;
+        $out['field'] = array('id' => 0, 'title' => '', 'total' => 0, 'jobs' => array());
+        $out['tools'] = array('alerts' => 0, 'coverletters' => 0, 'savedsearches' => 0);
+
+        $out['explore']['total'] = (int) $db->get_var("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open}");
+        foreach ((array) $db->get_results("SELECT job.workplace_type AS wt, COUNT(job.id) AS n FROM `{$p}jobs` AS job
+                WHERE {$open} AND job.workplace_type IN (1, 2, 3) GROUP BY job.workplace_type") as $r) {
+            $out['explore']['workplace'][(int) $r->wt] = (int) $r->n;
+        }
+        foreach ((array) $db->get_results("SELECT city.id, city.name, COUNT(DISTINCT job.id) AS n FROM `{$p}jobs` AS job
+                JOIN `{$p}jobcities` AS jc ON jc.jobid = job.id
+                JOIN `{$p}cities` AS city ON city.id = jc.cityid
+                WHERE {$open} GROUP BY city.id, city.name ORDER BY n DESC, city.name ASC LIMIT 8") as $r) {
+            $out['explore']['cities'][] = array('id' => (int) $r->id, 'name' => wpjobportal::wpjobportal_getVariableValue($r->name), 'count' => (int) $r->n);
+        }
+
+        $out['hiring_total'] = (int) $db->get_var("SELECT COUNT(DISTINCT job.companyid) FROM `{$p}jobs` AS job
+                JOIN `{$p}companies` AS company ON company.id = job.companyid WHERE {$open} AND company.status = 1");
+
+        $wpjobportal_uid = (int) $wpjobportal_uid;
+        if ($wpjobportal_uid < 1) {
+            return;
+        }
+        $out['tools']['alerts'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}jobalertsetting` WHERE uid = %d", $wpjobportal_uid));
+        if (in_array('coverletter', wpjobportal::$_active_addons)) { // Pro creates this table
+            $out['tools']['coverletters'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}coverletters` WHERE uid = %d", $wpjobportal_uid));
+        }
+        $out['tools']['savedsearches'] = (int) $db->get_var($db->prepare("SELECT COUNT(id) FROM `{$p}jobsearches` WHERE uid = %d", $wpjobportal_uid));
+        $cat = (int) $db->get_var($db->prepare("SELECT job_category FROM `{$p}resume`
+                WHERE uid = %d AND (quick_apply IS NULL OR quick_apply <> 1) ORDER BY id ASC LIMIT 1", $wpjobportal_uid));
+        if ($cat < 1) {
+            return;
+        }
+        // "Jobs for you": open jobs in the resume's category, newest first.
+        $out['field']['id'] = $cat;
+        $out['field']['title'] = wpjobportal::wpjobportal_getVariableValue((string) $db->get_var($db->prepare("SELECT cat_title FROM `{$p}categories` WHERE id = %d", $cat)));
+        $out['field']['total'] = (int) $db->get_var($db->prepare("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open} AND job.jobcategory = %d", $cat));
+        $jobs = (array) $db->get_results($db->prepare("SELECT job.id AS jobid, job.title, CONCAT(job.alias, '-', job.id) AS jobaliasid, job.created, job.is_urgent,
+                    job.workplace_type, job.salarytype, job.salarymin, job.salarymax, job.currency, srt.title AS salaryduration, jt.title AS jobtypetitle,
+                    company.id AS companyid, company.name AS companyname, company.logofilename,
+                    (SELECT city.name FROM `{$p}jobcities` AS jc JOIN `{$p}cities` AS city ON city.id = jc.cityid WHERE jc.jobid = job.id ORDER BY jc.id LIMIT 1) AS cityname
+                FROM `{$p}jobs` AS job
+                LEFT JOIN `{$p}companies` AS company ON company.id = job.companyid
+                LEFT JOIN `{$p}jobtypes` AS jt ON jt.id = job.jobtype
+                LEFT JOIN `{$p}salaryrangetypes` AS srt ON srt.id = job.salaryduration
+                WHERE {$open} AND job.jobcategory = %d ORDER BY job.is_urgent DESC, job.created DESC, job.id DESC LIMIT 3", $cat));
+        $applied = array();
+        foreach ((array) $db->get_col($db->prepare("SELECT jobid FROM `{$p}jobapply` WHERE uid = %d", $wpjobportal_uid)) as $jid) {
+            $applied[(int) $jid] = true;
+        }
+        foreach ($jobs as $j) {
+            $j->salary = (string) wpjobportal::$_common->getSalaryRangeView($j->salarytype, $j->salarymin, $j->salarymax, $j->currency);
+            $j->salaryduration = wpjobportal::wpjobportal_getVariableValue((string) $j->salaryduration);
+            $j->jobtypetitle = wpjobportal::wpjobportal_getVariableValue((string) $j->jobtypetitle);
+            $j->cityname = wpjobportal::wpjobportal_getVariableValue((string) $j->cityname);
+            $j->dash_applied = isset($applied[(int) $j->jobid]);
+            $out['field']['jobs'][] = $j;
+        }
+        foreach ((array) $db->get_results($db->prepare("SELECT company.id, company.name, CONCAT(company.alias, '-', company.id) AS aliasid,
+                    company.logofilename, ccity.name AS cityname, cstate.name AS statename, COUNT(job.id) AS n
+                FROM `{$p}jobs` AS job JOIN `{$p}companies` AS company ON company.id = job.companyid
+                LEFT JOIN `{$p}cities` AS ccity ON ccity.id = company.city
+                LEFT JOIN `{$p}states` AS cstate ON cstate.id = ccity.stateid
+                WHERE {$open} AND company.status = 1 AND job.jobcategory = %d
+                GROUP BY company.id, company.name, company.alias, company.logofilename, ccity.name, cstate.name ORDER BY n DESC, company.name ASC LIMIT 4", $cat)) as $r) {
+            $out['hiring'][] = array('id' => (int) $r->id, 'name' => $r->name, 'aliasid' => $r->aliasid, 'logofilename' => $r->logofilename,
+                'location' => implode(', ', array_filter(array(wpjobportal::wpjobportal_getVariableValue((string) $r->cityname), wpjobportal::wpjobportal_getVariableValue((string) $r->statename)))),
+                'count' => (int) $r->n);
+        }
     }
 
 

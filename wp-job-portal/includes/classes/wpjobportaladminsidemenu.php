@@ -36,14 +36,11 @@ wp_enqueue_script('wpjobportal-menu-handle');
 
 // Wide by default, as in the design; the toggle narrows it to icons and the
 // choice is kept in a cookie. It is applied as the page is drawn, so the menu
-// does not first appear in one width and then jump to the other. On a phone or
-// a small tablet the wide menu fills the screen above the page, so it starts
-// narrow there unless it was opened.
-$wpjobportal_menu_cookie = WPJOBPORTALrequest::cookie('wpjobportaladmin_menu_mini');
-if ($wpjobportal_menu_cookie !== '1') {
-    $wpjobportal_small_check = ($wpjobportal_menu_cookie === '0') ? 'true' : 'window.innerWidth>782';
-    wp_print_inline_script_tag('(function(w){if(w&&(' . $wpjobportal_small_check . ')){w.classList.add("menu-collasped-active");}})(document.getElementById("wpjobportaladmin-wrapper"));');
-}
+// does not first appear in one width and then jump to the other. A phone or a
+// small tablet always gets the wide menu, with its labels: there it is closed
+// until the burger opens it, and the choice made on a computer does not count.
+$wpjobportal_wide_check = WPJOBPORTALrequest::cookie('wpjobportaladmin_menu_mini') === '1' ? 'window.matchMedia("(max-width: 782px)").matches' : 'true';
+wp_print_inline_script_tag('(function(w){if(w&&' . $wpjobportal_wide_check . '){w.classList.add("menu-collasped-active");}})(document.getElementById("wpjobportaladmin-wrapper"));');
 ?>
 <?php
 $wpjobportal_mode_label = class_exists('WPJOBPORTAL_Product_Mode_Service') ? WPJOBPORTAL_Product_Mode_Service::get_label() : '';

@@ -74,7 +74,7 @@ WPJOBPORTALMessages::getLayoutMessage($wpjobportal_msgkey);
                                 <div class="wjportal-by-category-item">
                                     <span class="wjportal-cat-folder" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
                                     <span class="wjportal-by-category-item-title">
-                                        <?php echo esc_html(wpjobportal::wpjobportal_getVariableValue($wpjobportal_jobsByCategories->cat_title)); ?>
+                                        <?php echo wpjobportal::wpjobportal_categoryNameHtml($wpjobportal_jobsByCategories->cat_title); ?>
                                     </span>
                                     <?php if(wpjobportal::$_data['config']['categories_numberofjobs'] == 1){ ?>
                                         <span class="wjportal-by-category-item-number"><?php echo esc_html($wpjobportal_cat_total); ?></span>

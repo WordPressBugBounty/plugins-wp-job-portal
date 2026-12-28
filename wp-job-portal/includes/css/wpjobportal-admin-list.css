@@ -285,6 +285,17 @@ div#wpjobportaladmin-wrapper .wjpl-ra > a[onclick="return false;"] { color: var(
     .wjpl-slim { position: static; margin: 0; padding: 0 12px; border: 1px solid var(--wjpl-line); border-radius: var(--wjpl-r-sm); }
     .wjpl-head h1 { font-size: 1.4rem; }
     .wjpl-acts { margin-left: 0; width: 100%; }
+    /* 23 Dec 2026: the header buttons move to the start here, so their "..." menu must open towards the page. It opened
+       off the screen on 17 admin screens. The form pages keep their buttons at the end, so there it stays as it was. */
+    .wjpl-acts > .wjpl-more > .wjpl-menu { right: auto; left: 0; max-width: calc(100vw - 24px); box-sizing: border-box; }
+    .rtl .wjpl-acts > .wjpl-more > .wjpl-menu { right: 0; left: auto; }
+    .wjpl-formtop > .wjpl-acts > .wjpl-more > .wjpl-menu { right: 0; left: auto; }
+    .rtl .wjpl-formtop > .wjpl-acts > .wjpl-more > .wjpl-menu { right: auto; left: 0; }
+    /* links under 24px to tap */
+    .wjpl-crumbs a, #wpjobportaladmin-wrapper .wjjl a.wjjl-title, #wpjobportaladmin-wrapper a.wjsl-title { display: inline-block; padding-block: 3px; }
+    #wpjobportaladmin-leftmenu .wjpm-name, #wpjobportaladmin-leftmenu .wjpm-mode { min-height: 24px; line-height: 24px; }
+    /* Jobs: "11 days left" ran out of its box beside the fixed 64px bar */
+    #wpjobportaladmin-wrapper .wjjl .wjjl-exp .wjjl-track { flex: 1 1 24px; width: auto; min-width: 16px; max-width: 64px; }
     .wjpl-tb2, .wjpl-tb3-grid { grid-template-columns: 1fr; }
     .wjpl-sort { margin-left: 0; width: 100%; }
     .wjpl-sort .wjpl-sel { flex: 1; min-width: 0; }
@@ -3388,6 +3399,9 @@ body #wjp-dashboard-wrapper .wjp-feed-group time { color: #6b7280; }
 #wpjobportaladmin-wrapper .wpjp-msel-tick { flex: 0 0 16px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid #9ca3af; border-radius: 4px; background: #fff; }
 #wpjobportaladmin-wrapper .wpjp-msel-opt[aria-selected="true"] .wpjp-msel-tick { border-color: #4f46e5; background: #4f46e5 no-repeat center / 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
 #wpjobportaladmin-wrapper .wpjp-msel-opt[aria-selected="true"] { font-weight: 600; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt[data-level="1"] { padding-inline-start: 30px; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt[data-level="2"] { padding-inline-start: 50px; }
+#wpjobportaladmin-wrapper .wpjp-msel-opt[data-level="3"], #wpjobportaladmin-wrapper .wpjp-msel-opt[data-level="4"] { padding-inline-start: 70px; }
 
 
 /* 2.9.4 wp-admin Recruit Pipeline (owner A, 9 Dec 2026; approved mockup wpjp-mockups/admin-pipeline v2). Scoped to .wjp-apl. */

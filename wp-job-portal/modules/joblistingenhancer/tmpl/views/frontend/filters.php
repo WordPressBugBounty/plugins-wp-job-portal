@@ -210,6 +210,10 @@ if (!defined('ABSPATH'))
                             $wpjobportal_s_max = isset($wpjp_filters['salarymax']) ? $wpjp_filters['salarymax'] : '';
                             $wpjobportal_s_fixed = isset($wpjp_filters['salaryfixed']) ? $wpjp_filters['salaryfixed'] : '';
                             $wpjobportal_s_duration = isset($wpjp_filters['salaryduration']) ? $wpjp_filters['salaryduration'] : '';
+                            // The site's currency and its place, as alignSalaryCurrency() puts them on the cards.
+                            $wpjobportal_s_currency = trim((string) wpjobportal::$_config->getConfigValue('job_currency'));
+                            $wpjobportal_s_after = (int) wpjobportal::$_config->getConfigValue('currency_align') === 2;
+                            $wpjobportal_s_len = min(6, function_exists('mb_strlen') ? mb_strlen($wpjobportal_s_currency) : strlen($wpjobportal_s_currency)); // room for "Rs." or "USD"
                             ?>
                             <div class="wpjp-filter-salary-fields">
                                 <select class="wpjp-joblisting-filter-salarytype wpjp-joblisting-select">
@@ -224,15 +228,15 @@ if (!defined('ABSPATH'))
                                     <div class="wpjp-inputs-grid">
                                         <div>
                                             <label class="wpjp-slider-label"><?php echo esc_html__('Min', 'wp-job-portal'); ?></label>
-                                            <div class="wpjp-input-wrapper">
-                                                <span class="wpjp-currency-symbol"><?php echo esc_html(wpjobportal::$_config->getConfigValue('job_currency_symbol') ? wpjobportal::$_config->getConfigValue('job_currency_symbol') : '$'); ?></span>
+                                            <div class="wpjp-input-wrapper<?php echo ($wpjobportal_s_after ? ' is-after' : '') . ($wpjobportal_s_len > 1 ? ' is-long' : ''); ?>" style="--wpjp-cur-len:<?php echo (int) $wpjobportal_s_len; ?>">
+                                                <span class="wpjp-currency-symbol"><?php echo esc_html($wpjobportal_s_currency); ?></span>
                                                 <input type="text" id="wpjp-min-display" class="wpjp-display-input" readonly>
                                             </div>
                                         </div>
                                         <div>
                                             <label class="wpjp-slider-label" style="text-align: right;"><?php echo esc_html__('Max', 'wp-job-portal'); ?></label>
-                                            <div class="wpjp-input-wrapper">
-                                                <span class="wpjp-currency-symbol"><?php echo esc_html(wpjobportal::$_config->getConfigValue('job_currency_symbol') ? wpjobportal::$_config->getConfigValue('job_currency_symbol') : '$'); ?></span>
+                                            <div class="wpjp-input-wrapper<?php echo ($wpjobportal_s_after ? ' is-after' : '') . ($wpjobportal_s_len > 1 ? ' is-long' : ''); ?>" style="--wpjp-cur-len:<?php echo (int) $wpjobportal_s_len; ?>">
+                                                <span class="wpjp-currency-symbol"><?php echo esc_html($wpjobportal_s_currency); ?></span>
                                                 <input type="text" id="wpjp-max-display" class="wpjp-display-input" style="text-align: right;" readonly>
                                             </div>
                                         </div>
@@ -401,7 +405,8 @@ $wpjobportal_filters_settings = array(
     'tags' => wpjobportal::wpjobportal_getVariableValue(isset(wpjobportal::$_data['fields_titles_array']['tags']) ? wpjobportal::$_data['fields_titles_array']['tags'] : ''),
     'workplace' => wpjobportal::wpjobportal_getVariableValue(isset(wpjobportal::$_data['fields_titles_array']['workplace_type']) ? wpjobportal::$_data['fields_titles_array']['workplace_type'] : ''),
     'salaryRange' => wpjobportal::wpjobportal_getVariableValue(isset(wpjobportal::$_data['fields_titles_array']['jobsalaryrange']) ? wpjobportal::$_data['fields_titles_array']['jobsalaryrange'] : ''),
-    'currencySymbol' => wpjobportal::$_config->getConfigValue("job_currency_symbol") ? wpjobportal::$_config->getConfigValue("job_currency_symbol") : "$",
+    'currencySymbol' => trim((string) wpjobportal::$_config->getConfigValue('job_currency')),
+    'currencyAfter' => (int) wpjobportal::$_config->getConfigValue('currency_align') === 2,
     'yes' => esc_html__("Yes", "wp-job-portal"),
     'urgent' => esc_html__("Urgent", "wp-job-portal"),
     'ajaxurl' => admin_url('admin-ajax.php'),

@@ -172,7 +172,18 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
             jQuery('#payment-popup').hide();
         }
 
+          var wpjpContactPopupBusy = false;
           function getPackagePopup(resumeid) {
+            // 2.9.6: the popup waits for the server, and nothing showed that the click worked, so people clicked again
+            // (each click sent another request). Now the button says it is loading, repeat clicks wait, and the popup opens quickly.
+            if (wpjpContactPopupBusy) {
+                return false;
+            }
+            wpjpContactPopupBusy = true;
+            var wpjpContactBtns = jQuery('a[onclick^=\"getPackagePopup\"]');
+            wpjpContactBtns.each(function () {
+                jQuery(this).data('wpjpHtml', jQuery(this).html()).attr('aria-busy', 'true').css({opacity: 0.7, cursor: 'progress'}).text(\"" . esc_js(__('Loading…', 'wp-job-portal')) . "\");
+            });
             var ajaxurl = \"" . esc_url_raw(admin_url('admin-ajax.php')) ."\";
             var jppage_id = ". esc_attr(wpjobportal::wpjobportal_getPageid()) .";
             jQuery.post(ajaxurl, {action: 'wpjobportal_ajax', wpjobportalme: 'resume', task: 'getPackagePopupForResumeContactDetail', wpjobportalid: resumeid, '_wpnonce':'". esc_attr(wp_create_nonce("get-package-popup-for-resume-contact-detail"))."',wpjobportalpageid:jppage_id}, function (data) {
@@ -181,12 +192,18 @@ if(isset(wpjobportal::$_data[0]) && isset(wpjobportal::$_data[0]['personal_secti
                     jQuery('#package-popup').remove();
                     jQuery('body').append(data);
                     jQuery('#wjportal-popup-background').show();
-                    jQuery('#package-popup').slideDown('slow');
+                    jQuery('#package-popup').slideDown('fast');
 
                 } else {
                     jQuery('div.logo-container').append(\"<span style='color:Red;'>". esc_html(__('Error While Adding Feature job', 'wp-job-portal'))."\");
                 }
+            }).always(function () {
+                wpjpContactPopupBusy = false;
+                wpjpContactBtns.each(function () {
+                    jQuery(this).html(jQuery(this).data('wpjpHtml')).removeAttr('aria-busy').css({opacity: '', cursor: ''});
+                });
             });
+            return false;
         }
 
 

@@ -711,6 +711,160 @@ class WPJOBPORTALjobSearchModel {
         return WPJOBPORTAL_DELETED;
     }
 
+    /**
+     * Job Portal Nova theme, search page (owner yes, 21 Dec 2026, P-N5): how many open jobs a one-click search finds.
+     * Open jobs by the same rule as the dashboards (published, started, not stopped). Read only.
+     *
+     * @return array 'total' => n, 'workplace' => array(1 => n, 2 => n, 3 => n), 'urgent' => n,
+     *               'jobtypes' => array(id => n), 'jobtype_default' => id of the site's default job type (0 if none), 'categories' => array(array('id','title','count'), ...) most jobs first (top 3)
+     */
+    function getThemeSearchCounts() {
+        static $wpjobportal_out = null;
+        if ($wpjobportal_out !== null) {
+            return $wpjobportal_out;
+        }
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $open = "job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE()";
+        $wpjobportal_out = array('total' => 0, 'workplace' => array(), 'urgent' => 0, 'jobtypes' => array(), 'jobtype_default' => 0, 'categories' => array(), 'categories_all' => array(), 'dates' => array());
+        $wpjobportal_out['jobtype_default'] = (int) $db->get_var("SELECT id FROM `{$p}jobtypes` WHERE isdefault = 1 ORDER BY id ASC LIMIT 1");
+        $wpjobportal_out['total'] = (int) $db->get_var("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open}");
+        $wpjobportal_out['urgent'] = (int) $db->get_var("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open} AND job.is_urgent = 1");
+        foreach ((array) $db->get_results("SELECT job.workplace_type AS wt, COUNT(job.id) AS n FROM `{$p}jobs` AS job
+                WHERE {$open} AND job.workplace_type IN (1, 2, 3) GROUP BY job.workplace_type") as $r) {
+            $wpjobportal_out['workplace'][(int) $r->wt] = (int) $r->n;
+        }
+        foreach ((array) $db->get_results("SELECT job.jobtype AS id, COUNT(job.id) AS n FROM `{$p}jobs` AS job
+                WHERE {$open} GROUP BY job.jobtype") as $r) {
+            $wpjobportal_out['jobtypes'][(int) $r->id] = (int) $r->n;
+        }
+        foreach ((array) $db->get_results("SELECT cat.id, cat.cat_title, COUNT(job.id) AS n FROM `{$p}jobs` AS job
+                JOIN `{$p}categories` AS cat ON cat.id = job.jobcategory
+                WHERE {$open} AND cat.isactive = 1 GROUP BY cat.id, cat.cat_title ORDER BY n DESC, cat.cat_title ASC") as $r) {
+            $wpjobportal_out['categories_all'][] = array('id' => (int) $r->id, 'title' => wpjobportal::wpjobportal_getVariableValue($r->cat_title), 'count' => (int) $r->n);
+        }
+        $wpjobportal_out['categories'] = array_slice($wpjobportal_out['categories_all'], 0, 3);
+        // Date Posted: same cutoff rule as the job list filter (job.created against GMT now).
+        foreach (array('24h' => 1, '7d' => 7, '30d' => 30) as $wpjobportal_k => $wpjobportal_days) {
+            $wpjobportal_out['dates'][$wpjobportal_k] = (int) $db->get_var($db->prepare("SELECT COUNT(job.id) FROM `{$p}jobs` AS job
+                WHERE {$open} AND job.created >= %s", gmdate('Y-m-d H:i:s', strtotime("-{$wpjobportal_days} days"))));
+        }
+        return $wpjobportal_out;
+    }
+
+    /**
+     * Job Portal Nova P-N7 (owner yes, 21 Dec 2026): read-only numbers and lists for the theme's homepage sections.
+     * Open job = same rule as getThemeSearchCounts(). Nothing is written.
+     *
+     * @param int $wpjobportal_limit jobs per tab
+     * @return array companies (hiring, with open-job count), companies_total, cities, salary_shown,
+     *               jobs[latest|urgent|remote|parttime], parttime_id, posted_today
+     */
+    function getThemeHomeData($wpjobportal_limit = 6) {
+        static $wpjobportal_cache = array();
+        $wpjobportal_limit = max(1, min(24, (int) $wpjobportal_limit));
+        if (isset($wpjobportal_cache[$wpjobportal_limit])) {
+            return $wpjobportal_cache[$wpjobportal_limit];
+        }
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $open = "job.status = 1 AND job.startpublishing < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND job.stoppublishing >= CURDATE()";
+        $out = array('companies' => array(), 'companies_total' => 0, 'cities' => array(), 'salary_shown' => 0,
+            'jobs' => array('latest' => array(), 'urgent' => array(), 'remote' => array(), 'parttime' => array()), 'parttime_id' => 0, 'posted_today' => 0);
+
+        foreach ((array) $db->get_results("SELECT company.id, company.name, CONCAT(company.alias, '-', company.id) AS aliasid, company.logofilename, COUNT(job.id) AS n
+                FROM `{$p}jobs` AS job JOIN `{$p}companies` AS company ON company.id = job.companyid
+                WHERE {$open} AND company.status = 1
+                GROUP BY company.id, company.name, company.alias, company.logofilename ORDER BY n DESC, company.name ASC LIMIT 12") as $r) {
+            $out['companies'][] = array('id' => (int) $r->id, 'name' => $r->name, 'aliasid' => $r->aliasid, 'logofilename' => $r->logofilename, 'count' => (int) $r->n);
+        }
+        $out['companies_total'] = (int) $db->get_var("SELECT COUNT(DISTINCT job.companyid) FROM `{$p}jobs` AS job
+                JOIN `{$p}companies` AS company ON company.id = job.companyid WHERE {$open} AND company.status = 1");
+
+        foreach ((array) $db->get_results("SELECT city.id, city.name, COUNT(DISTINCT job.id) AS n FROM `{$p}jobs` AS job
+                JOIN `{$p}jobcities` AS jc ON jc.jobid = job.id JOIN `{$p}cities` AS city ON city.id = jc.cityid
+                WHERE {$open} GROUP BY city.id, city.name ORDER BY n DESC, city.name ASC LIMIT 6") as $r) {
+            $out['cities'][] = array('id' => (int) $r->id, 'name' => wpjobportal::wpjobportal_getVariableValue($r->name), 'count' => (int) $r->n);
+        }
+
+        // A job "shows its pay" when getSalaryRangeView() would print a figure (fixed with a minimum, or a range with either end).
+        $out['salary_shown'] = (int) $db->get_var("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open}
+                AND ((job.salarytype = 2 AND (job.salarymin + 0) > 0) OR (job.salarytype = 3 AND ((job.salarymin + 0) > 0 OR (job.salarymax + 0) > 0)))");
+        $out['posted_today'] = (int) $db->get_var($db->prepare("SELECT COUNT(job.id) FROM `{$p}jobs` AS job WHERE {$open} AND job.created >= %s",
+                gmdate('Y-m-d H:i:s', strtotime('-1 day'))));
+
+        // Part-Time tab: the job type with "part" in its title, else the second most used type.
+        $out['parttime_id'] = (int) $db->get_var("SELECT id FROM `{$p}jobtypes` WHERE isactive = 1 AND LOWER(title) LIKE '%part%' ORDER BY id ASC LIMIT 1");
+
+        $select = "SELECT job.id AS jobid, job.title, CONCAT(job.alias, '-', job.id) AS jobaliasid, job.created, job.is_urgent,
+                    job.workplace_type, job.salarytype, job.salarymin, job.salarymax, job.currency, srt.title AS salaryduration, jt.title AS jobtypetitle,
+                    company.id AS companyid, company.name AS companyname, CONCAT(company.alias, '-', company.id) AS companyaliasid, company.logofilename,
+                    job.jobcategory AS categoryid, cat.cat_title AS categorytitle,
+                    (SELECT city.name FROM `{$p}jobcities` AS jc JOIN `{$p}cities` AS city ON city.id = jc.cityid WHERE jc.jobid = job.id ORDER BY jc.id LIMIT 1) AS cityname
+                FROM `{$p}jobs` AS job
+                LEFT JOIN `{$p}companies` AS company ON company.id = job.companyid
+                LEFT JOIN `{$p}categories` AS cat ON cat.id = job.jobcategory
+                LEFT JOIN `{$p}jobtypes` AS jt ON jt.id = job.jobtype
+                LEFT JOIN `{$p}salaryrangetypes` AS srt ON srt.id = job.salaryduration
+                WHERE {$open}";
+        $order = " ORDER BY job.created DESC, job.id DESC LIMIT " . $wpjobportal_limit;
+        $tabs = array('latest' => '', 'urgent' => ' AND job.is_urgent = 1', 'remote' => ' AND job.workplace_type = 3');
+        if ($out['parttime_id'] > 0) {
+            $tabs['parttime'] = ' AND job.jobtype = ' . (int) $out['parttime_id'];
+        }
+        foreach ($tabs as $tab => $where) {
+            foreach ((array) $db->get_results($select . $where . $order) as $j) {
+                $j->salary = (string) wpjobportal::$_common->getSalaryRangeView($j->salarytype, $j->salarymin, $j->salarymax, $j->currency);
+                $j->salaryduration = wpjobportal::wpjobportal_getVariableValue((string) $j->salaryduration);
+                $j->jobtypetitle = wpjobportal::wpjobportal_getVariableValue((string) $j->jobtypetitle);
+                $j->cityname = wpjobportal::wpjobportal_getVariableValue((string) $j->cityname);
+                // Nova's careers homepage groups the open roles by category ("team").
+                $j->categoryid = (int) $j->categoryid;
+                $j->categorytitle = wpjobportal::wpjobportal_getVariableValue((string) $j->categorytitle);
+                $out['jobs'][$tab][] = $j;
+            }
+        }
+        $wpjobportal_cache[$wpjobportal_limit] = $out;
+        return $out;
+    }
+
+    /**
+     * Job Portal Nova P-N8 (owner yes, 21 Dec 2026): read-only candidates for the theme's homepage.
+     * Public resume = same rule as the plugin's resume widgets (status 1, searchable, not quick apply, has a user).
+     * 'total' is only a number. 'people' is filled only when the plugin lets the current user see resumes
+     * (resumesAreVisible('visitorview_emp_resumesearch')), otherwise it stays empty. Nothing is written.
+     *
+     * @param int $wpjobportal_limit people to return
+     * @return array total, can_see, people[] (id, name, title, category, photo_url, aliasid)
+     */
+    function getThemeCandidates($wpjobportal_limit = 4) {
+        $db = wpjobportal::$_db;
+        $p = $db->prefix . 'wj_portal_';
+        $public = "resume.status = 1 AND resume.searchable = 1 AND COALESCE(resume.quick_apply, 0) <> 1 AND resume.uid <> 0";
+        $out = array('total' => (int) $db->get_var("SELECT COUNT(resume.id) FROM `{$p}resume` AS resume WHERE {$public}"), 'can_see' => false, 'people' => array());
+        $out['can_see'] = !empty(wpjobportal::$_common) && (bool) wpjobportal::$_common->resumesAreVisible('visitorview_emp_resumesearch');
+        if (!$out['can_see'] || $out['total'] < 1) {
+            return $out;
+        }
+        $wpjobportal_limit = max(1, min(12, (int) $wpjobportal_limit));
+        $upload = wp_upload_dir();
+        $dir = wpjobportal::$_config->getConfigValue('data_directory');
+        $rows = $db->get_results("SELECT resume.id, resume.first_name, resume.last_name, resume.application_title, resume.photo, CONCAT(resume.alias, '-', resume.id) AS aliasid, cat.cat_title
+                FROM `{$p}resume` AS resume LEFT JOIN `{$p}categories` AS cat ON cat.id = resume.job_category
+                WHERE {$public} ORDER BY resume.created DESC, resume.id DESC LIMIT " . $wpjobportal_limit);
+        foreach ((array) $rows as $r) {
+            $out['people'][] = array(
+                'id' => (int) $r->id,
+                'name' => trim($r->first_name . ' ' . $r->last_name),
+                'title' => (string) $r->application_title,
+                'category' => wpjobportal::wpjobportal_getVariableValue((string) $r->cat_title),
+                'photo_url' => !empty($r->photo) ? $upload['baseurl'] . '/' . $dir . '/data/jobseeker/resume_' . (int) $r->id . '/photo/' . $r->photo : '',
+                'aliasid' => $r->aliasid,
+            );
+        }
+        return $out;
+    }
+
     function getMessagekey(){
         $wpjobportal_key = 'jobsearch';if(wpjobportal::$_common->wpjp_isadmin()){$wpjobportal_key = 'admin_'.$wpjobportal_key;}return $wpjobportal_key;
     }

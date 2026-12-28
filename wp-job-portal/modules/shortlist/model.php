@@ -182,6 +182,61 @@ class WPJOBPORTALshortlistModel {
     }
 
 
+    /**
+     * One-tap save (2.9.6): save the job, or unsave it when it is already saved.
+     *
+     * The signed-in job seeker's own list only, like saveJobShortList() (Patchstack
+     * 40802). A new save stores no note and no rating; an existing save is removed.
+     * A save that has the job seeker's own note or rating is never removed by a tap
+     * (it answers "note": 1 and changes nothing; the note popup is the place to
+     * change it). Answers JSON: {"ok":1,"saved":1|0[,"note":1]} or {"ok":0}.
+     *
+     * @return string
+     */
+    function toggleJobShortlist() {
+        $nonce = WPJOBPORTALrequest::getVar('js_nonce');
+        if (!wp_verify_nonce($nonce, 'wp-job-portal-nonce')) {
+            die( 'Security check Failed' ); // the same answer as the plugin's other tasks (the page reads it as "not saved")
+        }
+        $owner = $this->ownerUid();
+        // Only a plain job number: absint() would read "-5" as job 5, and "5 OR 1=1" as 5.
+        $jobid = WPJOBPORTALrequest::getVar('jobid');
+        $jobid = (is_numeric($jobid) && (string) (int) $jobid === trim((string) $jobid)) ? (int) $jobid : 0;
+        $user = WPJOBPORTALincluder::getObjectClass('user');
+        if (!$this->savingEnabled() || $owner < 1 || $jobid < 1 || (is_object($user) && $user->isdisabled())
+            || !wpjobportal::$_db->get_var(wpjobportal::$_db->prepare('SELECT id FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobs` WHERE id = %d', $jobid))) {
+            return wp_json_encode(array('ok' => 0));
+        }
+        $row_now = wpjobportal::$_db->get_row(wpjobportal::$_db->prepare(
+            'SELECT id, comments, rate FROM `' . wpjobportal::$_db->prefix . 'wj_portal_jobshortlist` WHERE uid = %d AND jobid = %d ORDER BY id LIMIT 1',
+            $owner,
+            $jobid
+        ));
+        $existing = $row_now ? (int) $row_now->id : 0;
+        if ($existing > 0 && (trim((string) $row_now->comments) !== '' || (float) $row_now->rate > 0)) {
+            return wp_json_encode(array('ok' => 1, 'saved' => 1, 'note' => 1));
+        }
+        if ($existing > 0) {
+            $done = WPJOBPORTAL_DELETED === $this->deleteShortlistedJobById($existing);
+            return wp_json_encode(array('ok' => $done ? 1 : 0, 'saved' => $done ? 0 : 1));
+        }
+        $row = WPJOBPORTALincluder::getJSTable('jobshortlist');
+        $data = array(
+            'id' => '',
+            'jobid' => $jobid,
+            'comments' => '',
+            'rate' => 0,
+            'created' => date_i18n('Y-m-d H:i:s'),
+            'status' => 1,
+            'uid' => $owner,
+        );
+        if (!$row->bind($data) || !$row->store()) {
+            return wp_json_encode(array('ok' => 0));
+        }
+        do_action('wpjobportal_job_shortlisted', $row->id, $jobid, $owner, $data);
+        return wp_json_encode(array('ok' => 1, 'saved' => 1));
+    }
+
     function deleteShortlistedJobById($id) {
         if (!is_numeric($id))
             return false;

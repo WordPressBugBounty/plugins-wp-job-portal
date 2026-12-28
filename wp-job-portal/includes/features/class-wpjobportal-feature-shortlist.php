@@ -76,7 +76,36 @@ final class WPJOBPORTAL_Feature_shortlist {
                  * gap, and a comment in style.css that reads "Space between
                  * icon and text" - the text was simply never passed.
                  */
-                $html = '<a class="wjportal-jobs-act-btn wjportal-job-act-btn-shortlist" href="#" onclick="getShortlistViewByJobid('.esc_js($job->id).');" title="'. esc_js(__('Save Job','wp-job-portal')).'">'. esc_html(__('Save Job','wp-job-portal')) .'</a>';
+                /*
+                 * 2.9.6: one tap saves the job, a second tap unsaves it (toggleJobShortlist).
+                 * The note and rating stay on the job's own page and on Saved Jobs.
+                 * Every value below is escaped here, so it is printed as it is.
+                 * Only a job seeker has a list to save to; anyone else keeps the
+                 * popup link (which tells them so), as before.
+                 */
+                $wpjobportal_user = WPJOBPORTALincluder::getObjectClass('user');
+                if (!is_object($wpjobportal_user) || !$wpjobportal_user->isjobseeker()) {
+                    $html = '<a class="wjportal-jobs-act-btn wjportal-job-act-btn-shortlist" href="#" onclick="getShortlistViewByJobid('.esc_js($job->id).');" title="'. esc_js(__('Save Job','wp-job-portal')).'">'. esc_html(__('Save Job','wp-job-portal')) .'</a>';
+                    echo wp_kses($html, WPJOBPORTAL_ALLOWED_TAGS);
+                    return;
+                }
+                $wpjobportal_saved = !empty($shortlisted_job);
+                if ($wpjobportal_saved && (trim((string) $shortlisted_job->comments) !== '' || (float) $shortlisted_job->rate > 0)) {
+                    // Saved with the job seeker's own note or rating: a tap opens the note, never removes it.
+                    $html = '<a class="wjportal-jobs-act-btn wjportal-job-act-btn-shortlist is-saved" href="#" onclick="getShortlistViewByJobid('.esc_js($job->id).'); return false;">'
+                        . '<span class="wjportal-save-label">' . esc_html__('Saved', 'wp-job-portal') . '</span></a>';
+                    echo wp_kses($html, WPJOBPORTAL_ALLOWED_TAGS);
+                    return;
+                }
+                $html = '<button type="button" class="wjportal-jobs-act-btn wjportal-job-act-btn-shortlist' . ($wpjobportal_saved ? ' is-saved' : '') . '"'
+                    . ' aria-pressed="' . ($wpjobportal_saved ? 'true' : 'false') . '"'
+                    . ' data-wpjp-save="' . esc_attr((int) $job->id) . '"'
+                    . ' data-label-save="' . esc_attr__('Save Job', 'wp-job-portal') . '"'
+                    . ' data-label-saved="' . esc_attr__('Saved', 'wp-job-portal') . '"'
+                    . ' onclick="return wpjobportalToggleSaveJob(this);">'
+                    . '<span class="wjportal-save-label">' . esc_html($wpjobportal_saved ? __('Saved', 'wp-job-portal') : __('Save Job', 'wp-job-portal')) . '</span></button>';
+                echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values above.
+                return;
             }
         }
         echo wp_kses($html, WPJOBPORTAL_ALLOWED_TAGS);

@@ -48,7 +48,7 @@ class WPJOBPORTALajax {
             // Security (2.9.2, Patchstack 40802): the saved-job popup moved here from the public list; it shows the
             // signed-in job seeker's own note and rating, so a visitor has nothing to ask it for.
             'getShortListViewByJobId', 'getShortListViewByJobIdJobPortal',
-            'saveJobShortlist', 'saveJobShortlistJobManager', 'changeNotifyOfNotifications', 'changeViewOfNotifications',
+            'saveJobShortlist', 'saveJobShortlistJobManager', 'toggleJobShortlist', 'changeNotifyOfNotifications', 'changeViewOfNotifications',
             'makeJobCopyAjax', 'updateJobApplyResumeStatus', 'getResumeCommentSection', 'getResumeCommentSectionJobManager',
             'storeResumeComments', 'setResumeRatting', 'getFolderSection', 'getFolderSectionJobManager', 'saveToFolderResume',
             'getResumeDetail', 'getResumeDetailJobManager', 'getEmailFields', 'getEmailFieldsJobManager', 'sendEmailToJobSeeker',

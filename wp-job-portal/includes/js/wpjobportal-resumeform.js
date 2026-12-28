@@ -76,8 +76,16 @@
         return !$el.closest('.jssection_hide, .wjportal-rf-entry.is-removed').length;
     }
 
+    // Security (2.9.6, 25 Dec 2026): a value read from the page (href, data-el) is never handed to $(): jQuery builds
+    // a string that starts with "<" as HTML, and post content (any author) can carry these attributes.
+    function findByHash(href) { // "#some-id" -> that element; anything else -> nothing
+        href = String(href || '');
+        var el = href.charAt(0) === '#' && href.length > 1 ? document.getElementById(href.slice(1)) : null;
+        return el ? $(el) : $();
+    }
+
     $(function () {
-        var $page = $('.wjportal-resumeform-eleg, .wjportal-resumeform-std').first();
+        var $page = $('.wjportal-main-up-wrapper.wjportal-resumeform-eleg, .wjportal-main-up-wrapper.wjportal-resumeform-std').first();
         var STD = $page.hasClass('wjportal-resumeform-std');
         if (!$page.length) { return; }
         var $form = $page.find('form#resumeform, form.wjportal-form').first();
@@ -125,7 +133,7 @@
         if ($cards.length < 2) { $page.find('.wjportal-jf-nav').hide(); }
         var $pills = $pillBox.children();
         $pills.on('click', function (e) {
-            var $t = $($(this).attr('href'));
+            var $t = findByHash($(this).attr('href'));
             if (!$t.length) { return; }
             e.preventDefault();
             $t[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -495,6 +503,7 @@
         $page.on('click', '.wjportal-jf-req-missing a', function (e) {
             e.preventDefault();
             var el = $(this).data('el');
+            if (!el || !el.nodeType) { return; } // only the field the list was built with (a DOM node), never a page string
             var $entry = $(el).closest('.wjportal-rf-entry');
             if ($entry.length) { $entry.addClass('is-open'); }
             var $vis = $(el).is(':visible') ? $(el) : $(el).closest('.wjportal-form-value').find('input:visible, select:visible, textarea:visible').first();
@@ -502,7 +511,7 @@
             if ($vis[0]) { $vis[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         });
         $page.on('click', '.wjportal-rf-missing a', function (e) {
-            var $t = $($(this).attr('href'));
+            var $t = findByHash($(this).attr('href'));
             if ($t.length) { e.preventDefault(); $t[0].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         });
 
